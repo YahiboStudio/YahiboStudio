@@ -317,7 +317,8 @@ async function edShare(req, db, pid, id, me, project) {
       return json({ members: out });
     }
     const L = (await db.prepare('SELECT * FROM edshares WHERE pj = ? ORDER BY at DESC').bind(id).all()).results;
-    return json({ shares: L.map((r) => edJson(r, pid, names)) });
+    const pn = await db.prepare('SELECT name FROM projects WHERE id = ?').bind(id).first();
+    return json({ shares: L.map((r) => Object.assign(edJson(r, pid, names), { pjName: pn ? pn.name : '' })) });
   }
   const b = await req.json().catch(() => ({}));
   if (!['od', 'gd'].includes(b.prov) || typeof b.fid !== 'string' || !/^[A-Za-z0-9!_.-]{1,200}$/.test(b.fid)) return json({ error: '形が違います' }, 400);
