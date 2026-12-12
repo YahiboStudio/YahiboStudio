@@ -303,8 +303,81 @@
     }
   }, 5000);
 
+  /* ---------- 保存の画面（Scenario Writer の「名前を付けて保存」「開く」）：クラウドの「Scenario Writer」フォルダーのファイル ----------
+     チームの自動保存（上の put・DIR）とは別。中身はプロジェクトファイル（.swdx）を、そのまま読み書きする */
+  var FDIR = 'Scenario Writer', GAPI = 'https://www.googleapis.com/drive/v3', GUP = 'https://www.googleapis.com/upload/drive/v3', GRAPH = 'https://graph.microsoft.com/v1.0/me/drive';
+  var fdirId = {};
+  function blobOrThrow(r) { if (r.ok) return r.blob(); if (r.status === 401) throw new Error('LOGIN'); throw new Error('HTTP ' + r.status); }
+  function gdir(A, make) {
+    if (fdirId.gd) return Promise.resolve(fdirId.gd);
+    return fetch(GAPI + '/files?q=' + encodeURIComponent('name=' + q(FDIR) + " and mimeType='application/vnd.google-apps.folder' and 'root' in parents and trashed=false") + '&fields=files(id)&spaces=drive', { headers: A }).then(jsonOrThrow).then(function (j) {
+      if (j.files && j.files.length) return (fdirId.gd = j.files[0].id);
+      if (!make) return '';
+      return fetch(GAPI + '/files?fields=id', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, A), body: JSON.stringify({ name: FDIR, mimeType: 'application/vnd.google-apps.folder', parents: ['root'] }) }).then(jsonOrThrow).then(function (f) { return (fdirId.gd = f.id); });
+    });
+  }
+  function isProj(n) { return /\.(swdx|json)$/i.test(n || ''); }
+  var files = {
+    dir: FDIR,
+    /** 使えるか：none（このサイトで使えない）・login（ログインしていない）・expired（接続が解除されている）・ok */
+    state: function (prov) { return cfg().then(function (c) { if (!c[prov]) return 'none'; return ready(prov) ? 'ok' : user(prov) ? 'expired' : 'login'; }).catch(function () { return 'none'; }); },
+    login: function (prov) { return cfg().then(function () { return login(prov); }); },
+    /** 一覧：[{ id, name, mt, size }]（新しい順） */
+    list: function (prov) {
+      return token(prov).then(function (at) {
+        var A = { Authorization: 'Bearer ' + at };
+        if (prov === 'od') return fetch(GRAPH + '/root:/' + encodeURIComponent(FDIR) + ':/children?$top=500&$select=id,name,size,lastModifiedDateTime,file', { headers: A }).then(function (r) { if (r.status === 404) return { value: [] }; return jsonOrThrow(r); }).then(function (j) {
+          return (j.value || []).filter(function (x) { return x.file && isProj(x.name); }).map(function (x) { return { id: x.id, name: x.name, mt: Date.parse(x.lastModifiedDateTime) || 0, size: x.size || 0 }; });
+        });
+        return gdir(A, false).then(function (d) {
+          if (!d) return [];
+          return fetch(GAPI + '/files?q=' + encodeURIComponent(q(d) + ' in parents and trashed=false') + '&fields=' + encodeURIComponent('files(id,name,size,modifiedTime)') + '&pageSize=500&spaces=drive', { headers: A }).then(jsonOrThrow).then(function (j) {
+            return (j.files || []).filter(function (x) { return isProj(x.name); }).map(function (x) { return { id: x.id, name: x.name, mt: Date.parse(x.modifiedTime) || 0, size: +x.size || 0 }; });
+          });
+        });
+      }).then(function (L) { return L.sort(function (a, b) { return b.mt - a.mt; }); });
+    },
+    /** 保存：同じ名前のファイルがあれば上書きする（id を渡したとき・一覧にあるとき）。返すのは { id, name } */
+    put: function (prov, name, blob, id) {
+      return token(prov).then(function (at) {
+        var A = { Authorization: 'Bearer ' + at }, ct = { 'content-type': 'application/octet-stream' };
+        if (prov === 'od') {
+          var url = id ? GRAPH + '/items/' + encodeURIComponent(id) + '/content' : GRAPH + '/root:/' + encodeURIComponent(FDIR) + '/' + encodeURIComponent(name) + ':/content?@microsoft.graph.conflictBehavior=replace';
+          if (blob.size <= 4000000) return fetch(url, { method: 'PUT', headers: Object.assign(ct, A), body: blob }).then(jsonOrThrow).then(function (j) { return { id: j.id, name: j.name }; });
+          var su = id ? GRAPH + '/items/' + encodeURIComponent(id) + '/createUploadSession' : GRAPH + '/root:/' + encodeURIComponent(FDIR) + '/' + encodeURIComponent(name) + ':/createUploadSession';
+          return fetch(su, { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, A), body: JSON.stringify({ item: { '@microsoft.graph.conflictBehavior': 'replace' } }) }).then(jsonOrThrow).then(function (s) {
+            var CH = 5 * 1024 * 1024 * 2, off = 0;
+            var next = function () {
+              var end = Math.min(off + CH, blob.size);
+              return fetch(s.uploadUrl, { method: 'PUT', headers: { 'content-range': 'bytes ' + off + '-' + (end - 1) + '/' + blob.size }, body: blob.slice(off, end) }).then(function (r) {
+                if (!r.ok && r.status !== 202) throw new Error('HTTP ' + r.status);
+                off = end; return off < blob.size ? next() : r.json().then(function (j) { return { id: j.id, name: j.name }; });
+              });
+            };
+            return next();
+          });
+        }
+        if (id) return fetch(GUP + '/files/' + encodeURIComponent(id) + '?uploadType=media&fields=id,name', { method: 'PATCH', headers: Object.assign(ct, A), body: blob }).then(jsonOrThrow).then(function (j) { return { id: j.id, name: j.name }; });
+        return gdir(A, true).then(function (d) {
+          return fetch(GUP + '/files?uploadType=resumable&fields=id,name', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json; charset=UTF-8' }, A), body: JSON.stringify({ name: name, parents: [d] }) }).then(function (r) {
+            if (r.status === 401) throw new Error('LOGIN'); if (!r.ok) throw new Error('HTTP ' + r.status);
+            return fetch(r.headers.get('location'), { method: 'PUT', body: blob }).then(jsonOrThrow);
+          }).then(function (j) { return { id: j.id, name: j.name }; });
+        });
+      });
+    },
+    /** 読み込み：Blob を返す */
+    get: function (prov, id) {
+      return token(prov).then(function (at) {
+        var url = prov === 'od' ? GRAPH + '/items/' + encodeURIComponent(id) + '/content' : GAPI + '/files/' + encodeURIComponent(id) + '?alt=media';
+        return fetch(url, { headers: { Authorization: 'Bearer ' + at } }).then(blobOrThrow);
+      });
+    }
+  };
+
   W.YSWS = {
     card: card,
+    files: files,
     /** 保存先がクラウドか（collab.js が、D1 の写しを送る間隔を延ばすのに使う） */
     cloud: function () { return !!ST; }
   };
