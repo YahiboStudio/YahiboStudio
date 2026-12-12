@@ -69,14 +69,16 @@
       });
     });
   }
-  var OD_AUTH = 'https://login.microsoftonline.com/common/oauth2/v2.0/', OD_SCOPE = 'openid profile offline_access User.Read Files.ReadWrite';
+  var OD_AUTH = 'https://login.microsoftonline.com/common/oauth2/v2.0/', OD_SCOPE0 = 'openid profile offline_access User.Read Files.ReadWrite';
+  /* Matsuko Editor で、チームで共有されたファイルのために広げたログイン（all）はそのまま使う */
+  function OD_SC() { return (load('matsuko.od') || {}).all ? OD_SCOPE0 + '.All' : OD_SCOPE0; }
   function odToken(p) {
-    var body = new URLSearchParams(Object.assign({ client_id: CFG.od, scope: OD_SCOPE }, p));
+    var body = new URLSearchParams(Object.assign({ client_id: CFG.od, scope: OD_SC() }, p));
     return fetch(OD_AUTH + 'token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: body }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.access_token) throw new Error(j.error_description || j.error || 'token');
       var old = load('matsuko.od') || {}, id = {};
       try { if (j.id_token) id = JSON.parse(decodeURIComponent(escape(atob(j.id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (x) { }
-      store('matsuko.od', { at: j.access_token, rt: j.refresh_token || old.rt, exp: now() + (j.expires_in || 3600), name: id.name || old.name || '', email: id.preferred_username || old.email || '' });
+      store('matsuko.od', { at: j.access_token, rt: j.refresh_token || old.rt, exp: now() + (j.expires_in || 3600), name: id.name || old.name || '', email: id.preferred_username || old.email || '', all: old.all || undefined });
       return j.access_token;
     });
   }
@@ -111,7 +113,7 @@
     }
     var ver = rnd(64);
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)).then(function (dg) {
-      var q2 = new URLSearchParams({ client_id: CFG.od, response_type: 'code', redirect_uri: redir(), response_mode: 'fragment', scope: OD_SCOPE, state: st, code_challenge: b64u(dg), code_challenge_method: 'S256', prompt: 'select_account' });
+      var q2 = new URLSearchParams({ client_id: CFG.od, response_type: 'code', redirect_uri: redir(), response_mode: 'fragment', scope: OD_SC(), state: st, code_challenge: b64u(dg), code_challenge_method: 'S256', prompt: 'select_account' });
       return popup(w, OD_AUTH + 'authorize?' + q2, st);
     }).then(function (hs) { return odToken({ grant_type: 'authorization_code', code: hs.get('code'), redirect_uri: redir(), code_verifier: ver }); });
   }

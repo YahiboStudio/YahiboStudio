@@ -49,6 +49,10 @@ const SCHEMA = [
   // デスクトップ版へのクラウドのログインの受け渡し（MatsukoEditor の docs/cloud-sync-plan.md の段階 3）。
   // data はブラウザーが暗号にしたもの（鍵はアドレスの # にだけあり、サーバーには届かない）。h：コードの sha。10 分で消す・1 回読んだら消す
   'CREATE TABLE IF NOT EXISTS handoffs (h TEXT PRIMARY KEY, data TEXT NOT NULL, exp INTEGER NOT NULL)',
+  // Matsuko Editor のプロジェクトをチームで共有する（MatsukoEditor の docs/cloud-sync-plan.md の段階 4）。中身はクラウドにだけ置く。
+  // fid：持ち主のクラウドのファイルの ID。drive：OneDrive のドライブの ID。editor・beat：編集中の人と、最後に知らせた時刻（ミリ秒）。ver・saved・sby：保存の回数・時刻・人
+  'CREATE TABLE IF NOT EXISTS edshares (pj TEXT NOT NULL, prov TEXT NOT NULL, fid TEXT NOT NULL, name TEXT NOT NULL, owner TEXT NOT NULL, drive TEXT, editor TEXT, beat INTEGER, ver INTEGER NOT NULL DEFAULT 0, saved INTEGER, sby TEXT, at INTEGER NOT NULL, PRIMARY KEY (pj, prov, fid))',
+  'CREATE INDEX IF NOT EXISTS edshares_pj ON edshares (pj)',
   'CREATE TABLE IF NOT EXISTS stores (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, fid TEXT, name TEXT, owner TEXT NOT NULL, email TEXT, saved INTEGER, at INTEGER NOT NULL)',
 ];
 let ready = false;
@@ -263,6 +267,102 @@ async function deleteProject(db, id) {
 
 // ---------- 1 つのプロジェクトの中（今までの API） ----------
 
+// Matsuko Editor の共有（段階 4）
+const ED_STALE = 120000; // 編集中の知らせがこれより古ければ、編集している人はいない
+const edJson = (r, pid, names) => ({
+  pj: r.pj, prov: r.prov, fid: r.fid, name: r.name, owner: r.owner, ownerName: names[r.owner] || '', mine: r.owner === pid, drive: r.drive || '',
+  editor: r.editor && Date.now() - (r.beat || 0) < ED_STALE ? r.editor : '', editorName: r.editor && Date.now() - (r.beat || 0) < ED_STALE ? names[r.editor] || '' : '',
+  ver: r.ver || 0, saved: r.saved || 0, sby: r.sby || '', sbyName: r.sby ? names[r.sby] || '' : '', at: r.at,
+});
+async function memberNames(db, pj) {
+  const rows = (await db.prepare('SELECT path, data FROM docs WHERE col = ? AND data IS NOT NULL').bind('p/' + pj + '/members').all()).results;
+  const o = {};
+  for (const r of rows) { try { o[r.path.split('/').pop()] = JSON.parse(r.data).name || ''; } catch { /* そのまま */ } }
+  return o;
+}
+// 自分が入っているプロジェクトの共有（Portal の一覧）
+async function edSharesAll(db, pid) {
+  const rows = (await db.prepare("SELECT path, data FROM docs WHERE path LIKE 'p/%/members/' || ? AND data IS NOT NULL").bind(pid).all()).results;
+  const out = [];
+  for (const m of rows) {
+    const pj = m.path.split('/')[1];
+    const L = (await db.prepare('SELECT e.*, p.name AS pname FROM edshares e JOIN projects p ON p.id = e.pj WHERE e.pj = ? ORDER BY e.at DESC').bind(pj).all()).results;
+    if (!L.length) continue;
+    const names = await memberNames(db, pj);
+    let rl = [];
+    try { rl = roles(JSON.parse(m.data)); } catch { /* そのまま */ }
+    for (const r of L) out.push(Object.assign(edJson(r, pid, names), { pjName: r.pname, write: rl.some((x) => x !== VIEWER) }));
+  }
+  out.sort((a, b) => (b.saved || b.at) - (a.saved || a.at));
+  return out;
+}
+async function edShare(req, db, pid, id, me, project) {
+  if (!me) return json({ error: 'メンバーではありません' }, 403);
+  const write = roles(me).some((x) => x !== VIEWER);
+  const u = new URL(req.url);
+  const names = await memberNames(db, id);
+  if (req.method === 'GET') {
+    // ?mails=od|gd：共有する人のクラウドのメールアドレス（ファイルの持ち主になれる、書ける人だけ）
+    const mp = u.searchParams.get('mails');
+    if (mp) {
+      if (!write || !['od', 'gd'].includes(mp)) return json({ error: 'この操作の権限がありません' }, 403);
+      const key = mp === 'gd' ? 'gdrive' : 'onedrive';
+      const out = [];
+      for (const k of Object.keys(names)) {
+        if (k === pid) continue;
+        const a = acctPid(k) ? await accountOf(db, k) : null;
+        const c = cloudOf(a)[key];
+        out.push({ pid: k, name: names[k], email: c && c.email ? c.email : '' });
+      }
+      return json({ members: out });
+    }
+    const L = (await db.prepare('SELECT * FROM edshares WHERE pj = ? ORDER BY at DESC').bind(id).all()).results;
+    return json({ shares: L.map((r) => edJson(r, pid, names)) });
+  }
+  const b = await req.json().catch(() => ({}));
+  if (!['od', 'gd'].includes(b.prov) || typeof b.fid !== 'string' || !/^[A-Za-z0-9!_.-]{1,200}$/.test(b.fid)) return json({ error: '形が違います' }, 400);
+  const cur = await db.prepare('SELECT * FROM edshares WHERE pj = ? AND prov = ? AND fid = ?').bind(id, b.prov, b.fid).first();
+  const now = Date.now();
+  if (b.op === 'add') {
+    // 共有する（書けるメンバーが、自分のクラウドのファイルを）
+    if (!write || !project) return json({ error: 'この操作の権限がありません' }, 403);
+    if (cur && cur.owner !== pid) return json({ error: 'ほかの人のファイルです' }, 403);
+    const name = cleanName(b.name, 'project.matsuko').slice(0, 200);
+    const drive = typeof b.drive === 'string' && /^[A-Za-z0-9!_.-]{1,200}$/.test(b.drive) ? b.drive : null;
+    await db.prepare('INSERT INTO edshares (pj, prov, fid, name, owner, drive, editor, beat, ver, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?) ON CONFLICT(pj, prov, fid) DO UPDATE SET name = excluded.name, drive = COALESCE(excluded.drive, drive)')
+      .bind(id, b.prov, b.fid, name, pid, drive, pid, now, now).run();
+    return json({ ok: true });
+  }
+  if (!cur) return json({ error: '共有されていません' }, 404);
+  if (b.op === 'del') {
+    // 共有をやめる（持ち主か管理者。クラウドのファイルは消さない）
+    if (cur.owner !== pid && !has(me, ADMIN)) return json({ error: 'この操作の権限がありません' }, 403);
+    await db.prepare('DELETE FROM edshares WHERE pj = ? AND prov = ? AND fid = ?').bind(id, b.prov, b.fid).run();
+    return json({ ok: true });
+  }
+  const busy = cur.editor && cur.editor !== pid && now - (cur.beat || 0) < ED_STALE;
+  if (b.op === 'take') {
+    // 編集を始める・引き継ぐ（force：ほかの人が編集中でも引き継ぐ）
+    if (!write) return json({ error: '閲覧者は編集できません' }, 403);
+    if (busy && !b.force) return json({ busy: true, share: edJson(cur, pid, names) }, 409);
+    await db.prepare('UPDATE edshares SET editor = ?, beat = ? WHERE pj = ? AND prov = ? AND fid = ?').bind(pid, now, id, b.prov, b.fid).run();
+    return json({ ok: true, share: edJson(Object.assign({}, cur, { editor: pid, beat: now }), pid, names) });
+  }
+  if (b.op === 'beat' || b.op === 'saved') {
+    // 編集中を知らせる・保存したことを知らせる（編集している人だけ）
+    if (cur.editor !== pid) return json({ lost: true, share: edJson(cur, pid, names) }, 409);
+    if (b.op === 'saved') await db.prepare('UPDATE edshares SET beat = ?, ver = ver + 1, saved = ?, sby = ? WHERE pj = ? AND prov = ? AND fid = ?').bind(now, now, pid, id, b.prov, b.fid).run();
+    else await db.prepare('UPDATE edshares SET beat = ? WHERE pj = ? AND prov = ? AND fid = ?').bind(now, id, b.prov, b.fid).run();
+    const r = await db.prepare('SELECT * FROM edshares WHERE pj = ? AND prov = ? AND fid = ?').bind(id, b.prov, b.fid).first();
+    return json({ ok: true, share: edJson(r, pid, names) });
+  }
+  if (b.op === 'release') {
+    if (cur.editor === pid) await db.prepare('UPDATE edshares SET editor = NULL, beat = NULL WHERE pj = ? AND prov = ? AND fid = ?').bind(id, b.prov, b.fid).run();
+    return json({ ok: true });
+  }
+  return json({ error: '形が違います' }, 400);
+}
+
 async function inProject(req, db, pid, id, route) {
   const pre = 'p/' + id + '/';
   const known = await db.prepare('SELECT 1 FROM projects WHERE id = ?').bind(id).first();
@@ -325,6 +425,7 @@ async function inProject(req, db, pid, id, route) {
     return json({ ok: true });
   }
 
+  if (route === 'edshare') return edShare(req, db, pid, id, member ? me || { roles: [ADMIN] } : null, project);
   if (route === 'store' && req.method === 'GET') {
     // 保存先のクラウド（メンバー・ゲストが見る。ファイルの ID は、保存する人にだけ返す）
     if (!member && !guest) return json({ error: 'メンバーではありません' }, 403);
@@ -871,6 +972,8 @@ export async function onRequest(ctx) {
   // Media Browser：規約の写し（GET 一覧・GET 1 件・POST 取ってくる）
   if (seg[0] === 'media' && seg[1] === 'terms' && seg.length <= 3) return mediaTerms(req, db, pid, seg[2] || '', new URL(req.url));
   // プロジェクトの一覧・作成・参加
+  // Matsuko Editor の共有の一覧（Portal）
+  if (route === 'edshares' && req.method === 'GET') return json({ shares: await edSharesAll(db, pid) });
   if (route === 'projects' && req.method === 'GET') return json({ projects: await listProjects(db, pid) });
   if (route === 'projects' && req.method === 'POST') return json(await createProject(db, pid, await req.json().catch(() => ({}))));
   if (route === 'join' && req.method === 'POST') return joinProject(db, pid, await req.json().catch(() => ({})));
