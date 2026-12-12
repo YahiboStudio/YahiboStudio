@@ -538,7 +538,8 @@ async function seal(k, v) {
 }
 const OD_AUTH = "https://login.microsoftonline.com/common/oauth2/v2.0/";
 const GRAPH = "https://graph.microsoft.com/v1.0";
-const OD_SCOPE = "openid profile offline_access User.Read Files.ReadWrite";
+const OD_SCOPE0 = "openid profile offline_access User.Read Files.ReadWrite";
+const odScope = () => (load$1("od") || {}).all ? OD_SCOPE0 + ".All" : OD_SCOPE0;
 const GAPI = "https://www.googleapis.com/drive/v3";
 const KEYS = { od: "matsuko.od", gd: "matsuko.gd" };
 const CL = { cfg: null };
@@ -643,7 +644,7 @@ async function cloudLogin(pv) {
   if (pv === "od") {
     const w = popup("ymb-od"), ver = rnd$1(64), st2 = "od" + rnd$1(20);
     const dg = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ver));
-    const p = new URLSearchParams({ client_id: CL.cfg.od, response_type: "code", redirect_uri: redir(), response_mode: "fragment", scope: OD_SCOPE, state: st2, code_challenge: b64u(dg), code_challenge_method: "S256", prompt: "select_account" });
+    const p = new URLSearchParams({ client_id: CL.cfg.od, response_type: "code", redirect_uri: redir(), response_mode: "fragment", scope: odScope(), state: st2, code_challenge: b64u(dg), code_challenge_method: "S256", prompt: "select_account" });
     w.location.href = OD_AUTH + "authorize?" + p.toString();
     const hs = await wait(w, st2);
     await odToken({ grant_type: "authorization_code", code: hs.get("code"), redirect_uri: redir(), code_verifier: ver });
@@ -655,7 +656,7 @@ async function cloudLogin(pv) {
   return u;
 }
 async function odToken(p) {
-  const body = new URLSearchParams(Object.assign({ client_id: CL.cfg.od, scope: OD_SCOPE }, p));
+  const body = new URLSearchParams(Object.assign({ client_id: CL.cfg.od, scope: odScope() }, p));
   const j = await fetch(OD_AUTH + "token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body }).then((r) => r.json());
   if (!j.access_token) throw new Error(j.error_description || j.error || "token");
   const old = load$1("od") || {};
@@ -664,7 +665,7 @@ async function odToken(p) {
     if (j.id_token) id = JSON.parse(decodeURIComponent(escape(atob(j.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))));
   } catch (e) {
   }
-  store("od", { at: j.access_token, rt: j.refresh_token || old.rt, exp: now() + (j.expires_in || 3600), name: id.name || old.name || "", email: id.preferred_username || old.email || "" });
+  store("od", { at: j.access_token, rt: j.refresh_token || old.rt, exp: now() + (j.expires_in || 3600), name: id.name || old.name || "", email: id.preferred_username || old.email || "", all: old.all || void 0 });
   return j.access_token;
 }
 async function token(pv) {
@@ -771,6 +772,9 @@ function welcome(c) {
   return '<div class="ov wl-ov"><div class="wl" role="dialog" aria-modal="true" aria-labelledby="wlT"><div class="wl-h"><span class="wl-st">' + (i + 1) + " / " + n + '</span><button class="wl-x" data-a="wl-close" title="閉じる" aria-label="閉じる">' + SV('<path d="M6 6l12 12M18 6 6 18"/>') + '</button></div><div class="wl-b">' + body + '</div><div class="wl-f"><span class="wl-dots" aria-hidden="true">' + c.steps.map((s) => "<i" + (s === c.step ? ' class="on"' : "") + "></i>").join("") + "</span>" + right + "</div></div></div>";
 }
 const HELP_BTN = '<button class="wl-help" data-a="wl-open" title="ようこそ画面" aria-label="ようこそ画面">?</button>';
+function shareMeta(e) {
+  return (e.pjName || "チーム") + "・" + (e.editor ? (e.editorName || "メンバー") + " が編集中" : e.mine ? "自分のファイル" : (e.ownerName || "メンバー") + " のファイル");
+}
 const CLOUD_NAME = { onedrive: "OneDrive", gdrive: "Google ドライブ", dropbox: "Dropbox" };
 const SW = new URL("../scenario/", location.href).href;
 const API = new URL("../api/", location.href).href;
@@ -792,6 +796,7 @@ const st = {
   gdesk: null,
   /* クラウド（OneDrive・Google ドライブ）の Matsuko Editor のプロジェクト */
   cprj: [],
+  esh: [],
   ret: "",
   su: null,
   acct: null,
@@ -898,6 +903,15 @@ function cloudFiles(max) {
     return '<a class="file" href="' + h(EDITOR + "?cloud=" + e.pv + "&id=" + encodeURIComponent(e.id)) + '" title="' + h(nm + "（" + NM[e.pv] + "）") + '"><div class="th" style="background:' + h(thumb(nm)) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(NM[e.pv]) + "・" + when(e.mt) + "</div></a>";
   }).join("") + "</div>";
 }
+function shareFiles(max) {
+  const xs = st.esh;
+  if (!xs.length) return "";
+  const NM = { od: "OneDrive", gd: "Google ドライブ" };
+  return '<div class="sec"><span class="cat">Matsuko Editor（チームで共有）</span></div><div class="files">' + xs.slice(0, max).map((e) => {
+    const nm = e.name.replace(/\.matsuko$/i, "") || "無題のプロジェクト";
+    return '<a class="file" href="' + h(EDITOR + "?share=" + encodeURIComponent(e.pj) + "&cloud=" + e.prov + "&id=" + encodeURIComponent(e.fid)) + '" title="' + h(nm + "（" + NM[e.prov] + "）") + '"><div class="th" style="background:' + h(thumb(nm)) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(shareMeta(e)) + "・" + when(e.saved || e.at) + "</div></a>";
+  }).join("") + "</div>";
+}
 async function loadCloudProjects() {
   const out = [];
   for (const pv of ["od", "gd"]) {
@@ -912,13 +926,13 @@ async function loadCloudProjects() {
   render();
 }
 function home() {
-  return "<h1>ホーム</h1>" + appSection("アプリ", "Web 版", WEB) + '<div class="sec"><h2>プロジェクト</h2><span class="cat">Scenario Writer</span>' + projActs() + (st.list.length > 8 ? '<button class="lk" data-go="projects">すべて表示</button>' : "") + "</div>" + files(8) + edFiles(8) + cloudFiles(8) + appSection("デスクトップ版", "ダウンロード", DESK);
+  return "<h1>ホーム</h1>" + appSection("アプリ", "Web 版", WEB) + '<div class="sec"><h2>プロジェクト</h2><span class="cat">Scenario Writer</span>' + projActs() + (st.list.length > 8 ? '<button class="lk" data-go="projects">すべて表示</button>' : "") + "</div>" + files(8) + edFiles(8) + shareFiles(8) + cloudFiles(8) + appSection("デスクトップ版", "ダウンロード", DESK);
 }
 function apps() {
   return "<h1>アプリ</h1>" + appSection("Web 版", "ブラウザーで開く", WEB) + appSection("デスクトップ版", "ダウンロード", DESK);
 }
 function projects() {
-  return '<h1>プロジェクト</h1><div class="sec"><span class="cat">Scenario Writer</span>' + projActs() + "</div>" + files(500) + edFiles(500) + cloudFiles(500);
+  return '<h1>プロジェクト</h1><div class="sec"><span class="cat">Scenario Writer</span>' + projActs() + "</div>" + files(500) + edFiles(500) + shareFiles(500) + cloudFiles(500);
 }
 function account() {
   if (st.srv !== "ok") return "";
@@ -1082,6 +1096,10 @@ async function load() {
   try {
     const j = await api("projects");
     st.list = sortProjects(j.projects || []);
+  } catch {
+  }
+  try {
+    st.esh = (await api("edshares")).shares || [];
   } catch {
   }
   st.loading = false;
