@@ -772,6 +772,9 @@ function cloudUser(pv) {
   if (pv === "od") return t && t.rt ? { name: t.name || "", email: t.email || "" } : null;
   return gaUser();
 }
+function odGet() {
+  return load$1("od");
+}
 function cloudExpired(pv) {
   return pv === "gd" ? gaState() === "expired" : false;
 }
@@ -1361,9 +1364,9 @@ function dialog() {
     return card('<h2 id="dlgT">ログイン</h2><p class="lgn-sub">Yahibo アカウントでログイン</p><div class="lgn-or"><span>アカウントを選ぶ</span></div><div class="lgn-btns">' + (ps.length ? provBtns(ps, "auth", " でログイン") : '<div class="empty">' + (st.srv === "checking" ? "読み込み中…" : "ログインの設定がありません") + "</div>") + '</div><p class="er" role="alert">' + h(st.err) + '</p><div class="lgn-ft"><a href="' + h(GUIDE + "portal/#login") + '" target="_blank" rel="noopener">ログインのヘルプ</a></div><div class="lgn-lg2"><a href="' + h(PRIVACY) + '" target="_blank" rel="noopener">プライバシーポリシー</a><a href="' + h(TERMS) + '" target="_blank" rel="noopener">利用規約</a></div>');
   }
   if (st.dlg === "gdesk" && st.gdesk) {
-    const g = st.gdesk, u = cloudUser("gd"), nm = u && (u.name || u.email) || "";
-    if (g.done) return card('<h2 id="dlgT">ログインしました</h2><p class="lgn-sub">Google ドライブ・デスクトップ版の Matsuko Editor</p>' + (nm ? '<div class="lgn-who"><span class="lgn-av" aria-hidden="true">' + h(nm.slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h(nm) + "</b><span>" + h(u && u.email || "") + "</span></div></div>" : "") + '<button type="button" class="b pri lgn-go" data-a="cancel">閉じる</button>');
-    return card('<h2 id="dlgT">Google ドライブ</h2><p class="lgn-sub">デスクトップ版の Matsuko Editor</p><div class="lgn-code"><span>確認コード</span><b>' + h(deskCode(g.c)) + '</b></div><p class="er" role="alert">' + h(st.err) + '</p><button type="button" class="b pri lgn-go" data-a="gdesk-go"' + (st.busy || !cloudOn("gd") ? " disabled" : "") + '>Google でログイン</button><div class="lgn-ft"><button type="button" class="lk" data-a="cancel">キャンセル</button></div>');
+    const g = st.gdesk, u = cloudUser(g.pv), nm = u && (u.name || u.email) || "", svc = g.pv === "od" ? "OneDrive" : "Google ドライブ", app = g.pv === "od" ? "Yahibo Media Browser" : "Matsuko Editor";
+    if (g.done) return card('<h2 id="dlgT">ログインしました</h2><p class="lgn-sub">' + svc + "・デスクトップ版の " + app + "</p>" + (nm ? '<div class="lgn-who"><span class="lgn-av" aria-hidden="true">' + h(nm.slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h(nm) + "</b><span>" + h(u && u.email || "") + "</span></div></div>" : "") + '<button type="button" class="b pri lgn-go" data-a="cancel">閉じる</button>');
+    return card('<h2 id="dlgT">' + svc + '</h2><p class="lgn-sub">デスクトップ版の ' + app + '</p><div class="lgn-code"><span>確認コード</span><b>' + h(deskCode(g.c)) + '</b></div><p class="er" role="alert">' + h(st.err) + '</p><button type="button" class="b pri lgn-go" data-a="gdesk-go"' + (st.busy || !cloudOn(g.pv) ? " disabled" : "") + ">" + (g.pv === "od" ? "Microsoft でログイン" : "Google でログイン") + '</button><div class="lgn-ft"><button type="button" class="lk" data-a="cancel">キャンセル</button></div>');
   }
   if (st.dlg === "desk") {
     const id2 = me(), nm = id2.name || id2.email || "アカウント";
@@ -1519,7 +1522,7 @@ function fromQuery() {
   }
   const gk = q2.get("gdesk") || "", hk = new URLSearchParams(location.hash.replace(/^#/, "")).get("k") || "";
   if (DESK_RE.test(gk) && /^[A-Za-z0-9_-]{43}$/.test(hk)) {
-    st.gdesk = { c: gk, k: hk };
+    st.gdesk = { c: gk, k: hk, pv: q2.get("p") === "od" ? "od" : "gd" };
     st.dlg = "gdesk";
     st.wl = "";
   }
@@ -1619,8 +1622,8 @@ document.addEventListener("click", (e) => {
     st.busy = true;
     st.err = "";
     render();
-    cloudLogin("gd").then(() => {
-      const t2 = gaLoad();
+    cloudLogin(g2.pv).then(() => {
+      const t2 = g2.pv === "od" ? Object.assign({ pv: "od" }, odGet()) : gaLoad();
       if (!t2 || !t2.at) throw new Error("ログインできませんでした");
       return seal(g2.k, { at: t2.at, exp: t2.exp, rt: t2.rt || "", name: t2.name, email: t2.email });
     }).then((d) => api("handoff", { c: g2.c, d })).then(() => {
