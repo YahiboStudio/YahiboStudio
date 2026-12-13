@@ -257,6 +257,19 @@ button.uav:hover{filter:brightness(1.1)}
 .um-hd{display:flex;align-items:center;gap:10px;padding:8px 8px 10px;border-bottom:1px solid var(--dv);margin-bottom:4px;text-align:left}
 .um-hd b{display:block;font-size:13.5px;color:var(--tx)}.um-hd span{font-size:12px;color:var(--tx2);overflow-wrap:anywhere}
 .um button[role=menuitem]{text-align:left;height:34px;padding:0 10px;border:0;border-radius:6px;background:none;color:var(--tx);font:inherit;font-size:13px;cursor:pointer}.um button[role=menuitem]:hover{background:var(--bg3)}
+/* プロジェクトのカードの「…」（複製・削除）：portal/more.ts */
+.fw [data-more]{opacity:0;transition:opacity .12s}
+.fw:hover [data-more],.fw:focus-within [data-more],.fw [data-more][aria-expanded="true"]{opacity:1}
+@media (hover:none){.fw [data-more]{opacity:1}}
+.fw .file .th .cbs{right:auto;left:8px}
+.pmenu{position:fixed;z-index:60;min-width:160px;padding:4px;background:var(--bg2);border:1px solid var(--dv);border-radius:9px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.pmenu button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:6px;font:inherit;font-size:13px;color:inherit;cursor:pointer}
+.pmenu button:hover,.pmenu button:focus-visible{background:var(--bg3, rgba(127,127,127,.14));outline:none}
+.pmenu button.dg{color:var(--er)}
+.pcm{margin:0;font-size:13px;line-height:1.6;color:var(--mu)}
+.b.pri.dgb{background:#d93025;border-color:var(--er)}
+.pnote{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#222;color:#fff;font-size:13px;padding:9px 16px;border-radius:9px;transition:.2s;z-index:70;max-width:calc(100vw - 32px)}
+.pnote.on{opacity:1;transform:translate(-50%,0)}
 
 </style>
 </head>
@@ -310,8 +323,8 @@ function thumbBg(p, fallback) {
 function sortProjects(xs) {
   return xs.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
 }
-function filterProjects(xs, q) {
-  const k = q.trim().toLowerCase();
+function filterProjects(xs, q2) {
+  const k = q2.trim().toLowerCase();
   if (!k) return xs;
   return xs.filter((p) => (p.name + " " + p.roles.join(" ")).toLowerCase().includes(k));
 }
@@ -352,8 +365,161 @@ function parseLib(s) {
   const cur = L && list.some((e) => e.id === L.cur) ? L.cur : list[0].id;
   return { cur, list };
 }
+function removeEntry(L, id) {
+  if (id === L.cur) return L;
+  return { cur: L.cur, list: L.list.filter((e) => e.id !== id) };
+}
 function sorted(L) {
   return L.list.slice().sort((a, b) => b.at - a.at);
+}
+const DOTS = '<svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="15.5" cy="10" r="1.6"/></svg>';
+function withMore(card, key, name, extra = "") {
+  return '<div class="fw">' + card + '<span class="fbs">' + extra + '<button class="fbtn" data-more="' + h(key) + '" title="その他の操作" aria-label="' + h(name + " のその他の操作") + '" aria-haspopup="menu">' + DOTS + "</button></span></div>";
+}
+function close() {
+  document.getElementById("pmore")?.remove();
+}
+function moreMenu(btn, items) {
+  close();
+  return new Promise((res) => {
+    const m = document.createElement("div");
+    m.id = "pmore";
+    m.className = "pmenu";
+    m.setAttribute("role", "menu");
+    m.innerHTML = items.map((x) => '<button role="menuitem" data-mact="' + h(x.act) + '"' + (x.danger ? ' class="dg"' : "") + ">" + h(x.label) + "</button>").join("");
+    document.body.appendChild(m);
+    const r = btn.getBoundingClientRect(), w = m.offsetWidth, hh = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + "px";
+    m.style.top = (r.bottom + 4 + hh > innerHeight - 8 ? Math.max(8, r.top - hh - 4) : r.bottom + 4) + "px";
+    btn.setAttribute("aria-expanded", "true");
+    let done = false;
+    const end = (v) => {
+      if (done) return;
+      done = true;
+      btn.setAttribute("aria-expanded", "false");
+      close();
+      document.removeEventListener("mousedown", out, true);
+      document.removeEventListener("keydown", key, true);
+      res(v);
+    };
+    const out = (e) => {
+      if (!m.contains(e.target)) end(null);
+    };
+    const key = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        end(null);
+      }
+    };
+    m.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-mact]");
+      if (b) end(b.dataset.mact || null);
+    });
+    setTimeout(() => {
+      document.addEventListener("mousedown", out, true);
+      document.addEventListener("keydown", key, true);
+    }, 0);
+    m.querySelector("button")?.focus();
+  });
+}
+function confirmBox(title, msg, ok) {
+  return new Promise((res) => {
+    const o = document.createElement("div");
+    o.className = "ov";
+    o.id = "pconf";
+    o.innerHTML = '<div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="pcT" aria-describedby="pcM"><b id="pcT">' + h(title) + '</b><p id="pcM" class="pcm">' + h(msg) + '</p><div class="r"><button class="b" data-c="0">キャンセル</button><button class="b pri dgb" data-c="1">' + h(ok) + "</button></div></div>";
+    document.body.appendChild(o);
+    const end = (v) => {
+      o.remove();
+      document.removeEventListener("keydown", key, true);
+      res(v);
+    };
+    const key = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        end(false);
+      }
+    };
+    o.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-c]");
+      if (b) end(b.dataset.c === "1");
+      else if (e.target === o) end(false);
+    });
+    document.addEventListener("keydown", key, true);
+    o.querySelector('[data-c="0"]').focus();
+  });
+}
+function note(s) {
+  let t = document.getElementById("pnote");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "pnote";
+    t.className = "pnote";
+    t.setAttribute("role", "status");
+    document.body.appendChild(t);
+  }
+  t.textContent = s;
+  t.classList.add("on");
+  clearTimeout(t._t);
+  t._t = window.setTimeout(() => t?.classList.remove("on"), 3500);
+}
+const STORES = ["files", "kv", "ai", "history"];
+function open(name) {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(name, 3);
+    r.onupgradeneeded = () => {
+      const db = r.result, has = (n) => db.objectStoreNames.contains(n);
+      if (!has("files")) db.createObjectStore("files");
+      if (!has("kv")) db.createObjectStore("kv");
+      if (!has("ai")) db.createObjectStore("ai");
+      if (!has("history")) db.createObjectStore("history", { keyPath: "id", autoIncrement: true });
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error || new Error("開けません"));
+    r.onblocked = () => rej(new Error("ほかのタブで使われています"));
+  });
+}
+function all(db, s) {
+  return new Promise((res, rej) => {
+    const t = db.transaction(s, "readonly"), o = t.objectStore(s), out = { keys: [], vals: [] };
+    const c = o.openCursor();
+    c.onsuccess = () => {
+      const k = c.result;
+      if (k) {
+        out.keys.push(k.key);
+        out.vals.push(k.value);
+        k.continue();
+      }
+    };
+    t.oncomplete = () => res(out);
+    t.onerror = () => rej(t.error);
+  });
+}
+async function copyDb(from, to, name) {
+  const a = await open(from);
+  try {
+    const b = await open(to);
+    try {
+      for (const s of STORES) {
+        if (!a.objectStoreNames.contains(s)) continue;
+        const { keys, vals } = await all(a, s);
+        await new Promise((res, rej) => {
+          const t = b.transaction(s, "readwrite"), o = t.objectStore(s);
+          vals.forEach((v, i) => {
+            if (s === "kv" && keys[i] === "project" && v && typeof v === "object") v = { ...v, name };
+            if (o.keyPath) o.put(v);
+            else o.put(v, keys[i]);
+          });
+          t.oncomplete = () => res();
+          t.onerror = () => rej(t.error);
+        });
+      }
+    } finally {
+      b.close();
+    }
+  } finally {
+    a.close();
+  }
 }
 const KEY = "matsuko.gd";
 const AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -575,6 +741,9 @@ function b64u(buf) {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 const redir = () => location.origin + "/auth/";
+function q(v) {
+  return "'" + String(v).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
+}
 async function okJson(r) {
   if (r.ok) return r.status === 204 ? null : r.json();
   const j = await r.json().catch(() => ({}));
@@ -701,6 +870,18 @@ async function req(pv, url, o) {
   }
   return r;
 }
+async function odDel(id) {
+  const r = await req("od", GRAPH + "/me/drive/items/" + encodeURIComponent(id), { method: "DELETE" });
+  if (!r.ok && r.status !== 404) await okJson(r);
+}
+async function gFind(qs, fields) {
+  const r = await req("gd", GAPI + "/files?q=" + encodeURIComponent(qs + " and trashed=false") + "&fields=" + encodeURIComponent("files(" + fields + ")") + "&pageSize=1000&spaces=drive");
+  return (await okJson(r)).files || [];
+}
+async function gTrash(id) {
+  const r = await req("gd", GAPI + "/files/" + encodeURIComponent(id), { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ trashed: true }) });
+  if (!r.ok && r.status !== 404) await okJson(r);
+}
 const ED_DIR = "Matsuko Editor";
 async function cloudProjects(pv) {
   let L = [];
@@ -716,6 +897,39 @@ async function cloudProjects(pv) {
     L = (await find(q2(d[0].id) + " in parents", "id,name,size,modifiedTime")).map((x) => ({ id: x.id, name: x.name, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0 }));
   }
   return L.filter((x) => /\.matsuko$/i.test(x.name) && x.name.indexOf("~$") !== 0).map((x) => Object.assign(x, { pv })).sort((a, b) => b.mt - a.mt);
+}
+async function cloudProjTrash(pv, id) {
+  if (pv === "od") await odDel(id);
+  else await gTrash(id);
+}
+async function edFolder(pv) {
+  if (pv === "od") {
+    let r = await req("od", GRAPH + "/me/drive/root:/" + encodeURIComponent(ED_DIR));
+    if (r.status === 404) r = await req("od", GRAPH + "/me/drive/root/children", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: ED_DIR, folder: {}, "@microsoft.graph.conflictBehavior": "fail" }) });
+    const j2 = await okJson(r);
+    return { id: j2.id, drive: j2.parentReference && j2.parentReference.driveId };
+  }
+  const L = await gFind("name=" + q(ED_DIR) + " and mimeType='application/vnd.google-apps.folder' and 'root' in parents", "id");
+  if (L.length) return { id: L[0].id };
+  const j = await okJson(await req("gd", GAPI + "/files?fields=id", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: ED_DIR, mimeType: "application/vnd.google-apps.folder", parents: ["root"] }) }));
+  return { id: j.id };
+}
+async function cloudProjCopy(pv, id, name, drive) {
+  const to = await edFolder(pv);
+  if (pv === "od") {
+    const src = drive ? GRAPH + "/drives/" + encodeURIComponent(drive) + "/items/" + encodeURIComponent(id) : GRAPH + "/me/drive/items/" + encodeURIComponent(id);
+    const r = await req("od", src + "/copy?@microsoft.graph.conflictBehavior=rename", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, parentReference: { driveId: to.drive, id: to.id } }) });
+    if (r.status !== 202 && !r.ok) await okJson(r);
+    return;
+  }
+  await okJson(await req("gd", GAPI + "/files/" + encodeURIComponent(id) + "/copy?fields=id", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, parents: [to.id] }) }));
+}
+function copyFileName(name, taken) {
+  const stem = String(name || "").replace(/\.matsuko$/i, "") || "プロジェクト";
+  const has = new Set((taken || []).map((x) => String(x).toLowerCase()));
+  let n = stem + " のコピー.matsuko", i = 2;
+  while (has.has(n.toLowerCase())) n = stem + " のコピー " + i++ + ".matsuko";
+  return n;
 }
 const WKEY = "ysp.welcome";
 function wlSteps(login2, desk = false) {
@@ -876,7 +1090,7 @@ function files(max) {
   return '<div class="files">' + xs.slice(0, max).map((p) => {
     const f = folderLink(p), admin = p.roles.includes("管理者");
     const fb = (f ? '<a class="fbtn" href="' + h(f) + '" target="_blank" rel="noopener noreferrer" title="' + h(folderService(f)) + ' を開く" aria-label="' + h(folderService(f)) + ' を開く">' + ICON.folder + "</a>" : "") + (admin ? '<button class="fbtn" data-folder="' + h(p.id) + '" title="共有フォルダーのリンク" aria-label="共有フォルダーのリンク">' + ICON.link + "</button>" : "");
-    return '<div class="fw"><a class="file" href="' + h(SW + "?p=" + encodeURIComponent(p.id)) + '" title="' + h(p.name) + '"><div class="th" style="background:' + h(thumbBg(p, thumb(p.name))) + '"><span class="lg sw">S</span><span class="mem" aria-label="メンバー ' + p.members + ' 人">' + p.members + ' 人</span></div><div class="nm">' + h(p.name) + '</div><div class="mt">' + h(p.roles.join("・") || "—") + "・" + when(p.edited || p.created) + "</div></a>" + (fb ? '<span class="fbs">' + fb + "</span>" : "") + "</div>";
+    return '<div class="fw"><a class="file" href="' + h(SW + "?p=" + encodeURIComponent(p.id)) + '" title="' + h(p.name) + '"><div class="th" style="background:' + h(thumbBg(p, thumb(p.name))) + '"><span class="lg sw">S</span><span class="mem" aria-label="メンバー ' + p.members + ' 人">' + p.members + ' 人</span></div><div class="nm">' + h(p.name) + '</div><div class="mt">' + h(p.roles.join("・") || "—") + "・" + when(p.edited || p.created) + '</div></a><span class="fbs">' + fb + '<button class="fbtn" data-more="team:' + h(p.id) + '" title="その他の操作" aria-label="' + h(p.name + " のその他の操作") + '" aria-haspopup="menu">' + DOTS + "</button></span></div>";
   }).join("") + "</div>";
 }
 function edList() {
@@ -896,7 +1110,7 @@ function edFiles(max) {
   return '<div class="sec"><span class="cat">Matsuko Editor（このブラウザ）</span></div><div class="files">' + xs.slice(0, max).map((e) => {
     const nm = e.name || "無題のプロジェクト";
     const bg = e.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(e.thumb) ? "url(" + e.thumb + ") center/cover no-repeat" : thumb(nm);
-    return '<a class="file" href="' + h(EDITOR + "?open=" + encodeURIComponent(e.id)) + '" title="' + h(nm) + '"><div class="th" style="background:' + h(bg) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + when(e.at) + "</div></a>";
+    return withMore('<a class="file" href="' + h(EDITOR + "?open=" + encodeURIComponent(e.id)) + '" title="' + h(nm) + '"><div class="th" style="background:' + h(bg) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + when(e.at) + "</div></a>", "web:" + e.id, nm);
   }).join("") + "</div>";
 }
 function thOf(k) {
@@ -925,7 +1139,7 @@ function cloudFiles(max) {
   const NM = { od: "OneDrive", gd: "Google ドライブ" };
   return '<div class="sec"><span class="cat">Matsuko Editor（クラウド）</span></div><div class="files">' + xs.slice(0, max).map((e) => {
     const nm = e.name.replace(/\.matsuko$/i, "") || "無題のプロジェクト";
-    return '<a class="file" href="' + h(EDITOR + "?cloud=" + e.pv + "&id=" + encodeURIComponent(e.id)) + '" title="' + h(nm + "（" + NM[e.pv] + "）") + '"><div class="th" style="background:' + h(imgBg(thOf(e.pv + ":" + e.id), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(NM[e.pv]) + "・" + when(e.mt) + "</div></a>";
+    return withMore('<a class="file" href="' + h(EDITOR + "?cloud=" + e.pv + "&id=" + encodeURIComponent(e.id)) + '" title="' + h(nm + "（" + NM[e.pv] + "）") + '"><div class="th" style="background:' + h(imgBg(thOf(e.pv + ":" + e.id), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(NM[e.pv]) + "・" + when(e.mt) + "</div></a>", "cl:" + e.pv + ":" + e.id, nm);
   }).join("") + "</div>";
 }
 function shareFiles(max) {
@@ -934,8 +1148,103 @@ function shareFiles(max) {
   const NM = { od: "OneDrive", gd: "Google ドライブ" };
   return '<div class="sec"><span class="cat">Matsuko Editor（チームで共有）</span></div><div class="files">' + xs.slice(0, max).map((e) => {
     const nm = e.name.replace(/\.matsuko$/i, "") || "無題のプロジェクト";
-    return '<a class="file" href="' + h(EDITOR + "?share=" + encodeURIComponent(e.pj) + "&cloud=" + e.prov + "&id=" + encodeURIComponent(e.fid)) + '" title="' + h(nm + "（" + NM[e.prov] + "）") + '"><div class="th" style="background:' + h(imgBg(thOf(e.prov + ":" + e.fid), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(shareMeta(e)) + "・" + when(e.saved || e.at) + "</div></a>";
+    return withMore('<a class="file" href="' + h(EDITOR + "?share=" + encodeURIComponent(e.pj) + "&cloud=" + e.prov + "&id=" + encodeURIComponent(e.fid)) + '" title="' + h(nm + "（" + NM[e.prov] + "）") + '"><div class="th" style="background:' + h(imgBg(thOf(e.prov + ":" + e.fid), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(shareMeta(e)) + "・" + when(e.saved || e.at) + "</div></a>", "esh:" + st.esh.indexOf(e), nm);
   }).join("") + "</div>";
+}
+const LIBK = "matsuko.web.projects";
+const readLib = () => {
+  let x = null;
+  try {
+    x = localStorage.getItem(LIBK);
+  } catch {
+    x = null;
+  }
+  return parseLib(x);
+};
+const errMsg = (x) => String(x?.message || x).replace(/^Error: /, "");
+function rid() {
+  const c = "abcdefghijkmnpqrstuvwxyz23456789", a = new Uint8Array(10);
+  crypto.getRandomValues(a);
+  return Array.from(a, (n) => c[n % c.length]).join("");
+}
+async function more(btn) {
+  const key = btn.dataset.more || "", i = key.indexOf(":"), kind = key.slice(0, i), v = key.slice(i + 1);
+  let name = "", del = "ごみ箱に入れる", ask = "ごみ箱に入れますか？", done = "ごみ箱に入れました", msg = "ごみ箱に入れます。あとで元に戻せます。";
+  let copy, trash, after;
+  if (kind === "web") {
+    const L = readLib(), x = L.list.find((e) => e.id === v);
+    if (!x) return;
+    name = x.name || "無題のプロジェクト";
+    copy = async () => {
+      const id = rid(), db = "matsuko-editor-" + id, nm = name + " のコピー";
+      await copyDb(x.db, db, nm);
+      const L2 = readLib();
+      L2.list.unshift({ id, db, name: nm, at: Date.now(), ...x.thumb ? { thumb: x.thumb } : {} });
+      localStorage.setItem(LIBK, JSON.stringify(L2));
+    };
+    trash = async () => {
+      const L2 = readLib();
+      if (L2.cur === v) throw new Error("開いているプロジェクトは削除できません。Matsuko Editor でほかのプロジェクトを開いてから削除してください");
+      localStorage.setItem(LIBK, JSON.stringify(removeEntry(L2, v)));
+      indexedDB.deleteDatabase(x.db);
+    };
+    after = render;
+    del = "削除";
+    ask = "削除しますか？";
+    done = "削除しました";
+    msg = "このブラウザから削除します。元に戻せません。";
+  } else if (kind === "cl") {
+    const j = v.indexOf(":"), pv = v.slice(0, j), id = v.slice(j + 1), x = st.cprj.find((e) => e.pv === pv && e.id === id);
+    if (!x) return;
+    name = x.name.replace(/\.matsuko$/i, "");
+    copy = () => cloudProjCopy(pv, id, copyFileName(x.name, st.cprj.filter((e) => e.pv === pv).map((e) => e.name)), "");
+    trash = () => cloudProjTrash(pv, id);
+    after = loadCloudProjects;
+    msg = (pv === "gd" ? "Google ドライブ" : "OneDrive") + "のごみ箱に入れます。あとで元に戻せます。";
+  } else if (kind === "esh") {
+    const x = st.esh[+v];
+    if (!x) return;
+    name = x.name.replace(/\.matsuko$/i, "");
+    copy = () => cloudProjCopy(x.prov, x.fid, copyFileName(x.name, []), x.drive || "");
+    trash = () => api("p/" + encodeURIComponent(x.pj) + "/edshare", { op: "del", prov: x.prov, fid: x.fid });
+    after = load;
+    del = "共有をやめる";
+    ask = "共有をやめますか？";
+    done = "共有をやめました";
+    msg = "チームでの共有をやめます。クラウドのファイルは消えません。";
+  } else if (kind === "team") {
+    const x = st.list.find((p) => p.id === v);
+    if (!x) return;
+    name = x.name;
+    copy = () => api("projects/" + encodeURIComponent(x.id) + "/copy", {});
+    trash = () => api("projects/" + encodeURIComponent(x.id) + "/delete", {});
+    after = load;
+    del = "削除";
+    ask = "削除しますか？";
+    done = "削除しました";
+    msg = "メンバー全員の一覧から消えます。元に戻せません。";
+  } else return;
+  const act = await moreMenu(btn, [{ act: "copy", label: "複製" }, { act: "del", label: del + "…", danger: true }]);
+  if (act === "copy") {
+    note("複製しています…");
+    try {
+      await copy();
+      note("「" + name + "」を複製しました");
+    } catch (x) {
+      note("複製できませんでした：" + errMsg(x));
+      return;
+    }
+  } else if (act === "del") {
+    if (!await confirmBox("「" + name + "」を" + ask, msg, del)) return;
+    try {
+      await trash();
+      note(done);
+    } catch (x) {
+      note(errMsg(x));
+      return;
+    }
+  } else return;
+  await after();
 }
 async function loadCloudProjects() {
   const out = [];
@@ -1112,9 +1421,9 @@ function render() {
   const body = st.page === "home" ? home() : st.page === "apps" ? apps() : st.page === "account" ? accountPage() : projects();
   app.innerHTML = '<header class="top"><div class="hd">' + logo() + '<span class="tt">Yahibo Studio Portal</span></div><label class="srch">' + ICON.search + '<input id="q" type="search" placeholder="アプリ・プロジェクトを検索" aria-label="アプリ・プロジェクトを検索" value="' + h(st.q) + '"></label><div class="ver acc">' + (INST ? '<button class="hib" data-a="install" title="インストール" aria-label="インストール"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 15.5h12"/></svg></button>' : "") + account() + HELP_BTN + '</div></header><div class="body"><nav class="nav">' + nav("home", "ホーム") + nav("apps", "アプリ") + nav("projects", "プロジェクト") + (me().ms && st.srv === "ok" ? nav("account", "アカウント") : "") + '<div class="nh">Web 版</div>' + WEB.map((a) => '<a class="na" href="' + h(a.url) + '" title="' + h(a.name) + ' を開く"><span class="lg s ' + a.cls + '">' + a.mark + "</span>" + h(a.name) + "</a>").join("") + '<span class="sp"></span></nav><main class="cont">' + body + "</main></div>" + dialog() + wlDlg();
   if (had) {
-    const q = document.getElementById("q");
-    q.focus();
-    q.setSelectionRange(q.value.length, q.value.length);
+    const q2 = document.getElementById("q");
+    q2.focus();
+    q2.setSelectionRange(q2.value.length, q2.value.length);
   }
 }
 async function load() {
@@ -1148,7 +1457,7 @@ function deskSet(c) {
   }
 }
 function fromQuery() {
-  const q = new URLSearchParams(location.search);
+  const q2 = new URLSearchParams(location.search);
   const ss = (k) => {
     try {
       const v = sessionStorage.getItem(k);
@@ -1159,12 +1468,12 @@ function fromQuery() {
     }
   };
   const err = ss("ysw.authErr");
-  if (q.get("login") === "1") {
+  if (q2.get("login") === "1") {
     st.dlg = "login";
-    const r = q.get("ret") || "";
+    const r = q2.get("ret") || "";
     st.ret = /^\/[^/\\]/.test(r) ? r : "";
   }
-  if (q.get("signup") === "1") {
+  if (q2.get("signup") === "1") {
     try {
       st.su = JSON.parse(ss("ysw.signup") || "null");
     } catch {
@@ -1172,7 +1481,7 @@ function fromQuery() {
     }
     if (st.su) st.dlg = "signup";
   }
-  if (q.get("acct") === "1") {
+  if (q2.get("acct") === "1") {
     st.page = "account";
     const l = ss("ysw.linked");
     if (l) st.msg = provName(l) + " を追加しました";
@@ -1184,20 +1493,20 @@ function fromQuery() {
       st.err = err;
     }
   }
-  const dk = q.get("desk") || "";
+  const dk = q2.get("desk") || "";
   if (DESK_RE.test(dk)) {
     deskSet(dk);
     st.wl = "";
-    const p = q.get("prov");
+    const p = q2.get("prov");
     if (p === "ms" || p === "google") st.ret = p;
   }
-  const gk = q.get("gdesk") || "", hk = new URLSearchParams(location.hash.replace(/^#/, "")).get("k") || "";
+  const gk = q2.get("gdesk") || "", hk = new URLSearchParams(location.hash.replace(/^#/, "")).get("k") || "";
   if (DESK_RE.test(gk) && /^[A-Za-z0-9_-]{43}$/.test(hk)) {
     st.gdesk = { c: gk, k: hk };
     st.dlg = "gdesk";
     st.wl = "";
   }
-  if (q.get("login") || q.get("signup") || q.get("acct") || q.get("desk") || gk) history.replaceState(null, "", location.pathname);
+  if (q2.get("login") || q2.get("signup") || q2.get("acct") || q2.get("desk") || gk) history.replaceState(null, "", location.pathname);
 }
 function deskStart() {
   if (!deskGet() || st.dlg === "signup") return;
@@ -1265,6 +1574,12 @@ document.addEventListener("click", (e) => {
   }
   if (t.classList.contains("wl-ov")) {
     wlClose();
+    return;
+  }
+  const mb = t.closest("[data-more]");
+  if (mb) {
+    e.preventDefault();
+    more(mb);
     return;
   }
   const fd = t.closest("[data-folder]");
