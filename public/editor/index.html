@@ -20193,11 +20193,8 @@ function webFoot(tab) {
 function webBtns(tab) {
   if (tab !== "cloud") return [];
   var st = libCloudState(), b3 = [];
-  [["od", "OneDrive"], ["gd", "Google ドライブ"]].forEach(function(x) {
-    if (st[x[0]] === "ok") b3.push(btn("＋ " + x[1] + " に追加…", "libUp", x[0]));
-    else if (st[x[0]] === "login") b3.push(btn(x[1] + " に接続", "libConnect", x[0]));
-  });
-  if (st.gd === "ok" && !HOST) b3.push(btn("Google ドライブから選ぶ…", "libWeb", "gd"));
+  if (st.od === "ok" || st.gd === "ok") b3.push(btn("メディアを読み込む…", "libUpPick"));
+  else if (st.od === "login" || st.gd === "login") b3.push(btn("クラウドに接続", "libConnPick"));
   return b3;
 }
 var SITES = null;
@@ -22530,6 +22527,20 @@ function init$i() {
     libUp: function(v) {
       libUp(v);
     },
+    libUpPick: function() {
+      libUpPick();
+    },
+    libUpTo: function(v) {
+      libUpTo(v);
+    },
+    libConnPick: function() {
+      libConnPick();
+    },
+    libConnTo: function(v) {
+      var d = document.getElementById("dlg");
+      d.hidden = true;
+      libConnect(v);
+    },
     libConnect: function(v) {
       libConnect(v);
     },
@@ -22677,7 +22688,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.7（ブラウザ版）"], ["更新日時", "2026/12/13 22:35"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.7（ブラウザ版）"], ["更新日時", "2026/12/13 22:39"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -25460,9 +25471,11 @@ function libCloudState() {
   });
   return o;
 }
-function libUp(pv2) {
-  if (!clOk(pv2)) {
-    libConnect(pv2);
+var UPF = null;
+function libUpPick() {
+  var pvs = ["od", "gd"].filter(clOk);
+  if (!pvs.length) {
+    libConnPick();
     return;
   }
   var inp = document.createElement("input");
@@ -25472,6 +25485,37 @@ function libUp(pv2) {
   inp.onchange = function() {
     var L = [].slice.call(inp.files || []);
     if (!L.length) return;
+    if (pvs.length === 1) {
+      libUp(pvs[0], L);
+      return;
+    }
+    UPF = L;
+    dlg$1("保存先を選ぶ", '<p class="mu">' + L.length + " 件</p>", btn("キャンセル", "dlgNo", "", "sec") + btn("OneDrive", "libUpTo", "od", "sec") + btn("Google ドライブ", "libUpTo", "gd", "pri"), 420);
+  };
+  inp.click();
+}
+function libUpTo(pv2) {
+  var L = UPF;
+  UPF = null;
+  close$1();
+  if (L) libUp(pv2, L);
+}
+function libConnPick() {
+  var st = libCloudState(), pvs = ["od", "gd"].filter(function(pv2) {
+    return st[pv2];
+  });
+  if (pvs.length === 1) {
+    libConnect(pvs[0]);
+    return;
+  }
+  dlg$1("クラウドに接続", "", btn("キャンセル", "dlgNo", "", "sec") + (st.od === "login" ? btn("OneDrive", "libConnTo", "od", "sec") : "") + (st.gd === "login" ? btn("Google ドライブ", "libConnTo", "gd", "pri") : ""), 420);
+}
+function libUp(pv2, files) {
+  if (!clOk(pv2)) {
+    libConnect(pv2);
+    return;
+  }
+  var go2 = function(L) {
     var name = pv2 === "gd" ? "Google ドライブ" : "OneDrive", i = 0, ok2 = 0;
     progressShow(name + "に追加しています");
     (function next2() {
@@ -25492,11 +25536,23 @@ function libUp(pv2) {
         progressHide();
         var m = String(e && e.message || e);
         if (m === "LOGIN") relogin(pv2, function() {
-          libUp(pv2);
+          libUp(pv2, L.slice(i - 1));
         });
         else toast("追加できませんでした：" + m);
       });
     })();
+  };
+  if (files) {
+    go2(files);
+    return;
+  }
+  var inp = document.createElement("input");
+  inp.type = "file";
+  inp.multiple = true;
+  inp.accept = "video/*,audio/*,image/*";
+  inp.onchange = function() {
+    var L = [].slice.call(inp.files || []);
+    if (L.length) go2(L);
   };
   inp.click();
 }
