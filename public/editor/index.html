@@ -19094,6 +19094,13 @@ function ok(confirmed) {
 }
 function saveHere() {
   if (S.od && S.od.p === P && ACT.cloudSave) return ACT.cloudSave();
+  if (!HOST && !S.od) return cloudReattach().then(function(ok2) {
+    if (ok2 && ACT.cloudSave) ACT.cloudSave();
+    else saveLocal();
+  });
+  saveLocal();
+}
+function saveLocal() {
   if (HOST) {
     if (P.saveFile) return packProject(false);
     return fileDlg("save");
@@ -19386,6 +19393,13 @@ function webDbOf(src) {
     return x.src === src;
   })[0] : null;
   return e ? e.db : "";
+}
+function webCurSrc() {
+  if (!LIB$1) readLib();
+  var e = LIB$1 && LIB$1.list.filter(function(x) {
+    return x.id === LIB$1.cur;
+  })[0];
+  return e && e.src || "";
 }
 function webCurId() {
   if (!LIB$1) readLib();
@@ -22613,7 +22627,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.7（ブラウザ版）"], ["更新日時", "2026/12/13 22:18"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.7（ブラウザ版）"], ["更新日時", "2026/12/13 22:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -24919,6 +24933,29 @@ function cloudLogin(pv2) {
   return odLogin().then(function(u) {
     afterCfg();
     return u;
+  });
+}
+function cloudReattach() {
+  if (HOST || cur()) return Promise.resolve(!!cur());
+  var m = /^(od|gd):(.+)$/.exec(webCurSrc());
+  if (!m || (m[1] === "od" ? !odOn() : !gdOn())) return Promise.resolve(false);
+  var pv2 = m[1], id = m[2], p = P;
+  PV$1 = pv2;
+  var b3 = B();
+  if (!b3.ready()) return Promise.resolve(false);
+  var meta2 = pv2 === "gd" ? b3.meta(id).then(function(x) {
+    return { eTag: x.version, name: x.name };
+  }) : g("/me/drive/items/" + encodeURIComponent(id) + "?$select=id,name,eTag").then(jsonOrThrow).then(function(x) {
+    return { eTag: x.eTag, name: x.name };
+  });
+  return meta2.then(function(x) {
+    if (P !== p) return false;
+    S.od = { pv: pv2, id, eTag: x.eTag, name: x.name, ro: null, p: P };
+    take(x.name);
+    afterCfg();
+    return true;
+  }, function() {
+    return false;
   });
 }
 function cloudOpen(pv2, x) {
