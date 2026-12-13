@@ -361,7 +361,7 @@ function parseLib(s) {
     o = null;
   }
   const L = o;
-  const list = L && Array.isArray(L.list) ? L.list.filter((e) => e && typeof e.id === "string" && typeof e.db === "string").map((e) => ({ id: e.id, db: e.db, name: typeof e.name === "string" ? e.name : "", at: +e.at || 0, ...typeof e.thumb === "string" ? { thumb: e.thumb } : {} })) : [];
+  const list = L && Array.isArray(L.list) ? L.list.filter((e) => e && typeof e.id === "string" && typeof e.db === "string").map((e) => ({ id: e.id, db: e.db, name: typeof e.name === "string" ? e.name : "", at: +e.at || 0, ...typeof e.thumb === "string" ? { thumb: e.thumb } : {}, ...typeof e.src === "string" ? { src: e.src } : {} })) : [];
   if (!list.length) list.push({ id: FIRST_ID, db: LEGACY_DB, name: "", at: 0 });
   const cur = L && list.some((e) => e.id === L.cur) ? L.cur : list[0].id;
   return { cur, list };
@@ -933,12 +933,15 @@ function copyFileName(name, taken) {
   return n;
 }
 const WKEY = "ysp.welcome";
-function wlSteps(login2, desk = false) {
-  const s = login2 ? ["intro", "guide", "login", "install"] : ["intro", "guide", "install"];
-  return desk ? s.filter((x) => x !== "install") : s;
+function wlSteps(login2, desk = false, cloud2 = false) {
+  const s = ["intro", "guide"];
+  if (login2) s.push("login");
+  if (cloud2) s.push("cloud");
+  if (!desk) s.push("install");
+  return s;
 }
 function wlStart(saved2, search) {
-  if (saved2 === "login") return "install";
+  if (saved2 === "login") return "cloud";
   if (saved2) return "";
   return search && search !== "?" ? "" : "intro";
 }
@@ -972,6 +975,12 @@ function login(c) {
   const by = c.provs.map((p) => PROV_NAME[p]).join("・") || "Microsoft";
   return '<h3 id="wlT">ログイン</h3><p class="wl-lead">' + by + ' のアカウントで、Yahibo アカウントを作成・ログインできます</p><ul class="wl-bl"><li>プロジェクトをチームで共有し、同時に編集できます</li><li>別のパソコンやスマホから、同じプロジェクトを開けます</li><li>招待コードでプロジェクトに参加できます</li></ul>' + (u.ms ? '<div class="wl-ok"><span aria-hidden="true">✓</span>ログインしています：' + h(u.name || "") + (u.email ? "（" + h(u.email) + "）" : "") + "</div>" : provBtns(c.provs, "wl-login"));
 }
+const CLOUD = SV('<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.3 9.2 4.5 4.5 0 0 0 7 18z"/>');
+function cloud(c) {
+  const L = c.clouds || [];
+  const row = (x) => '<div class="wl-ins"><span class="lg wl-ic wl-tm">' + CLOUD + '</span><div class="grow"><b>' + h(x.name) + "</b><span>" + h(x.sub || "") + "</span></div>" + (x.state === "ok" ? '<span class="chip">接続しています</span>' : '<button class="b pri" data-a="wl-cloud" data-v="' + h(x.pv) + '">' + (x.state === "expired" ? "再接続" : x.state === "use" ? "使う" : "接続") + "</button>") + "</div>";
+  return '<h3 id="wlT">クラウドに接続</h3><p class="wl-lead">' + (c.desk ? "プロジェクトをクラウドに保存し、ほかのパソコンやブラウザ版から開けます" : "プロジェクトをクラウドに保存し、ほかのパソコンやデスクトップ版から開けます") + '</p><ul class="wl-bl"><li>Matsuko Editor のプロジェクトを OneDrive・Google ドライブに保存できます</li><li>チームのメンバーとプロジェクトを共有できます</li></ul>' + L.map(row).join("");
+}
 function install(c) {
   const row = (right) => '<div class="wl-ins">' + logo("wl-pwa") + '<div class="grow"><b>Yahibo Studio Portal</b><span>' + h(location.host) + "</span></div>" + right + "</div>";
   let body;
@@ -984,8 +993,8 @@ function install(c) {
 }
 function welcome(c) {
   const i = c.steps.indexOf(c.step), n = c.steps.length, last = i === n - 1;
-  const body = c.step === "intro" ? intro() : c.step === "guide" ? guide(c) : c.step === "login" ? login(c) : install(c);
-  const later = c.step === "login" && !c.user.ms;
+  const body = c.step === "intro" ? intro() : c.step === "guide" ? guide(c) : c.step === "login" ? login(c) : c.step === "cloud" ? cloud(c) : install(c);
+  const later = c.step === "login" && !c.user.ms || c.step === "cloud" && !(c.clouds || []).some((x) => x.state === "ok");
   const right = (i === 0 ? '<button class="b wl-q" data-a="wl-close">スキップ</button>' : '<button class="b wl-q" data-a="wl-back">戻る</button>') + (later ? '<button class="b" data-a="wl-next">あとで</button>' : '<button class="b pri" data-a="' + (last ? "wl-close" : "wl-next") + '">' + (last ? "はじめる" : "次へ") + "</button>");
   return '<div class="ov wl-ov"><div class="wl" role="dialog" aria-modal="true" aria-labelledby="wlT"><div class="wl-h"><span class="wl-st">' + (i + 1) + " / " + n + '</span><button class="wl-x" data-a="wl-close" title="閉じる" aria-label="閉じる">' + SV('<path d="M6 6l12 12M18 6 6 18"/>') + '</button></div><div class="wl-b">' + body + '</div><div class="wl-f"><span class="wl-dots" aria-hidden="true">' + c.steps.map((s) => "<i" + (s === c.step ? ' class="on"' : "") + "></i>").join("") + "</span>" + right + "</div></div></div>";
 }
@@ -1111,7 +1120,7 @@ function edFiles(max) {
   return '<div class="sec"><span class="cat">Matsuko Editor（このブラウザ）</span></div><div class="files">' + xs.slice(0, max).map((e) => {
     const nm = e.name || "無題のプロジェクト";
     const bg = e.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(e.thumb) ? "url(" + e.thumb + ") center/cover no-repeat" : thumb(nm);
-    return withMore('<a class="file" href="' + h(EDITOR + "?open=" + encodeURIComponent(e.id)) + '" title="' + h(nm) + '"><div class="th" style="background:' + h(bg) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + when(e.at) + "</div></a>", "web:" + e.id, nm);
+    return withMore('<a class="file" href="' + h(EDITOR + "?open=" + encodeURIComponent(e.id)) + '" title="' + h(nm) + '"><div class="th" style="background:' + h(bg) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + (e.src ? (e.src.slice(0, 3) === "gd:" ? "Google ドライブ" : "OneDrive") + "・" : "") + when(e.at) + "</div></a>", "web:" + e.id, nm);
   }).join("") + "</div>";
 }
 function thOf(k) {
@@ -1385,12 +1394,19 @@ const keep = (v) => {
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const ios = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
 const canLogin = () => provs().length > 0 || !!me().ms;
-const steps = () => wlSteps(canLogin());
+const steps = () => wlSteps(canLogin(), false, cloudOn("od") || cloudOn("gd"));
+const CN = { od: "OneDrive", gd: "Google ドライブ" };
+function wlClouds() {
+  return ["od", "gd"].filter((pv) => cloudOn(pv)).map((pv) => {
+    const u = cloudUser(pv);
+    return { pv, name: CN[pv], state: u ? cloudExpired(pv) ? "expired" : "ok" : "none", sub: u ? u.email || u.name : "" };
+  });
+}
 function wlDlg() {
   if (!st.wl) return "";
   const ss = steps();
   if (!ss.includes(st.wl)) st.wl = ss[ss.length - 1];
-  return welcome({ step: st.wl, steps: ss, user: me(), provs: provs(), inst: !!INST, standalone: standalone(), ios: ios(), guide: GUIDE, download: DOWNLOAD });
+  return welcome({ step: st.wl, steps: ss, user: me(), provs: provs(), inst: !!INST, standalone: standalone(), ios: ios(), guide: GUIDE, download: DOWNLOAD, clouds: wlClouds() });
 }
 function wlClose() {
   st.wl = "";
@@ -1658,6 +1674,7 @@ document.addEventListener("click", (e) => {
   else if (a === "wl-close") wlClose();
   else if (a === "wl-next" && st.wl) wlGo(wlMove(steps(), st.wl, 1));
   else if (a === "wl-back" && st.wl) wlGo(wlMove(steps(), st.wl, -1));
+  else if (a === "wl-cloud") cloudIn(v);
   else if (a === "wl-login") {
     keep("login");
     goAuth(v || "ms", location.pathname);

@@ -17920,7 +17920,7 @@ function parseLib(s) {
     o = null;
   }
   const L = o;
-  const list2 = L && Array.isArray(L.list) ? L.list.filter((e) => e && typeof e.id === "string" && typeof e.db === "string").map((e) => ({ id: e.id, db: e.db, name: typeof e.name === "string" ? e.name : "", at: +e.at || 0, ...typeof e.thumb === "string" ? { thumb: e.thumb } : {} })) : [];
+  const list2 = L && Array.isArray(L.list) ? L.list.filter((e) => e && typeof e.id === "string" && typeof e.db === "string").map((e) => ({ id: e.id, db: e.db, name: typeof e.name === "string" ? e.name : "", at: +e.at || 0, ...typeof e.thumb === "string" ? { thumb: e.thumb } : {}, ...typeof e.src === "string" ? { src: e.src } : {} })) : [];
   if (!list2.length) list2.push({ id: FIRST_ID, db: LEGACY_DB, name: "", at: 0 });
   const cur2 = L && list2.some((e) => e.id === L.cur) ? L.cur : list2[0].id;
   return { cur: cur2, list: list2 };
@@ -17944,6 +17944,10 @@ function touch(L, name, now2, thumb2) {
     cur: L.cur,
     list: L.list.map((e) => e.id === L.cur ? { ...e, name, at: now2, ...thumb2 ? { thumb: thumb2 } : {} } : e)
   };
+}
+function markSrc(L, src) {
+  const old = L.list.filter((e) => e.src === src && e.id !== L.cur);
+  return { lib: { cur: L.cur, list: L.list.map((e) => e.id === L.cur ? { ...e, src } : e) }, old };
 }
 function sorted(L) {
   return L.list.slice().sort((a, b3) => b3.at - a.at);
@@ -19121,6 +19125,15 @@ function webDelete(id) {
     }
     toast("「" + (e.name || "無題のプロジェクト") + "」を削除しました");
     webOpenDlg();
+  });
+}
+function webMark(src) {
+  if (!LIB$1) readLib();
+  var r = markSrc(LIB$1, src);
+  LIB$1 = r.lib;
+  writeLib();
+  r.old.forEach(function(e) {
+    webDrop(e.id);
   });
 }
 function webCurId() {
@@ -22315,7 +22328,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.4（ブラウザ版）"], ["更新日時", "2026/12/13 12:16"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.5（ブラウザ版）"], ["更新日時", "2026/12/13 13:26"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -23421,6 +23434,7 @@ function odSave(asNew, force, nameIn) {
       progressHide();
       if (HOST) S.dirty = false;
       S.od = { pv: b3.id, id: it.id, eTag: it.eTag, name: it.name, ro: null, p: P, sh: sh && sh.fid === it.id ? sh : null };
+      if (!HOST) webMark(b3.id + ":" + it.id);
       putThumbNow();
       if (S.od.sh) shSaved(S.od);
       else {
@@ -23600,6 +23614,7 @@ function openItem(i) {
     var f = new File([blob], x.name, { type: "application/zip" });
     openProjectBlob(f, function() {
       S.od = { pv: b3.id, id: x.id, eTag: x.eTag, name: x.name, ro: x.lockedBy || null, p: P };
+      webMark(b3.id + ":" + x.id);
       thumbSoon();
       if (x.lockedBy) toast(who(x.lockedBy) + " が編集中のため、読み取り専用で開きました");
       else take(x.name);
@@ -24035,6 +24050,7 @@ function shOpen(pj, x) {
       return;
     }
     S.od = { pv: pv2, id: x.fid, eTag: info.eTag, name: info.name, ro, p: P, sh };
+    if (!HOST) webMark(pv2 + ":" + x.fid);
     SHSEEN = sh.ver;
     if (ro) toast(ro.viewer ? "閲覧者のため、読み取り専用で開きました" : ro.user + "が編集中のため、読み取り専用で開きました");
     else if (mine) take(info.name);
