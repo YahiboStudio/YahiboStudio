@@ -6901,7 +6901,7 @@ function renderImport() {
   }).forEach(function(r, i) {
     nx[r.id] = "R-" + String(i + 1).padStart(3, "0");
   });
-  var stop = d.block === "invalid" || d.block === "project", force = d.block === "older" || d.block === "missing";
+  var stop2 = d.block === "invalid" || d.block === "project", force = d.block === "older" || d.block === "missing";
   var auto = d.changes.filter(function(c) {
     return CHANGE_AUTO[c.kind];
   }), conf = d.changes.filter(function(c) {
@@ -6931,8 +6931,8 @@ function renderImport() {
     return '<div class="impi">' + (check2 ? '<input type="checkbox" data-impc="' + h(c.key) + '"' + (on ? " checked" : "") + ' aria-label="反映する">' : '<span style="width:16px"></span>') + head2 + "</div>" + more;
   };
   var body = "";
-  if (d.messages.length) body += '<div class="box" style="border-left:3px solid ' + (stop ? "var(--er)" : "var(--wn)") + ';margin-bottom:12px">' + d.messages.map(h).join("<br>") + (force ? '<label class="row" style="gap:6px;margin-top:8px"><input type="checkbox" data-impf' + (im.force ? " checked" : "") + ">確認したうえで取り込む</label>" : "") + "</div>";
-  if (!stop) {
+  if (d.messages.length) body += '<div class="box" style="border-left:3px solid ' + (stop2 ? "var(--er)" : "var(--wn)") + ';margin-bottom:12px">' + d.messages.map(h).join("<br>") + (force ? '<label class="row" style="gap:6px;margin-top:8px"><input type="checkbox" data-impf' + (im.force ? " checked" : "") + ">確認したうえで取り込む</label>" : "") + "</div>";
+  if (!stop2) {
     body += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">' + Object.keys(sum).map(function(k) {
       return '<span class="chip ' + (CHANGE_AUTO[k] ? "c-mu" : "c-wn") + '">' + CHANGE_LABEL[k] + " " + sum[k] + "</span>";
     }).join("") + (d.sceneChanges ? '<span class="chip c-mu">シーン ' + d.sceneChanges + "</span>" : "") + (d.changes.length || d.sceneChanges ? "" : '<span class="mu">行の変更はありません</span>') + "</div>";
@@ -6943,8 +6943,8 @@ function renderImport() {
       return item(c, all);
     }).join("");
   }
-  var canGo = !stop && (!force || im.force);
-  dl.innerHTML = '<div class="dlg imp" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="ph2"><h2 id="dlgT">台本の取り込み</h2>' + btn("閉じる", "impNo", "", "s") + '</div><div class="mu" style="margin:-4px 0 12px">' + h(im.name || "") + (f2 && f2.project ? "　" + h(f2.project.title || "") : "") + (typeof (f2 && f2.exportSeq) === "number" ? "　書き出し #" + f2.exportSeq : "") + (prevScript() ? "（前回 #" + P.script.exportSeq + "）" : "") + '</div><div class="impl">' + body + '</div><div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">' + btn("中止", "impNo") + (stop ? "" : '<button class="b pri"' + A("impGo") + (canGo ? "" : " disabled") + ">反映する</button>") + "</div></div>";
+  var canGo = !stop2 && (!force || im.force);
+  dl.innerHTML = '<div class="dlg imp" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="ph2"><h2 id="dlgT">台本の取り込み</h2>' + btn("閉じる", "impNo", "", "s") + '</div><div class="mu" style="margin:-4px 0 12px">' + h(im.name || "") + (f2 && f2.project ? "　" + h(f2.project.title || "") : "") + (typeof (f2 && f2.exportSeq) === "number" ? "　書き出し #" + f2.exportSeq : "") + (prevScript() ? "（前回 #" + P.script.exportSeq + "）" : "") + '</div><div class="impl">' + body + '</div><div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">' + btn("中止", "impNo") + (stop2 ? "" : '<button class="b pri"' + A("impGo") + (canGo ? "" : " disabled") + ">反映する</button>") + "</div></div>";
   dl.hidden = false;
 }
 function closeImport() {
@@ -22594,7 +22594,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.6（ブラウザ版）"], ["更新日時", "2026/12/13 21:16"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.6（ブラウザ版）"], ["更新日時", "2026/12/13 21:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -24241,8 +24241,19 @@ function fromPortal() {
   if (pj) openShare(pj, pv2, id);
   else openById(pv2, id);
 }
+function early(pv2) {
+  if (!progressOn()) {
+    progressShow(J(pv2 === "gd" ? "Google ドライブ" : "OneDrive") + "から読み込んでいます");
+    progressSet(null);
+  }
+}
+function stop(msg) {
+  progressHide();
+  if (msg) toast(msg);
+}
 function openById(pv2, id) {
   if (pv2 !== "od" && pv2 !== "gd" || !/^[A-Za-z0-9!_.-]{1,200}$/.test(id)) return;
+  early(pv2);
   if (OD.cfg === void 0 || OD.cfg === null && HOST && !(openById.n > 20)) {
     openById.n = (openById.n || 0) + 1;
     check();
@@ -24252,11 +24263,12 @@ function openById(pv2, id) {
     return;
   }
   if (pv2 === "od" && !odOn() || pv2 === "gd" && !gdOn()) {
-    toast("このクラウドは使えません");
+    stop("このクラウドは使えません");
     return;
   }
   PV$1 = pv2;
   var go2 = function() {
+    early(pv2);
     B().list().then(function(L) {
       var b3 = B();
       L.forEach(function(x) {
@@ -24266,15 +24278,17 @@ function openById(pv2, id) {
       var i = L.findIndex(function(x) {
         return x.id === id;
       });
-      if (i < 0) toast("ファイルが見つかりませんでした");
+      if (i < 0) stop("ファイルが見つかりませんでした");
       else openItem(i);
     }, function(e) {
+      progressHide();
       if (isLoginErr(e)) relogin(pv2, go2);
       else toast("開けませんでした：" + (e && e.message || e));
     });
   };
   if (B().ready()) go2();
   else {
+    progressHide();
     again = go2;
     dlg$1(J(NM()) + "にログイン", "", btn("キャンセル", "dlgNo", "", "sec") + btn("ログイン", "odRelogin", pv2, "pri"), 420);
   }
@@ -24376,15 +24390,15 @@ function deskLogin(pv2) {
     420
   );
   return new Promise(function(ok2, ng) {
-    function stop(e) {
+    function stop2(e) {
       if (DESK === c) DESK = null;
       ng(e);
     }
     function tick2() {
-      if (DESK !== c || document.getElementById("dlg").hidden) return stop(new Error("cancel"));
+      if (DESK !== c || document.getElementById("dlg").hidden) return stop2(new Error("cancel"));
       if (Date.now() > end2) {
         close$1();
-        return stop(new Error("時間が過ぎました。もう一度ログインしてください"));
+        return stop2(new Error("時間が過ぎました。もう一度ログインしてください"));
       }
       fetch(SITE + "api/handoff?c=" + c, { cache: "no-store" }).then(function(r) {
         return r.json().catch(function() {
@@ -24393,10 +24407,10 @@ function deskLogin(pv2) {
           return { st: r.status, ok: r.ok, j };
         });
       }).then(function(x) {
-        if (DESK !== c) return stop(new Error("cancel"));
+        if (DESK !== c) return stop2(new Error("cancel"));
         if (x.st === 410) {
           close$1();
-          return stop(new Error(x.j.error || "時間が過ぎました"));
+          return stop2(new Error(x.j.error || "時間が過ぎました"));
         }
         if (!x.ok || !x.j.d) {
           setTimeout(tick2, 2e3);
@@ -24412,7 +24426,7 @@ function deskLogin(pv2) {
           ok2(B().user());
         }, function() {
           close$1();
-          stop(new Error("受け取れませんでした"));
+          stop2(new Error("受け取れませんでした"));
         });
       }, function() {
         if (DESK === c) setTimeout(tick2, 4e3);
@@ -24657,6 +24671,7 @@ function odShare(id, emails) {
 }
 function openShare(pj, pv2, fid) {
   if (pv2 !== "od" && pv2 !== "gd" || !/^[A-Za-z0-9_-]{1,40}$/.test(pj) || !/^[A-Za-z0-9!_.-]{1,200}$/.test(fid)) return;
+  early(pv2);
   if (OD.cfg === void 0 || OD.cfg === null && HOST && !(openShare.n > 20)) {
     openShare.n = (openShare.n || 0) + 1;
     check();
@@ -24666,10 +24681,11 @@ function openShare(pj, pv2, fid) {
     return;
   }
   if (pv2 === "od" && !odOn() || pv2 === "gd" && !gdOn()) {
-    toast("このクラウドは使えません");
+    stop("このクラウドは使えません");
     return;
   }
   if (!shareOk()) {
+    progressHide();
     toast(HOST ? "Yahibo Studio Portal でログインしてください" : "Yahibo Studio にログインしてください");
     return;
   }
@@ -24679,12 +24695,13 @@ function openShare(pj, pv2, fid) {
       return y.prov === pv2 && y.fid === fid;
     })[0];
     if (!x) {
-      toast("共有されたファイルが見つかりませんでした");
+      stop("共有されたファイルが見つかりませんでした");
       return;
     }
     var go2 = function() {
       shOpen(pj, x);
     };
+    if (!B().ready() || pv2 === "od" && !x.mine && !odAll()) progressHide();
     if (!B().ready()) {
       again = go2;
       dlg$1(J(NM()) + "にログイン", "", btn("キャンセル", "dlgNo", "", "sec") + btn("ログイン", "odRelogin", pv2, "pri"), 420);
@@ -24697,12 +24714,14 @@ function openShare(pj, pv2, fid) {
     }
     go2();
   }).catch(function(e) {
+    progressHide();
     toast("開けませんでした：" + (e && e.message || e));
   });
 }
 function shOpen(pj, x) {
   var b3 = B(), pv2 = x.prov, mine = x.mine;
   if (HOST && pv2 === "od" && !mine) {
+    progressHide();
     toast("OneDrive で共有されたプロジェクトは、ブラウザ版で開きます");
     window.__TAURI_INTERNALS__.invoke("app_open_web", { url: SITE + "editor/?share=" + pj + "&cloud=od&id=" + encodeURIComponent(x.fid) }).catch(function() {
     });
@@ -24915,6 +24934,11 @@ function teamShareStart() {
 function init$h(rerender) {
   afterCfg = rerender || function() {
   };
+  try {
+    var q0 = new URL(location.href).searchParams.get("cloud");
+    if (!HOST && (q0 === "od" || q0 === "gd")) early(q0);
+  } catch (e) {
+  }
   check();
   addEventListener("pagehide", function() {
     shRelease(true);
@@ -29930,41 +29954,41 @@ function onKey$2(e) {
   if (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) return;
   var dlg2 = document.getElementById("dlg");
   if (dlg2 && !dlg2.hidden) return;
-  var s = sel(), stop = function() {
+  var s = sel(), stop2 = function() {
     e.preventDefault();
     e.stopImmediatePropagation();
   };
   if (e.key === "Escape" && (s || atl().gainPop)) {
-    stop();
+    stop2();
     clearSel();
     return;
   }
   var c = comboOf(e), id = c && audioActionFor(c);
   if (!id) return;
   if (ALWAYS[id]) {
-    stop();
+    stop2();
     ACT[ALWAYS[id]]();
     return;
   }
   if (TOOL_KEY[id]) {
-    stop();
+    stop2();
     ACT.atlTool(TOOL_KEY[id]);
     return;
   }
   if (id === "aPaste") {
     if (S.clipboard) {
-      stop();
+      stop2();
       ACT.atlPaste();
     }
     return;
   }
   if (NEED_SEL[id] && s) {
-    stop();
+    stop2();
     ACT[NEED_SEL[id]]();
     return;
   }
   if (CLIP_SEL[id] && S.sel.length) {
-    stop();
+    stop2();
     ACT[CLIP_SEL[id]]();
   }
 }
@@ -32801,13 +32825,13 @@ function pdEnd(e, ok2) {
   if (f2) f2.remove();
   document.body.classList.remove("dragging");
   pdMarks();
-  var stop = function(x) {
+  var stop2 = function(x) {
     x.stopPropagation();
     x.preventDefault();
   };
-  document.addEventListener("click", stop, true);
+  document.addEventListener("click", stop2, true);
   setTimeout(function() {
-    document.removeEventListener("click", stop, true);
+    document.removeEventListener("click", stop2, true);
   }, 0);
   [].forEach.call(document.querySelectorAll(".bin.dropon"), function(x) {
     x.classList.remove("dropon");
