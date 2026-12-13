@@ -22225,7 +22225,7 @@ function init$i() {
       if (v === "text") toast("タイムラインをクリックした位置にテロップを追加します");
     },
     sec: function(v) {
-      S.open[v] = !S.open[v];
+      S.open[v] = S.open[v] === 0 ? 1 : 0;
       draw();
     },
     fxg: function(v) {
@@ -22598,7 +22598,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.7（ブラウザ版）"], ["更新日時", "2026/12/13 21:41"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.7（ブラウザ版）"], ["更新日時", "2026/12/13 22:00"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -27840,7 +27840,7 @@ function sel$1(label, opts, cur2, style, key) {
   }).join("") + "</select>";
 }
 function fsec(key, title, on, body, fx) {
-  var o = !!S.open[key] && !!body;
+  var o = S.open[key] !== 0 && !!body;
   return '<div class="fs"><div class="h"><button class="tg" aria-expanded="' + o + '"' + A("sec", key) + ">" + (o ? TRI.d : TRI.rr) + (fx ? '<span class="fxb">fx</span>' : "") + h(title) + "</button></div>" + (o ? '<div class="bd">' + body + "</div>" : "") + "</div>";
 }
 function transport(key, btns, end2) {
