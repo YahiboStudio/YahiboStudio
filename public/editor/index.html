@@ -9746,13 +9746,32 @@ function pushHost() {
   HOST.sys.set({ out_dev: PREF.outDev || "", buffer: PREF.buf | 0, hwdec: !!PREF.hwdec, encoder: PREF.enc || "", threads: PREF.thr | 0, cloud: PREF.cloud || "" }).catch(function() {
   });
 }
+function syncCloud() {
+  if (!HOST || !HOST.sys || !HOST.sys.cloudRoot) {
+    pushHost();
+    return;
+  }
+  HOST.sys.cloudRoot().then(function(v) {
+    if (v != null && v !== (PREF.cloud || "")) {
+      PREF.cloud = v;
+      savePref();
+      D.clouds = null;
+    }
+    pushHost();
+  }, pushHost);
+}
+var cloudFocus = false;
 function applyAll() {
   REC_PREF.dev = PREF.inDev || "";
   REC_PREF.ofs = (PREF.recOfs || 0) / 1e3;
   setRecGain(PREF.recGain || 0);
   setGpuOff(!PREF.gl);
-  pushHost();
+  syncCloud();
   applySink();
+  if (HOST && !cloudFocus) {
+    cloudFocus = true;
+    window.addEventListener("focus", syncCloud);
+  }
 }
 function webSinkOk() {
   return !HOST && typeof AudioContext !== "undefined" && "setSinkId" in AudioContext.prototype;
@@ -22295,7 +22314,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.2（ブラウザ版）"], ["更新日時", "2026/12/13 10:52"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.3（ブラウザ版）"], ["更新日時", "2026/12/13 11:38"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
