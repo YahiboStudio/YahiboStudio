@@ -53,6 +53,8 @@ const SCHEMA = [
   // fid：持ち主のクラウドのファイルの ID。drive：OneDrive のドライブの ID。editor・beat：編集中の人と、最後に知らせた時刻（ミリ秒）。ver・saved・sby：保存の回数・時刻・人
   'CREATE TABLE IF NOT EXISTS edshares (pj TEXT NOT NULL, prov TEXT NOT NULL, fid TEXT NOT NULL, name TEXT NOT NULL, owner TEXT NOT NULL, drive TEXT, editor TEXT, beat INTEGER, ver INTEGER NOT NULL DEFAULT 0, saved INTEGER, sby TEXT, at INTEGER NOT NULL, PRIMARY KEY (pj, prov, fid))',
   'CREATE INDEX IF NOT EXISTS edshares_pj ON edshares (pj)',
+  // Matsuko Editor のクラウドのプロジェクトのサムネイル（Portal の一覧。鍵は gd:ファイル ID・od:ファイル ID）
+  'CREATE TABLE IF NOT EXISTS edthumbs (k TEXT PRIMARY KEY, owner TEXT NOT NULL, img TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS stores (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, fid TEXT, name TEXT, owner TEXT NOT NULL, email TEXT, saved INTEGER, at INTEGER NOT NULL)',
 ];
 let ready = false;
@@ -295,6 +297,43 @@ async function edSharesAll(db, pid) {
   }
   out.sort((a, b) => (b.saved || b.at) - (a.saved || a.at));
   return out;
+}
+// サムネイルの鍵のプロジェクト：共有されていれば、そのチームのプロジェクトで自分の役割（なければ null）
+const ED_KEY = /^(gd|od):[A-Za-z0-9!._-]{1,200}$/;
+async function edKeyRoles(db, pid, k) {
+  const [prov, fid] = [k.slice(0, 2), k.slice(3)];
+  const L = (await db.prepare('SELECT pj FROM edshares WHERE prov = ? AND fid = ?').bind(prov, fid).all()).results;
+  let out = null;
+  for (const r of L) {
+    const m = await getDoc(db, 'p/' + r.pj + '/members/' + pid);
+    if (m) out = (out || []).concat(roles(m));
+  }
+  return out;
+}
+async function edThumbs(req, db, pid, route) {
+  if (!acctPid(pid)) return json({ error: 'ログインしていません' }, 401);
+  const b = await req.json().catch(() => ({}));
+  if (route === 'edthumb') {
+    const k = String(b.k || ''), img = typeof b.img === 'string' ? b.img : '';
+    if (!ED_KEY.test(k)) return json({ error: '鍵が正しくありません' }, 400);
+    if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > MAX_THUMB) return json({ error: '形が違います' }, 400);
+    const cur = await db.prepare('SELECT owner FROM edthumbs WHERE k = ?').bind(k).first();
+    if (cur && cur.owner !== pid) {
+      // ほかの人のファイル：チームで共有されていて、書ける役割のメンバーだけ
+      const rl = await edKeyRoles(db, pid, k);
+      if (!rl || !rl.some((x) => x !== VIEWER)) return json({ error: 'この操作の権限がありません' }, 403);
+    }
+    await db.prepare('INSERT INTO edthumbs (k, owner, img, at) VALUES (?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET img = excluded.img, at = excluded.at').bind(k, pid, img, Date.now()).run();
+    return json({ ok: true });
+  }
+  const keys = (Array.isArray(b.keys) ? b.keys : []).map(String).filter((k) => ED_KEY.test(k)).slice(0, 100);
+  const out = {};
+  if (!keys.length) return json({ thumbs: out });
+  const rows = (await db.prepare('SELECT k, owner, img FROM edthumbs WHERE k IN (' + keys.map(() => '?').join(',') + ')').bind(...keys).all()).results;
+  for (const r of rows) {
+    if (r.owner === pid || await edKeyRoles(db, pid, r.k)) out[r.k] = r.img;
+  }
+  return json({ thumbs: out });
 }
 async function edShare(req, db, pid, id, me, project) {
   if (!me) return json({ error: 'メンバーではありません' }, 403);
@@ -975,6 +1014,8 @@ export async function onRequest(ctx) {
   // プロジェクトの一覧・作成・参加
   // Matsuko Editor の共有の一覧（Portal）
   if (route === 'edshares' && req.method === 'GET') return json({ shares: await edSharesAll(db, pid) });
+  // Matsuko Editor のクラウドのプロジェクトのサムネイル：POST edthumb（置く）・POST edthumbs（鍵ごとに読む）
+  if ((route === 'edthumb' || route === 'edthumbs') && req.method === 'POST') return edThumbs(req, db, pid, route);
   if (route === 'projects' && req.method === 'GET') return json({ projects: await listProjects(db, pid) });
   if (route === 'projects' && req.method === 'POST') return json(await createProject(db, pid, await req.json().catch(() => ({}))));
   if (route === 'join' && req.method === 'POST') return joinProject(db, pid, await req.json().catch(() => ({})));
