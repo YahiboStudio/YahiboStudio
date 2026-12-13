@@ -287,6 +287,9 @@ function thumb(name, app) {
   const hue = [214, 262, 160, 24, 190, 330][x % 6];
   return "linear-gradient(135deg,hsl(" + hue + " 42% 34%),hsl(" + hue + " 46% 16%))";
 }
+function imgBg(t, fallback) {
+  return t && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(t) ? "url(" + t + ") center/cover no-repeat," + fallback : fallback;
+}
 const ICON = {
   account: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.5 17.5c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5"/></svg>',
   home: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l7-6 7 6v8H12v-5H8v5H3z"/></svg>',
@@ -789,6 +792,8 @@ const st = {
   srv: "checking",
   cfg: {},
   list: [],
+  /* サーバーに置いたクラウドのプロジェクトのサムネイル（POST /api/edthumbs）：鍵 → data URL */
+  sth: {},
   loading: false,
   dlg: "",
   desk: "",
@@ -894,13 +899,33 @@ function edFiles(max) {
     return '<a class="file" href="' + h(EDITOR + "?open=" + encodeURIComponent(e.id)) + '" title="' + h(nm) + '"><div class="th" style="background:' + h(bg) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + when(e.at) + "</div></a>";
   }).join("") + "</div>";
 }
+function thOf(k) {
+  try {
+    const o = JSON.parse(localStorage.getItem("matsuko.thumbs") || "{}");
+    if (o && o[k] && o[k].t) return o[k].t;
+  } catch {
+  }
+  return st.sth[k];
+}
+async function loadSrvThumbs() {
+  if (!/^(ms|ya)_/.test(me().pid)) return;
+  const keys = st.cprj.map((e) => e.pv + ":" + e.id).concat(st.esh.map((e) => e.prov + ":" + e.fid));
+  if (!keys.length) return;
+  try {
+    const o = (await api("edthumbs", { keys: Array.from(new Set(keys)).slice(0, 100) })).thumbs || {};
+    if (JSON.stringify(o) === JSON.stringify(st.sth)) return;
+    st.sth = o;
+    render();
+  } catch {
+  }
+}
 function cloudFiles(max) {
   const xs = st.cprj;
   if (!xs.length) return "";
   const NM = { od: "OneDrive", gd: "Google ドライブ" };
   return '<div class="sec"><span class="cat">Matsuko Editor（クラウド）</span></div><div class="files">' + xs.slice(0, max).map((e) => {
     const nm = e.name.replace(/\.matsuko$/i, "") || "無題のプロジェクト";
-    return '<a class="file" href="' + h(EDITOR + "?cloud=" + e.pv + "&id=" + encodeURIComponent(e.id)) + '" title="' + h(nm + "（" + NM[e.pv] + "）") + '"><div class="th" style="background:' + h(thumb(nm)) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(NM[e.pv]) + "・" + when(e.mt) + "</div></a>";
+    return '<a class="file" href="' + h(EDITOR + "?cloud=" + e.pv + "&id=" + encodeURIComponent(e.id)) + '" title="' + h(nm + "（" + NM[e.pv] + "）") + '"><div class="th" style="background:' + h(imgBg(thOf(e.pv + ":" + e.id), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(NM[e.pv]) + "・" + when(e.mt) + "</div></a>";
   }).join("") + "</div>";
 }
 function shareFiles(max) {
@@ -909,7 +934,7 @@ function shareFiles(max) {
   const NM = { od: "OneDrive", gd: "Google ドライブ" };
   return '<div class="sec"><span class="cat">Matsuko Editor（チームで共有）</span></div><div class="files">' + xs.slice(0, max).map((e) => {
     const nm = e.name.replace(/\.matsuko$/i, "") || "無題のプロジェクト";
-    return '<a class="file" href="' + h(EDITOR + "?share=" + encodeURIComponent(e.pj) + "&cloud=" + e.prov + "&id=" + encodeURIComponent(e.fid)) + '" title="' + h(nm + "（" + NM[e.prov] + "）") + '"><div class="th" style="background:' + h(thumb(nm)) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(shareMeta(e)) + "・" + when(e.saved || e.at) + "</div></a>";
+    return '<a class="file" href="' + h(EDITOR + "?share=" + encodeURIComponent(e.pj) + "&cloud=" + e.prov + "&id=" + encodeURIComponent(e.fid)) + '" title="' + h(nm + "（" + NM[e.prov] + "）") + '"><div class="th" style="background:' + h(imgBg(thOf(e.prov + ":" + e.fid), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(shareMeta(e)) + "・" + when(e.saved || e.at) + "</div></a>";
   }).join("") + "</div>";
 }
 async function loadCloudProjects() {
@@ -924,6 +949,7 @@ async function loadCloudProjects() {
   out.sort((a, b) => b.mt - a.mt);
   st.cprj = out;
   render();
+  loadSrvThumbs();
 }
 function home() {
   return "<h1>ホーム</h1>" + appSection("アプリ", "Web 版", WEB) + '<div class="sec"><h2>プロジェクト</h2><span class="cat">Scenario Writer</span>' + projActs() + (st.list.length > 8 ? '<button class="lk" data-go="projects">すべて表示</button>' : "") + "</div>" + files(8) + edFiles(8) + shareFiles(8) + cloudFiles(8) + appSection("デスクトップ版", "ダウンロード", DESK);
@@ -1104,6 +1130,7 @@ async function load() {
   }
   st.loading = false;
   render();
+  loadSrvThumbs();
 }
 const DESK_RE = /^[A-Za-z0-9]{32,64}$/;
 function deskGet() {
