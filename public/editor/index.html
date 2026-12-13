@@ -18272,26 +18272,33 @@ function cmFill(o, z, src) {
   });
   if (!L.length) return Promise.resolve(z);
   if (!CM.get) return Promise.reject(new Error("クラウドに接続してから開いてください"));
-  var seq = Promise.resolve(), reused = 0;
-  L.forEach(function(m, i) {
-    seq = seq.then(function() {
-      return db ? oldFile(db, m.id) : null;
-    }).then(function(b3) {
+  var reused = 0, done2 = 0, next2 = 0;
+  function one(m) {
+    return Promise.resolve(db ? oldFile(db, m.id) : null).then(function(b3) {
       if (b3 && (!m.cm.size || b3.size === m.cm.size)) {
         reused++;
         return b3;
       }
       progressShow("素材を受け取っています", m.f || m.n || "");
-      progressSet(null, "素材 " + (i + 1) + "／" + L.length + "：" + (m.f || m.n || ""));
+      progressSet(done2 / L.length, "素材 " + (done2 + 1) + "／" + L.length + "：" + (m.f || m.n || ""));
       return CM.get(m.cm.pv, m.cm.id);
     }).then(function(b3) {
       var k = "cm/" + m.id;
       blobs[k] = b3;
       files[m.id] = k;
       z.map[k] = { name: k, method: 0, size: b3.size };
+      done2++;
+      progressSet(done2 / L.length);
     });
-  });
-  return seq.then(function() {
+  }
+  function worker2() {
+    if (next2 >= L.length) return Promise.resolve();
+    var m = L[next2++];
+    return one(m).then(worker2);
+  }
+  var W2 = [];
+  for (var w = 0; w < Math.min(3, L.length); w++) W2.push(worker2());
+  return Promise.all(W2).then(function() {
     progressHide();
     if (reused) toast("前に開いたときの素材を " + reused + " 件使いました");
     return { map: z.map, blob: function(x) {
@@ -22689,7 +22696,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.7（ブラウザ版）"], ["更新日時", "2026/12/13 22:47"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.8（ブラウザ版）"], ["更新日時", "2026/12/14 07:04"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -25138,31 +25145,36 @@ function cmDesk() {
     return m.cm && m.cm.id && (!m.path || m.missing);
   });
   if (!L.length) return Promise.resolve();
-  var seq = Promise.resolve(), bad = 0;
+  var bad = 0, done2 = 0, next2 = 0;
   progressShow("素材を受け取っています");
-  L.forEach(function(m, i) {
-    seq = seq.then(function() {
-      var pv2 = m.cm.pv === "gd" ? "gd" : "od";
-      clOk(pv2);
-      progressSet(null, "素材 " + (i + 1) + "／" + L.length + "：" + (m.f || m.n || ""));
-      GDP = function(d, t) {
-        progressSet(t ? d / t : null, "素材 " + (i + 1) + "／" + L.length + "：" + (m.f || m.n || "") + "（" + bytes(d) + (t ? "／" + bytes(t) : "") + "）");
-      };
-      return (pv2 === "gd" ? token$1("gd") : token()).then(function(at) {
-        return window.__TAURI_INTERNALS__.invoke("cloud_media_get", { pv: pv2, at, id: m.cm.id, drive: null, name: m.cm.n || m.f || "media" });
-      }).then(function(path) {
-        m.path = path;
-        m.file = 1;
-        delete m.missing;
-        delete m.rel;
-        delete m.proxyPath;
-        m.url = mediaUrl(m);
-        queueJobs(m);
-      }, function() {
-        bad++;
-      });
+  progressSet(0, "素材 0／" + L.length);
+  function one(m) {
+    var pv2 = m.cm.pv === "gd" ? "gd" : "od";
+    clOk(pv2);
+    return (pv2 === "gd" ? token$1("gd") : token()).then(function(at) {
+      return window.__TAURI_INTERNALS__.invoke("cloud_media_get", { pv: pv2, at, id: m.cm.id, drive: null, name: m.cm.n || m.f || "media" });
+    }).then(function(path) {
+      m.path = path;
+      m.file = 1;
+      delete m.missing;
+      delete m.rel;
+      delete m.proxyPath;
+      m.url = mediaUrl(m);
+      queueJobs(m);
+    }, function() {
+      bad++;
+    }).then(function() {
+      done2++;
+      progressSet(done2 / L.length, "素材 " + done2 + "／" + L.length + "：" + (m.f || m.n || ""));
     });
-  });
+  }
+  function worker2() {
+    if (next2 >= L.length) return Promise.resolve();
+    return one(L[next2++]).then(worker2);
+  }
+  var W2 = [];
+  for (var w = 0; w < Math.min(3, L.length); w++) W2.push(worker2());
+  var seq = Promise.all(W2);
   return seq.then(function() {
     GDP = null;
     progressHide();
@@ -27781,34 +27793,52 @@ function clampProg() {
   if (P.pout != null && P.pout > d) P.pout = d;
   if (P.pin != null && P.pin >= (P.pout != null ? P.pout : d)) P.pin = null;
 }
+var SP_RAF = 0;
 function setProg(t) {
   S.t.edit = Math.max(0, Math.min(progDur(), t));
   heads();
-  if (!E.playing) {
-    sync$1(S.t.edit, false);
-    redrawProg();
-  }
+  if (!E.playing && !SP_RAF) SP_RAF = requestAnimationFrame(function() {
+    SP_RAF = 0;
+    if (!E.playing) {
+      sync$1(S.t.edit, false);
+      redrawProg();
+    }
+  });
+}
+var HC = null;
+function hcGet() {
+  var pg = document.getElementById("page"), f2 = pg && pg.firstElementChild;
+  if (HC && HC.f === f2 && HC.all.every(function(e) {
+    return e.isConnected;
+  })) return HC;
+  var q2 = function(s) {
+    return [].slice.call(document.querySelectorAll(s));
+  };
+  HC = { f: f2, hd: q2('[data-head="edit"]'), bar: q2('[data-bar="edit"]'), tm: q2('[data-time="edit"],[data-time="fx"]'), fxh: q2("[data-fxhead]"), body: document.querySelector("[data-body]") };
+  HC.all = HC.hd.concat(HC.bar, HC.tm, HC.fxh);
+  if (HC.body) HC.all.push(HC.body);
+  return HC;
 }
 function heads(follow2) {
-  var t = S.t.edit, d = progDur() || 1, pps = S.pps || 10;
-  [].forEach.call(document.querySelectorAll('[data-head="edit"]'), function(e) {
+  var t = S.t.edit, d = progDur() || 1, pps = S.pps || 10, hc = hcGet(), ts = tc(t);
+  hc.hd.forEach(function(e) {
     e.style.left = t * pps + "px";
   });
-  [].forEach.call(document.querySelectorAll('[data-bar="edit"]'), function(e) {
+  hc.bar.forEach(function(e) {
     e.style.width = t / d * 100 + "%";
   });
-  [].forEach.call(document.querySelectorAll('[data-time="edit"],[data-time="fx"]'), function(e) {
-    e.textContent = tc(t);
+  hc.tm.forEach(function(e) {
+    if (e.textContent !== ts) e.textContent = ts;
   });
   if (E.onHead && (S.page === "edit" || S.page === "fx")) E.onHead(t);
   if (E.onAtl && S.page === "audio") E.onAtl(t, follow2);
-  [].forEach.call(document.querySelectorAll("[data-fxhead]"), function(e) {
+  hc.fxh.forEach(function(e) {
     var a = +e.dataset.a, b22 = +e.dataset.b, q2 = (t - a) / Math.max(0.01, b22 - a) * 100;
     e.style.left = q2 + "%";
     e.style.display = q2 < -0.01 || q2 > 100.01 ? "none" : "";
   });
   if (follow2 && PREF.follow) {
-    var b3 = document.querySelector("[data-body]");
+    var b3 = hc.body;
     if (b3) {
       var x = t * pps;
       if (x > b3.scrollLeft + b3.clientWidth - 30 || x < b3.scrollLeft) b3.scrollLeft = Math.max(0, x - 60);
