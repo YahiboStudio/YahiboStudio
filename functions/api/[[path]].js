@@ -254,6 +254,26 @@ function folderUrl(v) {
   } catch { return null; }
 }
 
+async function copyProject(db, pid, src, me, b) {
+  const pj = await db.prepare('SELECT name FROM projects WHERE id = ?').bind(src).first();
+  const r = await createProject(db, pid, { name: cleanName(b.name, ((pj && pj.name) || 'プロジェクト') + ' のコピー'), me: me.name });
+  const pre = 'p/' + src + '/';
+  const rows = (await db.prepare("SELECT path, col, data FROM docs WHERE path LIKE ? ESCAPE '\\'").bind(pre.replace(/[\\%_]/g, '\\$&') + '%').all()).results;
+  const skip = (path) => path.startsWith(pre + 'members/') || path === pre + 'meta/project';
+  const L = rows.filter((x) => !skip(x.path) && x.data != null);
+  if (L.length) {
+    const v = await nextVer(db);
+    const np = 'p/' + r.id + '/';
+    for (let i = 0; i < L.length; i += 50) {
+      await db.batch(L.slice(i, i + 50).map((x) => db.prepare('INSERT INTO docs (path, col, data, ver) VALUES (?, ?, ?, ?) ON CONFLICT(path) DO NOTHING')
+        .bind(np + x.path.slice(pre.length), (np + x.path.slice(pre.length)).split('/').slice(0, -1).join('/'), x.data, v)));
+    }
+  }
+  const t = await db.prepare('SELECT img FROM thumbs WHERE id = ?').bind(src).first();
+  if (t) await db.prepare('INSERT INTO thumbs (id, img, at) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING').bind(r.id, t.img, Date.now()).run();
+  return r;
+}
+
 async function deleteProject(db, id) {
   await db.batch([
     db.prepare("DELETE FROM docs WHERE path LIKE ? ESCAPE '\\'").bind('p/' + id.replace(/[\\%_]/g, '\\$&') + '/%'),
@@ -1030,6 +1050,12 @@ export async function onRequest(ctx) {
     if (!url) await db.prepare('DELETE FROM links WHERE pj = ?').bind(seg[1]).run();
     else await db.prepare('INSERT INTO links (pj, url, by, at) VALUES (?, ?, ?, ?) ON CONFLICT(pj) DO UPDATE SET url = excluded.url, by = excluded.by, at = excluded.at').bind(seg[1], url, pid, Date.now()).run();
     return json({ ok: true, folder: url || null });
+  }
+  // プロジェクトを複製する（閲覧者だけの人を除くメンバー）。中身（D1 の写し）とサムネイルを写し、メンバーは自分だけ（管理者）
+  if (seg[0] === 'projects' && isId(seg[1]) && seg[2] === 'copy' && seg.length === 3 && req.method === 'POST') {
+    const me = await getDoc(db, 'p/' + seg[1] + '/members/' + pid);
+    if (!me || !roles(me).some((x) => x !== VIEWER)) return json({ error: 'この操作の権限がありません' }, 403);
+    return json(await copyProject(db, pid, seg[1], me, await req.json().catch(() => ({}))));
   }
   if (seg[0] === 'projects' && isId(seg[1]) && (seg[2] === 'rename' || seg[2] === 'delete') && req.method === 'POST') {
     const me = await getDoc(db, 'p/' + seg[1] + '/members/' + pid);
