@@ -175,6 +175,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac);width:14px;height:
 .tp{height:38px;flex:none;display:flex;align-items:center;padding:0 14px;background:var(--bg1);border-bottom:1px solid var(--dv)}
 .tp .tc{width:150px;color:var(--ac);font-size:13px;font-weight:500}.tp .mid{flex:1;display:flex;justify-content:center;align-items:center;gap:2px}.tp .end{width:150px;text-align:right;color:var(--mu)}
 .ib{width:30px;height:26px;padding:0;border:0;border-radius:4px;background:none;color:var(--tx2);display:flex;align-items:center;justify-content:center}
+.tlib.on{background:var(--ac);color:#fff}.tlib:hover:not(.on){background:var(--bg3)}
 .ib:hover{color:var(--wt);background:var(--bg4)}
 .ib.play{width:40px;background:var(--bg4);color:var(--wt);margin:0 4px}
 .ib.play:hover{background:var(--bd)}
@@ -17389,7 +17390,7 @@ function tlPanel(compact) {
   return '<div style="flex:1;min-height:0;display:flex"><div style="width:' + (compact ? "36px" : "44px") + ";flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:" + (compact ? "4px" : "6px") + ';background:var(--bg1);border-right:1px solid var(--ln)">' + tools.map(function(t) {
     var on = S.tool === t[0];
     return '<button aria-label="' + t[1] + '" title="' + t[1] + (t[2] ? "（" + t[2] + " キー）" : "") + '" aria-pressed="' + on + '"' + A("tool", t[0]) + ' style="width:' + (compact ? "30px;height:28px;" : "38px;height:44px;") + "padding:0;border:0;border-radius:4px;background:" + (on ? "var(--bg4)" : "transparent") + ";color:" + (on ? "var(--ac)" : "var(--tx2)") + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">' + ic(t[0], 16) + (compact ? "" : '<span style="font-size:10px;color:var(--tx2)">' + t[1] + "</span>") + "</button>";
-  }).join("") + '</div><div style="flex:1;min-width:0;display:flex;flex-direction:column"><div class="row tlbar"><button class="b s' + (S.snap ? " on" : "") + '" aria-pressed="' + S.snap + '"' + A("snapT") + ' title="スナップ（N キー）">スナップ</button>' + btn("＋ トラック", "addTrk", "", "s", "トラックを追加") + (rngOn ? '<span class="t-ac" style="margin-left:6px">書き出し範囲 ' + tc(P.pin || 0) + " – " + tc(P.pout != null ? P.pout : progDur()) + "</span>" + btn("範囲を消去", "pclear", "", "s") : "") + '</div><div class="tl tl2" data-tlwrap>' + tlInner() + "</div>" + (compact ? "" : tlFoot()) + "</div></div>";
+  }).join("") + '</div><div style="flex:1;min-width:0;display:flex;flex-direction:column"><div class="row tlbar"><button class="ib tlib' + (S.snap ? " on" : "") + '" aria-pressed="' + S.snap + '"' + A("snapT") + ' title="スナップ（N キー）" aria-label="スナップ">' + ic("magnet", 16) + '</button><button class="ib tlib" aria-label="トラックを追加" title="トラックを追加"' + A("addTrk") + ">" + ic("addTrk", 16) + "</button>" + (rngOn ? '<span class="t-ac" style="margin-left:6px">書き出し範囲 ' + tc(P.pin || 0) + " – " + tc(P.pout != null ? P.pout : progDur()) + "</span>" + btn("範囲を消去", "pclear", "", "s") : "") + '</div><div class="tl tl2" data-tlwrap>' + tlInner() + "</div>" + (compact ? "" : tlFoot()) + "</div></div>";
 }
 function tlFoot() {
   return '<div class="tlfoot"><button aria-label="縮小" title="縮小（' + keyOf$2("zout") + '）"' + A("zout") + '>−</button><input type="range" min="0" max="100" value="' + zoomVal() + '" data-in="zoom" aria-label="タイムラインの拡大率"><button aria-label="拡大" title="拡大（' + keyOf$2("zin") + '）"' + A("zin") + ">＋</button></div>";
@@ -21783,8 +21784,23 @@ function init$i() {
       drawTL();
     },
     addTrk: function() {
-      var b3 = document.querySelector('[data-a="addTrk"]'), r = b3 ? b3.getBoundingClientRect() : { left: 300, bottom: 300 };
-      openCx(r.left, r.bottom, [["映像トラックを追加", "addV"], ["音声トラックを追加", "addA"]]);
+      var d = document.getElementById("dlg");
+      d.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">トラックを追加</h2><div class="fg" style="margin:8px 0"><span>種類</span><select class="inp" id="atK" aria-label="トラックの種類"><option value="v">映像トラック</option><option value="a">音声トラック</option></select></div><div class="fg" style="margin:8px 0 14px"><span>数</span><input class="inp" id="atN" type="number" min="1" max="20" step="1" value="1" aria-label="追加するトラックの数"></div><div class="row" style="gap:8px;justify-content:flex-end">' + btn("キャンセル", "dlgNo", "", "sec") + btn("追加", "addTrkGo", "", "pri") + "</div></div>";
+      d.hidden = false;
+      var n = document.getElementById("atN");
+      if (n) {
+        n.focus();
+        n.select();
+      }
+    },
+    addTrkGo: function() {
+      var k = (document.getElementById("atK") || {}).value || "v", n = Math.max(1, Math.min(20, Math.round(+(document.getElementById("atN") || {}).value || 1)));
+      document.getElementById("dlg").hidden = true;
+      mark();
+      var ids2 = [];
+      for (var i = 0; i < n; i++) ids2.push(addTrack(k).id);
+      changed();
+      toast(n === 1 ? ids2[0] + " を追加しました" : (k === "v" ? "映像" : "音声") + "トラックを " + n + " 本追加しました");
     },
     addV: function() {
       mark();
@@ -22562,7 +22578,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.6（ブラウザ版）"], ["更新日時", "2026/12/13 20:40"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.6（ブラウザ版）"], ["更新日時", "2026/12/13 20:47"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -27406,6 +27422,8 @@ function init$e() {
     trash: '<path d="M8 4h8l1 2h4v2H3V6h4zM5 9h14l-1 12H6z"/>',
     hand: '<path d="M9 11V5.5a1.5 1.5 0 013 0V10h1V4.5a1.5 1.5 0 013 0V10h1V6.5a1.5 1.5 0 013 0V15c0 4-3 7-7 7-3 0-5-1.5-6-4l-2-4a1.5 1.5 0 012.5-1.5L9 14z"/>',
     text: '<path d="M5 5h14v3h-5.5v11h-3V8H5z"/>',
+    magnet: '<path d="M6 3h4v8a2 2 0 0 0 4 0V3h4v8a6 6 0 0 1-12 0zm0 0v3h4V3zm8 0v3h4V3z" fill-rule="evenodd"/>',
+    addTrk: '<path d="M3 5h12v3H3zm0 6h12v3H3zm0 6h8v3H3zm15-4h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>',
     plus: '<path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/>',
     film: '<path d="M4 4h16v16H4zM6 6v2h2V6zm10 0v2h2V6zM6 11v2h2v-2zm10 0v2h2v-2zM6 16v2h2v-2zm10 0v2h2v-2zM10 6v12h4V6z"/>',
     audioF: '<path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3z"/>',
