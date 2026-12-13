@@ -10013,13 +10013,13 @@ function cloudTab() {
     });
   }
   var L = Array.isArray(D.clouds) ? D.clouds : [], cur2 = PREF.cloud || "";
-  var opts = [["", "使わない"], ["gd:", "Google ドライブ（アプリなし）"]].concat(L.map(function(f) {
+  var opts = [["", "使わない"], ["od:", "OneDrive（アプリなし）"], ["gd:", "Google ドライブ（アプリなし）"]].concat(L.map(function(f) {
     return [f.path, f.name];
   }));
-  if (cur2 && cur2 !== "gd:" && !L.some(function(f) {
+  if (cur2 && cur2 !== "gd:" && cur2 !== "od:" && !L.some(function(f) {
     return f.path === cur2;
   })) opts.push([cur2, cur2.split(/[\\/]/).filter(Boolean).pop() || cur2]);
-  var sep2 = cur2.indexOf("\\") >= 0 ? "\\" : "/", dest = cur2 === "gd:" ? "Google ドライブ › Matsuko Editor" : cur2 ? cur2.replace(/[\\/]+$/, "") + sep2 + "Matsuko Editor" : "";
+  var sep2 = cur2.indexOf("\\") >= 0 ? "\\" : "/", dest = cur2 === "gd:" ? "Google ドライブ › Matsuko Editor" : cur2 === "od:" ? "OneDrive › Matsuko Editor" : cur2 ? cur2.replace(/[\\/]+$/, "") + sep2 + "Matsuko Editor" : "";
   return "<h3>クラウド</h3>" + prefRow("保存先", row$3(sel$3("pdCloud", opts, cur2, 220, "クラウドの保存先") + btn("フォルダーを選ぶ…", "pdCloudPick", "", "s"))) + (cur2 ? prefRow("保存する場所", '<span class="pdpath pdval" title="' + h(dest) + '">' + h(dest) + "</span>") : "") + prefRow("見つかったフォルダー", D.clouds === "busy" ? '<span class="mu">調べています…</span>' : L.length ? '<span class="pdclouds">' + L.map(function(f) {
     return '<span class="pdcloud" title="' + h(f.path) + '"><b>' + h(CLOUD_ICON[f.service] || f.service) + "</b>" + h(f.path) + "</span>";
   }).join("") + "</span>" : '<span class="mu">なし</span>');
@@ -18282,6 +18282,111 @@ function openProjectFile() {
   });
   i.click();
 }
+function oldFile(db, id) {
+  return new Promise(function(ok2) {
+    if (!db || !window.indexedDB) return ok2(null);
+    var q2;
+    try {
+      q2 = indexedDB.open(db);
+    } catch (e) {
+      return ok2(null);
+    }
+    q2.onerror = function() {
+      ok2(null);
+    };
+    q2.onupgradeneeded = function() {
+      try {
+        q2.transaction.abort();
+      } catch (e) {
+      }
+      ok2(null);
+    };
+    q2.onsuccess = function() {
+      var d = q2.result;
+      try {
+        var r = d.transaction("files").objectStore("files").get(id);
+        r.onsuccess = function() {
+          d.close();
+          ok2(r.result || null);
+        };
+        r.onerror = function() {
+          d.close();
+          ok2(null);
+        };
+      } catch (e) {
+        d.close();
+        ok2(null);
+      }
+    };
+  });
+}
+function openRemote(o, after) {
+  progressShow("プロジェクトを読んでいます", o.name);
+  progressSet(null);
+  var R2 = { size: o.size, slice: function(a, b3) {
+    return { arrayBuffer: function() {
+      return o.range(a, b3 == null ? o.size : Math.min(b3, o.size));
+    } };
+  } };
+  var z, pj, blobs = {};
+  return unzip(R2).then(function(zz) {
+    z = zz;
+    var x = z.map["project.json"];
+    if (!x) throw new Error("Matsuko Editor のプロジェクトファイルではありません");
+    if (x.method !== 0) throw new Error("圧縮されたファイルは開けません");
+    return o.range(x.data, x.data + x.size);
+  }).then(function(ab) {
+    pj = JSON.parse(new TextDecoder().decode(ab));
+    if (!pj || !pj.project || !pj.meta || pj.meta.app !== "Matsuko Editor") throw new Error("Matsuko Editor のプロジェクトファイルではありません");
+    var files = pj.meta.files || {}, db = webDbOf(o.src);
+    var L = (pj.project.media || []).map(function(m) {
+      var e = files[m.id] && z.map[files[m.id]];
+      return e && e.method === 0 ? { id: m.id, e, n: m.f || m.n || e.name } : null;
+    }).filter(Boolean);
+    var total = L.reduce(function(a, x) {
+      return a + x.e.size;
+    }, 0), done2 = 0, reused = 0, seq = Promise.resolve();
+    L.forEach(function(x, i) {
+      seq = seq.then(function() {
+        return oldFile(db, x.id);
+      }).then(function(b3) {
+        if (b3 && b3.size === x.e.size) {
+          blobs[x.e.name] = b3;
+          reused++;
+          return;
+        }
+        progressShow("素材を受け取っています", o.name);
+        progressSet(total ? done2 / total : 0, "素材 " + (i + 1) + "／" + L.length + "：" + x.n + "（" + bytes(x.e.size) + "）");
+        return o.part(x.e.data, x.e.data + x.e.size).then(function(b22) {
+          blobs[x.e.name] = b22;
+        });
+      }).then(function() {
+        done2 += x.e.size;
+      });
+    });
+    return seq.then(function() {
+      return reused;
+    });
+  }).then(function(reused) {
+    progressHide();
+    var nm = pj.project && pj.project.name || o.name.replace(/\.(matsuko|zip)$/i, "");
+    var zf = { map: z.map, blob: function(x) {
+      if (!blobs[x.name]) throw new Error("素材を受け取れませんでした");
+      return blobs[x.name];
+    } };
+    return new Promise(function(ok2) {
+      webFromFile(nm, function() {
+        apply(pj, zf);
+        if (reused) toast("前に開いたときの素材を " + reused + " 件使いました");
+        if (after) after();
+        ok2(true);
+      });
+    });
+  }, function(e) {
+    progressHide();
+    throw e;
+  });
+}
 function openProjectBlob(f, after, quiet) {
   loadFile(f, null, after, quiet);
 }
@@ -18442,11 +18547,11 @@ function places() {
       L.push({ g: "場所", id: "fp:" + p.id, name: p.name, icon: IC$1.dir, sub: 1, path: p.path });
     });
     (FD.sf || []).forEach(function(f, i) {
-      if (f.service === "gdrive" && gdOn()) return;
+      if (f.service === "gdrive" && gdOn() || f.service === "onedrive" && odOn()) return;
       L.push({ g: "場所", id: "sf:" + i, name: f.name, icon: f.service === "onedrive" ? IC$1.od : f.service === "gdrive" ? IC$1.gd : IC$1.cloud, path: f.path });
     });
   } else L.push({ g: "場所", id: "web", name: "このブラウザ", icon: IC$1.web });
-  if (!HOST && odOn()) L.push({ g: "場所", id: "od", name: "OneDrive", icon: IC$1.od, pv: "od" });
+  if (odOn()) L.push({ g: "場所", id: "od", name: "OneDrive", icon: IC$1.od, pv: "od" });
   if (gdOn()) L.push({ g: "場所", id: "gd", name: "Google ドライブ", icon: IC$1.gd, pv: "gd" });
   if (FD.mode === "open" && shareOk()) L.push({ g: "チーム", id: "team", name: "チームで共有", icon: IC$1.team });
   return L;
@@ -18470,7 +18575,7 @@ function dot(p) {
 }
 function defPlace() {
   if (S.od && S.od.p === P && placeOf(S.od.pv)) return { id: S.od.pv };
-  if (HOST && PREF && PREF.cloud === "gd:" && !P.saveFile && placeOf("gd")) return { id: "gd" };
+  if (HOST && PREF && (PREF.cloud === "gd:" || PREF.cloud === "od:") && !P.saveFile && placeOf(PREF.cloud.slice(0, 2))) return { id: PREF.cloud.slice(0, 2) };
   if (HOST) return { id: "pc", dir: P.saveFile ? P.saveFile.replace(/[\\/][^\\/]*$/, "") : null };
   return { id: "web" };
 }
@@ -18796,7 +18901,7 @@ function ok(confirmed) {
     close$2();
     if (x.k === "file") unpackProject(x.id);
     else if (x.k === "cloud") cloudOpen(pv2, x.raw);
-    else if (x.k === "web") webOpen(x.id);
+    else if (x.k === "web") webOpen$1(x.id);
     else if (x.k === "team") openShare(x.raw.pj, x.raw.prov, x.raw.fid);
     else if (x.k === "rec") {
       if (!x.open) openProject(function() {
@@ -19099,7 +19204,7 @@ function webNewDlg() {
     });
   }, 80);
 }
-function webOpen(id) {
+function webOpen$1(id) {
   if (!LIB$1) readLib();
   if (id === LIB$1.cur) {
     document.getElementById("dlg").hidden = true;
@@ -19135,6 +19240,13 @@ function webMark(src) {
   r.old.forEach(function(e) {
     webDrop(e.id);
   });
+}
+function webDbOf(src) {
+  readLib();
+  var e = LIB$1 && src ? LIB$1.list.filter(function(x) {
+    return x.src === src;
+  })[0] : null;
+  return e ? e.db : "";
 }
 function webCurId() {
   if (!LIB$1) readLib();
@@ -22276,7 +22388,7 @@ function init$i() {
       draw();
     },
     webOpen: function(v) {
-      webOpen(v);
+      webOpen$1(v);
     },
     webDel: function(v) {
       webDelete(v);
@@ -22328,7 +22440,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.5（ブラウザ版）"], ["更新日時", "2026/12/13 14:01"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.6（ブラウザ版）"], ["更新日時", "2026/12/13 14:38"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -22792,7 +22904,35 @@ function deskUpload(name, path, ver, force) {
 }
 function deskDownload(id, name) {
   return token$1().then(function(at) {
-    return inv("gd_download", { at, id, name });
+    return inv("cloud_download", { pv: "gd", at, id, drive: null, name });
+  });
+}
+function remote(id) {
+  var u = "/files/" + encodeURIComponent(id);
+  return g$1(u + "?fields=size").then(jsonOrThrow$1).then(function(m) {
+    var size2 = +m.size || 0;
+    function get2(a, b3) {
+      return g$1(u + "?alt=media", { headers: { Range: "bytes=" + a + "-" + (b3 - 1) } }).then(function(r) {
+        if (!r.ok) return jsonOrThrow$1(r);
+        if (r.status !== 206 && !(a === 0 && b3 >= size2)) {
+          try {
+            r.body && r.body.cancel();
+          } catch (e) {
+          }
+          throw new Error("NORANGE");
+        }
+        return r;
+      });
+    }
+    return { size: size2, range: function(a, b3) {
+      return get2(a, b3).then(function(r) {
+        return r.arrayBuffer();
+      });
+    }, part: function(a, b3) {
+      return get2(a, b3).then(function(r) {
+        return r.blob();
+      });
+    } };
   });
 }
 function meta(id) {
@@ -22872,6 +23012,7 @@ var GD = {
   deskUpload,
   deskDownload,
   meta,
+  remote,
   uploadById,
   deskUploadById,
   share
@@ -22980,7 +23121,7 @@ function redir() {
   return location.origin + "/auth/";
 }
 function odOn() {
-  return !HOST && !!(OD.cfg && OD.cfg.clientId);
+  return !!(OD.cfg && OD.cfg.clientId);
 }
 function gdOn() {
   return !!(OD.cfg && OD.cfg.googleId);
@@ -22997,11 +23138,18 @@ function check() {
     fetch(SITE + "api/ping", { cache: "no-store" }).then(function(r) {
       return r.ok ? r.json() : null;
     }).then(function(j) {
-      if (!j || !j.googleId) return;
-      OD.cfg = { clientId: "", googleId: j.googleId };
-      gdInit(j.googleId, !!j.gcode);
-      GA.api = SITE + "api/";
-      GD.login = deskLogin;
+      if (!j || !j.googleId && !j.clientId) return;
+      OD.cfg = { clientId: j.clientId || "", googleId: j.googleId || "" };
+      if (j.googleId) {
+        gdInit(j.googleId, !!j.gcode);
+        GA.api = SITE + "api/";
+      }
+      GD.login = function() {
+        return deskLogin("gd");
+      };
+      ODB.login = function() {
+        return deskLogin("od");
+      };
       afterCfg();
     }).catch(function() {
     });
@@ -23261,8 +23409,44 @@ var ODB = {
   },
   download: function(id, onp) {
     return odDownload(id, onp);
+  },
+  deskUpload: function(name, path, eTag, force) {
+    return odDeskUpload(itemPath(name) + ":", path, eTag, force);
+  },
+  deskUploadById: function(id, path, eTag, force) {
+    return odDeskUpload("/me/drive/items/" + encodeURIComponent(id), path, eTag, force);
+  },
+  deskDownload: function(id, name, drive) {
+    return token().then(function(at) {
+      return odInv("cloud_download", { pv: "od", at, id, drive: drive || null, name });
+    });
   }
 };
+function odInv(c, a) {
+  return window.__TAURI_INTERNALS__.invoke(c, a).catch(function(e) {
+    var m = String(e && e.message || e);
+    if (m === "LOGIN") {
+      var t = load();
+      if (t) {
+        t.exp = 0;
+        store(t);
+      }
+    }
+    throw new Error(m);
+  });
+}
+function odDeskUpload(base2, path, eTag, force) {
+  var cb = force ? "replace" : eTag ? "replace" : "fail";
+  var hd = { "content-type": "application/json" };
+  if (eTag && !force) hd["If-Match"] = eTag;
+  return g(base2 + "/createUploadSession", { method: "POST", headers: hd, body: JSON.stringify({ item: { "@microsoft.graph.conflictBehavior": cb } }) }).then(jsonOrThrow).catch(function(e) {
+    if (e.status === 412) throw new Error("CHANGED");
+    if (e.status === 409) throw new Error("EXISTS");
+    throw e;
+  }).then(function(s) {
+    return odInv("od_upload", { url: s.uploadUrl, path });
+  });
+}
 function writeLock(b3, name, since) {
   var o = me(b3);
   o.since = since || now();
@@ -23354,6 +23538,58 @@ function odDownload(id, onp, drive) {
         return step();
       });
     })();
+  });
+}
+function odRemote(id, drive) {
+  return g((drive ? "/drives/" + encodeURIComponent(drive) : "/me/drive") + "/items/" + encodeURIComponent(id)).then(jsonOrThrow).then(function(m) {
+    var url = m["@microsoft.graph.downloadUrl"], size2 = +m.size || 0;
+    if (!url) throw new Error("NORANGE");
+    function get2(a, b3) {
+      return fetch(url, { headers: { Range: "bytes=" + a + "-" + (b3 - 1) } }).then(function(r) {
+        if (!r.ok) return jsonOrThrow(r);
+        if (r.status !== 206 && !(a === 0 && b3 >= size2)) {
+          try {
+            r.body && r.body.cancel();
+          } catch (e) {
+          }
+          throw new Error("NORANGE");
+        }
+        return r;
+      });
+    }
+    return { size: size2, range: function(a, b3) {
+      return get2(a, b3).then(function(r) {
+        return r.arrayBuffer();
+      });
+    }, part: function(a, b3) {
+      return get2(a, b3).then(function(r) {
+        return r.blob();
+      });
+    } };
+  });
+}
+function webOpen(pv2, id, drive, name, onp, quiet, after) {
+  var whole = function() {
+    var dl = pv2 === "gd" ? GD.download(id, onp) : odDownload(id, onp, drive);
+    return dl.then(function(blob) {
+      progressHide();
+      return new Promise(function(ok2) {
+        openProjectBlob(new File([blob], name, { type: "application/zip" }), function() {
+          after();
+          ok2(true);
+        }, quiet);
+      });
+    });
+  };
+  return (pv2 === "gd" ? GD.remote(id) : odRemote(id, drive)).then(function(o) {
+    o.name = name;
+    o.src = pv2 + ":" + id;
+    return openRemote(o, after);
+  }).catch(function(e) {
+    var m = String(e && e.message || e);
+    if (m === "LOGIN" || e.status === 403 || e.status === 404) throw e;
+    if (m === "NORANGE" || e instanceof TypeError) return whole();
+    throw e;
   });
 }
 function cur() {
@@ -23607,20 +23843,16 @@ function openItem(i) {
   }
   progressShow(J(b3.name) + "から読み込んでいます", x.name);
   progressSet(null);
-  b3.download(x.id, function(d, t) {
+  webOpen(b3.id, x.id, "", x.name, function(d, t) {
     progressSet(t ? d / t : null, bytes(d) + (t ? "／" + bytes(t) : ""));
-  }).then(function(blob) {
-    progressHide();
-    var f = new File([blob], x.name, { type: "application/zip" });
-    openProjectBlob(f, function() {
-      S.od = { pv: b3.id, id: x.id, eTag: x.eTag, name: x.name, ro: x.lockedBy || null, p: P };
-      webMark(b3.id + ":" + x.id);
-      thumbSoon();
-      if (x.lockedBy) toast(who(x.lockedBy) + " が編集中のため、読み取り専用で開きました");
-      else take(x.name);
-      attachShare();
-      afterCfg();
-    });
+  }, false, function() {
+    S.od = { pv: b3.id, id: x.id, eTag: x.eTag, name: x.name, ro: x.lockedBy || null, p: P };
+    webMark(b3.id + ":" + x.id);
+    thumbSoon();
+    if (x.lockedBy) toast(who(x.lockedBy) + " が編集中のため、読み取り専用で開きました");
+    else take(x.name);
+    attachShare();
+    afterCfg();
   }).catch(function(e) {
     progressHide();
     if (isLoginErr(e)) relogin(b3.id, function() {
@@ -23656,9 +23888,9 @@ function deskCode(c) {
 }
 var DESK = null, deskOpen = function() {
 };
-function deskLogin() {
+function deskLogin(pv2) {
   var c = handCode(), k = handKey(), end2 = Date.now() + 6e5;
-  var url = SITE + "app/?gdesk=" + c + "#k=" + k;
+  var url = SITE + "app/?gdesk=" + c + (pv2 === "od" ? "&p=od" : "") + "#k=" + k;
   DESK = c;
   deskOpen = function() {
     window.__TAURI_INTERNALS__.invoke("app_open_web", { url }).catch(function(e) {
@@ -23667,7 +23899,7 @@ function deskLogin() {
   };
   deskOpen();
   dlg$1(
-    "Google ドライブにログイン",
+    (pv2 === "od" ? "OneDrive" : "Google ドライブ") + "にログイン",
     '<p class="mu" role="status">ブラウザーでログインしています…</p><div class="odcode"><span class="mu">確認コード</span><b>' + h(deskCode(c)) + '</b></div><p class="t-er" id="odDeskErr" role="alert"></p>',
     btn("ブラウザーをもう一度開く", "gdDeskOpen", "", "sec") + btn("キャンセル", "dlgNo", "", "sec"),
     420
@@ -23700,10 +23932,13 @@ function deskLogin() {
           return;
         }
         return unseal(k, x.j.d).then(function(v) {
-          if (!gaSet(v)) throw new Error("受け取れませんでした");
+          if (pv2 === "od") {
+            if (!v || typeof v.at !== "string" || !v.rt) throw new Error("受け取れませんでした");
+            store({ at: v.at, rt: v.rt, exp: +v.exp || 0, name: v.name || "", email: v.email || "" });
+          } else if (!gaSet(v)) throw new Error("受け取れませんでした");
           DESK = null;
           close$1();
-          ok2(GD.user());
+          ok2(B().user());
         }, function() {
           close$1();
           stop(new Error("受け取れませんでした"));
@@ -23996,7 +24231,7 @@ function openShare(pj, pv2, fid) {
 }
 function shOpen(pj, x) {
   var b3 = B(), pv2 = x.prov, mine = x.mine;
-  if (HOST && pv2 === "od") {
+  if (HOST && pv2 === "od" && !mine) {
     toast("OneDrive で共有されたプロジェクトは、ブラウザ版で開きます");
     window.__TAURI_INTERNALS__.invoke("app_open_web", { url: SITE + "editor/?share=" + pj + "&cloud=od&id=" + encodeURIComponent(x.fid) }).catch(function() {
     });
@@ -24025,23 +24260,16 @@ function shOpen(pj, x) {
     };
     if (HOST && b3.deskDownload) {
       GDP = onp;
-      return b3.deskDownload(x.fid, info.name).then(function(path) {
+      return b3.deskDownload(x.fid, info.name, mine ? "" : x.drive).then(function(path) {
         GDP = null;
         progressHide();
         return unpackProject(path);
       });
     }
-    var dl = pv2 === "gd" ? b3.download(x.fid, onp) : odDownload(x.fid, onp, mine ? "" : x.drive);
-    return dl.then(function(blob) {
-      progressHide();
-      var old = RELOAD;
-      RELOAD = "";
-      return new Promise(function(ok2) {
-        openProjectBlob(new File([blob], info.name, { type: "application/zip" }), function() {
-          if (old) webDrop(old);
-          ok2(true);
-        }, !!old);
-      });
+    var old = RELOAD;
+    RELOAD = "";
+    return webOpen(pv2, x.fid, mine ? "" : x.drive, info.name, onp, !!old, function() {
+      if (old) webDrop(old);
     });
   }).then(function(o) {
     if (!o) {
@@ -25088,6 +25316,7 @@ function openPending() {
     return HOST.project.takeGd().then(function(g2) {
       if (g2) {
         if (/^share:[A-Za-z0-9_-]{1,40}$/.test(g2[1] || "")) openShare(g2[1].slice(6), "gd", g2[0]);
+        else if (g2[0].indexOf("od:") === 0) openById("od", g2[0].slice(3));
         else openById("gd", g2[0]);
         return true;
       }
