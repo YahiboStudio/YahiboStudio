@@ -1132,7 +1132,6 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .apcd{width:36px;flex:none;font-size:11px}.apdu{width:34px;flex:none;text-align:right;font-size:11px}
 .apemp{display:flex;flex-direction:column;gap:10px;align-items:center;padding:36px 10px;text-align:center;color:var(--mu)}
 .apft{flex:none;display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border-top:1px solid var(--dv)}
-.apsz{width:70px}
 
 </style>
 </head>
@@ -20800,7 +20799,7 @@ function init$q() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.43.0（ブラウザ版）"], ["更新日時", "2026/12/13 08:49"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.0（ブラウザ版）"], ["更新日時", "2026/12/13 08:59"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -22812,7 +22811,7 @@ function projBody() {
   if (cur2.indexOf("b:") === 0 && !binById(cur2.slice(2))) cur2 = "all";
   var L = all.filter(function(m) {
     return inBin(m, cur2) && smartOk(m) && query(m);
-  }), av = S.aview === "list" ? "list" : "grid", cols = 4 - (S.asz || 2);
+  }), av = S.aview === "list" || S.aview === "large" ? S.aview : "grid", cols = av === "large" ? 1 : 2;
   var fon = (S.eflt || "all") !== "all";
   var head2 = '<div class="aphd">' + srcSwitch() + '<div class="apsr"><span class="apq">' + SV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>').replace('width="16" height="16"', 'width="13" height="13"') + '<input type="search" placeholder="素材を検索" aria-label="素材を検索" data-in="eq" value="' + h(S.eq || "") + '"></span><button class="apib' + (fon ? " on" : "") + '" aria-label="絞り込み" title="絞り込み" aria-pressed="' + fon + '"' + A("apFilt") + ">" + FILT + '</button><button class="apib pri" aria-label="読み込む" title="読み込む"' + A("imp") + ">" + ic("plus", 15) + "</button></div>" + chips(all) + "</div>";
   var body;
@@ -22835,7 +22834,7 @@ function projBody() {
       }).join("") + "</div>");
     }).join("");
   }
-  var foot = '<div class="apft"><span class="mu">' + L.length + ' 素材</span><span class="grow"></span>' + (av === "grid" ? '<input type="range" min="1" max="3" step="1" value="' + (S.asz || 2) + '" data-in="asz" aria-label="サムネイルの大きさ" title="サムネイルの大きさ" class="apsz">' : "") + '<span class="seg">' + [["list", "リスト", "list"], ["grid", "サムネイル", "grid"]].map(function(x) {
+  var foot = '<div class="apft"><span class="mu">' + L.length + ' 素材</span><span class="grow"></span><span class="seg">' + [["list", "リスト", "list"], ["grid", "グリッド", "grid"], ["large", "大きいグリッド", "gridL"]].map(function(x) {
     return '<button class="b s ico' + (av === x[0] ? " on" : "") + '" aria-label="' + x[1] + '" title="' + x[1] + '" aria-pressed="' + (av === x[0]) + '"' + A("aview", x[0]) + ">" + ic(x[2], 14) + "</button>";
   }).join("") + "</span></div>";
   return head2 + '<div class="scroll apbody">' + body + "</div>" + foot;
@@ -22846,23 +22845,19 @@ function assetBody() {
 }
 function saveAp() {
   try {
-    localStorage.setItem("matsuko.assets", JSON.stringify({ v: S.aview || "grid", b: S.ebin || "all", f: S.eflt || "all", z: S.asz || 2 }));
+    localStorage.setItem("matsuko.assets", JSON.stringify({ v: S.aview || "grid", b: S.ebin || "all", f: S.eflt || "all" }));
   } catch (e) {
   }
 }
 function loadAp() {
   try {
     var o = JSON.parse(localStorage.getItem("matsuko.assets") || "{}");
-    if (o.v === "large") {
-      S.aview = "grid";
-      S.asz = 3;
-    } else if (o.v === "list" || o.v === "grid") S.aview = o.v;
+    if (o.v === "list" || o.v === "grid" || o.v === "large") S.aview = o.v;
     if (typeof o.b === "string") {
       if (o.b === "used" || o.b === "unused" || o.b === "wn") S.eflt = o.b;
       else S.ebin = o.b;
     }
     if (typeof o.f === "string") S.eflt = o.f;
-    if (o.z >= 1 && o.z <= 3) S.asz = o.z;
   } catch (e) {
   }
 }
@@ -23030,14 +23025,6 @@ function init$k() {
         toast(String(e));
       });
       else toast("フォルダーを開けません");
-    }
-  });
-  document.addEventListener("input", function(e) {
-    var k = e.target.dataset && e.target.dataset.in;
-    if (k === "asz") {
-      S.asz = +e.target.value || 2;
-      saveAp();
-      draw();
     }
   });
   var HV = null;
