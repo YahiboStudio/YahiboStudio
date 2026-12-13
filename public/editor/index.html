@@ -10013,13 +10013,13 @@ function cloudTab() {
     });
   }
   var L = Array.isArray(D.clouds) ? D.clouds : [], cur2 = PREF.cloud || "";
-  var opts = [["", "使わない"]].concat(L.map(function(f) {
+  var opts = [["", "使わない"], ["gd:", "Google ドライブ（アプリなし）"]].concat(L.map(function(f) {
     return [f.path, f.name];
   }));
-  if (cur2 && !L.some(function(f) {
+  if (cur2 && cur2 !== "gd:" && !L.some(function(f) {
     return f.path === cur2;
   })) opts.push([cur2, cur2.split(/[\\/]/).filter(Boolean).pop() || cur2]);
-  var sep2 = cur2.indexOf("\\") >= 0 ? "\\" : "/", dest = cur2 ? cur2.replace(/[\\/]+$/, "") + sep2 + "Matsuko Editor" : "";
+  var sep2 = cur2.indexOf("\\") >= 0 ? "\\" : "/", dest = cur2 === "gd:" ? "Google ドライブ › Matsuko Editor" : cur2 ? cur2.replace(/[\\/]+$/, "") + sep2 + "Matsuko Editor" : "";
   return "<h3>クラウド</h3>" + prefRow("保存先", row$3(sel$3("pdCloud", opts, cur2, 220, "クラウドの保存先") + btn("フォルダーを選ぶ…", "pdCloudPick", "", "s"))) + (cur2 ? prefRow("保存する場所", '<span class="pdpath pdval" title="' + h(dest) + '">' + h(dest) + "</span>") : "") + prefRow("見つかったフォルダー", D.clouds === "busy" ? '<span class="mu">調べています…</span>' : L.length ? '<span class="pdclouds">' + L.map(function(f) {
     return '<span class="pdcloud" title="' + h(f.path) + '"><b>' + h(CLOUD_ICON[f.service] || f.service) + "</b>" + h(f.path) + "</span>";
   }).join("") + "</span>" : '<span class="mu">なし</span>');
@@ -18466,6 +18466,7 @@ function dot(p) {
 }
 function defPlace() {
   if (S.od && S.od.p === P && placeOf(S.od.pv)) return { id: S.od.pv };
+  if (HOST && PREF && PREF.cloud === "gd:" && !P.saveFile && placeOf("gd")) return { id: "gd" };
   if (HOST) return { id: "pc", dir: P.saveFile ? P.saveFile.replace(/[\\/][^\\/]*$/, "") : null };
   return { id: "web" };
 }
@@ -22314,7 +22315,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.3（ブラウザ版）"], ["更新日時", "2026/12/13 11:45"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.4（ブラウザ版）"], ["更新日時", "2026/12/13 12:16"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
