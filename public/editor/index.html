@@ -1007,6 +1007,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .lbr{display:flex;align-items:center;gap:10px;padding:6px 12px;cursor:grab;border-radius:6px;margin:0 6px}
 .lbr:hover{background:var(--bg3,rgba(255,255,255,.06))}
 .lbi{flex:none;width:34px;height:34px;border-radius:6px;display:grid;place-items:center;background:#3a4a5a;color:#dfe8f2}
+.lbi.lbim{background:var(--bg2);overflow:hidden}.lbi.lbim img{width:100%;height:100%;object-fit:cover;display:block}
 .lbi.k-audioF{background:#2f6b45;color:#c8f0d4}.lbi.k-image{background:#6b5a2f;color:#f4e6c2}.lbi.k-film{background:#2f4a6b;color:#c8dcf4}
 .lbn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .lbn b{font-weight:500;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -20180,9 +20181,9 @@ function libPanel(ic2) {
   var body = L.length ? order.map(function(d) {
     return '<div class="lbd">' + h(d) + "</div>" + g2[d].map(function(x) {
       var inP = hv[x.path], tags = (inP ? '<span class="chip c-mu">読み込み済み</span>' : now2 - (x.at || 0) < 864e5 ? '<span class="chip c-in">新しい</span>' : "") + (x.cred ? "" : '<span class="chip c-wn">素材の元なし</span>');
-      return '<div class="lbr" data-lib="' + h(x.key) + '" title="' + h(x.path || x.name) + '"><span class="lbi k-' + (KI[x.kind] || "file") + '">' + ic2(KI[x.kind] || "file", 16) + '</span><span class="lbn"><b>' + h(x.name) + '</b><span class="mu">' + h([x.src, x.where].filter(Boolean).join("・")) + '</span><span class="lbt">' + tags + "</span></span>" + (inP ? "" : '<button class="b s ico" aria-label="「' + h(x.name) + '」をメディアに読み込む" title="メディアに読み込む" data-a="libAdd" data-v="' + h(x.key) + '">' + ic2("plus", 14) + "</button>") + "</div>";
+      return '<div class="lbr" data-lib="' + h(x.key) + '" title="' + h(x.path || x.name) + '">' + (x.thumb ? '<span class="lbi lbim"><img src="' + h(x.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></span>' : '<span class="lbi k-' + (KI[x.kind] || "file") + '">' + ic2(KI[x.kind] || "file", 16) + "</span>") + '<span class="lbn"><b>' + h(x.name) + '</b><span class="mu">' + h([x.src, x.where].filter(Boolean).join("・")) + '</span><span class="lbt">' + tags + "</span></span>" + (inP ? "" : '<button class="b s ico" aria-label="「' + h(x.name) + '」をメディアに読み込む" title="メディアに読み込む" data-a="libAdd" data-v="' + h(x.key) + '">' + ic2("plus", 14) + "</button>") + "</div>";
     }).join("");
-  }).join("") : '<div class="lbe mu">' + (LIB.busy && !LIB.at ? "読み込んでいます…" : S.libq ? "該当する素材はありません" : tab === "dl" ? "ダウンロードした素材はありません" : tab === "cloud" ? "クラウドの素材はありません" : "チームの素材はありません") + "</div>";
+  }).join("") : '<div class="lbe mu">' + (LIB.busy && !LIB.at || tab === "cloud" && libAutoBusy() ? "読み込んでいます…" : S.libq ? "該当する素材はありません" : tab === "dl" ? "ダウンロードした素材はありません" : tab === "cloud" ? "クラウドの素材はありません" : "チームの素材はありません") + "</div>";
   var foot = HOST ? '<div class="row lbf" style="flex-wrap:wrap">' + btn("Media Browser を開く", "mbSites") + webBtns(tab).join("") + "</div>" : webFoot(tab);
   return head2 + '<div class="scroll">' + body + "</div>" + foot;
 }
@@ -22688,7 +22689,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.7（ブラウザ版）"], ["更新日時", "2026/12/13 22:39"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.7（ブラウザ版）"], ["更新日時", "2026/12/13 22:47"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -24220,7 +24221,7 @@ function relogin(pv2, retry) {
   PV$1 = pv2;
   again = retry || null;
   var u = B().user() || {};
-  dlg$1(J(NM()) + "のログインが切れました", u.email ? '<p class="mu">' + h(u.name ? u.name + "（" + u.email + "）" : u.email) + "</p>" : "", btn("キャンセル", "dlgNo", "", "sec") + btn("再ログイン", "odRelogin", pv2, "pri"), 420);
+  dlg$1(J(NM()) + "の接続が切れています", u.email ? '<p class="mu">' + h(u.name ? u.name + "（" + u.email + "）" : u.email) + "</p>" : "", btn("キャンセル", "dlgNo", "", "sec") + btn("再ログイン", "odRelogin", pv2, "pri"), 420);
 }
 function isLoginErr(e) {
   return String(e && e.message || e) === "LOGIN";
@@ -24422,11 +24423,29 @@ function openById(pv2, id) {
     dlg$1(J(NM()) + "にログイン", "", btn("キャンセル", "dlgNo", "", "sec") + btn("ログイン", "odRelogin", pv2, "pri"), 420);
   }
 }
-function openItem(i) {
+function alive(pv2, fn) {
+  progressShow(J(pv2 === "gd" ? "Google ドライブ" : "OneDrive") + "に接続しています");
+  progressSet(null);
+  var t = pv2 === "gd" ? (clOk("gd"), token$1("gd")) : token();
+  t.then(function() {
+    fn();
+  }, function(e) {
+    progressHide();
+    if (isLoginErr(e) || /login|token|auth/i.test(String(e && e.message || e))) relogin(pv2, fn);
+    else fn();
+  });
+}
+function openItem(i, ok2) {
   var x = (OD.files || [])[+i];
   if (!x) return;
   close$1();
   var b3 = B();
+  if (!ok2) {
+    alive(b3.id, function() {
+      openItem(i, true);
+    });
+    return;
+  }
   if (HOST && b3.deskDownload) {
     progressShow(J(b3.name) + "から読み込んでいます", x.name);
     progressSet(null);
@@ -24857,7 +24876,14 @@ function openShare(pj, pv2, fid) {
     toast("開けませんでした：" + (e && e.message || e));
   });
 }
-function shOpen(pj, x) {
+function shOpen(pj, x, ok2) {
+  if (!ok2) {
+    PV$1 = x.prov === "gd" ? "gd" : "od";
+    alive(PV$1, function() {
+      shOpen(pj, x, true);
+    });
+    return;
+  }
   var b3 = B(), pv2 = x.prov, mine = x.mine;
   if (HOST && pv2 === "od" && !mine) {
     progressHide();
@@ -25349,6 +25375,7 @@ function webItem(pv2, x, meta2, where2) {
     where: where2,
     cred: c,
     kind: kindOfName(x.name),
+    thumb: x.thumb || "",
     web: function(each, done2) {
       toast("「" + x.name + "」を読み込んでいます");
       if (HOST) {
@@ -25437,11 +25464,12 @@ function libAuto(force) {
   AUTO.at = Date.now();
   if (!pvs.length) return;
   AUTO.busy = 1;
+  draw();
   Promise.all(pvs.map(function(pv2) {
     return cloudList$1(pv2).then(function(r) {
       var where2 = pv2 === "gd" ? "Google ドライブ" : "OneDrive";
       return { pv: pv2, items: r.items.map(function(x) {
-        return webItem(pv2, { id: x.id, name: x.name, size: x.size, mt: x.mt }, x.meta, where2);
+        return webItem(pv2, { id: x.id, name: x.name, size: x.size, mt: x.mt, thumb: x.thumb }, x.meta, where2);
       }).filter(function(x) {
         return x.kind !== "その他";
       }) };
@@ -25463,6 +25491,9 @@ function libAuto(force) {
     AUTO.busy = 0;
     draw();
   });
+}
+function libAutoBusy() {
+  return !!AUTO.busy;
 }
 function libCloudState() {
   var o = {};
