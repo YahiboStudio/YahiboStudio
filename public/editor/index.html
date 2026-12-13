@@ -20079,7 +20079,7 @@ function libPanel(ic2) {
   var tab = S.libTab || (HOST ? "dl" : "cloud");
   if (!HOST && (tab === "dl" || tab === "team")) tab = "cloud";
   libLoad(false);
-  if (!HOST && tab === "cloud") libAuto(false);
+  if (tab === "cloud") libAuto(false);
   var seg2 = tab === "dl" ? "" : '<div class="apchips" role="tablist" aria-label="クラウド">' + (HOST ? [["cloud", "クラウド"], ["team", "チーム"], ["sites", "素材サイト"]] : [["cloud", "クラウド"], ["sites", "素材サイト"]]).map(function(t) {
     return '<button role="tab" class="apchip' + (tab === t[0] ? " on" : "") + '" aria-selected="' + (tab === t[0]) + '" data-a="libTab" data-v="' + t[0] + '">' + t[1] + "</button>";
   }).join("") + "</div>";
@@ -20104,18 +20104,22 @@ function libPanel(ic2) {
       return '<div class="lbr" data-lib="' + h(x.key) + '" title="' + h(x.path || x.name) + '"><span class="lbi k-' + (KI[x.kind] || "file") + '">' + ic2(KI[x.kind] || "file", 16) + '</span><span class="lbn"><b>' + h(x.name) + '</b><span class="mu">' + h([x.src, x.where].filter(Boolean).join("・")) + '</span><span class="lbt">' + tags + "</span></span>" + (inP ? "" : '<button class="b s ico" aria-label="「' + h(x.name) + '」をメディアに読み込む" title="メディアに読み込む" data-a="libAdd" data-v="' + h(x.key) + '">' + ic2("plus", 14) + "</button>") + "</div>";
     }).join("");
   }).join("") : '<div class="lbe mu">' + (LIB.busy && !LIB.at ? "読み込んでいます…" : S.libq ? "該当する素材はありません" : tab === "dl" ? "ダウンロードした素材はありません" : tab === "cloud" ? "クラウドの素材はありません" : "チームの素材はありません") + "</div>";
-  var foot = HOST ? '<div class="row lbf">' + btn("Media Browser を開く", "mbSites") + "</div>" : webFoot();
+  var foot = HOST ? '<div class="row lbf" style="flex-wrap:wrap">' + btn("Media Browser を開く", "mbSites") + webBtns(tab).join("") + "</div>" : webFoot(tab);
   return head2 + '<div class="scroll">' + body + "</div>" + foot;
 }
-function webFoot() {
-  if ((S.libTab || "cloud") !== "cloud") return "";
+function webFoot(tab) {
+  var b3 = webBtns(tab);
+  return b3.length ? '<div class="row lbf" style="flex-wrap:wrap">' + b3.join("") + "</div>" : "";
+}
+function webBtns(tab) {
+  if (tab !== "cloud") return [];
   var st = libCloudState(), b3 = [];
   [["od", "OneDrive"], ["gd", "Google ドライブ"]].forEach(function(x) {
     if (st[x[0]] === "ok") b3.push(btn("＋ " + x[1] + " に追加…", "libUp", x[0]));
     else if (st[x[0]] === "login") b3.push(btn(x[1] + " に接続", "libConnect", x[0]));
   });
-  if (st.gd === "ok") b3.push(btn("Google ドライブから選ぶ…", "libWeb", "gd"));
-  return b3.length ? '<div class="row lbf" style="flex-wrap:wrap">' + b3.join("") + "</div>" : "";
+  if (st.gd === "ok" && !HOST) b3.push(btn("Google ドライブから選ぶ…", "libWeb", "gd"));
+  return b3;
 }
 var SITES = null;
 function sitesBody() {
@@ -20168,7 +20172,7 @@ function libReset() {
   SITES = null;
   LIB.at = 0;
   libLoad(true);
-  if (!HOST) libAuto(true);
+  libAuto(true);
 }
 const SITE$1 = "https://yahibostudio.pages.dev";
 const SECS = ["plan", "scenes", "rows", "cards", "memos", "cast", "link"];
@@ -22594,7 +22598,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.6（ブラウザ版）"], ["更新日時", "2026/12/13 21:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.7（ブラウザ版）"], ["更新日時", "2026/12/13 21:41"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -25103,6 +25107,20 @@ function webItem(pv2, x, meta2, where2) {
     kind: kindOfName(x.name),
     web: function(each, done2) {
       toast("「" + x.name + "」を読み込んでいます");
+      if (HOST) {
+        (pv2 === "gd" ? token$1("gd") : token()).then(function(at) {
+          return window.__TAURI_INTERNALS__.invoke("cloud_media_get", { pv: pv2, at, id: x.id, drive: null, name: x.name });
+        }).then(function(path) {
+          importPaths([path], each, function(a) {
+            if (done2 && a[0]) done2(a[0]);
+          });
+        }, function(e) {
+          var m = String(e && e.message || e);
+          if (m === "LOGIN" || isLoginErr(e)) relogin(pv2);
+          else toast("読み込めませんでした：" + m);
+        });
+        return;
+      }
       dl(x.id).then(function(b3) {
         importFiles([new File([b3], x.name, { type: b3.type || "" })], each, function(a) {
           if (done2 && a[0]) done2(a[0]);
@@ -25170,7 +25188,7 @@ function clOk(pv2) {
   return pv2 === "gd" ? gdOn() && !!GD.user() : odOn() && !!odUser();
 }
 function libAuto(force) {
-  if (HOST || AUTO.busy || !force && Date.now() - AUTO.at < 6e4) return;
+  if (AUTO.busy || !force && Date.now() - AUTO.at < 6e4) return;
   var pvs = ["od", "gd"].filter(clOk);
   AUTO.at = Date.now();
   if (!pvs.length) return;
