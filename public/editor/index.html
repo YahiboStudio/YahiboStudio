@@ -827,7 +827,7 @@ button.mxslot{border:0;color:var(--tx);font:inherit;font-size:10px;text-align:le
 .atl-row{display:flex;flex:none;border-bottom:1px solid var(--ln);box-sizing:border-box}
 .atl-hd{width:176px;flex:none;position:relative;box-sizing:border-box;background:var(--bg1);border-right:1px solid var(--ln);padding:5px 22px 5px 8px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
 .atl-hd.atl-cur{box-shadow:inset 3px 0 var(--ac)}
-.atl-ln{flex:1;min-width:0;position:relative;overflow:hidden;background:#1e1e1e}
+.atl-ln{flex:1;min-width:0;position:relative;overflow:hidden;background:var(--bg0)}
 .atl-ln.off canvas{opacity:.45}
 .atl-ghost{position:absolute;top:2px;bottom:2px;border:2px dashed #7fb3ff;background:rgba(80,140,255,.18);border-radius:3px;pointer-events:none;z-index:5}
 .atl-ln canvas{position:absolute;left:0;top:0;pointer-events:none}
@@ -838,7 +838,7 @@ button.mxslot{border:0;color:var(--tx);font:inherit;font-size:10px;text-align:le
 .atl-rul .atl-ln span{position:absolute;top:3px;padding-left:4px;font-size:10px;color:var(--mu);white-space:nowrap;pointer-events:none}
 .atl-rul .atl-ln em{position:absolute;top:0;bottom:0;right:0;background:rgba(0,0,0,.28);pointer-events:none}
 .atl-vid{height:30px}
-.atl-vid .atl-ln{cursor:pointer;background:#191919}
+.atl-vid .atl-ln{cursor:pointer;background:var(--bg1)}
 .atl-c0{flex-direction:row;align-items:center;gap:6px;padding:0 10px;color:var(--tx2)}
 .atl-vc{position:absolute;top:3px;bottom:3px;box-sizing:border-box;border-radius:2px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}
 .atl-vc span{position:absolute;left:5px;top:5px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
@@ -852,7 +852,7 @@ button.mxslot{border:0;color:var(--tx);font:inherit;font-size:10px;text-align:le
 .atl-nm{flex:1;min-width:0;display:flex;gap:6px;align-items:baseline;background:none;border:0;color:var(--tx);padding:0;text-align:left;cursor:pointer;overflow:hidden;white-space:nowrap}
 .atl-nm b{font-size:12px}.atl-nm span{color:var(--mu);font-size:11px;overflow:hidden;text-overflow:ellipsis}
 .atl-hd.off .atl-nm{opacity:.55}
-.atl-bus .atl-hd{background:var(--bg2)}.atl-bus .atl-bv{font-size:11px}.atl-bln{background:#1a1a1a}
+.atl-bus .atl-hd{background:var(--bg2)}.atl-bus .atl-bv{font-size:11px}.atl-bln{background:var(--bg1)}
 .atl-hbt{display:flex;gap:1px;flex:none}
 .atl-sl{display:grid;grid-template-columns:26px 1fr 46px;align-items:center;gap:4px;font-size:10px;color:var(--mu)}
 .atl-sl b{font-weight:400;text-align:right;color:var(--tx2);white-space:nowrap}
@@ -22562,7 +22562,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.6（ブラウザ版）"], ["更新日時", "2026/12/13 20:35"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.6（ブラウザ版）"], ["更新日時", "2026/12/13 20:40"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -28636,7 +28636,14 @@ function atlOnHead(t, follow2) {
   }
   paintHead();
 }
-var KIND_COL = { wave: "#cfe9ff", bgm: "#c4f5e4", na: "#e4dafc" };
+var KIND_COL = { wave: "#cfe9ff", bgm: "#c4f5e4", na: "#e4dafc" }, KIND_COL_LT = { wave: "#2f6fb5", bgm: "#1d8762", na: "#6a4fc2" };
+function lightUi() {
+  try {
+    return getComputedStyle(document.documentElement).colorScheme === "light";
+  } catch (e) {
+    return false;
+  }
+}
 function kindOf(m) {
   return m && m.k === "音声" ? "bgm" : m && m.k === "テイク" ? "na" : "wave";
 }
@@ -28697,11 +28704,11 @@ function hatch(g2) {
   return g2.createPattern(HATCH, "repeat");
 }
 function paintClip(g2, c, W2, H) {
-  var a = atl(), m = c.m ? M(c.m) : null, L = cLen(c), col = KIND_COL[kindOf(m)];
+  var a = atl(), m = c.m ? M(c.m) : null, L = cLen(c), lt = lightUi(), col = (lt ? KIND_COL_LT : KIND_COL)[kindOf(m)];
   var s0 = Math.max(0, a.t0 - c.start), s1 = Math.min(L, a.t0 + W2 / a.pps - c.start);
   if (s1 <= s0) return;
   var x0 = Math.round(xOf(c.start + s0)), x1 = Math.round(xOf(c.start + s1)), n = Math.max(1, x1 - x0), top = HB, wh = H - HB - 1;
-  g2.fillStyle = "rgba(255,255,255,.05)";
+  g2.fillStyle = lt ? "rgba(0,0,0,.04)" : "rgba(255,255,255,.05)";
   g2.fillRect(x0, top, n, wh);
   if (!m || m.k === "画像") return;
   var ma, mb2;
@@ -28729,7 +28736,8 @@ function paintWave(g2, c, cols, s0, s1, x0, n, top, wh, col) {
   var ch = cols.ch, lanes = ch === 2 && wh >= 36 ? 2 : 1, LH = wh / lanes;
   for (var L2 = 0; L2 < lanes; L2++) {
     var cy = top + LH * (L2 + 0.5), hh = LH / 2 * 0.94;
-    g2.fillStyle = "rgba(255,255,255,.14)";
+    var lt = lightUi();
+    g2.fillStyle = lt ? "rgba(0,0,0,.14)" : "rgba(255,255,255,.14)";
     g2.fillRect(x0, Math.round(cy), n, 1);
     for (var x = 0; x < n; x++) {
       var k = clipLin(c, s0 + (x + 0.5) / n * (s1 - s0)), hi, lo, rr;
@@ -28762,7 +28770,7 @@ function paintWave(g2, c, cols, s0, s1, x0, n, top, wh, col) {
       g2.fillRect(x0 + x, y0, 1, y1 - y0);
       var rh = Math.min(ampH(rr), Math.max(hc, -lc)) * hh;
       if (rh > 0.5) {
-        g2.fillStyle = "rgba(255,255,255,.55)";
+        g2.fillStyle = lt ? "rgba(255,255,255,.45)" : "rgba(255,255,255,.55)";
         g2.fillRect(x0 + x, cy - rh, 1, rh * 2);
       }
       if (hi >= 0.995 || lo <= -0.995) {
