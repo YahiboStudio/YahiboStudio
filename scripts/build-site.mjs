@@ -2,7 +2,7 @@
 // 使い方：node scripts/build-site.mjs [最新のリリースの JSON]
 //   JSON は GitHub の API（repos/marimonokeshin/MatsukoEditor/releases/latest）の返事。なければ、ダウンロードは GitHub のリリースのページへのリンクだけにする
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
-import { PRIVACY, TERMS, DATE as LEGAL_DATE } from './legal-content.mjs';
+import { PRIVACY, TERMS, ADMIN, DATE as LEGAL_DATE } from './legal-content.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GUIDES } from './guide-content.mjs';
@@ -55,7 +55,7 @@ const PO = '<span class="lg ys" aria-hidden="true">' + TILE.replace('<svg ', '<s
 /* サイトの URL（検索エンジン用の canonical・サイトマップ） */
 const SITE = 'https://yahibostudio.pages.dev';
 /* サイトマップに載せるページ（アプリは /app/・/scenario/・/editor/・/media/） */
-const PAGES = () => ['/', '/downloads/', '/guide/', ...GUIDES.map((g) => '/guide/' + g.slug + '/'), '/app/', '/scenario/', '/editor/', '/media/', '/privacy/', '/terms/'];
+const PAGES = () => ['/', '/downloads/', '/guide/', ...GUIDES.map((g) => '/guide/' + g.slug + '/'), '/app/', '/scenario/', '/editor/', '/media/', '/privacy/', '/terms/', '/admin/'];
 /* アプリのページの検索結果の説明 */
 const APPS = [
   ['app', 'Yahibo Studio のアプリとプロジェクトの入り口です。アプリを開く、プロジェクトを作成する、招待コードで参加する、ログインする、アプリとしてインストールする、をまとめて行えます。'],
@@ -95,7 +95,7 @@ ${body}
   <div><b>Yahibo Studio</b>© Yahibo Studio</div>
   <div><b>アプリ</b><a href="/scenario/">Scenario Writer</a><a href="/editor/">Matsuko Editor</a><a href="/media/">Media Browser</a><a href="/app/">Yahibo Studio Portal</a></div>
   <div><b>サポート</b><a href="/guide/">使い方</a><a href="/downloads/">ダウンロード</a><a href="${REL_PAGE}">リリースノート</a></div>
-  <div><b>開発</b><a href="${GITHUB}">GitHub</a><a href="/privacy/">プライバシーポリシー</a><a href="/terms/">利用規約</a></div>
+  <div><b>開発</b><a href="${GITHUB}">GitHub</a><a href="/privacy/">プライバシーポリシー</a><a href="/terms/">利用規約</a><a href="/admin/">管理者の方へ</a></div>
 </div></footer>
 <script src="/site.js"></script>
 </body>
@@ -266,7 +266,7 @@ function legal(d) {
   <p class="lgl-date">最終更新日：${LEGAL_DATE}</p>
   <p class="lgl-lead">${h(d.lead)}</p>
   ${body}
-</div></main>`,
+</div></main>${d.slug === 'admin' ? `<script>(function(){var m=/[?&]ok=([01])/.exec(location.search);if(!m)return;var p=document.createElement('p');p.className='lgl-lead';p.style.fontWeight='600';p.textContent=m[1]==='1'?'承認が終わりました。メンバーは、もう一度ログインしてください。':'承認できませんでした。管理者のアカウントで、もう一度お試しください。';var l=document.querySelector('.lgl-lead');l.parentNode.insertBefore(p,l);})();</script>` : ''}`,
   });
 }
 
@@ -278,7 +278,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   writeFileSync(join(pub, 'downloads', 'index.html'), downloads(rel));
   mkdirSync(join(pub, 'guide'), { recursive: true });
   writeFileSync(join(pub, 'guide', 'index.html'), guide());
-  for (const d of [PRIVACY, TERMS]) { mkdirSync(join(pub, d.slug), { recursive: true }); writeFileSync(join(pub, d.slug, 'index.html'), legal(d)); }
+  for (const d of [PRIVACY, TERMS, ADMIN]) { mkdirSync(join(pub, d.slug), { recursive: true }); writeFileSync(join(pub, d.slug, 'index.html'), legal(d)); }
   copyFileSync(join(root, 'site', 'logo', 'logo-120.png'), join(pub, 'logo-120.png'));
   mkdirSync(join(pub, 'guide', 'img'), { recursive: true });
   for (const g of GUIDES) {

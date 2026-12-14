@@ -6,5 +6,6 @@
 /* ログインの戻り先（Microsoft Entra・Google に登録するリダイレクト URI）。
    ポップアップ（Matsuko Editor・Media Browser のクラウド）：開いた画面がこのページのアドレスを読んで閉じるので、何もしない。
    ページごとの移動（Yahibo アカウントのログイン）：受け取った値をそのまま /scenario/ に渡し、そこで続ける */
-if (!window.opener) location.replace('/scenario/' + location.search + location.hash);
+if (/[?&](admin_consent|state=admin)/.test(location.search)) location.replace('/admin/?ok=' + (/admin_consent=True/i.test(location.search) ? 1 : 0));
+else if (!window.opener) location.replace('/scenario/' + location.search + location.hash);
 </script></body></html>

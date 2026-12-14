@@ -64,3 +64,50 @@ export const TERMS = {
     { t: '13. お問い合わせ', p: `この規約についての問い合わせは、<a href="${ISSUES}">GitHub の Issues</a> から送ってください。` },
   ],
 };
+
+// 学校・職場の管理者向け：Yahibo Studio を組織で使えるようにする承認の手順（/admin/）
+const MS_ID = 'd39c6fc5-046e-495c-82ee-925331746176';
+const G_ID = '1067697618668-m5304cdan5eeevjrsc15rm96e3kn7ahe.apps.googleusercontent.com';
+const MS_SCOPES = ['openid', 'profile', 'offline_access', 'User.Read', 'Files.ReadWrite', 'Files.ReadWrite.All'];
+const MS_CONSENT = 'https://login.microsoftonline.com/organizations/v2.0/adminconsent?client_id=' + MS_ID
+  + '&scope=' + encodeURIComponent(MS_SCOPES.map((s) => (/^[A-Z]/.test(s) ? 'https://graph.microsoft.com/' + s : s)).join(' '))
+  + '&redirect_uri=' + encodeURIComponent('https://yahibostudio.pages.dev/auth/') + '&state=admin';
+
+export const ADMIN = {
+  slug: 'admin',
+  title: '学校・職場の管理者の方へ',
+  desc: '学校・職場の Microsoft アカウント・Google Workspace で Yahibo Studio のログインや OneDrive・Google ドライブの保存を使うときに、管理者が行う承認の手順です。',
+  lead: '学校・職場のアカウントでは、組織の設定によって、Yahibo Studio のログインや OneDrive・Google ドライブへの保存の前に「管理者の承認が必要です」と出ることがあります。そのときは、組織の管理者が次の手順で承認すると、組織のメンバー全員が使えるようになります。',
+  secs: [
+    { t: '1. Yahibo Studio が使う権限', items: [
+      ['Microsoft（Microsoft Graph・委任されたアクセス許可）', '<code>openid</code>・<code>profile</code>・<code>offline_access</code>：ログインと、ログインを保つため<br><code>User.Read</code>：名前とアカウントの ID を読むため<br><code>Files.ReadWrite</code>：本人の OneDrive にプロジェクトと素材を保存するため<br><code>Files.ReadWrite.All</code>：チームで共有されたプロジェクト・素材を開くため'],
+      ['Google', '<code>openid</code>・<code>email</code>・<code>profile</code>：ログインのため<br><code>drive.file</code>：Yahibo Studio が作ったファイルと、利用者が選んだファイルだけを読み書きするため'],
+      ['アプリの情報', `Microsoft のアプリケーション (クライアント) ID：<code>${MS_ID}</code><br>Google の OAuth クライアント ID：<code>${G_ID}</code>`],
+    ] },
+    { t: '2. Microsoft（Entra ID）：承認のリンクから', list: [
+      '組織の「グローバル管理者」「特権ロール管理者」「クラウド アプリケーション管理者」のいずれかのアカウントで、次のリンクを開きます。',
+      `<a href="${MS_CONSENT}">組織全体に Yahibo Studio を承認する</a>`,
+      '表示された権限を確かめて「承諾」を押します。',
+      '承認が終わると、このページに戻ります。メンバーは、もう一度ログインしてください。',
+    ] },
+    { t: '3. Microsoft（Entra ID）：管理センターから', list: [
+      '<a href="https://entra.microsoft.com/">Microsoft Entra 管理センター</a>を開きます。',
+      '「Entra ID」→「エンタープライズ アプリ」→「すべてのアプリケーション」で「Yahibo Studio」を開きます（だれかが一度ログインを試すと出ます）。',
+      '「セキュリティ」→「アクセス許可」で「<組織名> に管理者の同意を与えます」を押し、承諾します。',
+      'ユーザーの同意を許す設定にしたい場合は、「エンタープライズ アプリ」→「同意とアクセス許可」→「ユーザーの同意設定」で変えられます。',
+    ] },
+    { t: '4. Google Workspace', list: [
+      '<a href="https://admin.google.com/">Google 管理コンソール</a>を開きます。',
+      '「セキュリティ」→「アクセスとデータ管理」→「API の制御」→「サードパーティ製アプリのアクセスを管理」を開きます。',
+      '「新しいアプリを設定」で、上の Google の OAuth クライアント ID を入れて「Yahibo Studio」を選びます。',
+      '対象の組織部門を選び、アクセスを「信頼できる」または「制限付き（Google のサービスへのアクセスを許可）」にして保存します。',
+      '反映には少し時間がかかることがあります。メンバーは、もう一度ログインしてください。',
+    ] },
+    { t: '5. 承認を取り消すとき', list: [
+      'Microsoft：Entra 管理センターの「エンタープライズ アプリ」で「Yahibo Studio」を開き、「プロパティ」で「ユーザーのサインインを有効にしますか?」をいいえにするか、アプリを削除します。',
+      'Google：管理コンソールの「サードパーティ製アプリのアクセスを管理」で、Yahibo Studio のアクセスを「ブロック」にします。',
+      'プロジェクトのファイルは、組織の OneDrive・Google ドライブに残ります。',
+    ] },
+    { t: '6. お問い合わせ', p: `承認の手順についての問い合わせは、<a href="${ISSUES}">GitHub の Issues</a> から送ってください。扱う情報は<a href="/privacy/">プライバシーポリシー</a>に書いています。` },
+  ],
+};
