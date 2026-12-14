@@ -151,6 +151,7 @@ async function put(db, path, data) {
   return v;
 }
 
+// メンバーの行は LIKE の後ろに ID を付けずに探す（D1 は長い LIKE の形を受け付けない：LIKE or GLOB pattern too complex）
 // 人を確かめる。初めての pid なら tok を覚える。ログインした pid（ms_…）は sessions で確かめる
 async function who(req, db) {
   const pid = req.headers.get('x-pid') || '';
@@ -201,7 +202,7 @@ function canWrite(me, pid, path, op, data, old) {
 // ---------- プロジェクトの一覧・作成・参加・名前・削除 ----------
 
 async function listProjects(db, pid) {
-  const rows = (await db.prepare("SELECT path, data FROM docs WHERE path LIKE 'p/%/members/' || ? AND data IS NOT NULL").bind(pid).all()).results;
+  const rows = (await db.prepare("SELECT path, data FROM docs WHERE path LIKE 'p/%' AND substr(path, -length('/members/' || ?)) = '/members/' || ? AND data IS NOT NULL").bind(pid, pid).all()).results;
   const out = [];
   for (const r of rows) {
     const id = r.path.split('/')[1];
@@ -304,7 +305,7 @@ async function memberNames(db, pj) {
 }
 // 自分が入っているプロジェクトの共有（Portal の一覧）
 async function edSharesAll(db, pid) {
-  const rows = (await db.prepare("SELECT path, data FROM docs WHERE path LIKE 'p/%/members/' || ? AND data IS NOT NULL").bind(pid).all()).results;
+  const rows = (await db.prepare("SELECT path, data FROM docs WHERE path LIKE 'p/%' AND substr(path, -length('/members/' || ?)) = '/members/' || ? AND data IS NOT NULL").bind(pid, pid).all()).results;
   const out = [];
   for (const m of rows) {
     const pj = m.path.split('/')[1];
@@ -832,7 +833,7 @@ async function ensureAccount(db, pid, name = '', email = '') {
 // 前に Microsoft でログインしたことがあるか（ログインしたままの端末があるか、プロジェクトのメンバーになっているか）
 async function legacyMs(db, pid) {
   if (await db.prepare('SELECT 1 FROM sessions WHERE pid = ? LIMIT 1').bind(pid).first()) return true;
-  return !!(await db.prepare("SELECT 1 FROM docs WHERE path LIKE 'p/%/members/' || ? AND data IS NOT NULL LIMIT 1").bind(pid).first());
+  return !!(await db.prepare("SELECT 1 FROM docs WHERE path LIKE 'p/%' AND substr(path, -length('/members/' || ?)) = '/members/' || ? AND data IS NOT NULL LIMIT 1").bind(pid, pid).first());
 }
 
 function cloudOf(a) {
@@ -885,7 +886,7 @@ async function login(req, db, ids) {
   await db.prepare('INSERT INTO sessions (h, pid, created) VALUES (?, ?, ?)').bind(await sha(tok), pid, now).run();
   // ログインする前の pid（この端末）で入っていたプロジェクトを、ログインした pid に移す
   if (old && old !== pid && !acctPid(old)) {
-    const rows = (await db.prepare("SELECT path, data FROM docs WHERE path LIKE 'p/%/members/' || ? AND data IS NOT NULL").bind(old).all()).results;
+    const rows = (await db.prepare("SELECT path, data FROM docs WHERE path LIKE 'p/%' AND substr(path, -length('/members/' || ?)) = '/members/' || ? AND data IS NOT NULL").bind(old, old).all()).results;
     for (const r of rows) {
       const np = r.path.slice(0, -old.length) + pid;
       if (!(await getDoc(db, np))) await put(db, np, JSON.parse(r.data));
