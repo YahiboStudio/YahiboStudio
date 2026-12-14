@@ -10,7 +10,7 @@ import * as syncProtocol from 'y-protocols/sync';
 import * as awarenessProtocol from 'y-protocols/awareness';
 import * as encoding from 'lib0/encoding';
 import * as decoding from 'lib0/decoding';
-import { SECS, putSec, readSec, isEmpty, ensureIds } from '../shared/ydata.js';
+import { SECS, putSec, readSec, isEmpty, ensureIds, setText } from '../shared/ydata.js';
 
 const MSG_SYNC = 0;
 const MSG_AWARENESS = 1;
@@ -24,13 +24,19 @@ let on = false, synced = false, wait = 1000, timer = null, d1 = null, ever = fal
 let applying = false;
 // 日本語の入力（IME）で変換している間は、欄を書き換えない・送らない（変換が壊れるため）。終わってからまとめて入れる
 let composing = false, held = false;
+let denies = [], stopped = false;
+// サーバーに断られた部分（例：同時編集のサーバーが古く、キャストを受け取らない）。この部分は同時編集で送らず、今までどおりサーバーの写しで共有する
+const blocked = new Set();
+let lastSecs = new Set();
 let headT = null;
 const changedSecs = new Set();
 
 const g = (n) => W[n];
 const S = () => g('S');
 const CB = () => g('CB');
-const can = (k) => (typeof g('canSec') === 'function' ? g('canSec')(k) : false);
+// サーバーが書いてよいとした部分（チケットの write）。画面の役割と食い違っても、ここにない部分は送らない（送ると断られて、作り直しをくり返すため）
+let srvWrite = null;
+const can = (k) => (typeof g('canSec') === 'function' ? g('canSec')(k) : false) && (!srvWrite || srvWrite.includes(k)) && !blocked.has(k);
 const toast = (m) => { if (typeof g('toast') === 'function') g('toast')(m); };
 
 function colorOf(s) {
@@ -121,8 +127,8 @@ const isField = (el) => el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && fieldOf(e
 // ---------- ほかの人の変更を画面に入れる ----------
 
 function applyRemote(fn) {
-  // 先に、まだ入れていない手元の変更を Yjs に入れる（上書きしないように）
-  push();
+  // 先に、まだ入れていない手元の変更を Yjs に入れる（上書きしないように）。変換を待っていたときは、欄の文だけ入れてある
+  if (!held) push();
   const a = document.activeElement;
   const fd = isField(a) ? fieldOf(a) : null;
   const old = fd ? a.value : null, pos = fd ? [a.selectionStart || 0, a.selectionEnd || 0] : null;
@@ -174,6 +180,11 @@ function applyRemote(fn) {
   drawCursors();
 }
 
+function pushField(el) {
+  const fd = isField(el) ? fieldOf(el) : null;
+  const t = fd && can(fd.sec) ? ytextOf(fd) : null;
+  if (t && synced) doc.transact(() => setText(t, el.value), LOCAL);
+}
 function shiftPos(o, n, x) {
   let p = 0;
   const m = Math.min(o.length, n.length);
@@ -184,10 +195,14 @@ function shiftPos(o, n, x) {
 function compEnd() {
   composing = false;
   // 変換が終わった欄の文を入れてから、待っていたほかの人の変更を画面に出す
+  const el = document.activeElement;
   setTimeout(() => {
     if (composing) return;
-    push();
-    if (held) applyRemote(() => {});
+    if (held) {
+      // 待っていたほかの人の変更を消さないように、変換した欄の文だけを入れてから画面に出す
+      pushField(el);
+      applyRemote(() => {});
+    } else push();
   }, 0);
 }
 document.addEventListener('compositionstart', () => { composing = true; }, true);
@@ -253,7 +268,17 @@ function newDoc() {
     send(encoding.toUint8Array(e));
   });
   doc.on('afterTransaction', (tr) => {
-    if (tr.origin === LOCAL) return;
+    if (tr.origin === LOCAL) {
+      // 送った部分を覚えておく（断られたときに、どの部分かわかるように）
+      if (tr.changed.size) {
+        for (const t of tr.changed.keys()) {
+          let x = t;
+          while (x && x._item) x = x._item.parent;
+          for (const [k, v] of doc.share) if (v === x) lastSecs.add(k);
+        }
+      }
+      return;
+    }
     for (const t of tr.changed.keys()) {
       let x = t;
       while (x && x._item) x = x._item.parent;
@@ -325,6 +350,26 @@ function onMessage(ev) {
     awarenessProtocol.applyAwarenessUpdate(aw, decoding.readVarUint8Array(d), 'remote');
   } else if (type === MSG_DENY) {
     const why = decoding.readVarString(d);
+    const now = Date.now();
+    denies = denies.filter((t) => now - t < 60000);
+    denies.push(now);
+    // 断られた部分は、同時編集で送らない（D1 の写しで共有する）。管理者でも断られるのは、サーバーが受け取れない部分
+    //（キャストはあとから足した部分なので、古いサーバーでは受け取れない。まずキャストを疑う）
+    if (why === 'perm') {
+      if (lastSecs.has('cast') && !blocked.has('cast')) blocked.add('cast');
+      else if (lastSecs.size === 1) blocked.add([...lastSecs][0]);
+    }
+    lastSecs = new Set();
+    if (denies.length >= 5) {
+      // 何度も断られる：作り直しをくり返すと編集できないので、同時編集をやめて今までの保存（サーバーの写し）に切り替える
+      stopped = true;
+      clearTimeout(timer);
+      if (ws) { const w = ws; ws = null; w.onclose = null; try { w.close(); } catch { /* 閉じている */ } }
+      synced = false; on = false;
+      toast('同時編集をやめて、ふつうの保存に切り替えました');
+      if (typeof g('syncPush') === 'function') g('syncPush')();
+      return;
+    }
     toast(why === 'big' ? '大きすぎて共有できません' : 'この部分を編集する権限がありません');
     // 手元の文書を作り直して、サーバーの内容に合わせる
     reconnect(0, true);
@@ -339,15 +384,18 @@ function reconnect(ms, fresh) {
 }
 
 function connect() {
+  if (stopped) return;
   const Y_ = W.YSW;
   Y_.api('ticket', {}).then((j) => {
     if (!j.ws) return; // 同時編集のサーバーがない：今までどおり（D1 の同期）
+    srvWrite = Array.isArray(j.write) ? j.write : null;
     const u = new URL('/api/p/' + encodeURIComponent(Y_.pj) + '/ws?t=' + encodeURIComponent(j.t), location.href);
     u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:';
     const s = new WebSocket(u.toString());
     s.binaryType = 'arraybuffer';
     ws = s;
     s.onopen = () => {
+      lastSecs = new Set();
       const e = encoding.createEncoder();
       encoding.writeVarUint(e, MSG_SYNC);
       syncProtocol.writeSyncStep1(e, doc);
@@ -501,7 +549,7 @@ W.YSWC = {
   active: () => synced,
   push,
   // 同時編集で共有する部分（画面が、キャストを D1 で共有するかを決めるのに使う）
-  secs: SECS.slice(),
+  get secs() { return SECS.filter((k) => !blocked.has(k)); },
   me: setMe,
   peers: () => {
     if (!aw) return [];
