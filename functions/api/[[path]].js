@@ -955,7 +955,16 @@ async function gtoken(req, env, gid) {
   return json({ access_token: j.access_token, expires_in: j.expires_in || 3600, refresh_token: j.refresh_token || '', scope: j.scope || '', id_token: j.id_token || '' });
 }
 
+// 思わぬ失敗のときも、理由を JSON で返す（画面に「HTTP 500」だけが出ないように）
 export async function onRequest(ctx) {
+  try {
+    return await handle(ctx);
+  } catch (e) {
+    console.error('api', ctx.request.method, new URL(ctx.request.url).pathname, e && e.stack || e);
+    return json({ error: 'サーバーで問題が起きました：' + String(e && e.message || e).slice(0, 300) }, 500);
+  }
+}
+async function handle(ctx) {
   const { request: req, env, params } = ctx;
   CORS = cors(req);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -985,7 +994,7 @@ export async function onRequest(ctx) {
     if (req.method === 'POST') {
       let b = null;
       try { b = await req.json(); } catch (e) {}
-      if (!b || !/^[A-Za-z0-9]{32,64}$/.test(b.c || '') || typeof b.d !== 'string' || !/^[A-Za-z0-9_-]{16,12000}$/.test(b.d)) return json({ error: '受け渡しの形が違います' }, 400);
+      if (!b || !/^[A-Za-z0-9]{32,64}$/.test(b.c || '') || typeof b.d !== 'string' || !/^[A-Za-z0-9_-]{16,40000}$/.test(b.d)) return json({ error: '受け渡しの形が違います' }, 400);
       await db.prepare('DELETE FROM handoffs WHERE exp < ?').bind(Date.now()).run();
       await db.prepare('INSERT INTO handoffs (h, data, exp) VALUES (?, ?, ?) ON CONFLICT(h) DO NOTHING').bind(await sha(b.c), b.d, Date.now() + 600000).run();
       return json({ ok: true });
