@@ -1013,6 +1013,7 @@ const DOWNLOAD = new URL("../downloads/", location.href).href;
 const GUIDE = new URL("../guide/", location.href).href;
 const PRIVACY = new URL("../privacy/", location.href).href;
 const TERMS = new URL("../terms/", location.href).href;
+const ADMIN = new URL("../admin/", location.href).href;
 const st = {
   page: "home",
   q: "",
@@ -1361,7 +1362,7 @@ function dialog() {
   const card = (inner, form = "") => '<div class="ov lgn-ov"><' + (form ? 'form data-f="' + form + '"' : "div") + ' class="lgn" role="dialog" aria-modal="true" aria-labelledby="dlgT"><button type="button" class="lgn-x" data-a="cancel" title="閉じる" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="lgn-hd">' + logo("lgn-lg") + "<span>Yahibo Studio</span></div>" + inner + "</" + (form ? "form" : "div") + "></div>";
   if (st.dlg === "login") {
     const ps = provs();
-    return card('<h2 id="dlgT">ログイン</h2><p class="lgn-sub">Yahibo アカウントでログイン</p><div class="lgn-or"><span>アカウントを選ぶ</span></div><div class="lgn-btns">' + (ps.length ? provBtns(ps, "auth", " でログイン") : '<div class="empty">' + (st.srv === "checking" ? "読み込み中…" : "ログインの設定がありません") + "</div>") + '</div><p class="er" role="alert">' + h(st.err) + '</p><div class="lgn-ft"><a href="' + h(GUIDE + "portal/#login") + '" target="_blank" rel="noopener">ログインのヘルプ</a></div><div class="lgn-lg2"><a href="' + h(PRIVACY) + '" target="_blank" rel="noopener">プライバシーポリシー</a><a href="' + h(TERMS) + '" target="_blank" rel="noopener">利用規約</a></div>');
+    return card('<h2 id="dlgT">ログイン</h2><p class="lgn-sub">Yahibo アカウントでログイン</p><div class="lgn-or"><span>アカウントを選ぶ</span></div><div class="lgn-btns">' + (ps.length ? provBtns(ps, "auth", " でログイン") : '<div class="empty">' + (st.srv === "checking" ? "読み込み中…" : "ログインの設定がありません") + "</div>") + '</div><p class="er" role="alert">' + h(st.err) + '</p><div class="lgn-ft"><a href="' + h(GUIDE + "portal/#login") + '" target="_blank" rel="noopener">ログインのヘルプ</a></div><div class="lgn-lg2"><a href="' + h(PRIVACY) + '" target="_blank" rel="noopener">プライバシーポリシー</a><a href="' + h(TERMS) + '" target="_blank" rel="noopener">利用規約</a><a href="' + h(ADMIN) + '" target="_blank" rel="noopener">管理者の方へ</a></div>');
   }
   if (st.dlg === "gdesk" && st.gdesk) {
     const g = st.gdesk, u = cloudUser(g.pv), nm = u && (u.name || u.email) || "", svc = g.pv === "od" ? "OneDrive" : "Google ドライブ", app = g.pv === "od" ? "Yahibo Media Browser" : "Matsuko Editor";
