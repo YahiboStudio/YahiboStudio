@@ -56,12 +56,19 @@ const PO = '<span class="lg ys" aria-hidden="true">' + TILE.replace('<svg ', '<s
 const SITE = 'https://yahibostudio.pages.dev';
 /* サイトマップに載せるページ（アプリは /app/・/scenario/・/editor/・/media/） */
 const PAGES = () => ['/', '/downloads/', '/guide/', ...GUIDES.map((g) => '/guide/' + g.slug + '/'), '/app/', '/scenario/', '/editor/', '/media/', '/privacy/', '/terms/', '/admin/'];
+/* 検索エンジン用の構造化データ（schema.org） */
+const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: 'Yahibo Studio', url: SITE + '/', logo: SITE + '/logo-120.png', sameAs: [GITHUB] };
+const appLd = (name, path, desc, extra) => Object.assign({ '@type': 'SoftwareApplication', name, url: SITE + path, description: desc, applicationCategory: 'MultimediaApplication', inLanguage: 'ja', offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' }, publisher: { '@id': SITE + '/#org' } }, extra || {});
+const crumbs = (list) => ({ '@type': 'BreadcrumbList', itemListElement: list.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) });
+const graph = (...g) => ({ '@context': 'https://schema.org', '@graph': g });
 /* アプリのページの検索結果の説明 */
 const APPS = [
   ['app', 'Yahibo Studio のアプリとプロジェクトの入り口です。アプリを開く、プロジェクトを作成する、招待コードで参加する、ログインする、アプリとしてインストールする、をまとめて行えます。'],
   ['scenario', '企画書・構成・キャスト・絵コンテ・台本を、チームで同時に作成できる台本アプリです。書いた台本は、Matsuko Editor に読み込んで動画編集に使えます。'],
   ['editor', 'ブラウザで使える動画編集ソフトです。Scenario Writer の台本と紐づけて、カット・テキスト・エフェクト・音声の調整・書き出しまでを行えます。'],
+  ['media', '素材サイトの登録・利用規約の写しの保存・ダウンロードした素材の管理とクレジットの作成を行える、映像制作の素材管理アプリです。'],
 ];
+const APP_NAMES = { app: 'Yahibo Studio Portal', scenario: 'Yahibo Scenario Writer', editor: 'Matsuko Editor', media: 'Yahibo Media Browser' };
 function page({ title, desc, cur, body, path, ld }) {
   const link = (href, name, key) => `<a href="${href}"${cur === key ? ' aria-current="page"' : ''}>${name}</a>`;
   return `<!doctype html>
@@ -75,8 +82,18 @@ function page({ title, desc, cur, body, path, ld }) {
 <meta property="og:description" content="${h(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Yahibo Studio">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="${SITE}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Yahibo Studio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${h(title)}">
+<meta name="twitter:description" content="${h(desc)}">
+<meta name="twitter:image" content="${SITE}/og.png">
+<meta name="robots" content="index, follow, max-image-preview:large">
 ${path ? `<link rel="canonical" href="${SITE + path}">\n<meta property="og:url" content="${SITE + path}">` : ''}
-${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
+${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 <meta name="theme-color" content="#141414">
 ${ICON}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
@@ -109,7 +126,11 @@ function top() {
     title: 'Yahibo Studio｜企画・台本から動画編集まで、チームで映像制作',
     path: '/',
     // 検索結果にサイト名として「Yahibo Studio」を出す
-    ld: { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Yahibo Studio', alternateName: ['YahiboStudio', 'Yahibo'], url: SITE + '/' },
+    ld: graph(
+      { '@type': 'WebSite', '@id': SITE + '/#site', name: 'Yahibo Studio', alternateName: ['YahiboStudio', 'Yahibo'], url: SITE + '/', inLanguage: 'ja', publisher: { '@id': SITE + '/#org' } },
+      ORG,
+      ...APPS.map(([d, desc]) => appLd(APP_NAMES[d], '/' + d + '/', desc, { operatingSystem: 'Web, Windows, macOS, Linux' })),
+    ),
     desc: '企画書・構成・キャスト・絵コンテ・台本をチームで同時に作成し、そのまま動画編集まで進められる映像制作のアプリです。ブラウザでも、Windows・Mac・Linux のアプリでも使えます。',
     cur: 'top',
     body: `<main>
@@ -158,6 +179,7 @@ function downloads(r) {
   return page({
     title: 'ダウンロード｜Yahibo Studio',
     path: '/downloads/',
+    ld: graph(ORG, crumbs([['Yahibo Studio', '/'], ['ダウンロード', '/downloads/']]), appLd('Matsuko Editor', '/downloads/', 'Windows・Mac・Linux で使える動画編集ソフト。台本アプリの Scenario Writer・素材管理の Yahibo Media Browser・Yahibo Studio Portal も入っています。', Object.assign({ operatingSystem: 'Windows, macOS, Linux', downloadUrl: SITE + '/downloads/' }, r && r.ver ? { softwareVersion: r.ver } : {}))),
     desc: 'Matsuko Editor のデスクトップ版（Windows・Mac・Linux）をダウンロードできます。台本アプリの Scenario Writer と、Yahibo Studio Portal も入っています。',
     cur: 'downloads',
     body: `<main><div class="wrap dl">
@@ -175,6 +197,7 @@ function guide() {
   return page({
     title: '使い方｜Yahibo Studio',
     path: '/guide/',
+    ld: graph(ORG, crumbs([['Yahibo Studio', '/'], ['使い方', '/guide/']])),
     desc: 'Yahibo Studio の使い方です。はじめての方への手順と、Scenario Writer・Matsuko Editor・チームでの共同作業の使い方を説明します。',
     cur: 'guide',
     body: `<main><div class="wrap guide">
@@ -237,6 +260,7 @@ function guidePage(g) {
   return page({
     title: `${g.name} の使い方｜Yahibo Studio`,
     path: '/guide/' + g.slug + '/',
+    ld: graph(ORG, crumbs([['Yahibo Studio', '/'], ['使い方', '/guide/'], [g.name, '/guide/' + g.slug + '/']]), { '@type': 'TechArticle', headline: g.name + ' の使い方', description: g.desc, inLanguage: 'ja', url: SITE + '/guide/' + g.slug + '/', image: g.secs.filter((x) => x.img).slice(0, 3).map((x) => SITE + '/guide/img/' + x.img + '.webp'), publisher: { '@id': SITE + '/#org' }, author: { '@id': SITE + '/#org' } }),
     desc: `${g.name} の使い方を、画面の画像つきで説明します。${g.desc}`,
     cur: 'guide',
     body: `<main><div class="wrap guide gpage">
@@ -259,6 +283,7 @@ function legal(d) {
   return page({
     title: `${d.title}｜Yahibo Studio`,
     path: '/' + d.slug + '/',
+    ld: graph(ORG, crumbs([['Yahibo Studio', '/'], [d.title, '/' + d.slug + '/']])),
     desc: d.desc,
     cur: '',
     body: `<main><div class="wrap guide gpage legal">
@@ -291,13 +316,22 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const f = join(pub, d, 'index.html');
     if (!existsSync(f)) continue;
     let x = readFileSync(f, 'utf8');
-    if (x.includes('<meta name="description"')) continue;
-    x = x.replace(/<\/title>/, `</title>\n<meta name="description" content="${h(desc)}">\n<link rel="canonical" href="${SITE}/${d}/">`);
+    if (x.includes('<meta property="og:image"')) continue;
+    const ttl = (/<title>([^<]*)<\/title>/.exec(x) || [])[1] || APP_NAMES[d];
+    const add = [
+      x.includes('<meta name="description"') ? '' : `<meta name="description" content="${h(desc)}">`,
+      x.includes('rel="canonical"') ? '' : `<link rel="canonical" href="${SITE}/${d}/">`,
+      `<meta property="og:title" content="${ttl}">`, `<meta property="og:description" content="${h(desc)}">`, '<meta property="og:type" content="website">',
+      `<meta property="og:url" content="${SITE}/${d}/">`, '<meta property="og:site_name" content="Yahibo Studio">', '<meta property="og:locale" content="ja_JP">',
+      `<meta property="og:image" content="${SITE}/og.png">`, '<meta name="twitter:card" content="summary_large_image">',
+      `<script type="application/ld+json">${JSON.stringify(graph(ORG, appLd(APP_NAMES[d], '/' + d + '/', desc, { operatingSystem: 'Web' })))}</script>`,
+    ].filter(Boolean).join('\n');
+    x = x.replace(/<\/title>/, '</title>\n' + add);
     writeFileSync(f, x);
   }
   // 検索エンジン用：robots.txt とサイトマップ
   writeFileSync(join(pub, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
-  writeFileSync(join(pub, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + PAGES().map((u) => `  <url><loc>${SITE + u}</loc></url>\n`).join('') + '</urlset>\n');
+  writeFileSync(join(pub, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + PAGES().map((u) => `  <url><loc>${SITE + u}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n`).join('') + '</urlset>\n');
   // Google Search Console などの所有権の確認のファイル（site/verify/ に置いたものを、そのまま公開する）
   const vd = join(root, 'site', 'verify');
   if (existsSync(vd)) for (const n of readdirSync(vd)) if (/^[\w.-]+\.(html|txt|xml)$/.test(n)) copyFileSync(join(vd, n), join(pub, n));
@@ -312,5 +346,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   copyFileSync(join(root, 'site', 'logo', 'apple-touch-icon.png'), join(pub, 'apple-touch-icon.png'));
   copyFileSync(join(root, 'site', 'logo', 'matsuko-editor.png'), join(pub, 'matsuko-editor.png'));
   copyFileSync(join(root, 'site', 'logo', 'media-browser.png'), join(pub, 'media-browser.png'));
+  copyFileSync(join(root, 'site', 'logo', 'og.png'), join(pub, 'og.png'));
   console.log('build-site: public/index.html・public/downloads/index.html・public/guide/index.html' + (rel ? `（${rel.ver}）` : '（リリースなし）'));
 }
