@@ -231,7 +231,7 @@ function guidePage(g) {
     const fig = x.img ? `<figure class="gfig"><a href="/guide/img/${x.img}.webp">${gimg(x.img, x.alt)}</a></figure>` :
       x.phone ? `<figure class="gfig ph">${x.phone.map((n, i) => gimg(n, x.alt + (x.phone.length > 1 ? `（${i + 1}）` : ''), 'ph')).join('')}</figure>` : '';
     const items = x.items ? `<dl class="gdl">${x.items.map(([a, b]) => `<dt>${h(a)}</dt><dd>${h(b)}</dd>`).join('')}</dl>` : '';
-    return `<section class="gd" id="${x.id}"><h2>${h(x.t)}</h2><p>${h(x.p)}</p>${fig}${items}</section>`;
+    return `<section class="gd" id="${x.id}"><h2>${h(x.t)}</h2><p>${h(x.p)}</p>${x.link ? `<p><a href="${h(x.link[1])}">${h(x.link[0])}</a></p>` : ''}${fig}${items}</section>`;
   }).join('\n');
   const others = GUIDES.filter((o) => o !== g).map((o) => `<a href="/guide/${o.slug}/">${h(o.name)}</a>`).join('');
   return page({
