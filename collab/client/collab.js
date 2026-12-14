@@ -22,6 +22,8 @@ const W = window;
 let doc = null, aw = null, ws = null;
 let on = false, synced = false, wait = 1000, timer = null, d1 = null, ever = false;
 let applying = false;
+// 日本語の入力（IME）で変換している間は、欄を書き換えない・送らない（変換が壊れるため）。終わってからまとめて入れる
+let composing = false, held = false;
 let headT = null;
 const changedSecs = new Set();
 
@@ -48,7 +50,7 @@ function idsOf(k) {
 
 // 画面 → Yjs（書ける部分だけ）
 function push() {
-  if (!synced || applying) return;
+  if (!synced || applying || composing) return;
   const s = S();
   ensureIds(s.scenes, 'scn');
   ensureIds(s.rows, 'row');
@@ -123,16 +125,20 @@ function applyRemote(fn) {
   push();
   const a = document.activeElement;
   const fd = isField(a) ? fieldOf(a) : null;
+  const old = fd ? a.value : null, pos = fd ? [a.selectionStart || 0, a.selectionEnd || 0] : null;
   let rel = null;
-  if (fd) {
+  if (fd && !held) {
     const t = ytextOf(fd);
     if (t && t.toString() === a.value) {
       rel = [Y.createRelativePositionFromTypeIndex(t, a.selectionStart || 0), Y.createRelativePositionFromTypeIndex(t, a.selectionEnd || 0)];
     }
   }
-  changedSecs.clear();
+  if (!held) changedSecs.clear();
   fn();
   if (!changedSecs.size) return;
+  // 変換の途中：Yjs には入れたまま、画面は変換が終わってから
+  if (composing) { held = true; return; }
+  held = false;
   const before = {};
   for (const k of changedSecs) before[k] = idsOf(k);
   applying = true;
@@ -146,6 +152,11 @@ function applyRemote(fn) {
     if (m && typeof g('memoHtml') === 'function') m.innerHTML = g('memoHtml')();
   }
   const sel = () => {
+    if (fd && !rel) {
+      // 位置を Yjs から取れないとき：前後の同じ部分から、カーソルをずらす
+      const nv = valueFor(a);
+      return nv == null ? null : pos.map((x) => shiftPos(old, String(nv), x));
+    }
     if (!fd || !rel) return null;
     const t = ytextOf(fd);
     if (!t) return null;
@@ -162,6 +173,26 @@ function applyRemote(fn) {
   }
   drawCursors();
 }
+
+function shiftPos(o, n, x) {
+  let p = 0;
+  const m = Math.min(o.length, n.length);
+  while (p < m && o.charCodeAt(p) === n.charCodeAt(p)) p++;
+  if (x <= p) return x;
+  return Math.max(p, Math.min(n.length, x + n.length - o.length));
+}
+function compEnd() {
+  composing = false;
+  // 変換が終わった欄の文を入れてから、待っていたほかの人の変更を画面に出す
+  setTimeout(() => {
+    if (composing) return;
+    push();
+    if (held) applyRemote(() => {});
+  }, 0);
+}
+document.addEventListener('compositionstart', () => { composing = true; }, true);
+document.addEventListener('compositionend', compEnd, true);
+document.addEventListener('focusout', () => { if (composing) compEnd(); }, true);
 
 function valueFor(el) {
   const fd = fieldOf(el);
@@ -377,7 +408,8 @@ function ensureLayer() {
   layer = document.createElement('div');
   layer.id = 'ywc';
   layer.setAttribute('aria-hidden', 'true');
-  layer.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:5';
+  // はみ出した名札で画面がスクロールできるようになり、ゆれないように、本文の大きさで切る
+  layer.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;pointer-events:none;z-index:5';
   v.appendChild(layer);
   return layer;
 }
@@ -411,6 +443,10 @@ function drawCursors() {
   if (!aw) return;
   const L = ensureLayer();
   const v = L.parentNode, vb = v.getBoundingClientRect();
+  // 大きさは、名札を除いた本文の大きさ（一度 0 にしてから測る）
+  L.style.width = '0'; L.style.height = '0';
+  const cw = v.scrollWidth, ch = v.scrollHeight;
+  L.style.width = cw + 'px'; L.style.height = ch + 'px';
   // 画面の座標 → 本文の中の座標
   const X = (x) => x - vb.left - v.clientLeft + v.scrollLeft;
   const Yc = (y) => y - vb.top - v.clientTop + v.scrollTop;
