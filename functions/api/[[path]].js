@@ -57,6 +57,8 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS edthumbs (k TEXT PRIMARY KEY, owner TEXT NOT NULL, img TEXT NOT NULL, at INTEGER NOT NULL)',
   // Scenario Writer の部分（sections）の前の版（履歴からの復元）。変わる前の中身を、30 分に 1 回まで（大きく減るときは毎回）残す。部分ごとに新しい 100 版まで
   'CREATE TABLE IF NOT EXISTS hist (pj TEXT NOT NULL, sec TEXT NOT NULL, at INTEGER NOT NULL, by TEXT, n INTEGER, j TEXT NOT NULL, PRIMARY KEY (pj, sec, at))',
+  // チームの保存先（docs/team-drive-plan.md）：管理者の Google ドライブを、サーバーが仲立ちして使う。rt：暗号にした更新の鍵（TOKEN_KEY）
+  'CREATE TABLE IF NOT EXISTS tstore (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, owner TEXT NOT NULL, email TEXT, rt TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS stores (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, fid TEXT, name TEXT, owner TEXT NOT NULL, email TEXT, saved INTEGER, at INTEGER NOT NULL)',
 ];
 let ready = false;
@@ -84,14 +86,16 @@ function cors(req) {
   if (!o || !DESKTOP.includes(o)) return {};
   return {
     'access-control-allow-origin': o,
-    'access-control-allow-methods': 'GET, POST, OPTIONS',
-    'access-control-allow-headers': 'content-type, x-pid, x-tok, x-view',
+    'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+    'access-control-allow-headers': 'content-type, x-pid, x-tok, x-view, content-range, range, x-upload-content-type, x-upload-content-length',
+    'access-control-expose-headers': 'content-range, range, content-length, x-gdr-location',
     'access-control-max-age': '86400',
     vary: 'origin',
   };
 }
 
 let CORS = {};
+let ENV = {};
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
 
 async function sha(s) {
@@ -488,6 +492,8 @@ async function inProject(req, db, pid, id, route) {
     return json({ ok: true });
   }
 
+  if (route === 'tstore') return teamStore(req, db, pid, id, open ? { roles: [ADMIN] } : me);
+  if (route === 'gdr') return gdRelay(req, db, id, open ? { roles: [ADMIN] } : me);
   if (route === 'hist' && req.method === 'GET') {
     // 前の版の一覧・中身（管理者と講師・ディレクター）
     if (!open && !(me && (roles(me).includes(ADMIN) || roles(me).includes('講師・ディレクター')))) return json({ error: '履歴は、管理者と講師・ディレクターが見られます' }, 403);
@@ -584,6 +590,95 @@ async function inProject(req, db, pid, id, route) {
   }
 
   return json({ error: 'ありません' }, 404);
+}
+
+// ---------- チームの保存先（docs/team-drive-plan.md） ----------
+// 管理者がつないだ Google ドライブを、メンバーがサーバーの中継で使う。鍵は TOKEN_KEY で暗号にして D1 に置く
+const b64 = (u8) => btoa(String.fromCharCode(...u8));
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function tkey() {
+  const k = ENV.TOKEN_KEY || '';
+  if (k.length < 16) return null;
+  const raw = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k));
+  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+async function seal(text) {
+  const key = await tkey(), iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text)));
+  return b64(iv) + '.' + b64(c);
+}
+async function unseal(s) {
+  const key = await tkey(), [a, b] = String(s).split('.');
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(a) }, key, unb64(b)));
+}
+const googleIdOf = () => ENV.GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID || '';
+async function gTokenReq(p) {
+  p.set('client_id', googleIdOf()); p.set('client_secret', ENV.GOOGLE_CLIENT_SECRET || '');
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: p.toString() });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) { const e = new Error(j.error_description || j.error || 'Google のログインに失敗しました'); e.code = j.error || ''; throw e; }
+  return j;
+}
+const AT = new Map(); // pj → { at, exp }（この Worker の中だけで覚える）
+async function teamToken(db, pj) {
+  const c = AT.get(pj);
+  if (c && c.exp > Date.now() + 60000) return c.at;
+  const r = await db.prepare('SELECT rt FROM tstore WHERE pj = ?').bind(pj).first();
+  if (!r) return null;
+  const j = await gTokenReq(new URLSearchParams({ grant_type: 'refresh_token', refresh_token: await unseal(r.rt) }));
+  AT.set(pj, { at: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 });
+  return j.access_token;
+}
+async function teamStore(req, db, pid, id, me) {
+  if (!me) return json({ error: 'メンバーではありません' }, 403);
+  if (req.method === 'GET') {
+    const r = await db.prepare('SELECT prov, owner, email, at FROM tstore WHERE pj = ?').bind(id).first();
+    return json({ store: r ? { prov: r.prov, email: r.email || '', mine: r.owner === pid, at: r.at } : null, ready: !!(ENV.TOKEN_KEY && ENV.GOOGLE_CLIENT_SECRET && googleIdOf()) });
+  }
+  if (!has(me, ADMIN)) return json({ error: 'チームの保存先は、管理者が決めます' }, 403);
+  const b = await req.json().catch(() => ({}));
+  if (b.op === 'off') {
+    // つなぐのをやめる（Google ドライブのファイルは消さない）
+    await db.prepare('DELETE FROM tstore WHERE pj = ?').bind(id).run();
+    AT.delete(id);
+    return json({ ok: true });
+  }
+  if (!(await tkey()) || !ENV.GOOGLE_CLIENT_SECRET) return json({ error: 'サーバーの設定（TOKEN_KEY・GOOGLE_CLIENT_SECRET）がありません' }, 501);
+  const str = (v) => typeof v === 'string' && v.length > 0 && v.length < 4096;
+  if (!str(b.code) || !str(b.verifier)) return json({ error: '形が違います' }, 400);
+  let j;
+  try {
+    j = await gTokenReq(new URLSearchParams({ grant_type: 'authorization_code', code: b.code, code_verifier: b.verifier, redirect_uri: new URL(req.url).origin + '/auth/' }));
+  } catch (e) { return json({ error: e.message }, 400); }
+  if (!j.refresh_token) return json({ error: '長く使える鍵を受け取れませんでした。もう一度つないでください' }, 400);
+  let email = '';
+  try { email = String(b64uJson(String(j.id_token || '').split('.')[1] || '').email || ''); } catch { /* なし */ }
+  await db.prepare('INSERT INTO tstore (pj, prov, owner, email, rt, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(pj) DO UPDATE SET prov = excluded.prov, owner = excluded.owner, email = excluded.email, rt = excluded.rt, at = excluded.at')
+    .bind(id, 'gd', pid, email, await seal(j.refresh_token), Date.now()).run();
+  AT.set(id, { at: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 });
+  return json({ ok: true, store: { prov: 'gd', email, mine: true } });
+}
+// Google ドライブの API の中継。u は /drive/v3/files… か /upload/drive/v3/files…（アップロードの続きの URL も、この形で送る）
+const GDR_OK = /^\/(upload\/)?drive\/v3\/files(\/[A-Za-z0-9_-]+)?(\?[^#]*)?$/;
+async function gdRelay(req, db, id, me) {
+  if (!me) return json({ error: 'メンバーではありません' }, 403);
+  const u = new URL(req.url).searchParams.get('u') || '';
+  if (!GDR_OK.test(u)) return json({ error: '形が違います' }, 400);
+  const m = req.method;
+  if (m !== 'GET' && !roles(me).some((x) => x !== VIEWER)) return json({ error: '閲覧者は保存できません' }, 403);
+  let at;
+  try { at = await teamToken(db, id); } catch (e) { return json({ error: 'チームの保存先につなげません：' + e.message, relogin: true }, 502); }
+  if (!at) return json({ error: 'チームの保存先がありません' }, 404);
+  const h = new Headers({ authorization: 'Bearer ' + at });
+  for (const k of ['content-type', 'content-range', 'range', 'x-upload-content-type', 'x-upload-content-length']) { const v = req.headers.get(k); if (v) h.set(k, v); }
+  const r = await fetch('https://www.googleapis.com' + u, { method: m, headers: h, body: m === 'GET' || m === 'HEAD' ? undefined : req.body, redirect: 'manual' });
+  if (r.status === 401) AT.delete(id);
+  const oh = new Headers({ 'cache-control': 'no-store', ...CORS });
+  for (const k of ['content-type', 'content-length', 'content-range', 'range']) { const v = r.headers.get(k); if (v) oh.set(k, v); }
+  // アップロードの続きの URL は、中継の形（/upload/drive/v3/files?…upload_id=…）にして返す
+  const loc = r.headers.get('location');
+  if (loc && loc.startsWith('https://www.googleapis.com/')) oh.set('x-gdr-location', loc.slice('https://www.googleapis.com'.length));
+  return new Response(r.body, { status: r.status, headers: oh });
 }
 
 // ---------- 部分の履歴 ----------
@@ -1002,6 +1097,7 @@ export async function onRequest(ctx) {
 async function handle(ctx) {
   const { request: req, env, params } = ctx;
   CORS = cors(req);
+  ENV = env;
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   const db = env.DB;
   const seg = params.path || [];
