@@ -36,7 +36,9 @@ const S = () => g('S');
 const CB = () => g('CB');
 // サーバーが書いてよいとした部分（チケットの write）。画面の役割と食い違っても、ここにない部分は送らない（送ると断られて、作り直しをくり返すため）
 let srvWrite = null;
-const can = (k) => (typeof g('canSec') === 'function' ? g('canSec')(k) : false) && (!srvWrite || srvWrite.includes(k)) && !blocked.has(k);
+// 画面が知っている部分か。キャストのない古い画面（S.cast がない）は、cast を S.memos として扱ってしまうので、cast を読み書きしない
+const known = (k) => k !== 'cast' || Array.isArray(S().cast);
+const can = (k) => known(k) && (typeof g('canSec') === 'function' ? g('canSec')(k) : false) && (!srvWrite || srvWrite.includes(k)) && !blocked.has(k);
 const toast = (m) => { if (typeof g('toast') === 'function') g('toast')(m); };
 
 function colorOf(s) {
@@ -149,7 +151,7 @@ function applyRemote(fn) {
   for (const k of changedSecs) before[k] = idsOf(k);
   applying = true;
   try {
-    for (const k of changedSecs) g('secSet')(k, readSec(doc, k));
+    for (const k of changedSecs) if (known(k)) g('secSet')(k, readSec(doc, k));
   } finally { applying = false; }
   // 画面に出す
   const structural = [...changedSecs].some((k) => idsOf(k) !== before[k]);
@@ -323,7 +325,7 @@ function firstSync() {
   try {
     for (const k of SECS) {
       if (secEmpty(k)) continue;
-      g('secSet')(k, readSec(doc, k));
+      if (known(k)) g('secSet')(k, readSec(doc, k));
       got = true;
     }
   } finally { applying = false; }
