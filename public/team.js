@@ -27,7 +27,7 @@
     if (v && /^[a-z0-9]{8,64}$/.test(v)) VIEW = v;
   } catch (e) {}
   function api(path, body) {
-    if (/^(sync|write|presence|ticket|share|thumb|store)/.test(path)) path = 'p/' + PJ + '/' + path;
+    if (/^(sync|write|presence|ticket|share|thumb|store|hist)/.test(path)) path = 'p/' + PJ + '/' + path;
     var o = { method: body ? 'POST' : 'GET', headers: { 'x-pid': ID.pid, 'x-tok': ID.tok }, cache: 'no-store' };
     if (VIEW) o.headers['x-view'] = VIEW;
     if (body) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(body); if (o.body.length < 60000) o.keepalive = true; }

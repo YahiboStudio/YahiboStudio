@@ -55,6 +55,8 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS edshares_pj ON edshares (pj)',
   // Matsuko Editor のクラウドのプロジェクトのサムネイル（Portal の一覧。鍵は gd:ファイル ID・od:ファイル ID）
   'CREATE TABLE IF NOT EXISTS edthumbs (k TEXT PRIMARY KEY, owner TEXT NOT NULL, img TEXT NOT NULL, at INTEGER NOT NULL)',
+  // Scenario Writer の部分（sections）の前の版（履歴からの復元）。変わる前の中身を、30 分に 1 回まで（大きく減るときは毎回）残す。部分ごとに新しい 100 版まで
+  'CREATE TABLE IF NOT EXISTS hist (pj TEXT NOT NULL, sec TEXT NOT NULL, at INTEGER NOT NULL, by TEXT, n INTEGER, j TEXT NOT NULL, PRIMARY KEY (pj, sec, at))',
   'CREATE TABLE IF NOT EXISTS stores (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, fid TEXT, name TEXT, owner TEXT NOT NULL, email TEXT, saved INTEGER, at INTEGER NOT NULL)',
 ];
 let ready = false;
@@ -486,6 +488,18 @@ async function inProject(req, db, pid, id, route) {
     return json({ ok: true });
   }
 
+  if (route === 'hist' && req.method === 'GET') {
+    // 前の版の一覧・中身（管理者と講師・ディレクター）
+    if (!open && !(me && (roles(me).includes(ADMIN) || roles(me).includes('講師・ディレクター')))) return json({ error: '履歴は、管理者と講師・ディレクターが見られます' }, 403);
+    const q = new URL(req.url).searchParams, sec = q.get('sec') || '', at = +q.get('at') || 0;
+    if (!/^[a-z]+$/.test(sec)) return json({ error: '形が違います' }, 400);
+    if (at) {
+      const r = await db.prepare('SELECT at, by, n, j FROM hist WHERE pj = ? AND sec = ? AND at = ?').bind(id, sec, at).first();
+      return r ? json({ ver: r }) : json({ error: 'ありません' }, 404);
+    }
+    const rows = (await db.prepare('SELECT at, by, n FROM hist WHERE pj = ? AND sec = ? ORDER BY at DESC LIMIT 100').bind(id, sec).all()).results;
+    return json({ list: rows });
+  }
   if (route === 'edshare') return edShare(req, db, pid, id, member ? me || { roles: [ADMIN] } : null, project);
   if (route === 'store' && req.method === 'GET') {
     // 保存先のクラウド（メンバー・ゲストが見る。ファイルの ID は、保存する人にだけ返す）
@@ -558,6 +572,7 @@ async function inProject(req, db, pid, id, route) {
 
     if (b.op === 'update' && !old) return json({ error: 'missing' }, 404);
     const data = b.op === 'delete' ? null : b.op === 'update' ? Object.assign({}, old, b.data) : b.data;
+    if (/^sections\/[a-z]+$/.test(path)) await keepHist(db, id, path.slice(9), old, data);
     const ver = await put(db, pre + path, data);
     // main の最初の 1 人が meta/project を作ったら、一覧にも載せる
     if (open && path === 'meta/project' && data) await db.prepare('INSERT OR IGNORE INTO projects (id, name, created, by) VALUES (?, ?, ?, ?)').bind(MAIN, 'プロジェクト', data.created || Date.now(), pid).run();
@@ -569,6 +584,25 @@ async function inProject(req, db, pid, id, route) {
   }
 
   return json({ error: 'ありません' }, 404);
+}
+
+// ---------- 部分の履歴 ----------
+const HIST_GAP = 30 * 60 * 1000, HIST_KEEP = 100;
+const histN = (j) => { try { const v = JSON.parse(j); return Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : 0; } catch { return 0; } };
+async function keepHist(db, pj, sec, old, data) {
+  const oj = old && typeof old.j === 'string' ? old.j : null;
+  if (!oj || oj === '[]' || oj === '{}') return;
+  const nj = data && typeof data.j === 'string' ? data.j : '';
+  if (nj === oj) return;
+  const on = histN(oj), nn = histN(nj);
+  // 大きく減る（項目が減る・文が 3 割以上へる）ときは、毎回残す
+  const drop = nn < on || nj.length < oj.length * 0.7;
+  const last = await db.prepare('SELECT MAX(at) AS at FROM hist WHERE pj = ? AND sec = ?').bind(pj, sec).first();
+  const now = Date.now();
+  if (!drop && last && last.at && now - last.at < HIST_GAP) return;
+  await db.prepare('INSERT OR IGNORE INTO hist (pj, sec, at, by, n, j) VALUES (?, ?, ?, ?, ?, ?)').bind(pj, sec, now, old.by || null, on, oj).run();
+  // 古い版は、部分ごとに新しい 100 版だけを残す
+  await db.prepare('DELETE FROM hist WHERE pj = ? AND sec = ? AND at < (SELECT at FROM hist WHERE pj = ? AND sec = ? ORDER BY at DESC LIMIT 1 OFFSET ?)').bind(pj, sec, pj, sec, HIST_KEEP - 1).run();
 }
 
 // ---------- 共同作成（Durable Object） ----------
