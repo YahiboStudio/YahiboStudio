@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SRC_REPO: marimonokeshin/MatsukoEditor
+  SRC_REPO: YahiboStudio/MatsukoEditor
   SRC_BRANCH: main
 
 jobs:

@@ -1,7 +1,7 @@
 # Yahibo Studio：作業の決まり
 
 - ユーザーとは日本語で話す。ドキュメント・コメント・コミットのメッセージも日本語。「外す」という言葉は使わない（「削除」か「解除」）。
-- アプリの元のコードは MatsukoEditor（marimonokeshin/MatsukoEditor の main）にある。`public/app/`・`public/scenario/`・`public/editor/`・`public/index.html`・`public/downloads/` は sync で作るので、直接編集しない。決まりは MatsukoEditor の `CLAUDE.md` も読む。
+- アプリの元のコードは MatsukoEditor（YahiboStudio/MatsukoEditor の main）にある。`public/app/`・`public/scenario/`・`public/editor/`・`public/index.html`・`public/downloads/` は sync で作るので、直接編集しない。決まりは MatsukoEditor の `CLAUDE.md` も読む。
 
 ## 今あるプロジェクトを壊さない（Scenario Writer の共同作業）
 

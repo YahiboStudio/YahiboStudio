@@ -62,7 +62,7 @@ cd collab && npm ci && npx wrangler dev -c worker/wrangler.toml --port 8790
 npx wrangler pages dev public --d1 DB=local-db --do ROOM=Room@yahibo-collab
 ```
 
-トップ・ダウンロードのページだけを作り直すとき（JSON は GitHub の API の `repos/marimonokeshin/MatsukoEditor/releases/latest` の返事。なければ、ダウンロードは GitHub のリリースのページへのリンクだけになる）：
+トップ・ダウンロードのページだけを作り直すとき（JSON は GitHub の API の `repos/YahiboStudio/MatsukoEditor/releases/latest` の返事。なければ、ダウンロードは GitHub のリリースのページへのリンクだけになる）：
 
 ```bash
 node scripts/build-site.mjs release.json

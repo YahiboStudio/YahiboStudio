@@ -1,6 +1,6 @@
 // Yahibo Studio のサイトのページ（トップ・ダウンロード）を public/ に作る。
 // 使い方：node scripts/build-site.mjs [最新のリリースの JSON]
-//   JSON は GitHub の API（repos/marimonokeshin/MatsukoEditor/releases/latest）の返事。なければ、ダウンロードは GitHub のリリースのページへのリンクだけにする
+//   JSON は GitHub の API（repos/YahiboStudio/MatsukoEditor/releases/latest）の返事。なければ、ダウンロードは GitHub のリリースのページへのリンクだけにする
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { PRIVACY, TERMS, ADMIN, DATE as LEGAL_DATE } from './legal-content.mjs';
 import { dirname, join } from 'node:path';
@@ -9,8 +9,8 @@ import { GUIDES } from './guide-content.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
-const REL_PAGE = 'https://github.com/marimonokeshin/MatsukoEditor/releases/latest';
-const GITHUB = 'https://github.com/marimonokeshin/MatsukoEditor';
+const REL_PAGE = 'https://github.com/YahiboStudio/MatsukoEditor/releases/latest';
+const GITHUB = 'https://github.com/YahiboStudio/MatsukoEditor';
 
 const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const mb = (n) => Math.round(n / 1048576) + ' MB';

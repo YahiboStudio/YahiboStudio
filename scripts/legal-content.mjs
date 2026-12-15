@@ -3,7 +3,7 @@
 // 段落の中では <a> を使ってよい（ここで書いた文だけ。利用者の入力は入れない）
 
 export const DATE = '2026年12月12日';
-const ISSUES = 'https://github.com/marimonokeshin/MatsukoEditor/issues';
+const ISSUES = 'https://github.com/YahiboStudio/MatsukoEditor/issues';
 
 export const PRIVACY = {
   slug: 'privacy',
