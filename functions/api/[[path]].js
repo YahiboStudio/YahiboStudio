@@ -220,6 +220,9 @@ async function listProjects(db, pid) {
     if (pj.img) { o.thumb = pj.img; o.edited = pj.at; }
     const lk = await db.prepare('SELECT url FROM links WHERE pj = ?').bind(id).first();
     if (lk) o.folder = lk.url;
+    /* チームの保存先（Google ドライブ）がつながっているか */
+    const ts = await db.prepare('SELECT prov FROM tstore WHERE pj = ?').bind(id).first().catch(() => null);
+    if (ts) o.store = ts.prov;
     out.push(o);
   }
   out.sort((a, b) => b.created - a.created);
