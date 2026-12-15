@@ -1011,7 +1011,17 @@ function welcome(c) {
   return '<div class="ov wl-ov"><div class="wl" role="dialog" aria-modal="true" aria-labelledby="wlT"><div class="wl-h"><span class="wl-st">' + (i + 1) + " / " + n + '</span><button class="wl-x" data-a="wl-close" title="閉じる" aria-label="閉じる">' + SV('<path d="M6 6l12 12M18 6 6 18"/>') + '</button></div><div class="wl-b">' + body + '</div><div class="wl-f"><span class="wl-dots" aria-hidden="true">' + c.steps.map((s) => "<i" + (s === c.step ? ' class="on"' : "") + "></i>").join("") + "</span>" + right + "</div></div></div>";
 }
 const HELP_BTN = '<button class="wl-help" data-a="wl-open" title="ようこそ画面" aria-label="ようこそ画面">?</button>';
+function fromTeam(t) {
+  return { pj: t.pj, pjName: t.pjName, prov: "tm", fid: t.fid, name: t.name, ownerName: "", mine: false, editor: t.lock ? "lock" : "", editorName: t.lock ? t.lock.user : "", saved: t.mt, at: t.mt };
+}
+function mergeShares(sh, tf) {
+  return sh.concat((tf || []).map(fromTeam)).sort((a, b) => (b.saved || b.at) - (a.saved || a.at));
+}
+function shareKey(e) {
+  return e.prov === "tm" ? "tm:" + e.pj + "." + e.fid : e.prov + ":" + e.fid;
+}
 function shareMeta(e) {
+  if (e.prov === "tm") return (e.pjName || "チーム") + "・" + (e.editor ? (e.editorName || "メンバー") + " が編集中" : "チームの保存先");
   return (e.pjName || "チーム") + "・" + (e.editor ? (e.editorName || "メンバー") + " が編集中" : e.mine ? "自分のファイル" : (e.ownerName || "メンバー") + " のファイル");
 }
 const CLOUD_NAME = { onedrive: "OneDrive", gdrive: "Google ドライブ", dropbox: "Dropbox" };
@@ -1133,7 +1143,7 @@ function edFiles(max) {
   return '<div class="sec"><span class="cat">Matsuko Editor（このブラウザ）</span></div><div class="files">' + xs.slice(0, max).map((e) => {
     const nm = e.name || "無題のプロジェクト";
     const bg = e.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(e.thumb) ? "url(" + e.thumb + ") center/cover no-repeat" : thumb(nm);
-    return withMore('<a class="file" href="' + h(EDITOR + "?open=" + encodeURIComponent(e.id)) + '" title="' + h(nm) + '"><div class="th" style="background:' + h(bg) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + (e.src ? (e.src.slice(0, 3) === "gd:" ? "Google ドライブ" : "OneDrive") + "・" : "") + when(e.at) + "</div></a>", "web:" + e.id, nm);
+    return withMore('<a class="file" href="' + h(EDITOR + "?open=" + encodeURIComponent(e.id)) + '" title="' + h(nm) + '"><div class="th" style="background:' + h(bg) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + (e.src ? (e.src.slice(0, 3) === "gd:" ? "Google ドライブ" : e.src.slice(0, 3) === "tm:" ? "チームの保存先" : "OneDrive") + "・" : "") + when(e.at) + "</div></a>", "web:" + e.id, nm);
   }).join("") + "</div>";
 }
 function thOf(k) {
@@ -1146,7 +1156,7 @@ function thOf(k) {
 }
 async function loadSrvThumbs() {
   if (!/^(ms|ya)_/.test(me().pid)) return;
-  const keys = st.cprj.map((e) => e.pv + ":" + e.id).concat(st.esh.map((e) => e.prov + ":" + e.fid));
+  const keys = st.cprj.map((e) => e.pv + ":" + e.id).concat(st.esh.map(shareKey));
   if (!keys.length) return;
   try {
     const o = (await api("edthumbs", { keys: Array.from(new Set(keys)).slice(0, 100) })).thumbs || {};
@@ -1168,10 +1178,11 @@ function cloudFiles(max) {
 function shareFiles(max) {
   const xs = st.esh;
   if (!xs.length) return "";
-  const NM = { od: "OneDrive", gd: "Google ドライブ" };
+  const NM = { od: "OneDrive", gd: "Google ドライブ", tm: "チームの保存先" };
   return '<div class="sec"><span class="cat">Matsuko Editor（チームで共有）</span></div><div class="files">' + xs.slice(0, max).map((e) => {
     const nm = e.name.replace(/\.matsuko$/i, "") || "無題のプロジェクト";
-    return withMore('<a class="file" href="' + h(EDITOR + "?share=" + encodeURIComponent(e.pj) + "&cloud=" + e.prov + "&id=" + encodeURIComponent(e.fid)) + '" title="' + h(nm + "（" + NM[e.prov] + "）") + '"><div class="th" style="background:' + h(imgBg(thOf(e.prov + ":" + e.fid), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(shareMeta(e)) + "・" + when(e.saved || e.at) + "</div></a>", "esh:" + st.esh.indexOf(e), nm);
+    const card = '<a class="file" href="' + h(EDITOR + "?share=" + encodeURIComponent(e.pj) + "&cloud=" + e.prov + "&id=" + encodeURIComponent(e.fid)) + '" title="' + h(nm + "（" + NM[e.prov] + "）") + '"><div class="th" style="background:' + h(imgBg(thOf(shareKey(e)), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(shareMeta(e)) + "・" + when(e.saved || e.at) + "</div></a>";
+    return e.prov === "tm" ? card : withMore(card, "esh:" + st.esh.indexOf(e), nm);
   }).join("") + "</div>";
 }
 const LIBK = "matsuko.web.projects";
@@ -1464,7 +1475,10 @@ async function load() {
   } catch {
   }
   try {
-    st.esh = (await api("edshares")).shares || [];
+    {
+      const j = await api("edshares");
+      st.esh = mergeShares(j.shares || [], j.tfiles);
+    }
   } catch {
   }
   st.loading = false;

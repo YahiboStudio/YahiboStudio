@@ -19115,7 +19115,7 @@ function tmOn() {
 var LIST$1 = null, LAT = 0;
 function tmList(force) {
   if (!tmOn()) return Promise.resolve([]);
-  if (LIST$1 && true && Date.now() - LAT < 3e4) return Promise.resolve(LIST$1);
+  if (LIST$1 && !force && Date.now() - LAT < 3e4) return Promise.resolve(LIST$1);
   return api$1("projects").then(function(j) {
     LIST$1 = (j.projects || []).filter(function(p) {
       return p && p.id;
@@ -23370,7 +23370,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.9（ブラウザ版）"], ["更新日時", "2026/12/15 21:03"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.9（ブラウザ版）"], ["更新日時", "2026/12/15 22:28"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -24688,8 +24688,38 @@ function fromPortal() {
     u.searchParams.delete(k);
   });
   history.replaceState(null, "", u.pathname + u.search + u.hash);
-  if (pj) openShare(pj, pv2, id);
+  if (pv2 === "tm") openTeamFile(pj, id);
+  else if (pj) openShare(pj, pv2, id);
   else openById(pv2, id);
+}
+function openTeamFile(pj, id) {
+  if (HOST || !/^[a-z0-9]{1,40}$/.test(pj) || !/^[A-Za-z0-9_-]{1,200}$/.test(id)) return;
+  if (!tmOn()) {
+    toast("Yahibo Studio にログインしてください");
+    return;
+  }
+  progressShow("チームの保存先から読み込んでいます");
+  progressSet(null);
+  tmList(true).then(function() {
+    setPv$1("tm:" + pj);
+    if (!TM.ready()) {
+      stop("チームの保存先がつながっていません");
+      return;
+    }
+    return TM.list().then(function(L) {
+      L.forEach(function(x) {
+        if (x.lockedBy === void 0) x.lockedBy = other(x.lock, TM);
+      });
+      OD.files = L;
+      var i = L.findIndex(function(x) {
+        return x.id === id;
+      });
+      if (i < 0) stop("ファイルが見つかりませんでした");
+      else openItem(i);
+    });
+  }).catch(function(e) {
+    stop("開けませんでした：" + (e && e.message || e));
+  });
 }
 function early(pv2) {
   if (!progressOn()) {
@@ -25559,6 +25589,10 @@ function init$h(rerender) {
   try {
     var q0 = new URL(location.href).searchParams.get("cloud");
     if (!HOST && (q0 === "od" || q0 === "gd")) early(q0);
+    else if (!HOST && q0 === "tm") {
+      progressShow("チームの保存先から読み込んでいます");
+      progressSet(null);
+    }
   } catch (e) {
   }
   check();
@@ -25996,7 +26030,7 @@ function grabThumb() {
   }
 }
 function cloudKeys() {
-  return S.od && S.od.id ? [S.od.pv + ":" + S.od.id] : [];
+  return S.od && S.od.id ? [S.od.pv === "tm" ? "tm:" + S.od.tm + "." + S.od.id : S.od.pv + ":" + S.od.id] : [];
 }
 function putThumb(th, force) {
   if (!th) {
