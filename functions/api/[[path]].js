@@ -329,8 +329,10 @@ async function edSharesAll(db, pid) {
   return out;
 }
 // サムネイルの鍵のプロジェクト：共有されていれば、そのチームのプロジェクトで自分の役割（なければ null）
-const ED_KEY = /^(gd|od):[A-Za-z0-9!._-]{1,200}$/;
+const ED_KEY = /^(?:(gd|od):[A-Za-z0-9!._-]{1,200}|tm:[a-z0-9]{1,40}\.[A-Za-z0-9_-]{1,200})$/;
 async function edKeyRoles(db, pid, k) {
+  // チームの保存先のファイル（tm:<チームのプロジェクト>.<ファイル>）：そのプロジェクトのメンバー
+  if (k.startsWith('tm:')) { const m = await getDoc(db, 'p/' + k.slice(3, k.indexOf('.')) + '/members/' + pid); return m ? roles(m) : null; }
   const [prov, fid] = [k.slice(0, 2), k.slice(3)];
   const L = (await db.prepare('SELECT pj FROM edshares WHERE prov = ? AND fid = ?').bind(prov, fid).all()).results;
   let out = null;
@@ -660,6 +662,39 @@ async function teamStore(req, db, pid, id, me) {
     .bind(id, 'gd', pid, email, await seal(j.refresh_token), Date.now()).run();
   AT.set(id, { at: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 });
   return json({ ok: true, store: { prov: 'gd', email, mine: true } });
+}
+// チームの保存先にある Matsuko Editor のプロジェクト（Portal の「チームで共有」に出す）
+async function teamFiles(db, pid) {
+  const rows = (await db.prepare("SELECT d.path, d.data, t.pj, p.name AS pname FROM tstore t JOIN projects p ON p.id = t.pj JOIN docs d ON d.path = 'p/' || t.pj || '/members/' || ? WHERE d.data IS NOT NULL").bind(pid).all().catch(() => ({ results: [] }))).results || [];
+  const out = [];
+  const q = (v) => "'" + String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+  for (const r of rows) {
+    try {
+      const at = await teamToken(db, r.pj);
+      if (!at) continue;
+      const G = (u) => fetch('https://www.googleapis.com/drive/v3' + u, { headers: { authorization: 'Bearer ' + at } }).then((x) => (x.ok ? x.json() : null));
+      const find = (qs, f) => G('/files?q=' + encodeURIComponent(qs + ' and trashed=false') + '&fields=' + encodeURIComponent('files(' + f + ')') + '&pageSize=1000&spaces=drive').then((j) => (j && j.files) || []);
+      const dir = (await find("appProperties has { key='yteam' and value=" + q(r.pj) + " } and mimeType='application/vnd.google-apps.folder'", 'id'))[0];
+      if (!dir) continue;
+      const all = await find(q(dir.id) + ' in parents', 'id,name,size,modifiedTime');
+      const locks = {};
+      for (const x of all) if (/\.matsuko-lock$/i.test(x.name)) locks[x.name.slice(0, -5)] = x.id;
+      let rl = [];
+      try { rl = roles(JSON.parse(r.data)); } catch { /* そのまま */ }
+      for (const x of all) {
+        if (!/\.matsuko$/i.test(x.name)) continue;
+        let lock = null;
+        if (locks[x.name]) {
+          const o = await fetch('https://www.googleapis.com/drive/v3/files/' + locks[x.name] + '?alt=media', { headers: { authorization: 'Bearer ' + at } }).then((y) => (y.ok ? y.json() : null)).catch(() => null);
+          // 15 分より古いロックは、もう使われていない（Matsuko Editor の STALE と同じ）
+          if (o && Date.now() / 1000 - Math.max(+o.beat || 0, +o.since || 0) < 15 * 60) lock = { user: String(o.user || ''), host: String(o.host || '') };
+        }
+        out.push({ pj: r.pj, pjName: r.pname, fid: x.id, name: x.name, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, lock, write: rl.some((v) => v !== VIEWER) });
+      }
+    } catch { /* このチームは出さない */ }
+  }
+  out.sort((a, b) => b.mt - a.mt);
+  return out;
 }
 // Google ドライブの API の中継。u は /drive/v3/files… か /upload/drive/v3/files…（アップロードの続きの URL も、この形で送る）
 const GDR_OK = /^\/(upload\/)?drive\/v3\/files(\/[A-Za-z0-9_-]+)?(\?[^#]*)?$/;
@@ -1176,7 +1211,7 @@ async function handle(ctx) {
   if (seg[0] === 'media' && seg[1] === 'terms' && seg.length <= 3) return mediaTerms(req, db, pid, seg[2] || '', new URL(req.url));
   // プロジェクトの一覧・作成・参加
   // Matsuko Editor の共有の一覧（Portal）
-  if (route === 'edshares' && req.method === 'GET') return json({ shares: await edSharesAll(db, pid) });
+  if (route === 'edshares' && req.method === 'GET') return json({ shares: await edSharesAll(db, pid), tfiles: await teamFiles(db, pid) });
   // Matsuko Editor のクラウドのプロジェクトのサムネイル：POST edthumb（置く）・POST edthumbs（鍵ごとに読む）
   if ((route === 'edthumb' || route === 'edthumbs') && req.method === 'POST') return edThumbs(req, db, pid, route);
   if (route === 'projects' && req.method === 'GET') return json({ projects: await listProjects(db, pid) });
