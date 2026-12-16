@@ -668,6 +668,12 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:none;
 /* プレビューの拡大率（押すと全体表示に戻る） */
 .mon .pvz{position:absolute;right:8px;bottom:8px;z-index:5;height:22px;padding:0 8px;border:0;border-radius:11px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-variant-numeric:tabular-nums;cursor:pointer}
 .mon .pvz:hover{background:rgba(0,0,0,.8)}
+/* 編集ページのプレビューの最大化（ACT.pvMax）：上の帯の下の全体に広げる。下の再生の帯はそのまま使う */
+#page.pvmaxp{position:relative}
+#page .pvmax{position:absolute;inset:0;z-index:40;height:auto!important}
+#page .pvmax>.mon{flex:1!important;height:auto!important;background:#000}
+#page .pvmax>.mon>canvas[data-prog]{height:100%!important;width:auto;max-width:100%}
+#page .pvmax>.mon>.split.v{display:none}
 /* 端までスクロールしたときに、ブラウザの「戻る」や画面全体のバウンドを起こさない */
 html,body{overscroll-behavior:none}
 .scroll,[data-body],[data-heads]{overscroll-behavior:contain}
@@ -9496,6 +9502,7 @@ function init$F() {
     ["zin", "表示", "タイムラインを拡大", ["+", "=", ";"]],
     ["zout", "表示", "タイムラインを縮小", ["-"]],
     ["zfit", "表示", "タイムライン全体を表示", ["\\", "¥"]],
+    ["pvMax", "表示", "プレビューを最大化／元に戻す（編集）", ["F"]],
     ["thUp", "表示", "トラックを高くする（選んだクリップのトラック、なければすべて）", ["Alt+ArrowUp"]],
     ["thDn", "表示", "トラックを低くする（同じ）", ["Alt+ArrowDown"]],
     ["aPlaySel", "オーディオ", "選択範囲を再生", ["Shift+Space"]],
@@ -17636,7 +17643,7 @@ function init$r() {
       left = '<div class="scroll">' + cat2("std", "標準テキストスタイル", styleGallery()) + cat2("mine", "マイテンプレート", myGallery()) + "</div>";
     }
     var ins = inspector$1();
-    return '<div class="pn l" style="width:' + (PW.editL || insWidth()) + 'px">' + splitter("editL", "l") + assetTabs(S.etab === "text" || S.etab === "trans" || S.etab === "shape" ? S.etab : "assets") + left + '</div><div class="pc" style="background:var(--bg0)"><div ' + pvh("editP", 280) + ';flex:none;display:flex;flex-direction:column;background:var(--bg1)">' + ph("プレビュー", '<span class="x">全長 ' + mmss(progDur()) + "</span>") + '<div class="mon" style="flex:1;min-height:0"><canvas data-prog ' + canvasAttrs() + " " + pvh("editP", 203) + ';width:auto;aspect-ratio:var(--ar,16/9);max-width:100%;object-fit:contain;display:block"></canvas>' + vsplitter("editP") + '</div><div class="tp" style="height:34px;border-bottom:0;padding:0 12px"><span class="row tpl"><span class="tc" data-time="edit">' + tc(S.t.edit) + '</span><button class="ib tlib' + (S.snap ? " on" : "") + '" aria-pressed="' + S.snap + '"' + A("snapT") + ' title="スナップ（N キー）" aria-label="スナップ">' + ic("magnet", 16) + '</button><button class="ib tlib" aria-label="トラックを追加" title="トラックを追加"' + A("addTrk") + ">" + ic("addTrk", 16) + '</button></span><span class="mid">' + ibtn("inPt", "イン点を設定（I キー）", "pin") + ibtn("outPt", "アウト点を設定（O キー）", "pout") + '<span class="vsep"></span>' + ibtn("prevCut", "前の編集点へ（↑）", "prev") + ibtn("back", "1フレーム戻る（←）", "fb") + playBtn(E.playing) + ibtn("fwd", "1フレーム進む（→）", "ff") + ibtn("nextCut", "次の編集点へ（↓）", "next") + '<span class="vsep"></span>' + ibtn("split", "再生ヘッドで分割（S キー）", "split") + '</span><span class="end row" style="justify-content:flex-end;gap:6px"><button class="b s" style="height:24px;padding:0 8px;border:0;background:none;color:var(--mu)" title="プレビューの画質"' + A("psOpen") + ">" + pqLabel() + "</button>" + ibtn("full", "全画面", "todo") + "</span></div></div>" + tlPanel() + "</div>" + /* インスペクタ：幅は固定（前にドラッグで広げられた最大の幅の 85%）。見出しの右のボタンで閉じて、細い帯にできる */
+    return '<div class="pn l" style="width:' + (PW.editL || insWidth()) + 'px">' + splitter("editL", "l") + assetTabs(S.etab === "text" || S.etab === "trans" || S.etab === "shape" ? S.etab : "assets") + left + '</div><div class="pc" style="background:var(--bg0)"><div ' + (S.pvMax ? 'class="pvmax" ' : "") + pvh("editP", 280) + ';flex:none;display:flex;flex-direction:column;background:var(--bg1)">' + ph("プレビュー", '<span class="x">全長 ' + mmss(progDur()) + "</span>") + '<div class="mon" style="flex:1;min-height:0"><canvas data-prog ' + canvasAttrs() + " " + pvh("editP", 203) + ';width:auto;aspect-ratio:var(--ar,16/9);max-width:100%;object-fit:contain;display:block"></canvas>' + vsplitter("editP") + '</div><div class="tp" style="height:34px;border-bottom:0;padding:0 12px"><span class="row tpl"><span class="tc" data-time="edit">' + tc(S.t.edit) + '</span><button class="ib tlib' + (S.snap ? " on" : "") + '" aria-pressed="' + S.snap + '"' + A("snapT") + ' title="スナップ（N キー）" aria-label="スナップ">' + ic("magnet", 16) + '</button><button class="ib tlib" aria-label="トラックを追加" title="トラックを追加"' + A("addTrk") + ">" + ic("addTrk", 16) + '</button></span><span class="mid">' + ibtn("inPt", "イン点を設定（I キー）", "pin") + ibtn("outPt", "アウト点を設定（O キー）", "pout") + '<span class="vsep"></span>' + ibtn("prevCut", "前の編集点へ（↑）", "prev") + ibtn("back", "1フレーム戻る（←）", "fb") + playBtn(E.playing) + ibtn("fwd", "1フレーム進む（→）", "ff") + ibtn("nextCut", "次の編集点へ（↓）", "next") + '<span class="vsep"></span>' + ibtn("split", "再生ヘッドで分割（S キー）", "split") + '</span><span class="end row" style="justify-content:flex-end;gap:6px"><button class="b s" style="height:24px;padding:0 8px;border:0;background:none;color:var(--mu)" title="プレビューの画質"' + A("psOpen") + ">" + pqLabel() + "</button>" + ibtn(S.pvMax ? "shrink" : "full", S.pvMax ? "プレビューを元に戻す（" + (keyOf$2("pvMax") || "Esc") + " キー）" : "プレビューを最大化（" + keyOf$2("pvMax") + " キー）", "pvMax", S.pvMax ? "on" : "") + "</span></div></div>" + tlPanel() + "</div>" + /* インスペクタ：幅は固定（前にドラッグで広げられた最大の幅の 85%）。見出しの右のボタンで閉じて、細い帯にできる */
     (insClosed() ? '<div class="pn r insc"><button class="ib" aria-label="インスペクタを開く" title="インスペクタを開く"' + A("insToggle") + ">" + ic("chevL", 16) + '</button><span class="vt">インスペクタ</span></div>' : asrTab() ? '<div class="pn r" style="width:' + insWidth() + 'px">' + insHead("") + asrPanel() + "</div>" : '<div class="pn r" style="width:' + insWidth() + 'px">' + insHead(h(ins.name)) + '<div class="scroll">' + ins.html + (P.sample ? '<div style="padding:10px 16px 12px"><div style="font-weight:500;margin-bottom:6px">コメント</div><div class="box"><span class="t-lb">山本（講師）</span><br>質問テロップを入れて意図を伝えましょう。</div></div>' : "") + "</div></div>");
   };
 }
@@ -22521,6 +22528,15 @@ function init$i() {
       draw();
       toast("スナップを" + (S.snap ? "オンにしました" : "オフにしました"));
     },
+    /* 編集ページのプレビューを、上の帯の下の全体に広げる／元に戻す（F キー・Esc） */
+    pvMax: function(on) {
+      if (on == null) on = !S.pvMax;
+      if (on && S.page !== "edit") return;
+      S.pvMax = !!on;
+      var pg = document.getElementById("page");
+      if (pg) pg.classList.toggle("pvmaxp", S.pvMax);
+      draw();
+    },
     /* クリップの色：選んでいるクリップ（リンクしたものも）に。-1 で元の色 */
     clipClr: function(v) {
       var n = +v, L = S.sel.map(C).filter(Boolean);
@@ -23369,7 +23385,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.9（ブラウザ版）"], ["更新日時", "2026/12/16 17:15"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.9（ブラウザ版）"], ["更新日時", "2026/12/16 18:35"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -28613,6 +28629,7 @@ function init$e() {
     outPt: '<path d="M16 4H9v2h5v12H9v2h7z"/>',
     loop: '<path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/>',
     full: '<path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zM5 14h2v3h3v2H5zm12 0h2v5h-5v-2h3z"/>',
+    shrink: '<path d="M8 5h2v5H5V8h3zm6 0h2v3h3v2h-5zM5 14h5v5H8v-3H5zm9 0h5v2h-3v3h-2z"/>',
     select: '<path d="M6 3l12 9-5 1 3 6-2.5 1-3-6-4 3z"/>',
     split: '<path d="M11 3h2v18h-2zM4 7l5 5-5 5zM20 7l-5 5 5 5z"/>',
     trash: '<path d="M8 4h8l1 2h4v2H3V6h4zM5 9h14l-1 12H6z"/>',
@@ -28856,6 +28873,11 @@ function go(p) {
   if (!R[p]) return;
   stopAll();
   closeMenu();
+  if (S.pvMax && p !== S.page) {
+    S.pvMax = false;
+    var pg = document.getElementById("page");
+    if (pg) pg.classList.remove("pvmaxp");
+  }
   S.page = p;
   persist();
   draw();
@@ -34180,7 +34202,9 @@ function init$6() {
     if (e.key === "Escape") {
       closeMenu();
       if (!document.getElementById("dlg").hidden) ACT.dlgNo();
-      else if ((S.page === "edit" || S.page === "fx") && S.sel.length) {
+      else if (S.pvMax && S.page === "edit") {
+        ACT.pvMax(false);
+      } else if ((S.page === "edit" || S.page === "fx") && S.sel.length) {
         S.sel = [];
         draw();
       }
