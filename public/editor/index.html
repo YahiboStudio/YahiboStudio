@@ -20174,6 +20174,18 @@ function webFromFile(name, then) {
 }
 var IDB;
 var saveTimer;
+function unsaved() {
+  return HOST ? !!(S.dirty && HOST.project.current) : !!S.webPend;
+}
+function unsavedMark() {
+  return unsaved() ? "（未保存）" : "";
+}
+function syncUnsaved() {
+  var t = unsavedMark();
+  document.querySelectorAll("[data-unsaved]").forEach(function(e) {
+    e.textContent = t;
+  });
+}
 function saveP() {
   fanApply();
   historyTick();
@@ -20182,6 +20194,8 @@ function saveP() {
     if (HOST.project.current) saveTimer = setTimeout(saveNow, 300);
     return;
   }
+  S.webPend = true;
+  syncUnsaved();
   saveTimer = setTimeout(putWeb, 400);
 }
 function putWeb() {
@@ -20191,6 +20205,8 @@ function putWeb() {
   }));
   return IDB.put("kv", "project", o).then(function(ok2) {
     if (ok2) {
+      S.webPend = false;
+      syncUnsaved();
       webTouch();
       S.savedAt = hm();
       var e = document.querySelector("[data-saved]");
@@ -20263,6 +20279,7 @@ function changed() {
   clampProg();
   saveP();
   draw();
+  syncUnsaved();
 }
 function setHIST(v) {
   HIST = v;
@@ -23385,7 +23402,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/16 22:36"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/17 07:55"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -24604,7 +24621,10 @@ function odSave(asNew, force, nameIn) {
     return job.then(function(it) {
       GDP = null;
       progressHide();
-      if (HOST) S.dirty = false;
+      if (HOST) {
+        S.dirty = false;
+        syncUnsaved();
+      }
       S.od = { pv: b3.id, tm: b3.id === "tm" ? TM.pj : void 0, id: it.id, eTag: it.eTag, name: it.name, ro: null, p: P, sh: sh && sh.fid === it.id ? sh : null, diff: usedCm };
       if (!HOST) webMark(srcOf$1(b3, it.id));
       putThumbNow();
@@ -26178,8 +26198,10 @@ function loadOpened(o) {
   clampProg();
   S.savedAt = null;
   S.dirty = false;
+  S.webPend = false;
   refreshRecent();
   draw();
+  syncUnsaved();
   historyReset();
   historyTick("open");
   checkPkg(true);
@@ -26578,6 +26600,7 @@ function packProject(asNew, force, to) {
       }
       S.dirty = false;
       S.pkgRo = null;
+      syncUnsaved();
       toast("「" + p.split(/[\\/]/).pop() + "」に保存しました");
       checkPkg(false);
       head();
@@ -28733,7 +28756,7 @@ function ib(act, v, icon2, name) {
 function phoneHead(o) {
   var edit = S.page === "edit";
   var left = edit ? '<a class="phi" href="' + o.portal + '" title="Yahibo Studio" aria-label="Yahibo Studio">' + phIc("home") + "</a>" : ib("go", "edit", "back", "編集に戻る");
-  var mid = edit ? '<button class="pjn" data-a="projRename" title="プロジェクト名を変更" aria-label="プロジェクト名を変更">' + h(o.name) + "</button>" + (o.bare ? "" : '<span class="t-ok" data-saved>● ' + h(o.saved) + "</span>") : '<span class="phti">' + h(o.title) + "</span>";
+  var mid = edit ? '<button class="pjn" data-a="projRename" title="プロジェクト名を変更" aria-label="プロジェクト名を変更"><span class="t-wn" data-unsaved>' + (o.unsaved || "") + "</span>" + h(o.name) + "</button>" + (o.bare ? "" : '<span class="t-ok" data-saved>● ' + h(o.saved) + "</span>") : '<span class="phti">' + h(o.title) + "</span>";
   return left + mid + ib("phMenu", null, "menu", "メニュー") + (S.page === "export" ? "" : '<button class="phx" data-a="go" data-v="export">書き出し</button>');
 }
 function tool$1(act, v, icon2, name, cls) {
@@ -28802,13 +28825,13 @@ function head() {
   var mb2 = document.getElementById("mb");
   if (mb2 && mb2.parentNode === top) top.removeChild(mb2);
   if (PHONE) {
-    top.innerHTML = phoneHead({ portal: PORTAL_URL, name: projName() || (P.sample ? D$2.title : "新規プロジェクト"), saved: S.savedAt ? "自動保存済み " + S.savedAt : "このブラウザに自動保存", title: (D$2.pages.filter(function(p) {
+    top.innerHTML = phoneHead({ portal: PORTAL_URL, unsaved: unsavedMark(), name: projName() || (P.sample ? D$2.title : "新規プロジェクト"), saved: S.savedAt ? "自動保存済み " + S.savedAt : "このブラウザに自動保存", title: (D$2.pages.filter(function(p) {
       return p[0] === S.page;
     })[0] || [0, ""])[1], bare: m.bare });
     if (mb2) top.appendChild(mb2);
     return;
   }
-  top.innerHTML = (HOST ? '<button class="pthome"' + A("openPortal") + ' title="Yahibo Studio" aria-label="Yahibo Studio">' : '<a class="pthome" href="' + PORTAL_URL + '" title="Yahibo Studio" aria-label="Yahibo Studio">') + '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l7-6 7 6v8H12v-5H8v5H3z"/></svg>' + (HOST ? "</button>" : "</a>") + '<span class="logo">Matsuko Editor</span><span class="grow"></span>' + (m.bare ? "" : '<button class="pjn"' + A("projRename") + ">" + h(projName() || (P.sample ? D$2.title : "新規プロジェクト")) + "</button>") + '<span class="grow"></span>' + (m.bare ? "" : (P.sample ? '<span class="mu">' + m.role + "</span>" : "") + cloudBadge() + (S.pkgRo ? '<span class="t-wn" title="' + h((S.pkgRo.user || "") + (S.pkgRo.host ? "（" + S.pkgRo.host + "）" : "") + " が編集中") + '">読み取り専用</span>' : "") + '<span class="t-ok" data-saved>' + (S.savedAt ? "● 自動保存済み " + S.savedAt : HOST ? "" : "● このブラウザに自動保存") + "</span>" + (m.people && P.sample ? '<span class="av" aria-label="作業中のメンバー">' + D$2.people.map(function(p) {
+  top.innerHTML = (HOST ? '<button class="pthome"' + A("openPortal") + ' title="Yahibo Studio" aria-label="Yahibo Studio">' : '<a class="pthome" href="' + PORTAL_URL + '" title="Yahibo Studio" aria-label="Yahibo Studio">') + '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l7-6 7 6v8H12v-5H8v5H3z"/></svg>' + (HOST ? "</button>" : "</a>") + '<span class="logo">Matsuko Editor</span><span class="grow"></span>' + (m.bare ? "" : '<button class="pjn"' + A("projRename") + '><span class="t-wn" data-unsaved>' + unsavedMark() + "</span>" + h(projName() || (P.sample ? D$2.title : "新規プロジェクト")) + "</button>") + '<span class="grow"></span>' + (m.bare ? "" : (P.sample ? '<span class="mu">' + m.role + "</span>" : "") + cloudBadge() + (S.pkgRo ? '<span class="t-wn" title="' + h((S.pkgRo.user || "") + (S.pkgRo.host ? "（" + S.pkgRo.host + "）" : "") + " が編集中") + '">読み取り専用</span>' : "") + '<span class="t-ok" data-saved>' + (S.savedAt ? "● 自動保存済み " + S.savedAt : HOST ? "" : "● このブラウザに自動保存") + "</span>" + (m.people && P.sample ? '<span class="av" aria-label="作業中のメンバー">' + D$2.people.map(function(p) {
     return '<span style="background:' + p[1] + ";color:" + p[2] + '">' + p[0] + "</span>";
   }).join("") + "</span>" : ""));
   if (mb2) top.insertBefore(mb2, top.querySelector(".logo").nextSibling);
