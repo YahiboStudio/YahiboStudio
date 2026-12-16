@@ -34,11 +34,13 @@
 
 ### 4. アプリ（MatsukoEditor）の住所を変える
 
-住所が書かれている場所（2026-12-16 の時点）：
+住所は、次の 3 か所で決めています（2026-12-16 にまとめた）：
 
-- Web・Portal：`apps/editor/src/portal/main.ts`（`SITE` と、アプリの一覧の `url`）、`ui/render.ts`（`PORTAL_URL`）、`ui/mediaLink.ts`・`ui/onedrive.ts`・`ui/teamScript.ts`・`media/web.ts`・`scenario/desktop.js`、`src/yahibo-media.html`
-- テスト：`core/gauth.test.ts`
-- デスクトップ版（Rust）：`src-tauri/src/apps.rs`（`SITE`・`web_ok`）、`src-tauri/src/swsite.rs`（`SITE_ORIGIN`・`SW_URL`・`HOOK`、注入するスクリプトの `location.origin` の確かめ）
+- Web・Portal・Media Browser：`apps/editor/src/core/site.ts` の `SITE`
+- デスクトップ版（Rust）：`apps/editor/src-tauri/src/lib.rs` の `site!()`
+- Scenario Writer のデスクトップ版の読み込み用スクリプト：`apps/editor/src/scenario/desktop.js` の `SITE`
+
+変えたら `npm run build:web` で `src/matsuko-editor.html`・`src/yahibo-media.html` を作り直します。テスト（`core/gauth.test.ts`、`apps.rs`・`swsite.rs` の中のテスト）には今の住所がそのまま書いてあるので、一緒に直します。
 
 デスクトップ版は、住所が合っているかを確かめてから画面を開きます。**新しい版では、新しい住所と前の住所の両方を受け付ける**ようにします（前の住所のページから移ってきた人も困らないように）。
 
