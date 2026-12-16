@@ -6,7 +6,6 @@
 - 使い方：<https://yahibostudio.pages.dev/guide/>
 - セキュリティの問題：[SECURITY.md](SECURITY.md)
 - ライセンス：ソースコードは [Apache License 2.0](LICENSE)。名前とロゴの扱いは [MatsukoEditor の TRADEMARKS.md](https://github.com/YahiboStudio/MatsukoEditor/blob/main/TRADEMARKS.md)
-- 計画：MatsukoEditor の `docs/web-suite-plan.md`・`docs/distribution-plan.md`
 
 ## サイトの形
 

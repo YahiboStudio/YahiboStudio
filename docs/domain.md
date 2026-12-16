@@ -1,6 +1,6 @@
 # ドメイン yahibostudio.com への切り替え（W2）
 
-サイトの住所を `yahibostudio.pages.dev` から **`yahibostudio.com`** にするときの手順です（計画：MatsukoEditor の `docs/web-suite-plan.md` の W2・W6・W7）。
+サイトの住所を `yahibostudio.pages.dev` から **`yahibostudio.com`** にするときの手順です（Web 版をまとめる計画の W2・W6・W7）。
 
 ## 大事なこと
 
