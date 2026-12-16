@@ -1,11 +1,11 @@
-# MatsukoEditor の main から 3 つのアプリを取ってきて、最新のリリースからダウンロードのページを作る。
+# YahiboStudioApp の main から 3 つのアプリを取ってきて、最新のリリースからダウンロードのページを作る。
 # 変わっていれば public/ を更新して push する。push すると、Cloudflare Pages が自動で公開し直す。
-name: Sync from MatsukoEditor
+name: Sync from YahiboStudioApp
 
 on:
   schedule:
     - cron: '7 */6 * * *'   # 6 時間ごと
-  workflow_dispatch:        # Actions の画面から「Run workflow」ですぐ実行（MatsukoEditor からも呼べる）
+  workflow_dispatch:        # Actions の画面から「Run workflow」ですぐ実行（YahiboStudioApp からも呼べる）
 
 permissions:
   contents: write
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SRC_REPO: YahiboStudio/MatsukoEditor
+  SRC_REPO: YahiboStudio/YahiboStudioApp
   SRC_BRANCH: main
 
 jobs:

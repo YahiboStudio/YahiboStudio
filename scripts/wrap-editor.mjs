@@ -1,5 +1,5 @@
-// MatsukoEditor の src/matsuko-editor.html（<title> から始まる断片）を、ふつうの Web ページ（public/editor/index.html）にする。
-// 中身は MatsukoEditor の apps/editor/scripts/build-web.mjs の dist-pages と同じ形。ホーム画面のアイコンと PWA の設定は、同じフォルダーに置く
+// YahiboStudioApp の src/matsuko-editor.html（<title> から始まる断片）を、ふつうの Web ページ（public/editor/index.html）にする。
+// 中身は YahiboStudioApp の apps/editor/scripts/build-web.mjs の dist-pages と同じ形。ホーム画面のアイコンと PWA の設定は、同じフォルダーに置く
 // 使い方：node scripts/wrap-editor.mjs 元のファイル 出すファイル
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';

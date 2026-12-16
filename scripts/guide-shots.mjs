@@ -24,7 +24,7 @@ import { SITE } from './site.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
 const out = join(root, 'site', 'guide', 'img');
-// アプリ（MatsukoEditor）の中に書かれた住所と同じにする。アプリの住所を変えるときに、scripts/site.mjs も一緒に変える
+// アプリ（YahiboStudioApp）の中に書かれた住所と同じにする。アプリの住所を変えるときに、scripts/site.mjs も一緒に変える
 const HOST = SITE;
 const NOW = Date.parse('2026-12-09T13:20:00+09:00');
 const args = process.argv.slice(2);

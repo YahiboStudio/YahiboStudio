@@ -5,7 +5,7 @@
 export const DATE = '2026年12月16日';
 import { SITE } from './site.mjs';
 
-const ISSUES = 'https://github.com/YahiboStudio/MatsukoEditor/issues';
+const ISSUES = 'https://github.com/YahiboStudio/YahiboStudioApp/issues';
 
 export const PRIVACY = {
   slug: 'privacy',

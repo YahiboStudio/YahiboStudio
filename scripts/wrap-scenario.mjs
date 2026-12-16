@@ -1,4 +1,4 @@
-// MatsukoEditor の src/yahibo-scenario-writer.html に、チームで使うための /team.js と、同時編集の /collab.js を足して public/scenario/index.html にする
+// YahiboStudioApp の src/yahibo-scenario-writer.html に、チームで使うための /team.js と、同時編集の /collab.js を足して public/scenario/index.html にする
 // 使い方：node scripts/wrap-scenario.mjs 元のファイル 出すファイル
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';

@@ -30,9 +30,9 @@
 - `public/robots.txt` の `Sitemap:`
 - `README.md`・`docs/entra.md` の説明
 
-`scripts/guide-shots.mjs` は、アプリの中に書かれた住所への読み込みを `public/` のファイルで返します。**アプリ（MatsukoEditor）の住所を変えるのと同じときに変えます。** ずれると、使い方の画像が撮れません（撮れなくても前の画像のまま公開されます）。
+`scripts/guide-shots.mjs` は、アプリの中に書かれた住所への読み込みを `public/` のファイルで返します。**アプリ（YahiboStudioApp）の住所を変えるのと同じときに変えます。** ずれると、使い方の画像が撮れません（撮れなくても前の画像のまま公開されます）。
 
-### 4. アプリ（MatsukoEditor）の住所を変える
+### 4. アプリ（YahiboStudioApp）の住所を変える
 
 住所は、次の 3 か所で決めています（2026-12-16 にまとめた）：
 
