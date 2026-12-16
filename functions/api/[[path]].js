@@ -1,5 +1,5 @@
 // チームで使うための共有の保存先（Cloudflare Pages Functions ＋ D1）
-// - 画面（team.js、デスクトップ版の Scenario Writer・Yahibo Studio Portal）が、claude.ai の db・user・room と同じ形で使う
+// - 画面（team.js、デスクトップ版の Scenario Writer・Yahibo Studio）が、claude.ai の db・user・room と同じ形で使う
 // - 保存するもの：docs（path → JSON）。変わるたびに通し番号 ver を進め、画面は ver より新しいものだけを取りに来る
 // - 人の見分け：端末ごとの pid と合い言葉 tok。最初に来たときに tok を覚え、次からは同じ tok でなければ断る
 // - プロジェクト（MatsukoEditor の docs/suite-plan.md の段階 S4）：

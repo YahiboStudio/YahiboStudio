@@ -2,7 +2,7 @@
 // 中身を変えたら、DATE（最終更新日）も直す。大きく変えたときは、サイトのお知らせでも知らせる。
 // 段落の中では <a> を使ってよい（ここで書いた文だけ。利用者の入力は入れない）
 
-export const DATE = '2026年12月12日';
+export const DATE = '2026年12月16日';
 import { SITE } from './site.mjs';
 
 const ISSUES = 'https://github.com/YahiboStudio/MatsukoEditor/issues';
@@ -10,8 +10,8 @@ const ISSUES = 'https://github.com/YahiboStudio/MatsukoEditor/issues';
 export const PRIVACY = {
   slug: 'privacy',
   title: 'プライバシーポリシー',
-  desc: 'Yahibo Studio（Yahibo Studio Portal・Scenario Writer・Matsuko Editor・Yahibo Media Browser）が受け取る情報と、その使い方・保存する場所・削除のしかたを説明します。',
-  lead: 'Yahibo Studio（以下「本サービス」）は、Yahibo Studio Portal・Scenario Writer・Matsuko Editor・Yahibo Media Browser（Web 版とデスクトップ版）と、このサイトのことです。本サービスを使うときに受け取る情報と、その扱いを説明します。',
+  desc: 'Yahibo Studio（アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser）が受け取る情報と、その使い方・保存する場所・削除のしかたを説明します。',
+  lead: 'Yahibo Studio（以下「本サービス」）は、アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser（Web 版とデスクトップ版）と、このサイトのことです。本サービスを使うときに受け取る情報と、その扱いを説明します。',
   secs: [
     { t: '1. 受け取る情報', items: [
       ['アカウントの情報', 'Microsoft または Google でログインしたとき、そのサービスから受け取る、名前・メールアドレス・アカウントの ID です。パスワードは受け取りません。'],
@@ -48,8 +48,8 @@ export const PRIVACY = {
 export const TERMS = {
   slug: 'terms',
   title: '利用規約',
-  desc: 'Yahibo Studio（Yahibo Studio Portal・Scenario Writer・Matsuko Editor・Yahibo Media Browser）を使うときの約束です。',
-  lead: 'この規約は、Yahibo Studio（Yahibo Studio Portal・Scenario Writer・Matsuko Editor・Yahibo Media Browser とこのサイト。以下「本サービス」）を使うときの約束です。本サービスを使うと、この規約に同意したものとします。',
+  desc: 'Yahibo Studio（アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser）を使うときの約束です。',
+  lead: 'この規約は、Yahibo Studio（アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser とこのサイト。以下「本サービス」）を使うときの約束です。本サービスを使うと、この規約に同意したものとします。',
   secs: [
     { t: '1. 本サービスについて', p: '本サービスは、映像制作の企画・台本づくりと動画編集のためのアプリです。今は「Alpha（試験版）」として、無料で提供しています。機能や画面は、予告なく変わることがあります。' },
     { t: '2. アカウント', list: ['Yahibo アカウントは、Microsoft または Google のアカウントで作ります。', 'アカウントは本人だけが使ってください。ほかの人に貸したり、ゆずったりしないでください。', 'ログインしたパソコンやブラウザーをほかの人と共有するときは、使い終わったらログアウトしてください。'] },

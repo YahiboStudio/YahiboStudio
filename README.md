@@ -1,6 +1,6 @@
 # Yahibo Studio
 
-[Yahibo Studio](https://yahibostudio.pages.dev/)（Matsuko Editor・Scenario Writer・Yahibo Studio Portal）のサイトと、そのサーバーのリポジトリです。Cloudflare Pages で公開しています。今は仮の住所 `yahibostudio.pages.dev` です。ドメイン `yahibostudio.com` を取ったら、つなぎ替えます（手順：`docs/domain.md`。住所は `scripts/site.mjs` で決めます）。
+[Yahibo Studio](https://yahibostudio.pages.dev/)（Matsuko Editor・Scenario Writer・Yahibo Studio）のサイトと、そのサーバーのリポジトリです。Cloudflare Pages で公開しています。今は仮の住所 `yahibostudio.pages.dev` です。ドメイン `yahibostudio.com` を取ったら、つなぎ替えます（手順：`docs/domain.md`。住所は `scripts/site.mjs` で決めます）。
 
 - アプリのソースコード・ダウンロード・不具合の報告：[YahiboStudio/MatsukoEditor](https://github.com/YahiboStudio/MatsukoEditor)
 - 使い方：<https://yahibostudio.pages.dev/guide/>
@@ -13,7 +13,7 @@
 | --- | --- | --- |
 | `/` | トップ | `scripts/build-site.mjs`・`site/` |
 | `/downloads/` | ダウンロード（最新のリリースから作る。使っている OS の版を大きく出す） | `scripts/build-site.mjs`・`site/` |
-| `/app/` | Yahibo Studio Portal（PWA：ホーム画面・アプリとしてインストールできる） | MatsukoEditor の `src/yahibo-portal.html`（manifest とアイコンは `apps/editor/public-portal/`） |
+| `/app/` | Yahibo Studio（PWA：ホーム画面・アプリとしてインストールできる） | MatsukoEditor の `src/yahibo-portal.html`（manifest とアイコンは `apps/editor/public-portal/`） |
 | `/scenario/` | Scenario Writer（`?p=プロジェクト`・`?v=ゲストのキー`） | MatsukoEditor の `src/yahibo-scenario-writer.html`（`scripts/wrap-scenario.mjs`） |
 | `/editor/` | Matsuko Editor | MatsukoEditor の `src/matsuko-editor.html`（`scripts/wrap-editor.mjs`） |
 | `/api/` | ログイン・プロジェクト・共同作成 | `functions/api/[[path]].js` |

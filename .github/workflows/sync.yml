@@ -43,7 +43,7 @@ jobs:
           for f in manifest.webmanifest apple-touch-icon.png favicon-32.png icon-192.png icon-512.png icon-maskable-512.png; do
             raw "apps/editor/public-web/$f" "public/editor/$f"
           done
-          # Yahibo Studio Portal の PWA（manifest とアイコン）
+          # Yahibo Studio の PWA（manifest とアイコン）
           for f in manifest.webmanifest apple-touch-icon.png favicon-32.png icon-192.png icon-512.png icon-maskable-512.png; do
             raw "apps/editor/public-portal/$f" "public/app/$f"
           done

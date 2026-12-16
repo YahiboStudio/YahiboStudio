@@ -1,6 +1,6 @@
 # Microsoft アカウントでのログインの設定（Microsoft Entra）
 
-Yahibo Studio のサイト（Yahibo Studio Portal・Scenario Writer）に「ログイン」を出すための設定です。学校用・職場用（どの組織でも）と、個人の Microsoft アカウントの両方で使えるようにします。秘密の値（クライアント シークレット）は作りません。
+Yahibo Studio のサイト（Yahibo Studio・Scenario Writer）に「ログイン」を出すための設定です。学校用・職場用（どの組織でも）と、個人の Microsoft アカウントの両方で使えるようにします。秘密の値（クライアント シークレット）は作りません。
 
 ## 1. アプリを登録する
 
@@ -22,7 +22,7 @@ Yahibo Studio のサイト（Yahibo Studio Portal・Scenario Writer）に「ロ�
 - Cloudflare Pages の「設定」→「変数とシークレット」に、`MS_CLIENT_ID` = クライアント ID を足して、デプロイし直す
 - `functions/_config.js` の `CLIENT_ID` に入れて push する
 
-入れると、トップ・Yahibo Studio Portal・Scenario Writer に「ログイン」が出ます。
+入れると、トップ・Yahibo Studio・Scenario Writer に「ログイン」が出ます。
 
 ## 学校・職場のアカウントで「管理者の承認が必要」と出るとき
 

@@ -51,7 +51,7 @@ const ICON = '<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">\n<link rel
 /* ロゴ（site/logo/）。見出しのマークは、ライトでは黒い背景、ダークでは白い背景（色は site.css） */
 const TILE = readFileSync(join(root, 'site', 'logo', 'yahibo-tile.svg'), 'utf8').trim();
 const MARK = TILE.replace('<svg ', '<svg class="mk" aria-hidden="true" focusable="false" ');
-/* Yahibo Studio Portal のアイコン（サイトのロゴと同じ） */
+/* Yahibo Studio のアイコン（サイトのロゴと同じ） */
 const PO = '<span class="lg ys" aria-hidden="true">' + TILE.replace('<svg ', '<svg focusable="false" ') + '</span>';
 /* サイトの URL（検索エンジン用の canonical・サイトマップ）は scripts/site.mjs の SITE */
 /* サイトマップに載せるページ（アプリは /app/・/scenario/・/editor/・/media/） */
@@ -68,7 +68,7 @@ const APPS = [
   ['editor', 'ブラウザで使える動画編集ソフトです。Scenario Writer の台本と紐づけて、カット・テキスト・エフェクト・音声の調整・書き出しまでを行えます。'],
   ['media', '素材サイトの登録・利用規約の写しの保存・ダウンロードした素材の管理とクレジットの作成を行える、映像制作の素材管理アプリです。'],
 ];
-const APP_NAMES = { app: 'Yahibo Studio Portal', scenario: 'Yahibo Scenario Writer', editor: 'Matsuko Editor', media: 'Yahibo Media Browser' };
+const APP_NAMES = { app: 'Yahibo Studio', scenario: 'Yahibo Scenario Writer', editor: 'Matsuko Editor', media: 'Yahibo Media Browser' };
 function page({ title, desc, cur, body, path, ld }) {
   const link = (href, name, key) => `<a href="${href}"${cur === key ? ' aria-current="page"' : ''}>${name}</a>`;
   return `<!doctype html>
@@ -110,7 +110,7 @@ ${ICON}
 ${body}
 <footer class="foot"><div class="wrap">
   <div><b>Yahibo Studio</b>© Yahibo Studio</div>
-  <div><b>アプリ</b><a href="/scenario/">Scenario Writer</a><a href="/editor/">Matsuko Editor</a><a href="/media/">Media Browser</a><a href="/app/">Yahibo Studio Portal</a></div>
+  <div><b>アプリ</b><a href="/scenario/">Scenario Writer</a><a href="/editor/">Matsuko Editor</a><a href="/media/">Media Browser</a><a href="/app/">Yahibo Studio</a></div>
   <div><b>サポート</b><a href="/guide/">使い方</a><a href="/downloads/">ダウンロード</a><a href="${REL_PAGE}">リリースノート</a></div>
   <div><b>開発</b><a href="${GITHUB}">GitHub</a><a href="/privacy/">プライバシーポリシー</a><a href="/terms/">利用規約</a><a href="/admin/">管理者の方へ</a></div>
 </div></footer>
@@ -138,14 +138,14 @@ function top() {
   <h1>企画から編集まで、<br>チームで映像をつくる。</h1>
   <p>企画書・構成・台本を共同で書き、そのまま動画編集へ。ブラウザーでも、パソコンのアプリでも使えます。</p>
   <div class="cta"><a class="b pri xl" href="/app/">ブラウザーで始める</a><a class="b xl" href="/downloads/">デスクトップ版をダウンロード</a></div>
-  <div class="shot"><div class="bar"><i></i><i></i><i></i><span class="st"><b>Yahibo Studio Portal</b><b>Scenario Writer</b><b>Matsuko Editor</b></span></div><div class="pics"><img src="/guide/img/po-home.webp" alt="Yahibo Studio Portal の画面" width="1440" height="900"><img src="/guide/img/sw-script.webp" alt="Scenario Writer の台本の画面" width="1440" height="900" loading="lazy"><img src="/guide/img/me-edit.webp" alt="Matsuko Editor の編集の画面" width="1600" height="960" loading="lazy"></div></div>
+  <div class="shot"><div class="bar"><i></i><i></i><i></i><span class="st"><b>Yahibo Studio</b><b>Scenario Writer</b><b>Matsuko Editor</b></span></div><div class="pics"><img src="/guide/img/po-home.webp" alt="Yahibo Studio の画面" width="1440" height="900"><img src="/guide/img/sw-script.webp" alt="Scenario Writer の台本の画面" width="1440" height="900" loading="lazy"><img src="/guide/img/me-edit.webp" alt="Matsuko Editor の編集の画面" width="1600" height="960" loading="lazy"></div></div>
 </div></section>
 <section class="sec" id="apps"><div class="wrap">
   <h2>アプリ</h2><p class="lead">1 つのアカウントで、すべてのアプリを使えます</p>
   <div class="apps">
     <div class="app"><span class="lg sw" aria-hidden="true">S</span><h3>Scenario Writer</h3><p>企画書・構成・絵コンテ・台本。チームで同じ欄を同時に書けます。</p><div class="r"><a class="b pri" href="/scenario/">ブラウザーで開く</a></div></div>
     <div class="app"><span class="lg me" aria-hidden="true">M</span><h3>Matsuko Editor</h3><p>動画編集。台本の行とつながり、字幕・音声もまとめて仕上げます。</p><div class="r"><a class="b pri" href="/editor/">ブラウザーで開く</a><a class="b" href="/downloads/">ダウンロード</a></div></div>
-    <div class="app">${PO}<h3>Yahibo Studio Portal</h3><p>アプリとプロジェクトの入り口。更新もここからまとめて。</p><div class="r"><a class="b pri" href="/app/">開く</a></div></div>
+    <div class="app">${PO}<h3>Yahibo Studio</h3><p>アプリとプロジェクトの入り口。更新もここからまとめて。</p><div class="r"><a class="b pri" href="/app/">開く</a></div></div>
   </div>
 </div></section>
 <section class="sec band"><div class="wrap">
@@ -167,20 +167,20 @@ function downloads(r) {
     const first = c.win || c.mac || c.linux;
     inner = `<div class="ver">バージョン ${h(r.ver)}・${h(r.date)}・<a href="${h(r.notes)}">リリースノート</a></div>
   <div class="big" id="big"><span class="lg me" aria-hidden="true">M</span><div class="g"><div class="t">${h(first ? first.t : '')}</div><div class="ds">${h(first ? first.ds : '')}</div></div><div class="bs">${first ? first.bs.map((b, i) => `<a class="b xl${i ? '' : ' pri'}" href="${h(b.url)}">${h(b.label)}</a>`).join('') : ''}</div></div>
-  <div class="inc"><div><span class="lg me" aria-hidden="true">M</span>Matsuko Editor</div><div><span class="lg sw" aria-hidden="true">S</span>Scenario Writer</div><div>${PO}Yahibo Studio Portal</div></div>
+  <div class="inc"><div><span class="lg me" aria-hidden="true">M</span>Matsuko Editor</div><div><span class="lg sw" aria-hidden="true">S</span>Scenario Writer</div><div>${PO}Yahibo Studio</div></div>
   <div class="os">
     <div><h3>Windows</h3>${row('インストーラー（.exe）', r.win)}</div>
     <div><h3>Mac</h3>${row('Apple シリコン（.dmg）', r.macArm)}${row('Intel（.dmg）', r.macIntel)}</div>
     <div><h3>Linux</h3>${row('AppImage', r.appimage)}${row('Debian・Ubuntu（.deb）', r.deb)}</div>
   </div>
-  <p class="note">1 回のインストールで 3 つのアプリが入ります。インストールしたあとの更新は、Yahibo Studio Portal の「更新」から行えます。ブラウザー版はインストールなしで使えます。</p>
+  <p class="note">1 回のインストールで 3 つのアプリが入ります。インストールしたあとの更新は、Yahibo Studio の「更新」から行えます。ブラウザー版はインストールなしで使えます。</p>
   <script type="application/json" id="rel">${JSON.stringify({ cards: c }).replace(/</g, '\\u003c')}</script>`;
   }
   return page({
     title: 'ダウンロード｜Yahibo Studio',
     path: '/downloads/',
-    ld: graph(ORG, crumbs([['Yahibo Studio', '/'], ['ダウンロード', '/downloads/']]), appLd('Matsuko Editor', '/downloads/', 'Windows・Mac・Linux で使える動画編集ソフト。台本アプリの Scenario Writer・素材管理の Yahibo Media Browser・Yahibo Studio Portal も入っています。', Object.assign({ operatingSystem: 'Windows, macOS, Linux', downloadUrl: SITE + '/downloads/' }, r && r.ver ? { softwareVersion: r.ver } : {}))),
-    desc: 'Matsuko Editor のデスクトップ版（Windows・Mac・Linux）をダウンロードできます。台本アプリの Scenario Writer と、Yahibo Studio Portal も入っています。',
+    ld: graph(ORG, crumbs([['Yahibo Studio', '/'], ['ダウンロード', '/downloads/']]), appLd('Matsuko Editor', '/downloads/', 'Windows・Mac・Linux で使える動画編集ソフト。台本アプリの Scenario Writer・素材管理の Yahibo Media Browser・Yahibo Studio も入っています。', Object.assign({ operatingSystem: 'Windows, macOS, Linux', downloadUrl: SITE + '/downloads/' }, r && r.ver ? { softwareVersion: r.ver } : {}))),
+    desc: 'Matsuko Editor のデスクトップ版（Windows・Mac・Linux）をダウンロードできます。台本アプリの Scenario Writer と、Yahibo Studio も入っています。',
     cur: 'downloads',
     body: `<main><div class="wrap dl">
   <h1>ダウンロード</h1>
@@ -206,7 +206,7 @@ function guide() {
   <h2 class="gh">アプリごとの詳しい使い方</h2>
   <div class="gcards">${GUIDES.map((g) => `<a class="gcard" href="/guide/${g.slug}/">${gicon(g.icon)}<b>${h(g.name)}</b><span>${h(g.desc)}</span></a>`).join('')}</div>
   ${sec('start', num(1), 'はじめての方へ', [
-    '<b>Yahibo Studio Portal を開く</b>「<a href="/app/">アプリを開く</a>」からアクセスします。アプリとプロジェクトの入り口です。',
+    '<b>Yahibo Studio を開く</b>「<a href="/app/">アプリを開く</a>」からアクセスします。アプリとプロジェクトの入り口です。',
     '<b>ログインする</b>Microsoft（学校・職場・個人）か Google のアカウントで、Yahibo アカウントを作成してログインします。',
     '<b>プロジェクトを作る・参加する</b>「新規プロジェクト」から作成するか、共有された招待コードで「参加」します。',
     '<b>台本を書く</b>Scenario Writer で企画書・構成・絵コンテ・台本を作成します。',
@@ -230,7 +230,7 @@ function guide() {
   ], '/guide/editor/')}
   ${sec('team', '<span class="lg gn" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5M15 14.2c.6-.1 1.3-.2 2-.2 2.8 0 4.5 1.7 4.5 4.5"/></svg></span>', 'チームとプロジェクトの使い方', [
     '<b>メンバーを招待する</b>管理者は、プロジェクトのメンバー管理画面で招待コードを発行します。「拡大表示」で、プロジェクターに大きく映せます。',
-    '<b>参加する</b>Portal の「招待コードで参加」から、招待コードと表示名を入力します。',
+    '<b>参加する</b>Yahibo Studio の「招待コードで参加」から、招待コードと表示名を入力します。',
     '<b>役割</b>管理者がメンバーごとに役割（企画担当・台本担当など）を決めます。役割ごとに編集できる範囲が決まります。',
     '<b>同時に編集</b>同じプロジェクトを開いているメンバーの変更が、リアルタイムで反映されます。',
     '<b>ゲスト</b>管理者が閲覧専用リンクを作成すると、ログインしていない人も閲覧できます。',
