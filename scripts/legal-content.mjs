@@ -3,6 +3,8 @@
 // 段落の中では <a> を使ってよい（ここで書いた文だけ。利用者の入力は入れない）
 
 export const DATE = '2026年12月12日';
+import { SITE } from './site.mjs';
+
 const ISSUES = 'https://github.com/YahiboStudio/MatsukoEditor/issues';
 
 export const PRIVACY = {
@@ -71,7 +73,7 @@ const G_ID = '1067697618668-m5304cdan5eeevjrsc15rm96e3kn7ahe.apps.googleusercont
 const MS_SCOPES = ['openid', 'profile', 'offline_access', 'User.Read', 'Files.ReadWrite', 'Files.ReadWrite.All'];
 const MS_CONSENT = 'https://login.microsoftonline.com/organizations/v2.0/adminconsent?client_id=' + MS_ID
   + '&scope=' + encodeURIComponent(MS_SCOPES.map((s) => (/^[A-Z]/.test(s) ? 'https://graph.microsoft.com/' + s : s)).join(' '))
-  + '&redirect_uri=' + encodeURIComponent('https://yahibostudio.pages.dev/auth/') + '&state=admin';
+  + '&redirect_uri=' + encodeURIComponent(SITE + '/auth/') + '&state=admin';
 
 export const ADMIN = {
   slug: 'admin',

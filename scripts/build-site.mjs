@@ -6,6 +6,7 @@ import { PRIVACY, TERMS, ADMIN, DATE as LEGAL_DATE } from './legal-content.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GUIDES } from './guide-content.mjs';
+import { SITE } from './site.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
@@ -52,8 +53,7 @@ const TILE = readFileSync(join(root, 'site', 'logo', 'yahibo-tile.svg'), 'utf8')
 const MARK = TILE.replace('<svg ', '<svg class="mk" aria-hidden="true" focusable="false" ');
 /* Yahibo Studio Portal のアイコン（サイトのロゴと同じ） */
 const PO = '<span class="lg ys" aria-hidden="true">' + TILE.replace('<svg ', '<svg focusable="false" ') + '</span>';
-/* サイトの URL（検索エンジン用の canonical・サイトマップ） */
-const SITE = 'https://yahibostudio.pages.dev';
+/* サイトの URL（検索エンジン用の canonical・サイトマップ）は scripts/site.mjs の SITE */
 /* サイトマップに載せるページ（アプリは /app/・/scenario/・/editor/・/media/） */
 const PAGES = () => ['/', '/downloads/', '/guide/', ...GUIDES.map((g) => '/guide/' + g.slug + '/'), '/app/', '/scenario/', '/editor/', '/media/', '/privacy/', '/terms/', '/admin/'];
 /* 検索エンジン用の構造化データ（schema.org） */

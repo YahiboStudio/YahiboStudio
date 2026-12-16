@@ -1,6 +1,6 @@
 // 使い方（/guide/）の画像を、実際のアプリの画面から撮り直す。出す先：site/guide/img/<名前>.webp
 // - アプリは public/app/・public/scenario/・public/editor/（同期で作ったもの）をそのまま開く。サーバーは立てず、
-//   https://yahibostudio.pages.dev/ への読み込みを public/ のファイルで返す（画面に出る URL を本番と同じにするため）
+//   サイトの住所（scripts/site.mjs）への読み込みを public/ のファイルで返す（画面に出る URL を本番と同じにするため）
 // - API（/api/）は、見本のプロジェクトを返すふりの返事にする。ログインも共同作業もしない
 // - 日時と乱数を固定して、同じアプリなら同じ画像になるようにする（変わっていないのに画像が変わらないように）
 // - アプリが変わっていないとき（site/guide/img/.apps の値が同じとき）は撮らない。--force で必ず撮る
@@ -19,11 +19,13 @@ import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
+import { SITE } from './site.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
 const out = join(root, 'site', 'guide', 'img');
-const HOST = 'https://yahibostudio.pages.dev';
+// アプリ（MatsukoEditor）の中に書かれた住所と同じにする。アプリの住所を変えるときに、scripts/site.mjs も一緒に変える
+const HOST = SITE;
 const NOW = Date.parse('2026-12-09T13:20:00+09:00');
 const args = process.argv.slice(2);
 const force = args.includes('--force');

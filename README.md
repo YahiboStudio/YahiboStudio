@@ -1,8 +1,10 @@
 # Yahibo Studio
 
-Yahibo Studio（Matsuko Editor・Scenario Writer・Yahibo Studio Portal）のサイトです。Cloudflare Pages で公開します。今は仮の住所 `yahibostudio.pages.dev`。ドメイン（`yahibo.〇〇`）を取ったら、つなぎ替えます。
+Yahibo Studio（Matsuko Editor・Scenario Writer・Yahibo Studio Portal）のサイトです。Cloudflare Pages で公開します。今は仮の住所 `yahibostudio.pages.dev`。ドメイン（`yahibostudio.com`）を取ったら、つなぎ替えます。
 
 計画：MatsukoEditor の `docs/web-suite-plan.md`
+
+ドメインは `yahibostudio.com` を取る予定（切り替えの手順：`docs/domain.md`。住所は `scripts/site.mjs` で決める）
 
 ## サイトの形
 

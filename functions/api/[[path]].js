@@ -14,7 +14,7 @@
 // - ゲスト：管理者が閲覧のリンク（meta/project の view）を作ると、そのキー（x-view）を持つ人は閲覧だけできる
 // - 共同作成：/api/p/{id}/ticket で 1 分だけのチケットを出し、/api/p/{id}/ws で Durable Object（ROOM）に渡す
 //   Durable Object がまだ空なら、D1 の sections から最初の中身を入れる
-import { CLIENT_ID, GOOGLE_CLIENT_ID } from '../_config.js';
+import { CLIENT_ID, GOOGLE_CLIENT_ID, SITE } from '../_config.js';
 
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS docs (path TEXT PRIMARY KEY, col TEXT NOT NULL, data TEXT, ver INTEGER NOT NULL)',
@@ -854,7 +854,7 @@ async function fetchTerms(u) {
   let cur = publicHttps(u);
   if (!cur) throw new Error('https:// で始まる公開のアドレスを入力してください');
   for (let hop = 0; hop < 4; hop++) {
-    const r = await fetch(cur, { redirect: 'manual', headers: { 'user-agent': 'YahiboStudio-MediaBrowser/1 (+https://yahibostudio.pages.dev/media/)', accept: 'text/html,text/plain;q=0.9' }, signal: AbortSignal.timeout(15000) });
+    const r = await fetch(cur, { redirect: 'manual', headers: { 'user-agent': 'YahiboStudio-MediaBrowser/1 (+' + SITE + '/media/)', accept: 'text/html,text/plain;q=0.9' }, signal: AbortSignal.timeout(15000) });
     if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
       cur = publicHttps(new URL(r.headers.get('location'), cur).href);
       if (!cur) throw new Error('転送先のアドレスを取りに行けません');
