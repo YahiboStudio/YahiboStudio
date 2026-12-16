@@ -140,8 +140,8 @@ body.fit{overflow:hidden}
 /* 主ボタン（丸型） */
 .b.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:500;border-radius:16px;padding:0 18px}
 .b.pri:hover{background:var(--ach);border-color:var(--ach)}
-.b.sec{border-radius:16px;padding:0 18px;border-width:2px;background:none;color:var(--tx2);border-color:var(--bd);font-weight:500}
-.b.sec:hover{background:var(--bg3);color:var(--tx)}
+.b.sec{border-radius:16px;padding:0 18px;border-width:2px;background:var(--bg3);color:var(--tx2);border-color:transparent;font-weight:500}
+.b.sec:hover{background:var(--bg4);color:var(--tx)}
 .b.dash{border-style:dashed;background:none;color:var(--mu)}
 .seg{display:flex}.seg>.b{border-radius:0}.seg>.b+.b{margin-left:-1px}
 .seg>.b:first-child{border-radius:6px 0 0 6px}.seg>.b:last-child{border-radius:0 6px 6px 0}
@@ -830,7 +830,7 @@ button.mxslot{border:0;color:var(--tx);font:inherit;font-size:10px;text-align:le
 .atl{flex:1;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--bg0)}
 .atl-tb{height:42px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--bg1);border-bottom:1px solid var(--dv);white-space:nowrap;overflow:hidden}
 .atl-g{display:flex;align-items:center;gap:2px;padding-right:8px;border-right:1px solid var(--dv)}
-.atl-time{height:30px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;background:#111;border:1px solid var(--bd);border-radius:3px;color:#e8e8e8;font:600 16px/1 ui-monospace,"SF Mono","DejaVu Sans Mono",Menlo,monospace;letter-spacing:.03em;cursor:pointer}
+.atl-time{height:30px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;background:#111;border:1px solid transparent;border-radius:3px;color:#e8e8e8;font:600 16px/1 ui-monospace,"SF Mono","DejaVu Sans Mono",Menlo,monospace;letter-spacing:.03em;cursor:pointer}
 .atl-time small{font-size:10px;color:var(--mu)}
 .atl-tb .mxauto{width:auto}
 .atl-tb .atl-snapto{width:auto}
@@ -23385,7 +23385,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/16 22:29"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/16 22:36"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
