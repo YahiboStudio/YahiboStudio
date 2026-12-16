@@ -253,7 +253,7 @@ table.sc{min-width:0!important}.sc colgroup{display:none}
 </head>
 <body>
 <div id="app">
-<header><strong>Scenario Writer</strong><span id="pj">地元商店街 密着ドキュメント</span><span style="flex:1"></span><span id="pr" style="color:var(--ok)"></span><span id="me" style="color:var(--mu)"></span><span id="acct"></span><span id="pg" style="color:var(--mu)"></span><span id="sv" style="color:var(--ok)">● 保存済み</span></header>
+<header><strong>Scenario Writer</strong><span id="pj">地元商店街 密着ドキュメント</span><span style="flex:1"></span><span id="pr" style="color:var(--ok)"></span><span id="me" style="color:var(--mu)"></span><span id="acct"></span><span id="pg" style="color:var(--mu)"></span><span id="sv" hidden></span></header>
 <div id="mb" role="menubar"></div>
 <div class="body"><nav id="nav"></nav><main id="view"></main>
 <aside><h3 style="display:flex;align-items:center;gap:8px"><span style="flex:1">制作メモ（共有）</span><button class="b" id="mh" aria-expanded="true" aria-controls="memos" aria-label="制作メモを格納" title="格納" style="width:28px;height:26px;padding:0;display:flex;align-items:center;justify-content:center"></button></h3><div id="memos"></div><form id="mf" style="flex-wrap:wrap"><select id="mt" aria-label="メモの対象" style="flex-basis:100%"></select><input id="mi" placeholder="メモを書く" aria-label="メモ"><button class="b pri">追加</button></form></aside></div>
@@ -372,9 +372,9 @@ document.addEventListener('keydown',function(ev){if(ev.key==='Escape')closeMenu(
 
 function flip(){var v=document.getElementById('view');v.classList.remove('pg');void v.offsetWidth;v.classList.add('pg');}
 function appAct(a){if(a==='save'){store();toast('保存しました');}else if(a==='new'&&window.YSW)newSiteDlg();else if(a==='new')ask('新しいプロジェクトを作成します。現在の内容は、このブラウザの保存領域から置き換わります。必要なら、先に「プロジェクトファイルを保存…」で保存してください。',blank);else if(a==='open')sfDlg('open');else if(a==='savefile')sfDlg('save');else if(a==='lexp')lexport();else if(a==='memo')setMemoHide(!S.memoHide);else if(a==='about')about();else if(a==='out'){S.view='out';render();flip();}else if(a==='link'){S.link=!S.link;head();toast(S.link?'編集ソフトと連携しました':'連携を解除しました');}else if(a.indexOf('v:')===0){S.view=a.slice(2);render();flip();}else toast('この機能は、まだ使えません（アルファ版）');}
-/* プロジェクト名の前の「（未保存）」：自動保存がまだ終わっていない（または容量不足で保存できなかった）とき */
-var SWU=false;function unsv(v){SWU=!!v;var e=document.getElementById('unsv');if(e)e.textContent=SWU?'（未保存）':'';}
-function pjSet(){var pj=document.getElementById('pj');pj.textContent='';var u=document.createElement('span');u.id='unsv';u.style.color='var(--wn)';u.textContent=SWU?'（未保存）':'';pj.appendChild(u);pj.appendChild(document.createTextNode(S.plan.title||'（無題）'));}
+/* プロジェクト名の前の「（未保存）」「（保存済み）」「（保存できません）」。前の「● 保存済み」の表示もここにまとめた */
+var SWU=0;function swMark(){return SWU===2?'（保存できません）':SWU?'（未保存）':'（保存済み）';}function unsv(v){SWU=v===2?2:v?1:0;var e=document.getElementById('unsv');if(e)e.textContent=swMark();}
+function pjSet(){var pj=document.getElementById('pj');pj.textContent='';var u=document.createElement('span');u.id='unsv';u.textContent=swMark();pj.appendChild(u);pj.appendChild(document.createTextNode(S.plan.title||'（無題）'));}
 function head(){CBhead();pjSet();var lk=document.getElementById('lk');if(lk){lk.textContent=S.link?'編集ソフトと連携中':'編集ソフト未連携';lk.style.borderColor=S.link?'var(--ok)':'var(--wn)';}document.getElementById('pg').textContent='進捗 '+pct()+'%';}
 function render(){layoutNorm();migrate();later();document.getElementById('nav').innerHTML=tabsFor().map(function(t){return '<button data-v="'+t[0]+'"'+(S.view===t[0]?' aria-current="true"':'')+'>'+t[1]+'</button>';}).join('');document.getElementById('view').innerHTML=V[S.view]();fitBd();lockView();jumpSec();document.getElementById('memos').innerHTML=memoHtml();mtOpts();head();pv();later();}
 document.addEventListener('input',function(ev){var t=ev.target,d=t.dataset,k;
@@ -440,7 +440,7 @@ document.addEventListener('drop',function(ev){if(ev.target.closest&&ev.target.cl
 var KEY='ysw-project-1',DL=null;
 if(window.claude&&claude.use)claude.use('downloads').then(function(d){DL=d;},function(){});
 function snap(){return {app:'Yahibo Scenario Writer',v:1,plan:S.plan,scenes:S.scenes.map(function(x){var c=Object.assign({},x);if(c.img&&c.img.indexOf('data:')!==0)c.img='';return c;}),rows:S.rows,memos:S.memos,cast:S.cast,cards:S.cards.map(function(c){var o=Object.assign({},c);if(o.img&&o.img.indexOf('data:')!==0)o.img='';return o;}),link:S.link};}
-function store(){thumbQueue();try{localStorage.setItem(KEY,JSON.stringify(snap()));unsv(false);return true;}catch(x){document.getElementById('sv').textContent='● 保存できません（容量不足）';unsv(true);return false;}}
+function store(){thumbQueue();try{localStorage.setItem(KEY,JSON.stringify(snap()));unsv(false);return true;}catch(x){document.getElementById('sv').textContent='● 保存できません（容量不足）';unsv(2);toast('保存できませんでした（容量不足）');return false;}}
 function later(){clearTimeout(later.h);later.h=setTimeout(function(){store();syncPush();},400);}
 function apply(d){if(!d||!d.plan||!d.scenes||!d.rows||!d.scenes.length)return false;S.plan=d.plan;S.scenes=d.scenes;S.rows=d.rows;S.memos=d.memos||[];S.cards=d.cards||[];S.cast=Array.isArray(d.cast)?d.cast:[];S.link=d.link!==false;S.sel=0;return true;}
 function restore(){try{apply(JSON.parse(localStorage.getItem(KEY)||'null'));}catch(x){}}
