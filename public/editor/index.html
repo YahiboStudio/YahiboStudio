@@ -20969,7 +20969,7 @@ function dlg$2(body, btns) {
 }
 var LIST = [];
 function teamPick() {
-  if (!teamOk()) return toast(HOST ? "Yahibo Studio Portal でログインしてください" : "Yahibo Studio にログインしてください");
+  if (!teamOk()) return toast(HOST ? "Yahibo Studio でログインしてください" : "Yahibo Studio にログインしてください");
   dlg$2('<p class="mu">読み込んでいます…</p>', btn("閉じる", "dlgNo", "", "sec"));
   api("projects").then(function(j) {
     LIST = (j.projects || []).filter(function(p) {
@@ -21014,7 +21014,7 @@ function fetchSnap(id) {
 function teamImport() {
   var st = scriptSettings();
   if (!st.team) return teamPick();
-  if (!teamOk()) return toast(HOST ? "Yahibo Studio Portal でログインしてください" : "Yahibo Studio にログインしてください");
+  if (!teamOk()) return toast(HOST ? "Yahibo Studio でログインしてください" : "Yahibo Studio にログインしてください");
   toast("チームのプロジェクトを読み込んでいます…");
   fetchSnap(st.team).then(function(o) {
     S.scrNotice = false;
@@ -23369,7 +23369,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.9（ブラウザ版）"], ["更新日時", "2026/12/16 15:47"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.9（ブラウザ版）"], ["更新日時", "2026/12/16 17:15"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -24963,7 +24963,7 @@ function teamApi(path2, body) {
 }
 function tapi(path2, body, keep2) {
   var t = teamWho();
-  if (!t || !teamBase()) return Promise.reject(new Error(HOST ? "Yahibo Studio Portal でログインしてください" : "Yahibo Studio にログインしてください"));
+  if (!t || !teamBase()) return Promise.reject(new Error(HOST ? "Yahibo Studio でログインしてください" : "Yahibo Studio にログインしてください"));
   var o = { method: body ? "POST" : "GET", headers: { "x-pid": t.pid, "x-tok": t.tok }, cache: "no-store" };
   if (body) {
     o.headers["content-type"] = "application/json";
@@ -25063,7 +25063,7 @@ function attachShare() {
 var SHL = [];
 function shareStart() {
   var c = cur();
-  if (!shareOk()) return toast(HOST ? "Yahibo Studio Portal でログインしてください" : "Yahibo Studio にログインしてください");
+  if (!shareOk()) return toast(HOST ? "Yahibo Studio でログインしてください" : "Yahibo Studio にログインしてください");
   if (!c) return toast(HOST ? "Google ドライブに保存してから共有してください" : "OneDrive か Google ドライブに保存してから共有してください");
   if (c.sh && !c.sh.mine) return toast("ほかの人のファイルは共有できません");
   PV$1 = c.pv;
@@ -25135,7 +25135,7 @@ function shareStop(i) {
   if (!p || !c || !c.sh) return;
   dlg$1(
     "共有をやめる",
-    "<p>「" + h(p.name || "") + "」のメンバーの Portal に、このプロジェクトを出さないようにします。クラウドのファイルとその共有の設定は、そのまま残ります。</p>",
+    "<p>「" + h(p.name || "") + "」のメンバーの Yahibo Studio に、このプロジェクトを出さないようにします。クラウドのファイルとその共有の設定は、そのまま残ります。</p>",
     btn("キャンセル", "dlgNo", "", "sec") + btn("共有をやめる", "shareStopOk", String(i), "pri"),
     460
   );
@@ -25198,7 +25198,7 @@ function openShare(pj, pv2, fid) {
   }
   if (!shareOk()) {
     progressHide();
-    toast(HOST ? "Yahibo Studio Portal でログインしてください" : "Yahibo Studio にログインしてください");
+    toast(HOST ? "Yahibo Studio でログインしてください" : "Yahibo Studio にログインしてください");
     return;
   }
   PV$1 = pv2;
@@ -28715,7 +28715,7 @@ function ib(act, v, icon2, name) {
 }
 function phoneHead(o) {
   var edit = S.page === "edit";
-  var left = edit ? '<a class="phi" href="' + o.portal + '" title="Yahibo Studio Portal" aria-label="Yahibo Studio Portal">' + phIc("home") + "</a>" : ib("go", "edit", "back", "編集に戻る");
+  var left = edit ? '<a class="phi" href="' + o.portal + '" title="Yahibo Studio" aria-label="Yahibo Studio">' + phIc("home") + "</a>" : ib("go", "edit", "back", "編集に戻る");
   var mid = edit ? '<button class="pjn" data-a="projRename" title="プロジェクト名を変更" aria-label="プロジェクト名を変更">' + h(o.name) + "</button>" + (o.bare ? "" : '<span class="t-ok" data-saved>● ' + h(o.saved) + "</span>") : '<span class="phti">' + h(o.title) + "</span>";
   return left + mid + ib("phMenu", null, "menu", "メニュー") + (S.page === "export" ? "" : '<button class="phx" data-a="go" data-v="export">書き出し</button>');
 }
@@ -28791,7 +28791,7 @@ function head() {
     if (mb2) top.appendChild(mb2);
     return;
   }
-  top.innerHTML = (HOST ? '<button class="pthome"' + A("openPortal") + ' title="Yahibo Studio Portal" aria-label="Yahibo Studio Portal">' : '<a class="pthome" href="' + PORTAL_URL + '" title="Yahibo Studio Portal" aria-label="Yahibo Studio Portal">') + '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l7-6 7 6v8H12v-5H8v5H3z"/></svg>' + (HOST ? "</button>" : "</a>") + '<span class="logo">Matsuko Editor</span><span class="grow"></span>' + (m.bare ? "" : '<button class="pjn"' + A("projRename") + ">" + h(projName() || (P.sample ? D$2.title : "新規プロジェクト")) + "</button>") + '<span class="grow"></span>' + (m.bare ? "" : (P.sample ? '<span class="mu">' + m.role + "</span>" : "") + cloudBadge() + (S.pkgRo ? '<span class="t-wn" title="' + h((S.pkgRo.user || "") + (S.pkgRo.host ? "（" + S.pkgRo.host + "）" : "") + " が編集中") + '">読み取り専用</span>' : "") + '<span class="t-ok" data-saved>' + (S.savedAt ? "● 自動保存済み " + S.savedAt : HOST ? "" : "● このブラウザに自動保存") + "</span>" + (m.people && P.sample ? '<span class="av" aria-label="作業中のメンバー">' + D$2.people.map(function(p) {
+  top.innerHTML = (HOST ? '<button class="pthome"' + A("openPortal") + ' title="Yahibo Studio" aria-label="Yahibo Studio">' : '<a class="pthome" href="' + PORTAL_URL + '" title="Yahibo Studio" aria-label="Yahibo Studio">') + '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l7-6 7 6v8H12v-5H8v5H3z"/></svg>' + (HOST ? "</button>" : "</a>") + '<span class="logo">Matsuko Editor</span><span class="grow"></span>' + (m.bare ? "" : '<button class="pjn"' + A("projRename") + ">" + h(projName() || (P.sample ? D$2.title : "新規プロジェクト")) + "</button>") + '<span class="grow"></span>' + (m.bare ? "" : (P.sample ? '<span class="mu">' + m.role + "</span>" : "") + cloudBadge() + (S.pkgRo ? '<span class="t-wn" title="' + h((S.pkgRo.user || "") + (S.pkgRo.host ? "（" + S.pkgRo.host + "）" : "") + " が編集中") + '">読み取り専用</span>' : "") + '<span class="t-ok" data-saved>' + (S.savedAt ? "● 自動保存済み " + S.savedAt : HOST ? "" : "● このブラウザに自動保存") + "</span>" + (m.people && P.sample ? '<span class="av" aria-label="作業中のメンバー">' + D$2.people.map(function(p) {
     return '<span style="background:' + p[1] + ";color:" + p[2] + '">' + p[0] + "</span>";
   }).join("") + "</span>" : ""));
   if (mb2) top.insertBefore(mb2, top.querySelector(".logo").nextSibling);

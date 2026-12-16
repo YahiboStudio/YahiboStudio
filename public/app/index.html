@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Yahibo Studio Portal</title>
+<title>Yahibo Studio</title>
 <meta name="description" content="Yahibo Studio のアプリとプロジェクトの入り口です。アプリを開く、プロジェクトを作成する、招待コードで参加する、ログインする、アプリとしてインストールする、をまとめて行えます。">
 <link rel="canonical" href="https://yahibostudio.pages.dev/app/">
-<meta property="og:title" content="Yahibo Studio Portal">
+<meta property="og:title" content="Yahibo Studio">
 <meta property="og:description" content="Yahibo Studio のアプリとプロジェクトの入り口です。アプリを開く、プロジェクトを作成する、招待コードで参加する、ログインする、アプリとしてインストールする、をまとめて行えます。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yahibostudio.pages.dev/app/">
@@ -14,7 +14,7 @@
 <meta property="og:locale" content="ja_JP">
 <meta property="og:image" content="https://yahibostudio.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://yahibostudio.pages.dev/#org","name":"Yahibo Studio","url":"https://yahibostudio.pages.dev/","logo":"https://yahibostudio.pages.dev/logo-120.png","sameAs":["https://github.com/YahiboStudio/MatsukoEditor"]},{"@type":"SoftwareApplication","name":"Yahibo Studio Portal","url":"https://yahibostudio.pages.dev/app/","description":"Yahibo Studio のアプリとプロジェクトの入り口です。アプリを開く、プロジェクトを作成する、招待コードで参加する、ログインする、アプリとしてインストールする、をまとめて行えます。","applicationCategory":"MultimediaApplication","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"publisher":{"@id":"https://yahibostudio.pages.dev/#org"},"operatingSystem":"Web"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://yahibostudio.pages.dev/#org","name":"Yahibo Studio","url":"https://yahibostudio.pages.dev/","logo":"https://yahibostudio.pages.dev/logo-120.png","sameAs":["https://github.com/YahiboStudio/MatsukoEditor"]},{"@type":"SoftwareApplication","name":"Yahibo Studio","url":"https://yahibostudio.pages.dev/app/","description":"Yahibo Studio のアプリとプロジェクトの入り口です。アプリを開く、プロジェクトを作成する、招待コードで参加する、ログインする、アプリとしてインストールする、をまとめて行えます。","applicationCategory":"MultimediaApplication","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"publisher":{"@id":"https://yahibostudio.pages.dev/#org"},"operatingSystem":"Web"}]}</script>
 <meta name="theme-color" content="#141414">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
     <!-- 生成物：apps/editor の npm run build:web で作る。直接編集しない（元は apps/editor/src/portal/web.ts） -->
 <style>
-/* Yahibo Studio Portal：色は Matsuko Editor（ui/styles.css）と同じ。形は docs/mockups/suite-design/portal.html */
+/* Yahibo Studio：色は Matsuko Editor（ui/styles.css）と同じ。形は docs/mockups/suite-design/portal.html */
 :root{color-scheme:dark;--bg0:#141414;--bg1:#1c1c1c;--bg2:#232323;--bg3:#2a2a2a;--bg4:#363636;--dv:#303030;
   --bd:#5a5a5a;--tx:#ebebeb;--tx2:#c8c8c8;--mu:#a2a2a2;--wt:#fff;--ac:#378ef0;--ach:#4b9cf5;--ok:#33ab84;--wn:#f29423;--er:#ec5b62;
   --sel:color-mix(in srgb,var(--ac) 24%,var(--bg1));--okb:color-mix(in srgb,var(--ok) 20%,var(--bg1));--wnb:color-mix(in srgb,var(--wn) 20%,var(--bg1));--shadow:0 6px 24px rgba(0,0,0,.45)}
@@ -129,7 +129,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .cbadge{font-size:11px;line-height:18px;padding:0 8px;border-radius:9px;color:#fff;background:var(--ac)}
 .cbadge.wn{background:var(--wn)}
 .empty>.b{margin-left:12px;vertical-align:middle}
-/* Yahibo Studio Portal の Web 版だけの見た目（デスクトップ版は portal.css だけ） */
+/* Yahibo Studio の Web 版だけの見た目（デスクトップ版は portal.css だけ） */
 a.b,a.na,a.file{text-decoration:none;color:inherit}
 a.b.pri{color:#fff}
 .acc{display:flex;align-items:center;justify-content:flex-end;gap:10px}
@@ -994,7 +994,7 @@ function cloud(c) {
   return '<h3 id="wlT">クラウドに接続</h3><p class="wl-lead">' + (c.desk ? "プロジェクトをクラウドに保存し、ほかのパソコンやブラウザ版から開けます" : "プロジェクトをクラウドに保存し、ほかのパソコンやデスクトップ版から開けます") + '</p><ul class="wl-bl"><li>Matsuko Editor のプロジェクトを OneDrive・Google ドライブに保存できます</li><li>チームのメンバーとプロジェクトを共有できます</li></ul>' + L.map(row).join("");
 }
 function install(c) {
-  const row = (right) => '<div class="wl-ins">' + logo("wl-pwa") + '<div class="grow"><b>Yahibo Studio Portal</b><span>' + h(location.host) + "</span></div>" + right + "</div>";
+  const row = (right) => '<div class="wl-ins">' + logo("wl-pwa") + '<div class="grow"><b>Yahibo Studio</b><span>' + h(location.host) + "</span></div>" + right + "</div>";
   let body;
   if (c.standalone) body = row('<span class="chip">インストールしています</span>');
   else if (c.ios) {
@@ -1099,7 +1099,7 @@ const WEB = [
   { name: "Media Browser", sub: "素材サイトと利用規約", mark: "B", cls: "mb", url: new URL("../media/", location.href).href, web: true }
 ];
 const DESK = [
-  { name: "Matsuko Editor", sub: "Windows・Mac・Linux（Scenario Writer・Yahibo Studio Portal つき）", mark: "M", cls: "me", url: DOWNLOAD, web: false }
+  { name: "Matsuko Editor", sub: "Windows・Mac・Linux（Scenario Writer・Yahibo Studio つき）", mark: "M", cls: "me", url: DOWNLOAD, web: false }
 ];
 const hit = (s) => !st.q || s.toLowerCase().includes(st.q.toLowerCase());
 function appCard(a) {
@@ -1391,7 +1391,7 @@ function dialog() {
   }
   if (st.dlg === "desk") {
     const id2 = me(), nm = id2.name || id2.email || "アカウント";
-    if (st.desk === "done") return card('<h2 id="dlgT">ログインしました</h2><p class="lgn-sub">デスクトップ版の Yahibo Studio Portal</p><div class="lgn-who"><span class="lgn-av" aria-hidden="true">' + h(nm.slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h(nm) + "</b><span>" + h(id2.email || "") + '</span></div></div><button type="button" class="b pri lgn-go" data-a="cancel">閉じる</button>');
+    if (st.desk === "done") return card('<h2 id="dlgT">ログインしました</h2><p class="lgn-sub">デスクトップ版の Yahibo Studio</p><div class="lgn-who"><span class="lgn-av" aria-hidden="true">' + h(nm.slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h(nm) + "</b><span>" + h(id2.email || "") + '</span></div></div><button type="button" class="b pri lgn-go" data-a="cancel">閉じる</button>');
     return card('<h2 id="dlgT">ログイン</h2><p class="lgn-sub">デスクトップ版の Yahibo Studio</p><div class="lgn-who"><span class="lgn-av" aria-hidden="true">' + h(nm.slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h(nm) + "</b><span>" + h(id2.email || "") + '</span></div></div><div class="lgn-code"><span>確認コード</span><b>' + h(deskCode(deskGet())) + '</b></div><p class="er" role="alert">' + h(st.err) + '</p><button type="button" class="b pri lgn-go" data-a="desk-ok"' + (st.busy ? " disabled" : "") + '>ログインする</button><div class="lgn-ft"><button type="button" class="lk" data-a="desk-other">別のアカウントでログイン</button>　<button type="button" class="lk" data-a="cancel">キャンセル</button></div>');
   }
   if (st.dlg === "signup" && st.su) {
@@ -1460,7 +1460,7 @@ function render() {
   const had = document.activeElement?.id === "q";
   const nav = (id, t) => '<button class="ni' + (st.page === id ? " on" : "") + '"' + (st.page === id ? ' aria-current="page"' : "") + ' data-go="' + id + '">' + ICON[id] + "<span>" + t + "</span></button>";
   const body = st.page === "home" ? home() : st.page === "apps" ? apps() : st.page === "account" ? accountPage() : projects();
-  app.innerHTML = '<header class="top"><div class="hd">' + logo() + '<span class="tt">Yahibo Studio Portal</span></div><label class="srch">' + ICON.search + '<input id="q" type="search" placeholder="アプリ・プロジェクトを検索" aria-label="アプリ・プロジェクトを検索" value="' + h(st.q) + '"></label><div class="ver acc">' + (INST ? '<button class="hib" data-a="install" title="インストール" aria-label="インストール"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 15.5h12"/></svg></button>' : "") + account() + HELP_BTN + '</div></header><div class="body"><nav class="nav">' + nav("home", "ホーム") + nav("apps", "アプリ") + nav("projects", "プロジェクト") + (me().ms && st.srv === "ok" ? nav("account", "アカウント") : "") + '<div class="nh">Web 版</div>' + WEB.map((a) => '<a class="na" href="' + h(a.url) + '" title="' + h(a.name) + ' を開く"><span class="lg s ' + a.cls + '">' + a.mark + "</span>" + h(a.name) + "</a>").join("") + '<span class="sp"></span></nav><main class="cont">' + body + "</main></div>" + dialog() + wlDlg();
+  app.innerHTML = '<header class="top"><div class="hd">' + logo() + '<span class="tt">Yahibo Studio</span></div><label class="srch">' + ICON.search + '<input id="q" type="search" placeholder="アプリ・プロジェクトを検索" aria-label="アプリ・プロジェクトを検索" value="' + h(st.q) + '"></label><div class="ver acc">' + (INST ? '<button class="hib" data-a="install" title="インストール" aria-label="インストール"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 15.5h12"/></svg></button>' : "") + account() + HELP_BTN + '</div></header><div class="body"><nav class="nav">' + nav("home", "ホーム") + nav("apps", "アプリ") + nav("projects", "プロジェクト") + (me().ms && st.srv === "ok" ? nav("account", "アカウント") : "") + '<div class="nh">Web 版</div>' + WEB.map((a) => '<a class="na" href="' + h(a.url) + '" title="' + h(a.name) + ' を開く"><span class="lg s ' + a.cls + '">' + a.mark + "</span>" + h(a.name) + "</a>").join("") + '<span class="sp"></span></nav><main class="cont">' + body + "</main></div>" + dialog() + wlDlg();
   if (had) {
     const q2 = document.getElementById("q");
     q2.focus();

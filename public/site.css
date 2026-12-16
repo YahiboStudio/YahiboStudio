@@ -1,4 +1,4 @@
-/* Yahibo Studio のサイト（トップ・ダウンロード）。色は Yahibo Studio Portal・Matsuko Editor と同じ。イメージ図は MatsukoEditor の docs/mockups/web-site/ */
+/* Yahibo Studio のサイト（トップ・ダウンロード）。色は Yahibo Studio・Matsuko Editor と同じ。イメージ図は MatsukoEditor の docs/mockups/web-site/ */
 :root{color-scheme:dark;--bg0:#141414;--bg1:#1c1c1c;--bg2:#232323;--bg3:#2a2a2a;--dv:#303030;--bd:#5a5a5a;--tx:#ebebeb;--tx2:#c8c8c8;--mu:#a2a2a2;--ac:#378ef0;--ach:#4b9cf5;--po:#8b5cf6;--sh:rgba(0,0,0,.45)}
 @media (prefers-color-scheme:light){:root{color-scheme:light;--bg0:#fff;--bg1:#f5f5f5;--bg2:#fff;--bg3:#e8e8e8;--dv:#e1e1e1;--bd:#b3b3b3;--tx:#2c2c2c;--tx2:#4b4b4b;--mu:#6e6e6e;--ac:#1473e6;--ach:#0d66d0;--sh:rgba(0,0,0,.16)}}
 *{box-sizing:border-box;margin:0;padding:0}

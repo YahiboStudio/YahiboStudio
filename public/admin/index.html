@@ -40,7 +40,7 @@
 </div></header>
 <main><div class="wrap guide gpage legal">
   <h1>学校・職場の管理者の方へ</h1>
-  <p class="lgl-date">最終更新日：2026年12月12日</p>
+  <p class="lgl-date">最終更新日：2026年12月16日</p>
   <p class="lgl-lead">学校・職場のアカウントでは、組織の設定によって、Yahibo Studio のログインや OneDrive・Google ドライブへの保存の前に「管理者の承認が必要です」と出ることがあります。そのときは、組織の管理者が次の手順で承認すると、組織のメンバー全員が使えるようになります。</p>
   <section class="gd" id="s1"><h2>1. Yahibo Studio が使う権限</h2><dl class="gdl"><dt>Microsoft（Microsoft Graph・委任されたアクセス許可）</dt><dd><code>openid</code>・<code>profile</code>・<code>offline_access</code>：ログインと、ログインを保つため<br><code>User.Read</code>：名前とアカウントの ID を読むため<br><code>Files.ReadWrite</code>：本人の OneDrive にプロジェクトと素材を保存するため<br><code>Files.ReadWrite.All</code>：チームで共有されたプロジェクト・素材を開くため</dd><dt>Google</dt><dd><code>openid</code>・<code>email</code>・<code>profile</code>：ログインのため<br><code>drive.file</code>：Yahibo Studio が作ったファイルと、利用者が選んだファイルだけを読み書きするため</dd><dt>アプリの情報</dt><dd>Microsoft のアプリケーション (クライアント) ID：<code>d39c6fc5-046e-495c-82ee-925331746176</code><br>Google の OAuth クライアント ID：<code>1067697618668-m5304cdan5eeevjrsc15rm96e3kn7ahe.apps.googleusercontent.com</code></dd></dl></section>
 <section class="gd" id="s2"><h2>2. Microsoft（Entra ID）：承認のリンクから</h2><ul class="lgl"><li>組織の「グローバル管理者」「特権ロール管理者」「クラウド アプリケーション管理者」のいずれかのアカウントで、次のリンクを開きます。</li><li><a href="https://login.microsoftonline.com/organizations/v2.0/adminconsent?client_id=d39c6fc5-046e-495c-82ee-925331746176&scope=openid%20profile%20offline_access%20https%3A%2F%2Fgraph.microsoft.com%2FUser.Read%20https%3A%2F%2Fgraph.microsoft.com%2FFiles.ReadWrite%20https%3A%2F%2Fgraph.microsoft.com%2FFiles.ReadWrite.All&redirect_uri=https%3A%2F%2Fyahibostudio.pages.dev%2Fauth%2F&state=admin">組織全体に Yahibo Studio を承認する</a></li><li>表示された権限を確かめて「承諾」を押します。</li><li>承認が終わると、このページに戻ります。メンバーは、もう一度ログインしてください。</li></ul></section>
@@ -51,7 +51,7 @@
 </div></main><script>(function(){var m=/[?&]ok=([01])/.exec(location.search);if(!m)return;var p=document.createElement('p');p.className='lgl-lead';p.style.fontWeight='600';p.textContent=m[1]==='1'?'承認が終わりました。メンバーは、もう一度ログインしてください。':'承認できませんでした。管理者のアカウントで、もう一度お試しください。';var l=document.querySelector('.lgl-lead');l.parentNode.insertBefore(p,l);})();</script>
 <footer class="foot"><div class="wrap">
   <div><b>Yahibo Studio</b>© Yahibo Studio</div>
-  <div><b>アプリ</b><a href="/scenario/">Scenario Writer</a><a href="/editor/">Matsuko Editor</a><a href="/media/">Media Browser</a><a href="/app/">Yahibo Studio Portal</a></div>
+  <div><b>アプリ</b><a href="/scenario/">Scenario Writer</a><a href="/editor/">Matsuko Editor</a><a href="/media/">Media Browser</a><a href="/app/">Yahibo Studio</a></div>
   <div><b>サポート</b><a href="/guide/">使い方</a><a href="/downloads/">ダウンロード</a><a href="https://github.com/YahiboStudio/MatsukoEditor/releases/latest">リリースノート</a></div>
   <div><b>開発</b><a href="https://github.com/YahiboStudio/MatsukoEditor">GitHub</a><a href="/privacy/">プライバシーポリシー</a><a href="/terms/">利用規約</a><a href="/admin/">管理者の方へ</a></div>
 </div></footer>
