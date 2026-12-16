@@ -337,6 +337,7 @@ tr.sel .wf,tr:hover .wf{color:var(--ac)}
 <body>
 <div id="app"></div>
 <script type="module">
+const SITE$1 = "https://yahibostudio.pages.dev";
 const KINDS = [
   { id: "music", label: "音楽" },
   { id: "se", label: "効果音" },
@@ -1309,7 +1310,7 @@ async function listen(event, handler, options) {
 }
 const T = window.__TAURI_INTERNALS__;
 const DESK = !!T;
-const SITE = "https://yahibostudio.pages.dev/";
+const SITE = SITE$1 + "/";
 const API = DESK ? SITE + "api/" : new URL("../api/", location.href).href;
 const PORTAL = new URL("../app/", location.href).href;
 const LKEY = "ymb.sites";

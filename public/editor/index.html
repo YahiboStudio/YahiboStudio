@@ -4564,6 +4564,7 @@ function gainFrac(db) {
 function gainFromFrac(f2) {
   return GAIN_MAX - Math.max(0, Math.min(1, f2)) * (GAIN_MAX - GAIN_MIN);
 }
+const SITE$1 = "https://yahibostudio.pages.dev";
 const KEY$2 = "matsuko.gd";
 const AUTH$1 = "https://accounts.google.com/o/oauth2/v2/auth";
 const GSCOPE = "openid email profile https://www.googleapis.com/auth/drive.file";
@@ -13927,7 +13928,6 @@ function dupKey(name, size2) {
   const n = String(name || "").toLowerCase().replace(/ \(\d+\)(?=\.[^.]+$|$)/, "").trim();
   return n + "|" + (size2 || 0);
 }
-const SITE$2 = "https://yahibostudio.pages.dev";
 function who$3() {
   var t = null;
   try {
@@ -13937,7 +13937,7 @@ function who$3() {
   return t && t.pid && t.tok ? t : null;
 }
 function base$2() {
-  if (HOST) return SITE$2;
+  if (HOST) return SITE$1;
   return /^https?:$/.test(location.protocol) && /\/editor\//.test(location.pathname) ? location.origin : "";
 }
 function api$2(path2) {
@@ -13952,7 +13952,7 @@ function api$2(path2) {
   });
 }
 function mediaUrl$1() {
-  return HOST ? SITE$2 + "/media/" : base$2() ? location.origin + "/media/" : SITE$2 + "/media/";
+  return HOST ? SITE$1 + "/media/" : base$2() ? location.origin + "/media/" : SITE$1 + "/media/";
 }
 function clean$1(s, id) {
   if (!s || typeof s !== "object" || !s.url || !s.name) return null;
@@ -20932,7 +20932,6 @@ function libReset() {
   libLoad(true);
   libAuto(true);
 }
-const SITE$1 = "https://yahibostudio.pages.dev";
 const SECS = ["plan", "scenes", "rows", "cards", "memos", "cast", "link"];
 function who$1() {
   var t = null;
@@ -23370,7 +23369,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.44.9（ブラウザ版）"], ["更新日時", "2026/12/15 22:28"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.44.9（ブラウザ版）"], ["更新日時", "2026/12/16 15:47"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -24047,7 +24046,7 @@ function odUser() {
   var t = load();
   return t && t.rt ? { name: t.name || "", email: t.email || "" } : null;
 }
-var SITE = "https://yahibostudio.pages.dev/";
+var SITE = SITE$1 + "/";
 function check() {
   if (OD.cfg !== void 0) return;
   OD.cfg = null;
@@ -28779,7 +28778,7 @@ addEventListener("pointerdown", function(e) {
   var d = document.getElementById("dd");
   WAS = !!(e.target.closest && e.target.closest('[data-a="phMenu"]') && d && !d.hidden && d.classList.contains("phm"));
 }, true);
-var PORTAL_URL = /\/editor\/(index\.html)?$/.test(location.pathname) ? new URL("../app/", location.href).href : "https://yahibostudio.pages.dev/app/";
+var PORTAL_URL = /\/editor\/(index\.html)?$/.test(location.pathname) ? new URL("../app/", location.href).href : SITE$1 + "/app/";
 var lastPage;
 function head() {
   var m = D$2.meta[S.page], top = document.getElementById("top");
