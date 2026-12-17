@@ -1239,6 +1239,7 @@ const en = {
   "：環境設定でインストール": ": Install in Preferences",
   ".swdx の中に project.json がありません": "No project.json inside the .swdx",
   "。gstreamer1.0-libav をインストールしてください": ". Please install gstreamer1.0-libav",
+  "。iPhone・iPad では MP4・MOV・M4A・MP3・WAV のファイルを使用してください": ". On iPhone and iPad, please use MP4, MOV, M4A, MP3 or WAV files",
   "。反映しなかった変更": ". Unapplied changes",
   "（この PC にありません）": " (Not on this PC)",
   "（この形式を再生する機能がありません": " (No codec/support to play this format",
@@ -6225,7 +6226,7 @@ function stopOtherSrc(keep2) {
 const MIME = {
   mp4: "video/mp4",
   m4v: "video/mp4",
-  mov: "video/quicktime",
+  mov: "video/mp4",
   webm: "video/webm",
   mkv: "video/x-matroska",
   "3gp": "video/3gpp",
@@ -6254,7 +6255,7 @@ function mimeFor(name) {
 }
 function typed(b3, name) {
   const t = b3.type || "";
-  if (/^(video|audio|image)\//.test(t)) return b3;
+  if (/^(video|audio|image)\//.test(t) && t !== "video/quicktime") return b3;
   const g2 = mimeFor(name);
   if (!g2) return b3;
   return new File([b3], name || "media", { type: g2 });
@@ -23441,7 +23442,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/17 21:36"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/17 21:43"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -27090,7 +27091,7 @@ function playErr(m, e) {
   if (!m || !e.error || PLAYERR[m.id + "|" + m.url]) return;
   PLAYERR[m.id + "|" + m.url] = 1;
   var c = e.error.code;
-  toast("「" + m.n + "」を再生できませんでした" + (c === 4 ? "（この形式を再生する機能がありません" + (HOST && /Linux/.test(navigator.userAgent) ? "。gstreamer1.0-libav をインストールしてください" : "") + "）" : c === 2 ? "（ファイルを読めませんでした）" : "（" + (e.error.message || "コード " + c) + "）"));
+  toast("「" + m.n + "」を再生できませんでした" + (c === 4 ? "（この形式を再生する機能がありません" + (HOST && /Linux/.test(navigator.userAgent) ? "。gstreamer1.0-libav をインストールしてください" : IOS ? "。iPhone・iPad では MP4・MOV・M4A・MP3・WAV のファイルを使用してください" : "") + "）" : c === 2 ? "（ファイルを読めませんでした）" : "（" + (e.error.message || "コード " + c) + "）"));
 }
 function seekTo(e, lt) {
   e._want = lt;
