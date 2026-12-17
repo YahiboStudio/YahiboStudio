@@ -1240,6 +1240,7 @@ const en = {
   ".swdx の中に project.json がありません": "No project.json inside the .swdx",
   "。gstreamer1.0-libav をインストールしてください": ". Please install gstreamer1.0-libav",
   "。iPhone・iPad では MP4・MOV・M4A・MP3・WAV のファイルを使用してください": ". On iPhone and iPad, please use MP4, MOV, M4A, MP3 or WAV files",
+  "。iPhone・iPad では、HDR ではない動画か、「互換性優先」で撮った動画を使用してください": '. On iPhone and iPad, please use videos that are not HDR, or that were recorded with "Most Compatible"',
   "。反映しなかった変更": ". Unapplied changes",
   "（この PC にありません）": " (Not on this PC)",
   "（この形式を再生する機能がありません": " (No codec/support to play this format",
@@ -6259,6 +6260,35 @@ function typed(b3, name) {
   const g2 = mimeFor(name);
   if (!g2) return b3;
   return new File([b3], name || "media", { type: g2 });
+}
+function codecIn(bytes2) {
+  const has = (s) => {
+    const a = s.charCodeAt(0), b3 = s.charCodeAt(1), c = s.charCodeAt(2), d = s.charCodeAt(3);
+    for (let i = 0; i + 3 < bytes2.length; i++) if (bytes2[i] === a && bytes2[i + 1] === b3 && bytes2[i + 2] === c && bytes2[i + 3] === d) return true;
+    return false;
+  };
+  if (has("dvh1") || has("dvhe") || has("dvcC") || has("dvvC")) return "dv";
+  if (has("hev1")) return "hev1";
+  if (has("hvc1")) return "hevc";
+  if (has("avc1")) return "avc";
+  return "";
+}
+async function videoCodec(b3) {
+  try {
+    let at = 0;
+    for (let n = 0; n < 64 && at + 8 <= b3.size; n++) {
+      const h2 = new DataView(await b3.slice(at, at + 16).arrayBuffer());
+      let size2 = h2.getUint32(0);
+      const type = String.fromCharCode(h2.getUint8(4), h2.getUint8(5), h2.getUint8(6), h2.getUint8(7));
+      if (size2 === 1 && h2.byteLength >= 16) size2 = Number(h2.getBigUint64(8));
+      else if (size2 === 0) size2 = b3.size - at;
+      if (size2 < 8) break;
+      if (type === "moov") return codecIn(new Uint8Array(await b3.slice(at, at + Math.min(size2, 32 * 1024 * 1024)).arrayBuffer()));
+      at += size2;
+    }
+  } catch (e) {
+  }
+  return "";
 }
 var IMP;
 function kindOf$2(f2) {
@@ -23442,7 +23472,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/17 21:43"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 07:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -27091,7 +27121,20 @@ function playErr(m, e) {
   if (!m || !e.error || PLAYERR[m.id + "|" + m.url]) return;
   PLAYERR[m.id + "|" + m.url] = 1;
   var c = e.error.code;
-  toast("「" + m.n + "」を再生できませんでした" + (c === 4 ? "（この形式を再生する機能がありません" + (HOST && /Linux/.test(navigator.userAgent) ? "。gstreamer1.0-libav をインストールしてください" : IOS ? "。iPhone・iPad では MP4・MOV・M4A・MP3・WAV のファイルを使用してください" : "") + "）" : c === 2 ? "（ファイルを読めませんでした）" : "（" + (e.error.message || "コード " + c) + "）"));
+  if (c === 4 && IOS && !HOST && m.k === "映像" && m.file && IDB) {
+    IDB.get("files", m.id).then(function(b3) {
+      return b3 ? videoCodec(b3) : "";
+    }).then(function(v) {
+      say2(v === "dv" || v === "hev1" || v === "hevc");
+    }, function() {
+      say2(false);
+    });
+    return;
+  }
+  say2(false);
+  function say2(hv) {
+    toast("「" + m.n + "」を再生できませんでした" + (c === 4 ? "（この形式を再生する機能がありません" + (HOST && /Linux/.test(navigator.userAgent) ? "。gstreamer1.0-libav をインストールしてください" : IOS ? hv ? "。iPhone・iPad では、HDR ではない動画か、「互換性優先」で撮った動画を使用してください" : "。iPhone・iPad では MP4・MOV・M4A・MP3・WAV のファイルを使用してください" : "") + "）" : c === 2 ? "（ファイルを読めませんでした）" : "（" + (e.error.message || "コード " + c) + "）"));
+  }
 }
 function seekTo(e, lt) {
   e._want = lt;
