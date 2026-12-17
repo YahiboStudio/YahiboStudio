@@ -10658,6 +10658,7 @@ function srcEl(m) {
 function srcPlay() {
   var m = M(S.src);
   if (!m) return;
+  if (E.playing && !SRC.playing) progStop();
   var el = m.url ? srcEl(m) : null;
   if (el) {
     if (!el.paused) {
@@ -10725,8 +10726,8 @@ function setT(k, t) {
     if (!e.classList.contains("tch") || e.textContent) e.textContent = tc(S.t[k]);
   });
 }
-function stopAll() {
-  if (E.playing) progStop();
+function stopAll(keepProg) {
+  if (E.playing && !keepProg) progStop();
   if (SRC.el && !SRC.el.paused) SRC.el.pause();
   if (SIM) {
     clearInterval(SIM);
@@ -23401,7 +23402,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/17 07:59"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/17 18:32"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -28892,7 +28893,7 @@ function draw() {
 }
 function go(p) {
   if (!R[p]) return;
-  stopAll();
+  stopAll(true);
   closeMenu();
   if (S.pvMax && p !== S.page) {
     S.pvMax = false;
