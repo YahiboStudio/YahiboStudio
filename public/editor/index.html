@@ -6222,6 +6222,43 @@ function stopOtherSrc(keep2) {
     if (!keep2[id]) stopSrc(id);
   });
 }
+const MIME = {
+  mp4: "video/mp4",
+  m4v: "video/mp4",
+  mov: "video/quicktime",
+  webm: "video/webm",
+  mkv: "video/x-matroska",
+  "3gp": "video/3gpp",
+  mp3: "audio/mpeg",
+  wav: "audio/wav",
+  m4a: "audio/mp4",
+  m4b: "audio/mp4",
+  aac: "audio/aac",
+  ogg: "audio/ogg",
+  oga: "audio/ogg",
+  opus: "audio/ogg",
+  flac: "audio/flac",
+  aif: "audio/aiff",
+  aiff: "audio/aiff",
+  caf: "audio/x-caf",
+  weba: "audio/webm",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp"
+};
+function mimeFor(name) {
+  const m = /\.([a-z0-9]+)$/i.exec(name || "");
+  return m && MIME[m[1].toLowerCase()] || "";
+}
+function typed(b3, name) {
+  const t = b3.type || "";
+  if (/^(video|audio|image)\//.test(t)) return b3;
+  const g2 = mimeFor(name);
+  if (!g2) return b3;
+  return new File([b3], name || "media", { type: g2 });
+}
 var IMP;
 function kindOf$2(f2) {
   var t = f2.type || "", n = f2.name.toLowerCase();
@@ -6244,6 +6281,7 @@ function importFiles(list2, each, done2) {
       bad++;
       return;
     }
+    f2 = typed(f2, f2.name);
     var m = { id: uid("m"), n: f2.name.replace(/\.[^.]+$/, ""), k, d: k === "画像" ? 0 : 0, c: nextCode(k), r: "wn", sr: "—", f: f2.name, size: f2.size, res: "", px: -1, ho: "—", src: "読み込んだファイル", pm: "未入力", ex: "—", line: "—", rate: "未確認", file: 1, url: URL.createObjectURL(f2), col: ["#3a4a5a", "#2a3644"], loading: 1, added: hm() };
     if (each) each(m);
     P.media.push(m);
@@ -18647,7 +18685,7 @@ function apply(o, z) {
       });
     }
     if (!m.file || !x) return;
-    var b3 = z.blob(x), file = new File([b3], m.f || m.n || "media", { type: b3.type || "" });
+    var b3 = z.blob(x), file = typed(new File([b3], m.f || m.n || "media", { type: b3.type || "" }), m.f || m.n || "media");
     m.url = URL.createObjectURL(file);
     put2.push([m.id, file]);
   });
@@ -19976,7 +20014,7 @@ function loadWeb() {
     return Promise.all(o.media.map(function(m) {
       if (!m.file) return null;
       return IDB.get("files", m.id).then(function(b3) {
-        if (b3) m.url = URL.createObjectURL(b3);
+        if (b3) m.url = URL.createObjectURL(typed(b3, m.f || ""));
       });
     })).then(function() {
       o.media = o.media.filter(function(m) {
@@ -23403,7 +23441,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/17 21:11"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/17 21:36"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
