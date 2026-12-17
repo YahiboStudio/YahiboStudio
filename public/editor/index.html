@@ -6099,6 +6099,155 @@ function webMeters() {
   out.i = r12(lufs(avg(ok2)));
   return out;
 }
+function boxes(d, from, to) {
+  const out = [];
+  let at = from;
+  while (at + 8 <= to) {
+    let size2 = d.getUint32(at), body = at + 8;
+    const type = String.fromCharCode(d.getUint8(at + 4), d.getUint8(at + 5), d.getUint8(at + 6), d.getUint8(at + 7));
+    if (size2 === 1) {
+      size2 = Number(d.getBigUint64(at + 8));
+      body = at + 16;
+    } else if (size2 === 0) size2 = to - at;
+    if (size2 < 8 || at + size2 > to) break;
+    out.push({ type, at, end: at + size2, body });
+    at += size2;
+  }
+  return out;
+}
+function child(d, b3, type) {
+  return b3 ? boxes(d, b3.body, b3.end).find((x) => x.type === type) : void 0;
+}
+function path$1(d, b3, ...types) {
+  for (const t of types) b3 = child(d, b3, t);
+  return b3;
+}
+function ascOf(d, from, to) {
+  for (let i = from; i + 4 < to; i++) {
+    if (d.getUint8(i) !== 101 || d.getUint8(i + 1) !== 115 || d.getUint8(i + 2) !== 100 || d.getUint8(i + 3) !== 115) continue;
+    let p = i + 8;
+    const len = () => {
+      let n = 0;
+      for (let k = 0; k < 4; k++) {
+        const c = d.getUint8(p++);
+        n = n << 7 | c & 127;
+        if (!(c & 128)) break;
+      }
+      return n;
+    };
+    if (d.getUint8(p++) !== 3) return null;
+    len();
+    p += 2;
+    const fl = d.getUint8(p++);
+    if (fl & 128) p += 2;
+    if (fl & 64) p += 1 + d.getUint8(p);
+    if (fl & 32) p += 2;
+    if (d.getUint8(p++) !== 4) return null;
+    len();
+    p += 13;
+    if (d.getUint8(p++) !== 5) return null;
+    len();
+    const b0 = d.getUint8(p), b1 = d.getUint8(p + 1);
+    const obj = b0 >> 3, fi = (b0 & 7) << 1 | b1 >> 7, ch = b1 >> 3 & 15;
+    return [obj, fi, ch];
+  }
+  return null;
+}
+function audioTrackOf(moov) {
+  const d = new DataView(moov.buffer, moov.byteOffset, moov.byteLength);
+  const top = boxes(d, 0, moov.byteLength)[0];
+  if (!top || top.type !== "moov") return null;
+  for (const trak of boxes(d, top.body, top.end).filter((x) => x.type === "trak")) {
+    const mdia = child(d, trak, "mdia"), hdlr = child(d, mdia, "hdlr");
+    if (!hdlr || String.fromCharCode(d.getUint8(hdlr.body + 8), d.getUint8(hdlr.body + 9), d.getUint8(hdlr.body + 10), d.getUint8(hdlr.body + 11)) !== "soun") continue;
+    const stbl = path$1(d, mdia, "minf", "stbl"), stsd = child(d, stbl, "stsd");
+    if (!stbl || !stsd) continue;
+    const entry = stsd.body + 8;
+    const fmt = String.fromCharCode(d.getUint8(entry + 4), d.getUint8(entry + 5), d.getUint8(entry + 6), d.getUint8(entry + 7));
+    if (fmt !== "mp4a") continue;
+    const asc = ascOf(d, entry, stsd.end);
+    if (!asc || asc[0] < 1 || asc[0] > 4 || asc[1] > 12 || asc[2] < 1 || asc[2] > 7) continue;
+    const stsz = child(d, stbl, "stsz"), stsc = child(d, stbl, "stsc"), stco = child(d, stbl, "stco"), co64 = child(d, stbl, "co64");
+    if (!stsz || !stsc || !(stco || co64)) continue;
+    const fixed = d.getUint32(stsz.body + 4), n = d.getUint32(stsz.body + 8);
+    const size2 = (i) => fixed || d.getUint32(stsz.body + 12 + i * 4);
+    const co = stco || co64, nc = d.getUint32(co.body + 4);
+    const off = (i) => co64 ? Number(d.getBigUint64(co.body + 8 + i * 8)) : d.getUint32(co.body + 8 + i * 4);
+    const ns = d.getUint32(stsc.body + 4), ent = [];
+    for (let i = 0; i < ns; i++) ent.push([d.getUint32(stsc.body + 8 + i * 12), d.getUint32(stsc.body + 12 + i * 12)]);
+    const chunks = [];
+    let s = 0;
+    for (let c = 0; c < nc && s < n; c++) {
+      let per = 0;
+      for (const [first, k] of ent) if (first <= c + 1) per = k;
+      const sizes = [];
+      for (let j = 0; j < per && s < n; j++) sizes.push(size2(s++));
+      chunks.push({ off: off(c), sizes });
+    }
+    let skip2 = 0;
+    const mdhd = child(d, mdia, "mdhd"), elst = path$1(d, trak, "edts", "elst");
+    if (mdhd && elst) {
+      const v = d.getUint8(mdhd.body), ts = d.getUint32(mdhd.body + (v === 1 ? 20 : 12));
+      const ev = d.getUint8(elst.body), cnt = d.getUint32(elst.body + 4);
+      for (let i = 0; i < cnt; i++) {
+        const e = elst.body + 8 + i * (ev === 1 ? 20 : 12);
+        const mt = ev === 1 ? Number(d.getBigInt64(e + 8)) : d.getInt32(e + 4);
+        if (mt >= 0) {
+          if (ts) skip2 = mt / ts;
+          break;
+        }
+      }
+    }
+    return { obj: asc[0], fi: asc[1], ch: asc[2], skip: skip2, chunks };
+  }
+  return null;
+}
+function adtsHead(obj, fi, ch, len) {
+  const L = len + 7;
+  return new Uint8Array([255, 241, obj - 1 << 6 | fi << 2 | ch >> 2, (ch & 3) << 6 | L >> 11, L >> 3 & 255, (L & 7) << 5 | 31, 252]);
+}
+async function adtsFromVideo(b3) {
+  try {
+    let at = 0, moov = null;
+    for (let i = 0; i < 64 && at + 8 <= b3.size; i++) {
+      const h2 = new DataView(await b3.slice(at, at + 16).arrayBuffer());
+      let size2 = h2.getUint32(0);
+      const type = String.fromCharCode(h2.getUint8(4), h2.getUint8(5), h2.getUint8(6), h2.getUint8(7));
+      if (size2 === 1 && h2.byteLength >= 16) size2 = Number(h2.getBigUint64(8));
+      else if (size2 === 0) size2 = b3.size - at;
+      if (size2 < 8) break;
+      if (type === "moov") {
+        if (size2 > 64 * 1024 * 1024) return null;
+        moov = new Uint8Array(await b3.slice(at, at + size2).arrayBuffer());
+        break;
+      }
+      at += size2;
+    }
+    if (!moov) return null;
+    const t = audioTrackOf(moov);
+    if (!t || !t.chunks.length) return null;
+    let total = 0;
+    for (const c of t.chunks) for (const s of c.sizes) total += s + 7;
+    const out = new Uint8Array(total);
+    let p = 0;
+    for (const c of t.chunks) {
+      const len = c.sizes.reduce((a, x) => a + x, 0);
+      const data = new Uint8Array(await b3.slice(c.off, c.off + len).arrayBuffer());
+      if (data.length < len) return null;
+      let q2 = 0;
+      for (const s of c.sizes) {
+        out.set(adtsHead(t.obj, t.fi, t.ch, s), p);
+        p += 7;
+        out.set(data.subarray(q2, q2 + s), p);
+        p += s;
+        q2 += s;
+      }
+    }
+    return { data: out, skip: t.skip };
+  } catch (e) {
+    return null;
+  }
+}
 var BUF = {};
 var Q$1 = [], busy$1 = false;
 function bufOn() {
@@ -6108,7 +6257,8 @@ function bufFor(m) {
   if (!bufOn() || !m || !m.url || m.loading) return null;
   var k = m.id + "|" + m.url, b3 = BUF[k];
   if (b3) return b3.st === "ok" ? b3.ab : null;
-  if ((m.size || 0) > (IOS ? 15e7 : 4e8) || (m.d || 0) > (IOS ? 20 * 60 : 60 * 60) || m.k === "映像" && m.noAudio) {
+  var vid = m.k === "映像";
+  if (!vid && (m.size || 0) > (IOS ? 15e7 : 4e8) || (m.d || 0) > (IOS ? 20 * 60 : 60 * 60) || vid && m.noAudio) {
     BUF[k] = { st: "fail" };
     return null;
   }
@@ -6121,7 +6271,7 @@ function pump$1() {
   if (busy$1 || !Q$1.length) return;
   busy$1 = true;
   var q2 = Q$1.shift(), k = q2[0], m = q2[1];
-  decodeNow(q2[2] || m.url).then(function(ab) {
+  decodeNow(q2[2] || m.url, m).then(function(ab) {
     BUF[k] = { st: "ok", ab };
     if (q2[3]) q2[3](ab);
   }).catch(function(e) {
@@ -6132,22 +6282,43 @@ function pump$1() {
     pump$1();
   });
 }
-function decodeNow(src) {
+function decodeNow(src, m) {
   var AC2 = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if (!AC2) return Promise.reject(new Error("skip"));
-  return (typeof src === "string" ? fetch(src).then(function(r) {
-    return r.arrayBuffer();
-  }) : src.arrayBuffer()).then(function(buf) {
-    var ac = new AC2(2, 1, E.ctx ? E.ctx.sampleRate : 48e3);
+  var ac = new AC2(2, 1, E.ctx ? E.ctx.sampleRate : 48e3);
+  function dec(buf) {
     return new Promise(function(res, rej) {
       var p = ac.decodeAudioData(buf, res, rej);
       if (p && p.then) p.then(res, rej);
     });
+  }
+  var blob = typeof src === "string" ? fetch(src).then(function(r) {
+    return r.blob();
+  }) : Promise.resolve(src);
+  return blob.then(function(b3) {
+    var whole = function() {
+      if ((b3.size || 0) > (IOS ? 15e7 : 4e8)) throw new Error("skip");
+      return b3.arrayBuffer().then(dec);
+    };
+    if (!m || m.k !== "映像") return whole();
+    return adtsFromVideo(b3).then(function(a) {
+      if (!a) return whole();
+      return dec(a.data.buffer).then(function(ab) {
+        return trim(ab, a.skip);
+      }, whole);
+    });
   });
+  function trim(ab, sec2) {
+    var n = Math.round((sec2 || 0) * ab.sampleRate);
+    if (n <= 0 || n >= ab.length) return ab;
+    var o = ac.createBuffer(ab.numberOfChannels, ab.length - n, ab.sampleRate);
+    for (var c = 0; c < ab.numberOfChannels; c++) o.copyToChannel(ab.getChannelData(c).subarray(n), c);
+    return o;
+  }
 }
 function decodeForImport(m, file) {
   return new Promise(function(res, rej) {
-    if ((file.size || 0) > (IOS ? 15e7 : 4e8)) return rej(new Error("skip"));
+    if (m.k !== "映像" && (file.size || 0) > (IOS ? 15e7 : 4e8)) return rej(new Error("skip"));
     var k = m.id + "|" + m.url;
     BUF[k] = { st: "wait" };
     Q$1.unshift([k, m, file, res, rej]);
@@ -23472,7 +23643,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 07:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 07:59"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
