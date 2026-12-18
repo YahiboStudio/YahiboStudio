@@ -1220,6 +1220,11 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .spki,.dd .it,#cx .it{transition:background .12s,color .12s}
 @media (prefers-reduced-motion:reduce){.spkpop,#cx,.cpkpop{animation:none}}
 
+/* ===== 入力欄・選ぶ欄（ドロップダウン）の角 =====
+   角丸をなくしている。元に戻すときは --rIn を 4px にする（またはこの段落を削除する） */
+:root{--rIn:0}
+.inp,.spk,.spkpop,.cpk,.cpkpop,.cpkin,.fd-find,.stp button{border-radius:var(--rIn)!important}
+
 </style>
 </head>
 <body>
@@ -3098,7 +3103,40 @@ const en = {
   "録音先：": "Record to: ",
   "録音先：{0}・{1}": "Record to: {0} · {1}",
   "録音担当：山田（音声担当）": "Audio Engineer: Yamada",
-  "録音中": "Recording"
+  "録音中": "Recording",
+  "開いています": "Open now",
+  "開く…": "Open…",
+  "ファイル・クラウドから": "From a file or the cloud",
+  "最近": "Recent",
+  "保存先": "Save to",
+  "この PC": "This PC",
+  "チームで共有": "Shared with team",
+  "ログインして表示": "Sign in to show",
+  "つなぎ直す": "Reconnect",
+  "クラウドのプロジェクトを読み込んでいます…": "Loading cloud projects…",
+  "詳しい設定": "Details",
+  "今日 {0}": "Today {0}",
+  "{0}月{1}日 {2}": "{0}/{1} {2}",
+  "{0} が編集中": "{0} is editing",
+  "チーム：{0}": "Team: {0}",
+  "チームの保存先：{0}": "Team storage: {0}",
+  "保存先に保存できませんでした：{0}": "Could not save to the destination: {0}",
+  "台本（Scenario Writer）": "Script (Scenario Writer)",
+  "SNS・スマホ": "Social / Phone",
+  "台本から": "From a script",
+  "動画": "Video",
+  "ショート動画": "Short video",
+  "向き": "Orientation",
+  "ファイルから選ぶ…": "Choose a file…",
+  "横向き": "Landscape",
+  "縦向き": "Portrait",
+  "フル HD": "Full HD",
+  "縦長 4K": "Vertical 4K",
+  "縦長 HD": "Vertical HD",
+  "正方形": "Square",
+  "設定はあとから「プロジェクト設定」で変えられます。": 'You can change these later in "Project Settings".',
+  "プロジェクトがありません": "No projects",
+  "Google ドライブ": "Google Drive"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -22732,7 +22770,9 @@ function render() {
       return (b3.cur ? 1 : 0) - (a.cur ? 1 : 0) || (b3.at || 0) - (a.at || 0);
     });
     grid = '<button class="npc"' + A("npOpenFile", "") + '><span class="npp">' + SV(PIC.folder, 56) + '</span><b>開く…</b><span class="npz">ファイル・クラウドから</span></button>' + L.map(function(r) {
-      return '<button class="npc npr2' + (r.cur ? " on" : "") + '"' + A("npOpenItem", r.key) + ' title="' + h(r.name) + '"><span class="npth">' + (r.th ? '<img src="' + h(r.th) + '" alt="">' : SV(r.pl === "team" ? PIC.team : PIC.proj, 40)) + '</span><span class="npw">' + h(r.where) + "</span><b>" + h(r.name || "無題のプロジェクト") + '</b><span class="npz">' + (r.cur ? "開いています" : r.by ? h(r.by) + " が編集中" : h(when(r.at))) + "</span></button>";
+      return '<button class="npc npr2' + (r.cur ? " on" : "") + '"' + A("npOpenItem", r.key) + ' title="' + h(r.name) + '"><span class="npth">' + (r.th ? '<img src="' + h(r.th) + '" alt="">' : SV(r.pl === "team" ? PIC.team : PIC.proj, 40)) + "</span><b>" + h(r.name || "無題のプロジェクト") + '</b><span class="npz">' + [r.cur ? "開いています" : r.by ? h(r.by) + " が編集中" : h(when(r.at)), h(r.where)].filter(Boolean).map(function(x) {
+        return "<span>" + x + "</span>";
+      }).join(" / ") + "</span></button>";
     }).join("") + need2.map(function(x) {
       return '<button class="npc"' + A("npLogin", x.id) + '><span class="npp">' + SV(x.id === "team" ? PIC.team : PIC.folder, 56) + "</span><b>" + h(x.n) + '</b><span class="npz">' + (x.st === "expired" ? "つなぎ直す" : "ログインして表示") + "</span></button>";
     }).join("") + (wait2 ? '<p class="mu npnote">クラウドのプロジェクトを読み込んでいます…</p>' : "");
@@ -24137,7 +24177,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 19:54"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 20:08"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
