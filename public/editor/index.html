@@ -616,7 +616,7 @@ select[data-spk]{display:none!important}
 .spkl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spkc{flex:none;color:var(--tx2)}
 .spkpop{position:fixed;z-index:70;overflow:auto;padding:4px 0;background:var(--bg1);border:1px solid var(--bd2);border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.15),0 8px 24px rgba(0,0,0,.35);font-size:13px}
-.spki{display:flex;align-items:center;gap:10px;min-height:32px;padding:0 12px 0 14px;color:var(--tx);cursor:default;white-space:nowrap}
+.spki{display:flex;align-items:center;gap:8px;min-height:var(--spkh,32px);padding:0 10px 0 11px;color:var(--tx);cursor:default;white-space:nowrap}
 .spki span{flex:1}
 .spki.hl{background:var(--bg3)}
 .spki.on{color:var(--tx)}
@@ -24177,7 +24177,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 20:08"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 20:11"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -35587,6 +35587,9 @@ function open(sel3) {
       [].forEach.call(n.children, add);
     } else add(n);
   });
+  var bl = b3.querySelector(".spkl") || b3, bh = b3.offsetHeight;
+  pop.style.fontSize = getComputedStyle(bl).fontSize;
+  pop.style.setProperty("--spkh", Math.max(22, Math.min(30, Math.round(bh * 0.8))) + "px");
   pop.innerHTML = html;
   document.body.appendChild(pop);
   var place2 = function() {
