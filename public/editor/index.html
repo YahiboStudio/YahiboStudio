@@ -1166,6 +1166,35 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 @keyframes mkPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes mkDrop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes mkToast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+/* 新規プロジェクト（newProject.ts）：左にプリセットのカード、右に詳しい設定 */
+.dlg.npd{width:min(960px,96vw);height:min(600px,92vh);padding:0;display:flex;overflow:hidden}
+.npl{flex:1;min-width:0;display:flex;flex-direction:column;padding:20px 20px 0}
+.npl h2{margin:0 0 10px}
+.nptab{display:flex;gap:4px;border-bottom:1px solid var(--dv);margin-bottom:14px}
+.nptab button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--tx2);font-weight:500}
+.nptab button[aria-selected="true"]{color:var(--tx);border-bottom-color:var(--ac);font-weight:700}
+.npg{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;align-content:start;padding-bottom:20px}
+.npc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 14px;border:2px solid transparent;border-radius:8px;background:var(--bg3);white-space:normal;height:auto;color:var(--tx);text-align:center;cursor:pointer;min-width:0}
+.npc:hover{background:var(--bg4)}
+.npc.on{border-color:var(--ac);background:var(--bg4)}
+.npc .npp{display:flex;align-items:center;justify-content:center;height:64px;color:var(--tx2)}
+.npc.on .npp{color:var(--ac)}
+.npc b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.npc .npz{font-size:12px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.npc .mu{font-size:11px;line-height:1.4;white-space:normal}
+.npnote{grid-column:1/-1;margin:4px 0}
+.npr{width:300px;flex:none;background:var(--bg1);border-left:1px solid var(--dv);padding:20px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.npr h3{margin:0;font-size:12px;color:var(--tx2);font-weight:600;letter-spacing:.04em}
+.npf{display:flex;flex-direction:column;gap:4px;min-width:0}
+.npf>span:first-child{font-size:12px;color:var(--tx2)}
+.npf2{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.npo{display:flex;gap:4px}
+.npo button{width:34px;height:30px;padding:0;border:0;border-radius:4px;background:var(--bg2);color:var(--tx2);display:flex;align-items:center;justify-content:center}
+.npo button.on{background:var(--ac);color:#fff}
+.npsrc{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px}
+.npsrc b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.npnote2{font-size:12px;margin:0}
+@media (max-width:700px){.dlg.npd{flex-direction:column;height:92vh}.npr{width:auto;border-left:0;border-top:1px solid var(--dv)}}
 
 </style>
 </head>
@@ -3934,7 +3963,7 @@ function mixTransition(cx, id, a, b3, p, W2, H) {
 }
 const thumbs = {};
 const THUMB_P = { fadeblack: 0.6, fadewhite: 0.6, circleopen: 0.45, circleclose: 0.55, zoomin: 0.3, pixelize: 0.4, fadegrays: 0.5, rectcrop: 0.75, circlecrop: 0.75, dissolve: 0.5, hblur: 0.35, radial: 0.5, diagtl: 0.5, diagbr: 0.5, hlwind: 0.5, hlslice: 0.5 };
-function card$1(label, bg2, fg, W2, H) {
+function card$2(label, bg2, fg, W2, H) {
   const c = document.createElement("canvas");
   c.width = W2;
   c.height = H;
@@ -3961,7 +3990,7 @@ function transitionThumb(id) {
   c.height = H;
   const cx = c.getContext("2d");
   if (!cx) return "";
-  mixTransition(cx, id, card$1("A", "#4a4a4a", "#2e2e2e", W2, H), card$1("B", "#a3a3a3", "#7a7a7a", W2, H), THUMB_P[id] || 0.4, W2, H);
+  mixTransition(cx, id, card$2("A", "#4a4a4a", "#2e2e2e", W2, H), card$2("B", "#a3a3a3", "#7a7a7a", W2, H), THUMB_P[id] || 0.4, W2, H);
   return thumbs[id] = c.toDataURL("image/png");
 }
 const COLOR_KEYS = ["ccExp", "ccCon", "ccSat", "ccTemp", "ccTint", "ccGam"];
@@ -7024,6 +7053,46 @@ function excerpt(s, n) {
 function nums() {
   return rowNumbers(P.script);
 }
+function chooseScript(cb) {
+  if (HOST) {
+    HOST.script.pick().then(function(p) {
+      if (p) cb({ path: p, name: p.split(/[\\/]/).pop() });
+    }).catch(function(e) {
+      toast(String(e));
+    });
+    return;
+  }
+  var i = document.createElement("input");
+  i.type = "file";
+  i.accept = ".json,.swdx,.zip,application/json";
+  i.hidden = true;
+  document.body.appendChild(i);
+  i.addEventListener("change", function() {
+    var f2 = i.files && i.files[0];
+    i.remove();
+    if (!f2) return;
+    f2.arrayBuffer().then(function(buf) {
+      var u = new Uint8Array(buf);
+      return looksZip(u) ? unzipSwdx(u, inflateRaw) : new TextDecoder().decode(u);
+    }).then(function(t) {
+      cb({ text: t, name: f2.name });
+    }).catch(function(e) {
+      toast(String(e && e.message || e));
+    });
+  });
+  i.click();
+}
+function useScript(x) {
+  if (x.path) {
+    setScriptSetting("path", x.path);
+    setScriptSetting("name", x.name);
+    syncScriptWatch(true);
+    importScript();
+    return;
+  }
+  setScriptSetting("name", x.name);
+  importText(x.text, x.name);
+}
 function pickScriptFile() {
   if (HOST) {
     HOST.script.pick().then(function(p) {
@@ -8676,7 +8745,7 @@ function aiPrefs() {
     var act = !x.available ? '<span class="mu">この PC では使えません</span>' : j != null ? '<span class="row" style="gap:8px;min-width:200px"><span class="prog" style="flex:1"><i style="width:' + Math.round(j * 100) + '%"></i></span>' + btn("中止", "aiCancel", x.id, "s") + "</span>" : x.installed ? '<span class="row" style="gap:8px"><span class="t-ok">インストール済み</span>' + btn("削除", "aiRemove", x.id, "s") + "</span>" : need2.length ? '<span class="mu">先に「' + h(name(need2[0])) + "」をインストールしてください</span>" : btn("インストール（" + mb$1(x.size) + "）", "aiInstall", x.id, "s");
     return '<div class="airow"><span><b style="font-weight:500">' + h(x.name) + '</b><br><span class="mu">' + h(x.desc) + "</span></span><span>" + act + "</span></div>";
   };
-  var used = {}, out = CATS.map(function(g2) {
+  var used = {}, out = CATS$1.map(function(g2) {
     var L = AI.list.filter(function(x) {
       return g2[1].indexOf(x.id) >= 0;
     });
@@ -8696,7 +8765,7 @@ function aiPrefs() {
   }, 0)) + "）", "aiInstallAll", "", "s")) + "</div>" : "";
   return '<p class="mu" style="margin:0 0 6px">AIによる支援機能を追加します。AIは' + (H.web ? "このブラウザ" : "PC") + "の中だけで動作し、外部にデータが送信されることはありません。</p>" + all + out + (rest.length ? '<div class="pgrp">その他</div>' + rest.map(row2).join("") : "");
 }
-var CATS = [["実行環境", ["ort"]], ["トラッキング", ["vit"]], ["人物の切り抜き", ["hseg"]], ["顔", ["yunet"]], ["物体検出", ["yolox_nano", "yolox_tiny", "yolox_s"]], ["文字起こし", ["w_tiny", "w_base", "w_small", "w_medium", "w_turbo"]]];
+var CATS$1 = [["実行環境", ["ort"]], ["トラッキング", ["vit"]], ["人物の切り抜き", ["hseg"]], ["顔", ["yunet"]], ["物体検出", ["yolox_nano", "yolox_tiny", "yolox_s"]], ["文字起こし", ["w_tiny", "w_base", "w_small", "w_medium", "w_turbo"]]];
 var BIG = ["w_medium", "w_turbo"];
 function aiInstall(id) {
   var H = aiHost();
@@ -10716,7 +10785,7 @@ function init$D() {
   }
   S.snap = PREF.snap;
 }
-var RES_OPTS = [["1920×1080", "1920 × 1080（フル HD）"], ["3840×2160", "3840 × 2160（4K）"], ["1280×720", "1280 × 720（HD）"], ["1080×1920", "1080 × 1920（縦長・SNS）"], ["1080×1080", "1080 × 1080（正方形）"]];
+var RES_OPTS = [["1920×1080", "1920 × 1080（フル HD）"], ["3840×2160", "3840 × 2160（4K）"], ["1280×720", "1280 × 720（HD）"], ["1080×1920", "1080 × 1920（縦長・SNS）"], ["720×1280", "720 × 1280（縦長・HD）"], ["2160×3840", "2160 × 3840（縦長・4K）"], ["1080×1080", "1080 × 1080（正方形）"]];
 var FPS_OPTS = ["23.976", "24", "25", "29.97", "30", "50", "59.94", "60"];
 var PQ_OPTS = [["high", "高画質", "1920 × 1080 で表示（重い）"], ["std", "標準", "960 × 540 で表示"], ["light", "軽量", "480 × 270 で表示（性能の低いパソコン向け）"]];
 var PROXY_OPTS = [[540, "540p（軽い）"], [720, "720p（標準）"], [1080, "1080p（きれい）"]];
@@ -16469,16 +16538,16 @@ function init$u() {
     if (PV$2 && !(e.target.closest && e.target.closest("[data-trn]"))) stopPreview();
   }, true);
 }
-var SV = function(d) {
+var SV$1 = function(d) {
   return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
 };
 var TI = {
-  assets: SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v4M16 5v4"/>'),
-  text: SV('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'),
-  shape: SV('<rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16.5" cy="7.5" r="4.5"/>'),
-  trans: SV('<rect x="2" y="6" width="9" height="12" rx="1"/><rect x="13" y="6" width="9" height="12" rx="1"/><path d="M9 12h6M13 10l2 2-2 2"/>')
+  assets: SV$1('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v4M16 5v4"/>'),
+  text: SV$1('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'),
+  shape: SV$1('<rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16.5" cy="7.5" r="4.5"/>'),
+  trans: SV$1('<rect x="2" y="6" width="9" height="12" rx="1"/><rect x="13" y="6" width="9" height="12" rx="1"/><path d="M9 12h6M13 10l2 2-2 2"/>')
 };
-var FILT = SV('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>');
+var FILT = SV$1('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>');
 function assetTabs(cur2) {
   return '<div class="aptabs" role="tablist" aria-label="素材の種類">' + [["assets", "素材"], ["text", "テロップ"], ["shape", "図形"], ["trans", "トランジション"]].map(function(t) {
     var on = t[0] === cur2;
@@ -16554,10 +16623,10 @@ function rdot(m) {
 function dur(m) {
   return m.k === "画像" ? "" : mmss(m.d);
 }
-function card(m, cols) {
+function card$1(m, cols) {
   var can = canUse$1(m), on = S.asel === m.id, wv = !m.thumb && (m.k === "音声" || m.k === "テイク") && m.d ? '<span class="tbw">' + waveOf(m, 0, m.d, cols === 1 ? 260 : 120, m.k === "テイク" ? "#c9b8f2" : "#9fe0b4") + "</span>" : "";
   var cd = code(m), d = dur(m);
-  return '<div class="apc' + (on ? " on" : "") + '"' + (can ? ' data-am="' + m.id + '"' : "") + A("asel", m.id) + ' title="' + h(m.n) + '"><div class="apth" style="background:' + bg(m) + '"' + (m.k === "映像" && m.url ? ' data-scv="' + m.id + '"' : "") + ">" + wv + (cd ? '<span class="apb tl">' + h(cd) + "</span>" : "") + (d ? '<span class="apb br">' + d + "</span>" : "") + (isUsed(m) ? '<span class="apu" title="使用中">' + SV('<path d="M5 12l5 5 9-10"/>').replace('width="16" height="16"', 'width="10" height="10"').replace('stroke-width="1.8"', 'stroke-width="3.2"') + "</span>" : "") + (can ? '<button class="apadd" aria-label="「' + h(m.n) + '」をタイムラインに追加" title="タイムラインに追加"' + A("addtl", m.id) + ">" + ic("plus", 14) + "</button>" : "") + '</div><div class="apn">' + rdot(m) + "<span>" + h(m.n) + "</span></div></div>";
+  return '<div class="apc' + (on ? " on" : "") + '"' + (can ? ' data-am="' + m.id + '"' : "") + A("asel", m.id) + ' title="' + h(m.n) + '"><div class="apth" style="background:' + bg(m) + '"' + (m.k === "映像" && m.url ? ' data-scv="' + m.id + '"' : "") + ">" + wv + (cd ? '<span class="apb tl">' + h(cd) + "</span>" : "") + (d ? '<span class="apb br">' + d + "</span>" : "") + (isUsed(m) ? '<span class="apu" title="使用中">' + SV$1('<path d="M5 12l5 5 9-10"/>').replace('width="16" height="16"', 'width="10" height="10"').replace('stroke-width="1.8"', 'stroke-width="3.2"') + "</span>" : "") + (can ? '<button class="apadd" aria-label="「' + h(m.n) + '」をタイムラインに追加" title="タイムラインに追加"' + A("addtl", m.id) + ">" + ic("plus", 14) + "</button>" : "") + '</div><div class="apn">' + rdot(m) + "<span>" + h(m.n) + "</span></div></div>";
 }
 function row$2(m) {
   var can = canUse$1(m), on = S.asel === m.id, r = D$2.rights[m.r] || ["—", ""];
@@ -16572,7 +16641,7 @@ function projBody() {
     return inBin(m, cur2) && smartOk(m) && query(m);
   }), av = S.aview === "list" || S.aview === "large" ? S.aview : "grid", cols = av === "large" ? 1 : 2;
   var fon = (S.eflt || "all") !== "all";
-  var head2 = '<div class="aphd">' + srcSwitch() + '<div class="apsr"><span class="apq">' + SV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>').replace('width="16" height="16"', 'width="13" height="13"') + '<input type="search" placeholder="素材を検索" aria-label="素材を検索" data-in="eq" value="' + h(S.eq || "") + '"></span><button class="apib' + (fon ? " on" : "") + '" aria-label="絞り込み" title="絞り込み" aria-pressed="' + fon + '"' + A("apFilt") + ">" + FILT + '</button><button class="apib pri" aria-label="読み込む" title="読み込む"' + A("imp") + ">" + ic("plus", 15) + "</button></div>" + chips(all) + "</div>";
+  var head2 = '<div class="aphd">' + srcSwitch() + '<div class="apsr"><span class="apq">' + SV$1('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>').replace('width="16" height="16"', 'width="13" height="13"') + '<input type="search" placeholder="素材を検索" aria-label="素材を検索" data-in="eq" value="' + h(S.eq || "") + '"></span><button class="apib' + (fon ? " on" : "") + '" aria-label="絞り込み" title="絞り込み" aria-pressed="' + fon + '"' + A("apFilt") + ">" + FILT + '</button><button class="apib pri" aria-label="読み込む" title="読み込む"' + A("imp") + ">" + ic("plus", 15) + "</button></div>" + chips(all) + "</div>";
   var body;
   if (!L.length) {
     var q2 = (S.eq || "").trim();
@@ -16589,7 +16658,7 @@ function projBody() {
     body = groups.map(function(g2) {
       var c = !!closed[g2[0]];
       return '<button class="apgh" aria-expanded="' + !c + '"' + A("apGrp", g2[0]) + ">" + ic(c ? "chevR" : "chevD", 12) + "<span>" + h(kindName(g2[0])) + '</span><span class="mu">' + g2[1].length + "</span></button>" + (c ? "" : av === "list" ? '<div class="aplst">' + g2[1].map(row$2).join("") + "</div>" : '<div class="apgrid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + g2[1].map(function(m) {
-        return card(m, cols);
+        return card$1(m, cols);
       }).join("") + "</div>");
     }).join("");
   }
@@ -16950,7 +17019,7 @@ function openAsr(cid) {
   ASR.rng = "all";
   ASR.a = a;
   ASR.b = b3;
-  render$1();
+  render$2();
 }
 function range(c) {
   return ASR.rng === "set" ? [Math.max(c.start, ASR.a), Math.min(cEnd(c), ASR.b)] : [c.start, cEnd(c)];
@@ -16971,7 +17040,7 @@ function asrRange(k, v) {
       else ASR.a = Math.max(c.start, ASR.b - 0.2);
     }
   }
-  render$1();
+  render$2();
 }
 function closeAsr() {
   if (ASR.job) return;
@@ -16980,7 +17049,7 @@ function closeAsr() {
   d.hidden = true;
   d.innerHTML = "";
 }
-function render$1() {
+function render$2() {
   var c = C(ASR.cid), d = document.getElementById("dlg");
   if (!c) {
     closeAsr();
@@ -17014,7 +17083,7 @@ function asrSet(k, v) {
   else if (k === "asrScript") S.asrScript = !!v;
   else if (k === "asrGpu") S.asrGpu = !!v;
   else if (k === "asrStyle") S.asrStyle = v;
-  render$1();
+  render$2();
 }
 function asrStart() {
   var c = C(ASR.cid), m = c && M(c.m), md = model();
@@ -17023,11 +17092,11 @@ function asrStart() {
   var rg = range(c);
   if (rg[1] - rg[0] < 0.2) return toast("範囲が短すぎます");
   ASR.job = { id, cid: c.id, p: 0, title: S.asrTitle !== false, script: !foreignScript() && !!S.asrScript, style: S.asrStyle === "sub" ? "sub" : "plus" };
-  render$1();
+  render$2();
   HOST.asr.start({ id, path: m.path, from: Math.max(0, mediaAtT(c, rg[0])), to: mediaAtT(c, rg[1]), model: md, lang: S.asrLang || "auto", gpu: S.asrGpu !== false }).catch(function(e) {
     ASR.job = null;
     toast(String(e));
-    render$1();
+    render$2();
   });
 }
 function asrCancel() {
@@ -17047,7 +17116,7 @@ function onJob$1(e) {
   ASR.job = null;
   if (e.state === "error") {
     toast(String(e.data && e.data.message || "文字起こしできませんでした"));
-    render$1();
+    render$2();
     return;
   }
   var c = C(j.cid);
@@ -19619,7 +19688,7 @@ function when(t) {
   };
   return (d.toDateString() === n.toDateString() ? "今日 " : (d.getFullYear() !== n.getFullYear() ? d.getFullYear() + "年" : "") + (d.getMonth() + 1) + "月" + d.getDate() + "日 ") + p(d.getHours()) + ":" + p(d.getMinutes());
 }
-function stem(n) {
+function stem$1(n) {
   return String(n || "").replace(/\.matsuko$/i, "");
 }
 function clean(n) {
@@ -19695,7 +19764,7 @@ function defPlace() {
   return { id: "web" };
 }
 function fileDlg(mode, place2) {
-  var nm = S.od && S.od.p === P && S.od.name ? stem(S.od.name) : P.saveFile ? stem(P.saveFile.split(/[\\/]/).pop()) : projName() || "無題のプロジェクト";
+  var nm = S.od && S.od.p === P && S.od.name ? stem$1(S.od.name) : P.saveFile ? stem$1(P.saveFile.split(/[\\/]/).pop()) : projName() || "無題のプロジェクト";
   FD = { mode, id: "", dir: null, root: "", parent: null, exists: true, items: [], st: "load", err: "", sel: -1, q: "", name: clean(nm) || "無題のプロジェクト", share: false, hist: [], fwd: [], fp: [], sf: [], ow: null, mk: false };
   var start = place2 ? { id: place2 } : defPlace();
   draw$1();
@@ -19857,7 +19926,7 @@ function listHtml() {
   };
   if (view() === "grid") {
     return '<div class="fd-grid">' + L.map(function(x) {
-      return '<button type="button" class="fd-card' + (x.i === FD.sel ? " sel" : "") + '" data-a="fdSel" data-v="' + x.i + '" title="' + h(x.name) + '"><span class="fd-cic">' + icon(x, 1) + '</span><span class="fd-cn">' + h(x.k === "file" || x.k === "cloud" ? stem(x.name) : x.name) + '</span><span class="fd-cd">' + (status(x) || h(when(x.mt))) + "</span></button>";
+      return '<button type="button" class="fd-card' + (x.i === FD.sel ? " sel" : "") + '" data-a="fdSel" data-v="' + x.i + '" title="' + h(x.name) + '"><span class="fd-cic">' + icon(x, 1) + '</span><span class="fd-cn">' + h(x.k === "file" || x.k === "cloud" ? stem$1(x.name) : x.name) + '</span><span class="fd-cd">' + (status(x) || h(when(x.mt))) + "</span></button>";
     }).join("") + "</div>";
   }
   return '<div class="fd-tbl" role="listbox" aria-label="一覧"><div class="fd-hd"><span>名前</span><span>更新日時</span><span>サイズ</span><span>状態</span></div>' + mk + L.map(function(x) {
@@ -19975,7 +20044,7 @@ function select(i) {
   FD.ow = null;
   FD.lt = Date.now();
   if (FD.mode === "save" && x.k !== "dir" && x.k !== "team" && x.k !== "rec") {
-    FD.name = x.k === "web" ? x.name : stem(x.name);
+    FD.name = x.k === "web" ? x.name : stem$1(x.name);
     var n = document.getElementById("fdName");
     if (n) n.value = FD.name;
   }
@@ -20322,14 +20391,6 @@ function webCreate(name, np) {
   np = np || emptyProject();
   np.name = name;
   return switchTo(addEntry(LIB$1, newId(), name, Date.now()), np);
-}
-function webNewDlg() {
-  nameDlg$1("新規プロジェクト", "", "作成", function(name) {
-    webCreate(name || "無題のプロジェクト").then(function() {
-      go("media");
-      toast("プロジェクト「" + (name || "無題のプロジェクト") + "」を作成しました");
-    });
-  }, 80);
 }
 function webOpen$1(id) {
   if (!LIB$1) readLib();
@@ -21248,6 +21309,20 @@ function teamPick() {
     dlg$2('<p class="t-er">' + h(e.message) + "</p>", btn("閉じる", "dlgNo", "", "pri"));
   });
 }
+function teamList$1() {
+  return api("projects").then(function(j) {
+    return (j.projects || []).filter(function(p) {
+      return p && p.id;
+    });
+  });
+}
+function teamUse(p) {
+  setScriptSetting("team", p.id);
+  setScriptSetting("teamName", p.name || "");
+  setScriptSetting("path");
+  setScriptSetting("name", p.name || "");
+  teamImport();
+}
 function teamGet(i) {
   var p = LIST[+i];
   if (!p) return;
@@ -21423,7 +21498,7 @@ function dlgHtml(inner) {
   d.innerHTML = '<div class="dlg upd" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="ph2"><h2 id="dlgT">更新</h2></div>' + inner + "</div>";
   d.hidden = false;
 }
-function render(state, extra) {
+function render$1(state, extra) {
   var cur2 = U ? U.current : "";
   if (state === "checking") return dlgHtml("<p>確認中…</p>");
   if (state === "none") return dlgHtml("<p>お使いのバージョン（" + h(cur2) + '）は最新です。</p><div class="row" style="justify-content:flex-end">' + btn("閉じる", "dlgNo", "", "pri") + "</div>");
@@ -21436,18 +21511,18 @@ function checkUpdate(quiet) {
   if (!HOST || !HOST.update || BUSY) return;
   var go2 = function() {
     if (!U.enabled) {
-      if (!quiet) render("off");
+      if (!quiet) render$1("off");
       return;
     }
-    if (!quiet) render("checking");
+    if (!quiet) render$1("checking");
     HOST.update.check().then(function(a) {
       AV = a;
       if (a) {
         if (quiet) toast("新しいバージョン " + a.version + " があります（ヘルプ → 更新を確認…）");
-        else render("found");
-      } else if (!quiet) render("none");
+        else render$1("found");
+      } else if (!quiet) render$1("none");
     }).catch(function(e) {
-      if (!quiet) render("error", String(e));
+      if (!quiet) render$1("error", String(e));
     });
   };
   if (U) go2();
@@ -21460,10 +21535,10 @@ function checkUpdate(quiet) {
 function installUpdate() {
   if (!AV || BUSY) return;
   BUSY = true;
-  render("installing", 0);
+  render$1("installing", 0);
   HOST.update.install().catch(function(e) {
     BUSY = false;
-    render("error", String(e));
+    render$1("error", String(e));
   });
 }
 function init$m() {
@@ -22456,6 +22531,199 @@ function rotGesture(phase, deg) {
   if (RG.moved) changed();
   RG = null;
   return true;
+}
+var SV = function(p, w) {
+  return '<svg viewBox="0 0 48 48" width="' + (w || 48) + '" height="' + (w || 48) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>";
+};
+var PIC = {
+  tv: '<rect x="5" y="10" width="38" height="24" rx="2"/><path d="M18 40h12M24 34v6"/><path d="M21 18l8 4-8 4z" fill="currentColor"/>',
+  k4: '<rect x="4" y="9" width="40" height="26" rx="2"/><path d="M18 41h12M24 35v6"/><text x="24" y="26.5" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">4K</text>',
+  hd: '<rect x="8" y="12" width="32" height="20" rx="2"/><path d="M19 38h10M24 32v6"/><text x="24" y="26" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none">HD</text>',
+  phone: '<rect x="14" y="4" width="20" height="40" rx="4"/><path d="M21 8h6"/><path d="M21 20l8 4-8 4z" fill="currentColor"/>',
+  phone4k: '<rect x="14" y="4" width="20" height="40" rx="4"/><path d="M21 8h6"/><text x="24" y="28" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none">4K</text>',
+  phonehd: '<rect x="15" y="6" width="18" height="36" rx="4"/><path d="M21 10h6"/><text x="24" y="28" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor" stroke="none">HD</text>',
+  square: '<rect x="8" y="8" width="32" height="32" rx="3"/><circle cx="18" cy="18" r="3"/><path d="M10 36l10-10 6 6 5-5 9 9"/>',
+  file: '<path d="M14 5h14l9 9v29H14z"/><path d="M28 5v9h9M19 24h13M19 30h13M19 36h8"/>',
+  script: '<rect x="10" y="6" width="28" height="36" rx="2"/><path d="M16 14h16M16 20h16M16 26h10"/><circle cx="33" cy="35" r="6" fill="var(--bg1)"/><path d="M30.5 35h5M33 32.5v5"/>',
+  team: '<circle cx="18" cy="17" r="5"/><circle cx="32" cy="19" r="4"/><path d="M8 38c1-6 5-9 10-9s9 3 10 9M28 30c4 0 8 3 9 8"/>',
+  land: '<rect x="6" y="14" width="36" height="20" rx="2"/>',
+  port: '<rect x="14" y="6" width="20" height="36" rx="2"/>'
+};
+var CATS = [["video", "動画"], ["sns", "SNS・スマホ"], ["script", "台本から"]];
+var PRESETS = {
+  video: [
+    { id: "fhd", pic: "tv", n: "フル HD", w: 1920, h: 1080, fps: "29.97", d: "YouTube・テレビなど、ふつうの動画" },
+    { id: "4k", pic: "k4", n: "4K", w: 3840, h: 2160, fps: "29.97", d: "きれいに残したい動画（重い）" },
+    { id: "hd", pic: "hd", n: "HD", w: 1280, h: 720, fps: "29.97", d: "軽く作りたい動画" }
+  ],
+  sns: [
+    { id: "short", pic: "phone", n: "ショート動画", w: 1080, h: 1920, fps: "30", d: "TikTok・リール・ショート（縦長）" },
+    { id: "short4k", pic: "phone4k", n: "縦長 4K", w: 2160, h: 3840, fps: "30", d: "きれいな縦長の動画（重い）" },
+    { id: "shorthd", pic: "phonehd", n: "縦長 HD", w: 720, h: 1280, fps: "30", d: "軽く作りたい縦長の動画" },
+    { id: "sq", pic: "square", n: "正方形", w: 1080, h: 1080, fps: "30", d: "SNS の投稿（1:1）" }
+  ]
+};
+var NP = null;
+function openNewProject() {
+  var p = PRESETS.video[0];
+  NP = { cat: "video", preset: p.id, name: "", named: false, w: p.w, h: p.h, fps: p.fps, src: null, list: null };
+  render();
+  var i = document.getElementById("npName");
+  if (i) i.focus();
+  loadTeam();
+}
+function loadTeam() {
+  if (!teamOk() || NP.list !== null) return;
+  teamList$1().then(function(L) {
+    if (!NP) return;
+    NP.list = L;
+    render();
+  }, function(e) {
+    if (!NP) return;
+    NP.list = e.message || String(e);
+    render();
+  });
+}
+function stem(n) {
+  return String(n || "").replace(/\.[^.]+$/, "");
+}
+function nameFrom(n) {
+  if (!NP.named && n) NP.name = stem(n);
+}
+function card(act, v, on, pic2, title, sub, desc) {
+  return '<button class="npc' + (on ? " on" : "") + '"' + A(act, v) + ' aria-pressed="' + on + '"><span class="npp">' + SV(PIC[pic2], 56) + "</span><b>" + h(title) + '</b><span class="npz">' + h(sub) + "</span></button>";
+}
+function render() {
+  var d = document.getElementById("dlg"), grid = "";
+  if (NP.cat === "script") {
+    grid = card("npFile", "", NP.src && NP.src.file, "file", NP.src && NP.src.file ? NP.src.file.name : "ファイルから選ぶ", ".swdx・連携ファイル");
+    if (!teamOk()) grid += '<p class="mu npnote">Yahibo Studio にログインすると、チームのプロジェクトからも作れます</p>';
+    else if (NP.list === null) grid += '<p class="mu npnote">チームのプロジェクトを読み込んでいます…</p>';
+    else if (typeof NP.list === "string") grid += '<p class="t-er npnote">' + h(NP.list) + "</p>";
+    else NP.list.forEach(function(p, i2) {
+      grid += card("npTeam", String(i2), !!(NP.src && NP.src.team === p), "team", p.name || "無題のプロジェクト", "チーム" + ((p.roles || []).length ? "・" + p.roles.join("・") : ""));
+    });
+  } else grid = PRESETS[NP.cat].map(function(p) {
+    return card("npPreset", p.id, NP.preset === p.id, p.pic, p.n, p.w + " × " + p.h);
+  }).join("");
+  var land = NP.w >= NP.h;
+  d.innerHTML = '<div class="dlg npd" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="npl"><h2 id="dlgT">新規プロジェクト</h2><nav class="nptab" role="tablist" aria-label="用途">' + CATS.map(function(c) {
+    return '<button role="tab" aria-selected="' + (NP.cat === c[0]) + '"' + A("npCat", c[0]) + ">" + c[1] + "</button>";
+  }).join("") + '</nav><div class="npg">' + grid + '</div></div><div class="npr"><h3>詳しい設定</h3><label class="npf"><span>名前</span><input class="inp" id="npName" value="' + h(NP.name) + '" placeholder="無題のプロジェクト" maxlength="80"></label><div class="npf2"><label class="npf"><span>幅</span><input class="inp" type="number" min="16" max="7680" step="2" data-npn="w" value="' + NP.w + '"></label><label class="npf"><span>高さ</span><input class="inp" type="number" min="16" max="7680" step="2" data-npn="h" value="' + NP.h + '"></label><div class="npf"><span>向き</span><span class="npo"><button class="' + (land ? "on" : "") + '"' + A("npOri", "land") + ' aria-label="横向き" title="横向き">' + SV(PIC.land, 22) + '</button><button class="' + (!land ? "on" : "") + '"' + A("npOri", "port") + ' aria-label="縦向き" title="縦向き">' + SV(PIC.port, 22) + '</button></span></div></div><label class="npf"><span>フレームレート</span><select class="inp" data-np="fps">' + FPS_OPTS.map(function(f2) {
+    return '<option value="' + f2 + '"' + (f2 === NP.fps ? " selected" : "") + ">" + f2 + " fps</option>";
+  }).join("") + '</select></label><label class="npf"><span>台本（Scenario Writer）</span><select class="inp" data-npsrc><option value="none"' + (!NP.src ? " selected" : "") + '>なし</option><option value="file"' + (NP.src && NP.src.file ? " selected" : "") + ">" + h(NP.src && NP.src.file ? "ファイル：" + NP.src.file.name : "ファイルから選ぶ…") + "</option>" + (Array.isArray(NP.list) ? NP.list.map(function(p, i2) {
+    return '<option value="t' + i2 + '"' + (NP.src && NP.src.team === p ? " selected" : "") + ">" + h("チーム：" + (p.name || "無題のプロジェクト")) + "</option>";
+  }).join("") : "") + '</select></label><p class="mu npnote2">設定はあとから「プロジェクト設定」で変えられます。</p><div class="row" style="gap:8px;justify-content:flex-end;margin-top:auto">' + btn("キャンセル", "dlgNo", "", "sec") + btn("作成", "npOk", "", "pri") + "</div></div></div>";
+  d.hidden = false;
+  var i = d.querySelector("#npName");
+  i.addEventListener("input", function() {
+    NP.name = i.value;
+    NP.named = !!i.value.trim();
+  });
+  i.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      npCreate();
+    }
+  });
+  var fps = d.querySelector('[data-np="fps"]');
+  fps.addEventListener("change", function() {
+    NP.fps = fps.value;
+  });
+  var ss = d.querySelector("[data-npsrc]");
+  ss.addEventListener("change", function() {
+    var v = ss.value;
+    if (v === "none") npNoSrc();
+    else if (v === "file") {
+      render();
+      npFile();
+    } else npTeam(v.slice(1));
+  });
+  [].forEach.call(d.querySelectorAll("[data-npn]"), function(el) {
+    el.addEventListener("change", function() {
+      var v = Math.round((+el.value || 0) / 2) * 2;
+      if (v < 16 || v > 7680) {
+        el.value = NP[el.dataset.npn];
+        return;
+      }
+      NP[el.dataset.npn] = v;
+      NP.preset = null;
+      render();
+    });
+  });
+}
+function npCat(v) {
+  NP.cat = v;
+  render();
+  loadTeam();
+}
+function npPreset(id) {
+  var p = null;
+  Object.keys(PRESETS).forEach(function(k) {
+    PRESETS[k].forEach(function(x) {
+      if (x.id === id) p = x;
+    });
+  });
+  if (!p) return;
+  NP.preset = id;
+  NP.w = p.w;
+  NP.h = p.h;
+  NP.fps = p.fps;
+  render();
+}
+function npOri(v) {
+  var land = NP.w >= NP.h;
+  if (v === "land" !== land) {
+    var t = NP.w;
+    NP.w = NP.h;
+    NP.h = t;
+    NP.preset = null;
+  }
+  render();
+}
+function npFile() {
+  chooseScript(function(x) {
+    if (!NP) return;
+    NP.src = { file: x };
+    nameFrom(x.name);
+    render();
+  });
+}
+function npTeam(i) {
+  var p = NP.list && NP.list[+i];
+  if (!p) return;
+  NP.src = { team: p };
+  nameFrom(p.name);
+  render();
+}
+function npNoSrc() {
+  NP.src = null;
+  render();
+}
+function npCreate() {
+  if (!NP) return;
+  var name = (NP.name || "").trim() || "無題のプロジェクト", np = emptyProject(), x = NP;
+  np.settings = { res: x.w + "×" + x.h, fps: x.fps };
+  var done2 = function() {
+    document.getElementById("dlg").hidden = true;
+    NP = null;
+    toast("プロジェクト「" + name + "」を作成しました");
+    if (x.src && x.src.file) useScript(x.src.file);
+    else if (x.src && x.src.team) teamUse(x.src.team);
+  };
+  if (HOST) saveNow().then(function() {
+    return HOST.project.create(name, null, np);
+  }).then(function(o) {
+    loadOpened(o);
+    go("media");
+    done2();
+  }).catch(function(e) {
+    toast(String(e));
+  });
+  else webCreate(name, np).then(function() {
+    go("media");
+    done2();
+  });
 }
 function fxCut(d) {
   var c = fxClip();
@@ -23601,10 +23869,10 @@ function init$i() {
       openProjectFile();
     },
     webNew: function() {
-      webNewDlg();
+      openNewProject();
     },
     npOk: function() {
-      createProject();
+      npCreate();
     },
     closeSave: function() {
       closeSave();
@@ -23617,8 +23885,25 @@ function init$i() {
       if (m && HOST) relink(m);
     },
     new: function() {
-      if (HOST) return newProjectDlg();
-      webNewDlg();
+      openNewProject();
+    },
+    npCat: function(v) {
+      npCat(v);
+    },
+    npPreset: function(v) {
+      npPreset(v);
+    },
+    npOri: function(v) {
+      npOri(v);
+    },
+    npFile: function() {
+      npFile();
+    },
+    npTeam: function(v) {
+      npTeam(v);
+    },
+    npNoSrc: function() {
+      npNoSrc();
     },
     /* サンプル：デスクトップ版は今のプロジェクトと置き換える。ブラウザ版は新しいプロジェクトとして開く（今のプロジェクトは一覧に残る） */
     sample: function() {
@@ -23643,7 +23928,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 07:59"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 18:39"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -26684,35 +26969,6 @@ function relink(m) {
       queueJobs(m, true);
       toast(warn ? "再リンクしました。長さが元の素材と異なるため、タイムラインのクリップを確認してください" : "再リンクしました");
     });
-  }).catch(function(e) {
-    toast(String(e));
-  });
-}
-function newProjectDlg() {
-  var d = document.getElementById("dlg");
-  d.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT" style="width:420px"><h2 id="dlgT">新規プロジェクト</h2><div class="fg" style="grid-template-columns:72px 1fr"><span class="t2">名前</span><input class="inp" id="npName" value="無題のプロジェクト" aria-label="プロジェクトの名前"></div><div class="row" style="gap:8px;justify-content:flex-end;margin-top:12px">' + btn("キャンセル", "dlgNo", "", "sec") + btn("作成", "npOk", "", "pri") + "</div></div>";
-  d.hidden = false;
-  var i = d.querySelector("#npName");
-  i.focus();
-  i.select();
-  i.addEventListener("keydown", function(e) {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      ACT.npOk();
-    }
-  });
-}
-function createProject() {
-  var d = document.getElementById("dlg"), name = (d.querySelector("#npName").value || "").trim() || "無題のプロジェクト";
-  saveNow().then(function() {
-    var np = emptyProject();
-    np.name = name;
-    return HOST.project.create(name, null, np);
-  }).then(function(o) {
-    d.hidden = true;
-    loadOpened(o);
-    go("media");
-    toast("プロジェクト「" + o.name + "」を作成しました");
   }).catch(function(e) {
     toast(String(e));
   });
