@@ -1176,6 +1176,15 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .npg{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;align-content:start;padding-bottom:20px}
 .npc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 14px;border:2px solid transparent;border-radius:8px;background:var(--bg3);white-space:normal;height:auto;color:var(--tx);text-align:center;cursor:pointer;min-width:0}
 .npc:hover{background:var(--bg4)}
+.npc{transition:background .15s,transform .15s,box-shadow .15s}
+.npc:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.npc:active{transform:translateY(0) scale(.98)}
+.npc .npth img{transition:transform .25s}.npc:hover .npth img{transform:scale(1.04)}
+.npd.npan .npc{animation:npCard .28s cubic-bezier(.2,.8,.2,1) backwards}
+.npd.npan .npc:nth-child(2){animation-delay:.03s}.npd.npan .npc:nth-child(3){animation-delay:.06s}.npd.npan .npc:nth-child(4){animation-delay:.09s}.npd.npan .npc:nth-child(5){animation-delay:.12s}.npd.npan .npc:nth-child(n+6){animation-delay:.15s}
+@keyframes npCard{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.nptab{transition:color .15s,box-shadow .2s}
+@media (prefers-reduced-motion:reduce){.npd.npan .npc{animation:none}.npc,.npc:hover,.npc .npth img{transition:none;transform:none}}
 .npc.on{border-color:var(--ac);background:var(--bg4)}
 .npc .npp{display:flex;align-items:center;justify-content:center;height:64px;color:var(--tx2)}
 .npc.on .npp{color:var(--ac)}
@@ -1183,6 +1192,9 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .npc .npz{font-size:12px;color:var(--tx2);font-variant-numeric:tabular-nums}
 .npc .mu{font-size:11px;line-height:1.4;white-space:normal}
 .npnote{grid-column:1/-1;margin:4px 0}
+.npc .npth{width:100%;aspect-ratio:16/9;border-radius:4px;background:var(--bg1);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--tx3,var(--mu));margin-bottom:4px}
+.npc .npth img{width:100%;height:100%;object-fit:cover}
+.npc.npr2{padding:8px 8px 10px}
 .npr{width:300px;flex:none;background:var(--bg1);border-left:1px solid var(--dv);padding:20px;display:flex;flex-direction:column;gap:12px;overflow:auto}
 .npr h3{margin:0;font-size:12px;color:var(--tx2);font-weight:600;letter-spacing:.04em}
 .npf{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -1195,6 +1207,17 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .npsrc b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .npnote2{font-size:12px;margin:0}
 @media (max-width:700px){.dlg.npd{flex-direction:column;height:92vh}.npr{width:auto;border-left:0;border-top:1px solid var(--dv)}}
+
+/* ===== 動き（選ぶ欄の一覧・右クリックのメニュー・色を選ぶ欄）。ダイアログ・メニュー・知らせは上の「なめらかな動き」。「動きを減らす」の設定では動かさない ===== */
+@keyframes mzDrop{from{opacity:0;transform:translateY(-6px) scaleY(.96)}to{opacity:1;transform:none}}
+@keyframes mzRise{from{opacity:0;transform:translateY(6px) scaleY(.96)}to{opacity:1;transform:none}}
+@keyframes mzPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.spkpop{transform-origin:top center;animation:mzDrop .16s cubic-bezier(.2,.8,.2,1)}
+.spkpop.up{transform-origin:bottom center;animation-name:mzRise}
+#cx{transform-origin:top left;animation:mzPop .14s cubic-bezier(.2,.8,.2,1)}
+.cpkpop{animation:mzPop .16s cubic-bezier(.2,.8,.2,1)}
+.spki,.dd .it,#cx .it{transition:background .12s,color .12s}
+@media (prefers-reduced-motion:reduce){.spkpop,#cx,.cpkpop{animation:none}}
 
 </style>
 </head>
@@ -19681,7 +19704,7 @@ function ib$1(icon2, label, a, v, on, dis) {
 function b(label, a, v, cls, dis) {
   return '<button type="button" class="b' + (cls ? " " + cls : "") + '" data-a="' + a + '"' + (v != null ? ' data-v="' + h(v) + '"' : "") + (dis ? " disabled" : "") + ">" + label + "</button>";
 }
-function when(t) {
+function when$1(t) {
   if (!t) return "";
   var d = new Date(t), n = /* @__PURE__ */ new Date(), p = function(x) {
     return ("0" + x).slice(-2);
@@ -19926,11 +19949,11 @@ function listHtml() {
   };
   if (view() === "grid") {
     return '<div class="fd-grid">' + L.map(function(x) {
-      return '<button type="button" class="fd-card' + (x.i === FD.sel ? " sel" : "") + '" data-a="fdSel" data-v="' + x.i + '" title="' + h(x.name) + '"><span class="fd-cic">' + icon(x, 1) + '</span><span class="fd-cn">' + h(x.k === "file" || x.k === "cloud" ? stem$1(x.name) : x.name) + '</span><span class="fd-cd">' + (status(x) || h(when(x.mt))) + "</span></button>";
+      return '<button type="button" class="fd-card' + (x.i === FD.sel ? " sel" : "") + '" data-a="fdSel" data-v="' + x.i + '" title="' + h(x.name) + '"><span class="fd-cic">' + icon(x, 1) + '</span><span class="fd-cn">' + h(x.k === "file" || x.k === "cloud" ? stem$1(x.name) : x.name) + '</span><span class="fd-cd">' + (status(x) || h(when$1(x.mt))) + "</span></button>";
     }).join("") + "</div>";
   }
   return '<div class="fd-tbl" role="listbox" aria-label="一覧"><div class="fd-hd"><span>名前</span><span>更新日時</span><span>サイズ</span><span>状態</span></div>' + mk + L.map(function(x) {
-    return '<div class="fd-r' + (x.i === FD.sel ? " sel" : "") + '" role="option" aria-selected="' + (x.i === FD.sel) + '"><button type="button" class="fd-rb" data-a="fdSel" data-v="' + x.i + '"><span class="fd-nm">' + icon(x) + '<span class="fd-n">' + h(x.name) + '</span></span><span class="mu">' + h(when(x.mt)) + '</span><span class="mu">' + (x.size != null ? bytes(x.size) : "") + "</span><span>" + status(x) + "</span></button>" + del2(x) + "</div>";
+    return '<div class="fd-r' + (x.i === FD.sel ? " sel" : "") + '" role="option" aria-selected="' + (x.i === FD.sel) + '"><button type="button" class="fd-rb" data-a="fdSel" data-v="' + x.i + '"><span class="fd-nm">' + icon(x) + '<span class="fd-n">' + h(x.name) + '</span></span><span class="mu">' + h(when$1(x.mt)) + '</span><span class="mu">' + (x.size != null ? bytes(x.size) : "") + "</span><span>" + status(x) + "</span></button>" + del2(x) + "</div>";
   }).join("") + "</div>";
 }
 function canSaveHere() {
@@ -22545,11 +22568,13 @@ var PIC = {
   square: '<rect x="8" y="8" width="32" height="32" rx="3"/><circle cx="18" cy="18" r="3"/><path d="M10 36l10-10 6 6 5-5 9 9"/>',
   file: '<path d="M14 5h14l9 9v29H14z"/><path d="M28 5v9h9M19 24h13M19 30h13M19 36h8"/>',
   script: '<rect x="10" y="6" width="28" height="36" rx="2"/><path d="M16 14h16M16 20h16M16 26h10"/><circle cx="33" cy="35" r="6" fill="var(--bg1)"/><path d="M30.5 35h5M33 32.5v5"/>',
+  folder: '<path d="M5 13a3 3 0 0 1 3-3h10l4 4h18a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M5 20h38"/>',
+  proj: '<rect x="5" y="10" width="38" height="28" rx="3"/><path d="M5 31h38M12 35h4M20 35h10"/><path d="M21 17l7 4-7 4z" fill="currentColor"/>',
   team: '<circle cx="18" cy="17" r="5"/><circle cx="32" cy="19" r="4"/><path d="M8 38c1-6 5-9 10-9s9 3 10 9M28 30c4 0 8 3 9 8"/>',
   land: '<rect x="6" y="14" width="36" height="20" rx="2"/>',
   port: '<rect x="14" y="6" width="20" height="36" rx="2"/>'
 };
-var CATS = [["video", "動画"], ["sns", "SNS・スマホ"], ["script", "台本から"]];
+var CATS = [["recent", "最近"], ["video", "動画"], ["sns", "SNS・スマホ"], ["script", "台本から"]];
 var PRESETS = {
   video: [
     { id: "fhd", pic: "tv", n: "フル HD", w: 1920, h: 1080, fps: "29.97", d: "YouTube・テレビなど、ふつうの動画" },
@@ -22564,10 +22589,12 @@ var PRESETS = {
   ]
 };
 var NP = null;
-function openNewProject() {
+function openNewProject(cat2) {
   var p = PRESETS.video[0];
-  NP = { cat: "video", preset: p.id, name: "", named: false, w: p.w, h: p.h, fps: p.fps, src: null, list: null };
+  NP = { cat: cat2 || "video", preset: p.id, name: "", named: false, w: p.w, h: p.h, fps: p.fps, src: null, list: null, th: {}, anim: true };
+  if (NP.cat === "recent" && !recents().length) NP.cat = "video";
   render();
+  loadThumbs();
   var i = document.getElementById("npName");
   if (i) i.focus();
   loadTeam();
@@ -22584,6 +22611,34 @@ function loadTeam() {
     render();
   });
 }
+function recents() {
+  if (HOST) return (RECENT || []).map(function(r, i) {
+    return { k: "dir:" + r.dir, i, name: r.name, cur: !!(HOST.project.current && HOST.project.current.dir === r.dir) };
+  });
+  return webList().map(function(e) {
+    return { k: e.id, id: e.id, name: e.name, at: e.at, thumb: e.thumb, cur: e.cur };
+  });
+}
+function when(t) {
+  if (!t) return "";
+  var d = new Date(t), n = /* @__PURE__ */ new Date(), p = function(x) {
+    return ("0" + x).slice(-2);
+  };
+  return (d.toDateString() === n.toDateString() ? "今日 " : d.getMonth() + 1 + "月" + d.getDate() + "日 ") + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function loadThumbs() {
+  if (!HOST || !HOST.sys || !HOST.sys.thumbGet) return;
+  var keys = recents().map(function(r) {
+    return r.k;
+  });
+  if (!keys.length) return;
+  HOST.sys.thumbGet(keys).then(function(m) {
+    if (!NP || !m) return;
+    NP.th = m;
+    if (NP.cat === "recent") render();
+  }).catch(function() {
+  });
+}
 function stem(n) {
   return String(n || "").replace(/\.[^.]+$/, "");
 }
@@ -22595,7 +22650,12 @@ function card(act, v, on, pic2, title, sub, desc) {
 }
 function render() {
   var d = document.getElementById("dlg"), grid = "";
-  if (NP.cat === "script") {
+  if (NP.cat === "recent") {
+    grid = '<button class="npc"' + A("npOpenFile", "") + '><span class="npp">' + SV(PIC.folder, 56) + '</span><b>開く…</b><span class="npz">ファイル・クラウドから</span></button>' + recents().map(function(r) {
+      var th = r.thumb || NP.th[r.k];
+      return '<button class="npc npr2' + (r.cur ? " on" : "") + '"' + A("npOpenRecent", String(HOST ? r.i : r.id)) + ' title="' + h(r.name) + '"><span class="npth">' + (th ? '<img src="' + h(th) + '" alt="">' : SV(PIC.proj, 40)) + "</span><b>" + h(r.name || "無題のプロジェクト") + '</b><span class="npz">' + (r.cur ? "開いています" : h(when(r.at))) + "</span></button>";
+    }).join("");
+  } else if (NP.cat === "script") {
     grid = card("npFile", "", NP.src && NP.src.file, "file", NP.src && NP.src.file ? NP.src.file.name : "ファイルから選ぶ", ".swdx・連携ファイル");
     if (!teamOk()) grid += '<p class="mu npnote">Yahibo Studio にログインすると、チームのプロジェクトからも作れます</p>';
     else if (NP.list === null) grid += '<p class="mu npnote">チームのプロジェクトを読み込んでいます…</p>';
@@ -22607,7 +22667,7 @@ function render() {
     return card("npPreset", p.id, NP.preset === p.id, p.pic, p.n, p.w + " × " + p.h);
   }).join("");
   var land = NP.w >= NP.h;
-  d.innerHTML = '<div class="dlg npd" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="npl"><h2 id="dlgT">新規プロジェクト</h2><nav class="nptab" role="tablist" aria-label="用途">' + CATS.map(function(c) {
+  d.innerHTML = '<div class="dlg npd' + (NP.anim ? " npan" : "") + '" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="npl"><h2 id="dlgT">新規プロジェクト</h2><nav class="nptab" role="tablist" aria-label="用途">' + CATS.map(function(c) {
     return '<button role="tab" aria-selected="' + (NP.cat === c[0]) + '"' + A("npCat", c[0]) + ">" + c[1] + "</button>";
   }).join("") + '</nav><div class="npg">' + grid + '</div></div><div class="npr"><h3>詳しい設定</h3><label class="npf"><span>名前</span><input class="inp" id="npName" value="' + h(NP.name) + '" placeholder="無題のプロジェクト" maxlength="80"></label><div class="npf2"><label class="npf"><span>幅</span><input class="inp" type="number" min="16" max="7680" step="2" data-npn="w" value="' + NP.w + '"></label><label class="npf"><span>高さ</span><input class="inp" type="number" min="16" max="7680" step="2" data-npn="h" value="' + NP.h + '"></label><div class="npf"><span>向き</span><span class="npo"><button class="' + (land ? "on" : "") + '"' + A("npOri", "land") + ' aria-label="横向き" title="横向き">' + SV(PIC.land, 22) + '</button><button class="' + (!land ? "on" : "") + '"' + A("npOri", "port") + ' aria-label="縦向き" title="縦向き">' + SV(PIC.port, 22) + '</button></span></div></div><label class="npf"><span>フレームレート</span><select class="inp" data-np="fps">' + FPS_OPTS.map(function(f2) {
     return '<option value="' + f2 + '"' + (f2 === NP.fps ? " selected" : "") + ">" + f2 + " fps</option>";
@@ -22615,6 +22675,7 @@ function render() {
     return '<option value="t' + i2 + '"' + (NP.src && NP.src.team === p ? " selected" : "") + ">" + h("チーム：" + (p.name || "無題のプロジェクト")) + "</option>";
   }).join("") : "") + '</select></label><p class="mu npnote2">設定はあとから「プロジェクト設定」で変えられます。</p><div class="row" style="gap:8px;justify-content:flex-end;margin-top:auto">' + btn("キャンセル", "dlgNo", "", "sec") + btn("作成", "npOk", "", "pri") + "</div></div></div>";
   d.hidden = false;
+  NP.anim = false;
   var i = d.querySelector("#npName");
   i.addEventListener("input", function() {
     NP.name = i.value;
@@ -22652,8 +22713,30 @@ function render() {
     });
   });
 }
+function npOpenFile() {
+  document.getElementById("dlg").hidden = true;
+  NP = null;
+  fileDlg("open");
+}
+function npOpenRecent(v) {
+  var cur2 = recents().filter(function(r2) {
+    return String(HOST ? r2.i : r2.id) === v;
+  })[0];
+  document.getElementById("dlg").hidden = true;
+  NP = null;
+  if (!cur2 || cur2.cur) return;
+  if (HOST) {
+    var r = RECENT[+v];
+    if (r) openProject(function() {
+      return HOST.project.openRecent(r.dir);
+    });
+    return;
+  }
+  webOpen$1(v);
+}
 function npCat(v) {
   NP.cat = v;
+  NP.anim = true;
   render();
   loadTeam();
 }
@@ -23899,6 +23982,12 @@ function init$i() {
     npFile: function() {
       npFile();
     },
+    npOpenFile: function() {
+      npOpenFile();
+    },
+    npOpenRecent: function(v) {
+      npOpenRecent(v);
+    },
     npTeam: function(v) {
       npTeam(v);
     },
@@ -23928,7 +24017,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 18:39"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 19:17"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -26680,7 +26769,7 @@ function saveNow() {
   });
 }
 function refreshRecent() {
-  if (HOST) HOST.project.recent().then(function(r) {
+  if (HOST) return HOST.project.recent().then(function(r) {
     RECENT = r || [];
     syncNativeMenu();
   }).catch(function() {
@@ -34853,6 +34942,9 @@ function init$5() {
       if (done2) return;
       return HOST.project.openLast().then(function(o) {
         if (o) loadOpened(o);
+        return refreshRecent().then(function() {
+          openNewProject("recent");
+        });
       });
     }).catch(function(e) {
       toast("前回のプロジェクトを開けませんでした：" + e);
@@ -34862,7 +34954,12 @@ function init$5() {
     });
     watchPackageProgress();
     watchClose();
-  } else webBoot();
+  } else {
+    var _q = location.search;
+    Promise.resolve(webBoot()).then(function() {
+      if (!_q) openNewProject("recent");
+    });
+  }
 }
 var LAST = null;
 var W = null;
@@ -35337,6 +35434,7 @@ function open(sel3) {
     pop.style.minWidth = r.width + "px";
     pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + "px";
     var below = innerHeight - r.bottom - 8, top = below >= h2 || below >= r.top ? r.bottom + 4 : Math.max(8, r.top - h2 - 4);
+    pop.classList.toggle("up", top < r.top);
     pop.style.top = top + "px";
     pop.style.maxHeight = Math.max(120, top > r.top ? below - 4 : r.top - 12) + "px";
   };
