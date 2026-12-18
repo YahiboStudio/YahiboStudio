@@ -230,6 +230,8 @@ async function editor(browser, shot, link) {
   }
   for (const pg of ['media', 'script', 'cut', 'edit', 'fx', 'audio', 'export']) await shot(p, 'me-' + pg, async () => { await act('go', pg); await wait(p, 900); });
   await shot(p, 'me-menu-file', async () => { await act('go', 'edit'); await p.locator('[data-menu]', { hasText: 'ファイル' }).first().click(); await wait(p, 300); });
+  await shot(p, 'me-new', async () => { await p.keyboard.press('Escape'); await act('new'); await wait(p, 500); });
+  await act('dlgNo');
   await p.context().close();
   p = await newPage(browser, { ...devices().iphone });
   await p.goto(HOST + '/editor/'); await wait(p, 2500);
