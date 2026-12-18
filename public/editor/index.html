@@ -1179,6 +1179,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .npc{transition:background .15s,transform .15s,box-shadow .15s}
 .npc:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .npc:active{transform:translateY(0) scale(.98)}
+.npc .npw{font-size:11px;color:var(--tx3,var(--tx2));max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .npc .npth img{transition:transform .25s}.npc:hover .npth img{transform:scale(1.04)}
 .npd.npan .npc{animation:npCard .28s cubic-bezier(.2,.8,.2,1) backwards}
 .npd.npan .npc:nth-child(2){animation-delay:.03s}.npd.npan .npc:nth-child(3){animation-delay:.06s}.npd.npan .npc:nth-child(4){animation-delay:.09s}.npd.npan .npc:nth-child(5){animation-delay:.12s}.npd.npan .npc:nth-child(n+6){animation-delay:.15s}
@@ -19037,7 +19038,7 @@ function gdInit(id, code2, redir2) {
 function user() {
   return gaUser();
 }
-function ready$2() {
+function ready$3() {
   return gaReady();
 }
 function token$2() {
@@ -19349,7 +19350,7 @@ function share(id, emails) {
   }));
 }
 function gdPickId(id, name) {
-  var go2 = ready$2() ? Promise.resolve() : login();
+  var go2 = ready$3() ? Promise.resolve() : login();
   return go2.then(token$2).then(function(at) {
     return loadPicker().then(function() {
       var Pk = window.google.picker;
@@ -19375,7 +19376,7 @@ var GD = {
   name: "Google ドライブ",
   hint: null,
   user,
-  ready: ready$2,
+  ready: ready$3,
   login,
   clear: function() {
     gaClear();
@@ -19417,7 +19418,7 @@ function loadPicker() {
   return gapiP;
 }
 function gdPick() {
-  var go2 = ready$2() ? Promise.resolve() : login();
+  var go2 = ready$3() ? Promise.resolve() : login();
   return go2.then(token$2).then(function(at) {
     return loadPicker().then(function() {
       var Pk = window.google.picker;
@@ -20769,7 +20770,7 @@ var store$2 = {
     });
   }
 };
-function ready$1() {
+function ready$2() {
   return HOST ? !!HOST.project.current : !!(IDB && IDB.db);
 }
 function historyReset() {
@@ -20778,7 +20779,7 @@ function historyReset() {
 }
 function historyTick(kind) {
   kind = kind || "auto";
-  if (!ready$1()) return Promise.resolve(null);
+  if (!ready$2()) return Promise.resolve(null);
   var now2 = Date.now();
   if (kind === "auto" && !dueForSnapshot(lastAt, now2)) return Promise.resolve(null);
   var s = slimForSnapshot(P);
@@ -20796,7 +20797,7 @@ function historyTick(kind) {
   });
 }
 function openHistory() {
-  if (!ready$1()) return toast(HOST ? "プロジェクトを開くと、変更履歴が記録されるようになります" : "このブラウザでは変更履歴を使えません");
+  if (!ready$2()) return toast(HOST ? "プロジェクトを開くと、変更履歴が記録されるようになります" : "このブラウザでは変更履歴を使えません");
   var d = document.getElementById("dlg");
   d.innerHTML = '<div class="dlg hist" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">変更履歴・復元</h2><div class="hlist" data-hlist><div class="mu" style="padding:16px">読み込んでいます…</div></div><div class="row" style="justify-content:flex-end;margin-top:16px">' + btn("閉じる", "dlgNo", "", "pri") + "</div></div>";
   d.hidden = false;
@@ -22574,7 +22575,7 @@ var PIC = {
   land: '<rect x="6" y="14" width="36" height="20" rx="2"/>',
   port: '<rect x="14" y="6" width="20" height="36" rx="2"/>'
 };
-var CATS = [["recent", "最近"], ["video", "動画"], ["sns", "SNS・スマホ"], ["script", "台本から"]];
+var CATS = [["recent", "プロジェクト"], ["video", "動画"], ["sns", "SNS・スマホ"], ["script", "台本から"]];
 var PRESETS = {
   video: [
     { id: "fhd", pic: "tv", n: "フル HD", w: 1920, h: 1080, fps: "29.97", d: "YouTube・テレビなど、ふつうの動画" },
@@ -22591,10 +22592,19 @@ var PRESETS = {
 var NP = null;
 function openNewProject(cat2) {
   var p = PRESETS.video[0];
-  NP = { cat: cat2 || "video", preset: p.id, name: "", named: false, w: p.w, h: p.h, fps: p.fps, src: null, list: null, th: {}, anim: true };
-  if (NP.cat === "recent" && !recents().length) NP.cat = "video";
+  NP = { cat: cat2 || "video", preset: p.id, name: "", named: false, w: p.w, h: p.h, fps: p.fps, src: null, list: null, th: {}, anim: true, it: {}, dest: HOST ? "pc" : "web" };
+  if (NP.cat === "recent" && !recents().length && openPlaces().length < 2) NP.cat = "video";
   render();
   loadThumbs();
+  var all = function() {
+    if (NP) openPlaces().forEach(function(x) {
+      loadPlace(x.id);
+    });
+    if (NP) render();
+  };
+  all();
+  if (!HOST && tmOn()) tmList().then(all).catch(function() {
+  });
   var i = document.getElementById("npName");
   if (i) i.focus();
   loadTeam();
@@ -22613,7 +22623,7 @@ function loadTeam() {
 }
 function recents() {
   if (HOST) return (RECENT || []).map(function(r, i) {
-    return { k: "dir:" + r.dir, i, name: r.name, cur: !!(HOST.project.current && HOST.project.current.dir === r.dir) };
+    return { k: "dir:" + r.dir, i, name: r.name, at: r.mt || 0, cur: !!(HOST.project.current && HOST.project.current.dir === r.dir) };
   });
   return webList().map(function(e) {
     return { k: e.id, id: e.id, name: e.name, at: e.at, thumb: e.thumb, cur: e.cur };
@@ -22625,6 +22635,61 @@ function when(t) {
     return ("0" + x).slice(-2);
   };
   return (d.toDateString() === n.toDateString() ? "今日 " : d.getMonth() + 1 + "月" + d.getDate() + "日 ") + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function openPlaces() {
+  var L = [{ id: "recent", n: "最近" }];
+  if (odOn()) L.push({ id: "od", n: "OneDrive" });
+  if (gdOn()) L.push({ id: "gd", n: "Google ドライブ" });
+  if (shareOk()) L.push({ id: "team", n: "チームで共有" });
+  if (!HOST && tmOn()) tmCached().forEach(function(t) {
+    L.push({ id: "tm:" + t.id, n: t.name });
+  });
+  return L;
+}
+function destPlaces() {
+  var L = [HOST ? { id: "pc", n: "この PC" } : { id: "web", n: "このブラウザ" }];
+  if (odOn()) L.push({ id: "od", n: "OneDrive" });
+  if (gdOn()) L.push({ id: "gd", n: "Google ドライブ" });
+  if (!HOST && tmOn()) tmCached().forEach(function(t) {
+    L.push({ id: "tm:" + t.id, n: "チームの保存先：" + t.name });
+  });
+  return L;
+}
+function ready$1(pv2) {
+  var b3 = cloudBack(pv2);
+  return b3.ready() ? "ok" : b3.user() ? "expired" : "login";
+}
+function loadPlace(pv2) {
+  if (pv2 === "recent" || NP.it[pv2]) return;
+  var put2 = function(v) {
+    if (!NP) return;
+    NP.it[pv2] = v;
+    if (NP.cat === "recent") render();
+  };
+  if (pv2 === "team") {
+    NP.it[pv2] = "load";
+    teamList().then(function(L) {
+      put2(L.map(function(x) {
+        return { name: x.name, at: x.saved || x.at || 0, raw: x, cur: !!(S.od && S.od.p === P && S.od.id === x.fid), by: x.editor && !(S.od && S.od.id === x.fid) ? x.editorName || "ほかのメンバー" : "" };
+      }));
+    }).catch(function(e) {
+      put2({ err: String(e && e.message || e) });
+    });
+    return;
+  }
+  var st = ready$1(pv2);
+  if (st !== "ok") {
+    NP.it[pv2] = { st };
+    return;
+  }
+  NP.it[pv2] = "load";
+  cloudList(pv2).then(function(L) {
+    put2(L.map(function(x) {
+      return { name: String(x.name || "").replace(/\.matsuko$/i, ""), at: x.mt, raw: x, cur: !!(S.od && S.od.p === P && S.od.id === x.id), by: x.lockedBy || "" };
+    }));
+  }).catch(function(e) {
+    put2(isLoginErr(e) ? { st: "expired" } : { err: String(e && e.message || e) });
+  });
 }
 function loadThumbs() {
   if (!HOST || !HOST.sys || !HOST.sys.thumbGet) return;
@@ -22651,10 +22716,26 @@ function card(act, v, on, pic2, title, sub, desc) {
 function render() {
   var d = document.getElementById("dlg"), grid = "";
   if (NP.cat === "recent") {
-    grid = '<button class="npc"' + A("npOpenFile", "") + '><span class="npp">' + SV(PIC.folder, 56) + '</span><b>開く…</b><span class="npz">ファイル・クラウドから</span></button>' + recents().map(function(r) {
-      var th = r.thumb || NP.th[r.k];
-      return '<button class="npc npr2' + (r.cur ? " on" : "") + '"' + A("npOpenRecent", String(HOST ? r.i : r.id)) + ' title="' + h(r.name) + '"><span class="npth">' + (th ? '<img src="' + h(th) + '" alt="">' : SV(PIC.proj, 40)) + "</span><b>" + h(r.name || "無題のプロジェクト") + '</b><span class="npz">' + (r.cur ? "開いています" : h(when(r.at))) + "</span></button>";
-    }).join("");
+    var L = recents().map(function(r) {
+      return { pl: "recent", key: String(HOST ? r.i : r.id), name: r.name, at: r.at || 0, th: r.thumb || NP.th[r.k], cur: r.cur, by: "", where: HOST ? "この PC" : "このブラウザ" };
+    }), wait2 = false, need2 = [];
+    openPlaces().forEach(function(x) {
+      if (x.id === "recent") return;
+      var it = NP.it[x.id];
+      if (!it || it === "load") wait2 = true;
+      else if (it.st) need2.push({ id: x.id, n: x.n, st: it.st });
+      else if (Array.isArray(it)) it.forEach(function(r, i2) {
+        L.push({ pl: x.id, key: x.id + "|" + i2, name: r.name, at: r.at || 0, cur: r.cur, by: r.by, where: x.id === "team" ? "チームで共有" : /^tm:/.test(x.id) ? "チーム：" + x.n : x.n });
+      });
+    });
+    L.sort(function(a, b3) {
+      return (b3.cur ? 1 : 0) - (a.cur ? 1 : 0) || (b3.at || 0) - (a.at || 0);
+    });
+    grid = '<button class="npc"' + A("npOpenFile", "") + '><span class="npp">' + SV(PIC.folder, 56) + '</span><b>開く…</b><span class="npz">ファイル・クラウドから</span></button>' + L.map(function(r) {
+      return '<button class="npc npr2' + (r.cur ? " on" : "") + '"' + A("npOpenItem", r.key) + ' title="' + h(r.name) + '"><span class="npth">' + (r.th ? '<img src="' + h(r.th) + '" alt="">' : SV(r.pl === "team" ? PIC.team : PIC.proj, 40)) + '</span><span class="npw">' + h(r.where) + "</span><b>" + h(r.name || "無題のプロジェクト") + '</b><span class="npz">' + (r.cur ? "開いています" : r.by ? h(r.by) + " が編集中" : h(when(r.at))) + "</span></button>";
+    }).join("") + need2.map(function(x) {
+      return '<button class="npc"' + A("npLogin", x.id) + '><span class="npp">' + SV(x.id === "team" ? PIC.team : PIC.folder, 56) + "</span><b>" + h(x.n) + '</b><span class="npz">' + (x.st === "expired" ? "つなぎ直す" : "ログインして表示") + "</span></button>";
+    }).join("") + (wait2 ? '<p class="mu npnote">クラウドのプロジェクトを読み込んでいます…</p>' : "");
   } else if (NP.cat === "script") {
     grid = card("npFile", "", NP.src && NP.src.file, "file", NP.src && NP.src.file ? NP.src.file.name : "ファイルから選ぶ", ".swdx・連携ファイル");
     if (!teamOk()) grid += '<p class="mu npnote">Yahibo Studio にログインすると、チームのプロジェクトからも作れます</p>';
@@ -22673,7 +22754,9 @@ function render() {
     return '<option value="' + f2 + '"' + (f2 === NP.fps ? " selected" : "") + ">" + f2 + " fps</option>";
   }).join("") + '</select></label><label class="npf"><span>台本（Scenario Writer）</span><select class="inp" data-npsrc><option value="none"' + (!NP.src ? " selected" : "") + '>なし</option><option value="file"' + (NP.src && NP.src.file ? " selected" : "") + ">" + h(NP.src && NP.src.file ? "ファイル：" + NP.src.file.name : "ファイルから選ぶ…") + "</option>" + (Array.isArray(NP.list) ? NP.list.map(function(p, i2) {
     return '<option value="t' + i2 + '"' + (NP.src && NP.src.team === p ? " selected" : "") + ">" + h("チーム：" + (p.name || "無題のプロジェクト")) + "</option>";
-  }).join("") : "") + '</select></label><p class="mu npnote2">設定はあとから「プロジェクト設定」で変えられます。</p><div class="row" style="gap:8px;justify-content:flex-end;margin-top:auto">' + btn("キャンセル", "dlgNo", "", "sec") + btn("作成", "npOk", "", "pri") + "</div></div></div>";
+  }).join("") : "") + '</select></label><label class="npf"><span>保存先</span><select class="inp" data-npdest>' + destPlaces().map(function(x) {
+    return '<option value="' + h(x.id) + '"' + (NP.dest === x.id ? " selected" : "") + ">" + h(x.n) + "</option>";
+  }).join("") + '</select></label><p class="mu npnote2">設定はあとから「プロジェクト設定」で変えられます。</p><div class="row" style="gap:8px;justify-content:flex-end;margin-top:auto">' + btn("キャンセル", "dlgNo", "", "sec") + btn("作成", "npOk", "", "pri") + "</div></div></div>";
   d.hidden = false;
   NP.anim = false;
   var i = d.querySelector("#npName");
@@ -22690,6 +22773,10 @@ function render() {
   var fps = d.querySelector('[data-np="fps"]');
   fps.addEventListener("change", function() {
     NP.fps = fps.value;
+  });
+  var ds = d.querySelector("[data-npdest]");
+  ds.addEventListener("change", function() {
+    NP.dest = ds.value;
   });
   var ss = d.querySelector("[data-npsrc]");
   ss.addEventListener("change", function() {
@@ -22733,6 +22820,26 @@ function npOpenRecent(v) {
     return;
   }
   webOpen$1(v);
+}
+function npLogin(pv2) {
+  cloudLogin(pv2).then(function() {
+    if (!NP) return;
+    delete NP.it[pv2];
+    loadPlace(pv2);
+    render();
+  }).catch(function(e) {
+    toast(String(e && e.message || e));
+  });
+}
+function npOpenItem(v) {
+  var k = v.indexOf("|");
+  if (k < 0) return npOpenRecent(v);
+  var pv2 = v.slice(0, k), it = NP.it[pv2], x = Array.isArray(it) ? it[+v.slice(k + 1)] : null;
+  document.getElementById("dlg").hidden = true;
+  NP = null;
+  if (!x || x.cur) return;
+  if (pv2 === "team") openShare(x.raw.pj, x.raw.prov, x.raw.fid);
+  else cloudOpen(pv2, x.raw);
 }
 function npCat(v) {
   NP.cat = v;
@@ -22793,6 +22900,13 @@ function npCreate() {
     toast("プロジェクト「" + name + "」を作成しました");
     if (x.src && x.src.file) useScript(x.src.file);
     else if (x.src && x.src.team) teamUse(x.src.team);
+    var pv2 = x.dest;
+    if (pv2 === "pc" || pv2 === "web") return;
+    (ready$1(pv2) === "ok" ? Promise.resolve() : cloudLogin(pv2)).then(function() {
+      return cloudSaveAs(pv2, name + ".matsuko", false);
+    }).catch(function(e) {
+      toast("保存先に保存できませんでした：" + (e && e.message || e));
+    });
   };
   if (HOST) saveNow().then(function() {
     return HOST.project.create(name, null, np);
@@ -23985,6 +24099,12 @@ function init$i() {
     npOpenFile: function() {
       npOpenFile();
     },
+    npLogin: function(v) {
+      npLogin(v);
+    },
+    npOpenItem: function(v) {
+      npOpenItem(v);
+    },
     npOpenRecent: function(v) {
       npOpenRecent(v);
     },
@@ -24017,7 +24137,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 19:17"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 19:54"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
