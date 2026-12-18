@@ -610,15 +610,15 @@ body.cvmove,body.cvmove *{cursor:move!important}
 select[data-spk]{display:none!important}
 .spk{height:30px;min-width:0;display:inline-flex;align-items:center;gap:8px;padding:0 10px 0 11px;border:1px solid var(--bdb);border-radius:4px;background:var(--bg2);color:var(--tx);font:inherit;text-align:left;cursor:pointer;transition:border-color .12s,background-color .12s}
 .spk:hover{border-color:var(--bdbh);background:var(--bg3)}
-.spk[aria-expanded="true"]{border-color:var(--tx2);background:var(--bg3)}
+.spk[aria-expanded="true"]{border-color:var(--bdb);background:var(--bg3)}
 .spk:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg0),0 0 0 4px var(--ac)}
 .spk:disabled{opacity:.45;cursor:default}
 .spkl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spkc{flex:none;color:var(--tx2)}
-.spkpop{position:fixed;z-index:70;overflow:auto;padding:4px 0;background:var(--bg1);border:1px solid var(--bd2);border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.15),0 8px 24px rgba(0,0,0,.35);font-size:13px}
+.spkpop{position:fixed;z-index:70;overflow:auto;padding:4px 0;background:var(--bg3);border:1px solid var(--bdb);border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.15),0 8px 24px rgba(0,0,0,.35);font-size:13px}
 .spki{display:flex;align-items:center;gap:8px;min-height:var(--spkh,32px);padding:0 10px 0 11px;color:var(--tx);cursor:default;white-space:nowrap}
 .spki span{flex:1}
-.spki.hl{background:var(--bg3)}
+.spki.hl{background:var(--bg4)}
 .spki.on{color:var(--tx)}
 .spki.on svg{color:var(--ac);flex:none}
 .spki.dis{opacity:.45}
@@ -24177,7 +24177,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 20:11"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.45.0（ブラウザ版）"], ["更新日時", "2026/12/18 20:14"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
