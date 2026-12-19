@@ -309,6 +309,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac);width:14px;height:
 .tl2 .hin{position:relative}
 .tl2 .hrow{position:absolute;left:0;right:0;padding:0 6px 0 10px;display:flex;align-items:center;gap:3px;color:var(--tx2);border-bottom:1px solid var(--ln);overflow:hidden;white-space:nowrap}
 .tl2 .hrow b{font-weight:500;width:22px;flex:none}
+.tl2 .hrow .trnm{width:72px;min-width:0;height:20px;padding:0 4px;font-size:11px}
 .tl2 .hrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tl2 .hrow.off b,.tl2 .hrow.off .nm{opacity:.45}
 .tl2 .hrow.tgt{box-shadow:inset 3px 0 0 var(--ac)}
@@ -4589,7 +4590,7 @@ function defTracks(sample) {
   return [
     { id: "V3", kind: "v", h: sample ? 24 : 40 },
     { id: "V2", kind: "v", h: sample ? 32 : 48, name: sample ? "テロップ" : "" },
-    { id: "V1", kind: "v", h: 80, name: "映像" },
+    { id: "V1", kind: "v", h: sample ? 80 : 48, name: sample ? "映像" : "" },
     { id: "A1", kind: "a", h: 48 },
     { id: "A2", kind: "a", h: 40, name: sample ? "BGM" : "" },
     { id: "A3", kind: "a", h: 40, name: sample ? "NA" : "" }
@@ -24456,6 +24457,45 @@ function init$i() {
       changed();
       toast(t.id + " を追加しました");
     },
+    renTrk: function(v) {
+      var id = v || S.cxTrack, tr = T$1(id), el = document.querySelector('[data-trh="' + id + '"] .nm');
+      if (!tr || !el) return;
+      var inp = document.createElement("input");
+      inp.className = "inp trnm";
+      inp.value = tr.name || "";
+      inp.maxLength = 40;
+      inp.setAttribute("aria-label", "トラック名");
+      el.replaceWith(inp);
+      inp.focus();
+      inp.select();
+      var done2 = false, fin = function(ok2) {
+        if (done2) return;
+        done2 = true;
+        var n = inp.value.trim();
+        if (ok2 && n !== (tr.name || "")) {
+          mark();
+          tr.name = n;
+          changed();
+        }
+        draw();
+      };
+      inp.addEventListener("keydown", function(e) {
+        e.stopPropagation();
+        if (e.key === "Enter") {
+          e.preventDefault();
+          fin(true);
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          fin(false);
+        }
+      });
+      inp.addEventListener("blur", function() {
+        fin(true);
+      });
+      inp.addEventListener("pointerdown", function(e) {
+        e.stopPropagation();
+      });
+    },
     delTrk: function() {
       if (S.cxTrack) delTrack(S.cxTrack);
     },
@@ -25306,7 +25346,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.47.0（ブラウザ版）"], ["更新日時", "2026/12/19 16:22"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.47.0（ブラウザ版）"], ["更新日時", "2026/12/19 16:39"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -33545,6 +33585,12 @@ document.addEventListener("pointerdown", function(e) {
   if (!S.tgtTrack) delete S.tgtTrack;
   markTarget();
 });
+document.addEventListener("dblclick", function(e) {
+  var h2 = e.target.closest && e.target.closest("[data-trh]");
+  if (!h2 || e.target.closest("button,input,select")) return;
+  e.preventDefault();
+  ACT.renTrk(h2.dataset.trh);
+});
 const XF_MIN = 0.01;
 function xfadeOverlap(a, b3) {
   const ae = cEnd$1(a), ov = ae - b3.start;
@@ -35928,7 +35974,7 @@ function init$6() {
       e.preventDefault();
       closeMenu();
       S.cxTrack = th.dataset.trh;
-      openCx(e.clientX, e.clientY, [["映像トラックを追加", "addV"], ["音声トラックを追加", "addA"], "-", [th.dataset.trh + " を削除", "delTrk"]]);
+      openCx(e.clientX, e.clientY, [["映像トラックを追加", "addV"], ["音声トラックを追加", "addA"], "-", ["トラック名を変更", "renTrk"], "-", [th.dataset.trh + " を削除", "delTrk"]]);
       return;
     }
     var bd = e.target.closest("[data-body]");
