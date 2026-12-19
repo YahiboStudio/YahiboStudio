@@ -1333,6 +1333,39 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 @media (prefers-reduced-transparency:reduce){:root[data-skin="mac"] #top .pthome,:root[data-skin="mac"] #mb,:root[data-skin="mac"] #top .pjn,:root[data-skin="mac"] #top .av,:root[data-skin="mac"] .pn,:root[data-skin="mac"] #pages,:root[data-skin="mac"] .dd,:root[data-skin="mac"] .spkpop,:root[data-skin="mac"] #cx,:root[data-skin="mac"] .cpkpop,:root[data-skin="mac"] .dlg{background-color:var(--glSolid);background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-contrast:more){:root[data-skin="mac"] #top .pthome,:root[data-skin="mac"] #mb,:root[data-skin="mac"] #top .pjn,:root[data-skin="mac"] #top .av,:root[data-skin="mac"] .pn,:root[data-skin="mac"] #pages,:root[data-skin="mac"] .dd,:root[data-skin="mac"] .spkpop,:root[data-skin="mac"] #cx,:root[data-skin="mac"] .cpkpop,:root[data-skin="mac"] .dlg{background-color:var(--glSolid);background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--tx2)}:root[data-skin="mac"] .pc{box-shadow:0 0 0 1px var(--tx2)}}
 @media (prefers-reduced-motion:reduce){:root[data-skin="mac"] .dd:not([hidden]),:root[data-skin="mac"] .spkpop,:root[data-skin="mac"] #cx,:root[data-skin="mac"] .cpkpop{animation:none}:root[data-skin="mac"] .b:active,:root[data-skin="mac"] .ib:active,:root[data-skin="mac"] input.rg:active::-webkit-slider-thumb{transform:none}}
+/* ガラス：スマホ（iPhone の Liquid Glass に合わせる。コンテンツは端まで、操作の部品だけが浮かぶガラス） */
+:root.phone[data-skin="mac"] #page{padding:0;gap:0}
+:root.phone[data-skin="mac"] #page>.pc,:root.phone[data-skin="mac"] #page>.pn{border-radius:0;box-shadow:none}
+:root.phone[data-skin="mac"] #page>.pn:not(.ph-sheet){background:var(--content);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root.phone[data-skin="mac"] #top{height:56px;padding:0 10px;gap:8px}
+:root.phone[data-skin="mac"] #top .phi{width:40px;height:40px;border-radius:50%;color:var(--tx)}
+:root.phone[data-skin="mac"] #top .pjn{height:40px;padding:0 16px}
+:root.phone[data-skin="mac"] .phx{height:40px;padding:0 18px;border-radius:999px}
+:root.phone[data-skin="mac"] #top .phi,:root.phone[data-skin="mac"] #phtb,:root.phone[data-skin="mac"] #page>.pn.ph-sheet,:root.phone[data-skin="mac"] #dd.phm,:root.phone[data-skin="mac"] #phb{background-color:var(--gl);background-image:var(--glShine);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:var(--glEdge);border:0}
+/* 下の道具バー：画面の端から浮かぶカプセル（ホームインジケーターの分だけ上げる） */
+:root.phone[data-skin="mac"] #phtb{height:62px;margin:6px 10px calc(8px + env(safe-area-inset-bottom));padding:4px;border-radius:999px;gap:2px}
+:root.phone[data-skin="mac"] .pht{margin:0;border-radius:999px;min-width:64px;transition:background .25s var(--spring),transform .25s var(--spring)}
+:root.phone[data-skin="mac"] .pht:active{transform:scale(.94)}
+:root.phone[data-skin="mac"] .pht.on{background:var(--glSel);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+:root.phone[data-skin="mac"] .phbk{border-right:0;border-radius:50%;margin:4px}
+/* 下から出るシート：画面の端から離し、角を大きくして、後ろのコンテンツがのぞくようにする */
+:root.phone[data-skin="mac"] #phdim{background:rgba(0,0,0,.2)}
+:root.phone[data-skin="mac"] #page>.pn.ph-sheet{left:8px;right:8px;bottom:calc(80px + env(safe-area-inset-bottom));border-radius:30px;background-color:var(--glSheet);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);box-shadow:var(--glEdge),var(--shadow)}
+:root.phone[data-skin="mac"] .phsh .grab{background:var(--bd2);opacity:.5}
+/* パネルの切り替え：カプセルの切り替え */
+:root.phone[data-skin="mac"] #phb{margin:6px 10px;padding:3px;border-radius:999px;gap:2px}
+:root.phone[data-skin="mac"] #phb button{height:34px;border-radius:999px;padding:0 14px}
+:root.phone[data-skin="mac"] #phb button[aria-selected=true]{background:var(--glSel);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+:root.phone[data-skin="mac"] #phb button[aria-selected=true]::after{display:none}
+/* ☰ のメニュー */
+:root.phone[data-skin="mac"] #dd.phm{border-radius:22px;padding:6px}:root.phone[data-skin="mac"] #dd.phm .it{border-radius:16px}
+/* 編集ページの再生の帯：線をなくして、コンテンツになじませる */
+:root.phone[data-skin="mac"] #page.ph-edit .tp{background:var(--content);border-top:0;border-bottom:0!important}
+:root.phone[data-skin="mac"] #page.ph-edit .tp .phi{border-radius:50%}
+:root.phone[data-skin="mac"] .dlg{border-radius:30px}
+@media (prefers-reduced-transparency:reduce){:root.phone[data-skin="mac"] #top .phi,:root.phone[data-skin="mac"] #phtb,:root.phone[data-skin="mac"] #page>.pn.ph-sheet,:root.phone[data-skin="mac"] #dd.phm,:root.phone[data-skin="mac"] #phb{background-color:var(--glSolid);background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none}:root.phone[data-skin="mac"] #page>.pn.ph-sheet{background-color:var(--glSolid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){:root.phone[data-skin="mac"] #top .phi,:root.phone[data-skin="mac"] #phtb,:root.phone[data-skin="mac"] #page>.pn.ph-sheet,:root.phone[data-skin="mac"] #dd.phm,:root.phone[data-skin="mac"] #phb,:root.phone[data-skin="mac"] #page>.pn.ph-sheet{background-color:var(--glSolid);background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--tx2)}}
+@media (prefers-reduced-motion:reduce){:root.phone[data-skin="mac"] .pht:active{transform:none}}
 /* --- ハイコントラスト（明るさの設定にかかわらず、黒の背景に白い文字と線） --- */
 :root[data-skin="hc"]{color-scheme:dark;--rBtn:0;--rIn:0;
   --bg0:#000;--bg1:#000;--bg2:#000;--bg3:#1a1a1a;--bg4:#333;--ln:#fff;--dv:#fff;
@@ -25649,7 +25682,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.49.0（ブラウザ版）"], ["更新日時", "2026/12/19 22:02"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.49.0（ブラウザ版）"], ["更新日時", "2026/12/19 22:05"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
