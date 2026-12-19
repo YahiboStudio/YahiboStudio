@@ -1268,24 +1268,71 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 :root[data-skin="win95"] .dlg h2{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:3px 6px;font-size:13px}
 :root[data-skin="win95"] #top{background:linear-gradient(90deg,#000080,#1084d0);color:#fff}
 :root[data-skin="win95"] #top,:root[data-skin="win95"] #top *:not(.av span){color:#fff}:root[data-skin="win95"] #top button:hover{background:rgba(255,255,255,.18)}
-/* --- ガラス（Liquid Glass 風：色のある背景の上に、すりガラスの半透明のパネルを重ねる） --- */
-:root[data-skin="mac"]{--rBtn:10px;--rIn:10px}
-:root[data-skin="mac"][data-theme="light"]{--bg0:rgba(255,255,255,.72);--bg1:rgba(255,255,255,.52);--bg2:rgba(255,255,255,.46);--bg3:rgba(255,255,255,.62);--bg4:rgba(255,255,255,.78);
-  --ln:rgba(255,255,255,.55);--dv:rgba(0,0,0,.08);--bd:rgba(255,255,255,.75);--bdh:rgba(255,255,255,.95);--bdb:rgba(255,255,255,.7);--bdbh:rgba(255,255,255,.95);--tr:rgba(0,0,0,.12);--bd2:rgba(0,0,0,.25);
-  --lane:rgba(255,255,255,.3);--chip:rgba(255,255,255,.55);--shadow:0 12px 40px rgba(40,60,100,.25);--glass:linear-gradient(135deg,#bcd7f5 0%,#e8d5f3 45%,#f7e3cf 100%)}
-:root[data-skin="mac"][data-theme="dark"]{--bg0:rgba(20,22,30,.7);--bg1:rgba(36,38,48,.55);--bg2:rgba(48,50,62,.5);--bg3:rgba(70,72,86,.55);--bg4:rgba(90,92,108,.6);
-  --ln:rgba(255,255,255,.12);--dv:rgba(255,255,255,.08);--bd:rgba(255,255,255,.2);--bdh:rgba(255,255,255,.35);--bdb:rgba(255,255,255,.16);--bdbh:rgba(255,255,255,.3);--tr:rgba(255,255,255,.12);--bd2:rgba(255,255,255,.3);
-  --lane:rgba(255,255,255,.04);--chip:rgba(255,255,255,.1);--shadow:0 12px 40px rgba(0,0,0,.5);--glass:linear-gradient(135deg,#1b2a4a 0%,#3a2250 50%,#4a2a24 100%)}
+/* --- ガラス（Apple の「Liquid Glass を採用」に沿う）
+   ・ガラスはナビゲーションの層（ツールバーの項目のまとまり・サイドバー・タブバー・メニュー・ポップオーバー・シート）だけに使う。コンテンツ（プレビュー・タイムライン）は不透明のまま
+   ・ガラスの上にガラスを重ねない（パネルの中のボタンや入力欄は、ぼかしのない塗りにする）
+   ・角は入れ子で同心にする（サイドバー 18px − 余白 8px ＝ 中の部品 10px、メニュー 14px − 5px ＝ 項目 9px）。操作部品は丸みの強いカプセル形
+   ・色（アクセント）は主要な操作だけに使う
+   ・「透明度を下げる」「コントラストを上げる」「視差効果を減らす」の設定に合わせる --- */
+:root[data-skin="mac"]{--rBtn:999px;--rIn:10px;--spring:cubic-bezier(.2,.9,.3,1.12)}
+:root[data-skin="mac"][data-theme="light"]{--bg0:#ffffff;--bg1:rgba(250,250,252,.62);--bg2:rgba(120,120,128,.12);--bg3:rgba(120,120,128,.18);--bg4:rgba(120,120,128,.24);
+  --ln:transparent;--dv:rgba(0,0,0,.08);--bd:rgba(0,0,0,.1);--bdh:rgba(0,0,0,.18);--bdb:rgba(0,0,0,.06);--bdbh:rgba(0,0,0,.14);--tr:rgba(0,0,0,.1);--bd2:rgba(0,0,0,.28);
+  --lane:rgba(0,0,0,.025);--chip:rgba(120,120,128,.12);--shadow:0 18px 50px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.06);
+  --wall:linear-gradient(160deg,#e6ecf5 0%,#efeaf3 55%,#f3ece6 100%);--content:#ffffff;--gl:rgba(255,255,255,.58);--glSheet:rgba(248,248,250,.86);--glSel:rgba(255,255,255,.95);--glSolid:#f4f4f6;
+  --glEdge:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25),inset 0 0 0 .5px rgba(255,255,255,.6),0 0 0 .5px rgba(0,0,0,.08),0 8px 30px rgba(0,0,0,.1);
+  --glShine:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 45%)}
+:root[data-skin="mac"][data-theme="dark"]{--bg0:#1e1e20;--bg1:rgba(44,44,48,.58);--bg2:rgba(255,255,255,.08);--bg3:rgba(255,255,255,.13);--bg4:rgba(255,255,255,.19);
+  --ln:transparent;--dv:rgba(255,255,255,.08);--bd:rgba(255,255,255,.12);--bdh:rgba(255,255,255,.22);--bdb:rgba(255,255,255,.08);--bdbh:rgba(255,255,255,.18);--tr:rgba(255,255,255,.1);--bd2:rgba(255,255,255,.3);
+  --lane:rgba(255,255,255,.03);--chip:rgba(255,255,255,.08);--shadow:0 20px 56px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.3);
+  --wall:linear-gradient(160deg,#20242c 0%,#262229 55%,#28241f 100%);--content:#1b1b1d;--gl:rgba(50,50,56,.55);--glSheet:rgba(40,40,44,.9);--glSel:rgba(255,255,255,.2);--glSolid:#2a2a2e;
+  --glEdge:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 .5px rgba(255,255,255,.12),0 0 0 .5px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --glShine:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%)}
 :root[data-skin="mac"][data-theme="dark"][data-accent="blue"]{--ac:#0a84ff;--ach:#409cff}
 :root[data-skin="mac"][data-theme="light"][data-accent="blue"]{--ac:#007aff;--ach:#0a6fe0}
-:root[data-skin="mac"] body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;background:var(--glass)}
-:root[data-skin="mac"] #app{background:var(--glass);gap:6px;padding:6px}
-:root[data-skin="mac"] #top,:root[data-skin="mac"] #mb,:root[data-skin="mac"] #pages,:root[data-skin="mac"] .pn,:root[data-skin="mac"] .dlg,:root[data-skin="mac"] .dd,:root[data-skin="mac"] .spkpop{-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.22),0 6px 24px rgba(0,0,0,.12)}
-:root[data-skin="mac"] #top,:root[data-skin="mac"] #pages,:root[data-skin="mac"] .pn{border-radius:16px;border:0;overflow:hidden}
-:root[data-skin="mac"] .dlg{border-radius:22px}
-:root[data-skin="mac"] .b,:root[data-skin="mac"] .ib,:root[data-skin="mac"] .spk{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
-:root[data-skin="mac"] .b.pri,:root[data-skin="mac"] .b.sec{border-radius:999px!important}
-:root[data-skin="mac"] .b.pri,:root[data-skin="mac"] .b.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 14px color-mix(in srgb,var(--ac) 40%,transparent)}
+:root[data-skin="mac"] body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;background:var(--wall)}
+:root[data-skin="mac"] #app{background:var(--wall);gap:0}
+/* ガラスの素材：半透明＋背景のぼかしと彩度＋上辺の光（スペキュラー）＋縁の光 */
+:root[data-skin="mac"] #top .pthome,:root[data-skin="mac"] #mb,:root[data-skin="mac"] #top .pjn,:root[data-skin="mac"] #top .av,:root[data-skin="mac"] .pn,:root[data-skin="mac"] #pages,:root[data-skin="mac"] .dd,:root[data-skin="mac"] .spkpop,:root[data-skin="mac"] #cx,:root[data-skin="mac"] .cpkpop{background-color:var(--gl);background-image:var(--glShine);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:var(--glEdge);border:0}
+/* ツールバー：帯の背景はなくし、項目のまとまりごとにカプセルのガラスで浮かせる */
+:root[data-skin="mac"] #top{background:transparent;border:0;height:54px;padding:0 12px;gap:10px}
+:root[data-skin="mac"] #top .pthome{width:34px;height:34px;margin:0;border-radius:50%}
+:root[data-skin="mac"] #mb{height:34px;padding:0 4px;border-radius:999px;gap:0}
+:root[data-skin="mac"] #mb>button{height:26px;padding:0 12px;border-radius:999px}
+:root[data-skin="mac"] #top .pjn{height:34px;padding:0 16px;border-radius:999px}
+:root[data-skin="mac"] #top .av{padding:4px;border-radius:999px}:root[data-skin="mac"] .av span{box-shadow:none}
+/* サイドバー（素材・インスペクタ）：ウィンドウの端から浮かせたガラス。中央のコンテンツは不透明 */
+:root[data-skin="mac"] #page{background:transparent;gap:8px;padding:0 8px}
+:root[data-skin="mac"] .pn{border-radius:18px;overflow:hidden}
+:root[data-skin="mac"] .pc{background:var(--content);border-radius:12px;overflow:hidden;box-shadow:0 0 0 .5px var(--dv)}
+:root[data-skin="mac"] .pn .ph{background:transparent;border-bottom:0;font-weight:600}
+:root[data-skin="mac"] .pc .ph{background:var(--content)}
+/* スクロールの端の効果：見出しの下に流れ込む内容をぼかすように薄くする */
+:root[data-skin="mac"] .pn .scroll{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10px);mask-image:linear-gradient(to bottom,transparent 0,#000 10px)}
+/* タブバー（ページの切り替え）：下に浮かぶカプセル。選んでいるページは明るいカプセル */
+:root[data-skin="mac"] #pages{height:44px;margin:8px auto 10px;padding:4px;border-radius:999px;width:min(820px,calc(100% - 16px));gap:2px}
+:root[data-skin="mac"] #pages button{border-radius:999px;transition:background .25s var(--spring),color .2s}
+:root[data-skin="mac"] #pages button[aria-current=page]{background:var(--glSel);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+:root[data-skin="mac"] #pages button[aria-current=page]::before{display:none}
+/* メニュー・ポップオーバー：角は 14px、項目は同心の 9px。ボタンから広がるように出す */
+:root[data-skin="mac"] .dd,:root[data-skin="mac"] .spkpop,:root[data-skin="mac"] #cx,:root[data-skin="mac"] .cpkpop{border-radius:14px;padding:5px}
+:root[data-skin="mac"] .it{border-radius:9px;height:32px}:root[data-skin="mac"] .spkpop .spki{border-radius:9px}
+:root[data-skin="mac"] .dd:not([hidden]),:root[data-skin="mac"] .spkpop,:root[data-skin="mac"] #cx,:root[data-skin="mac"] .cpkpop{animation:lgMorph .34s var(--spring)}
+@keyframes lgMorph{from{opacity:0;transform:scale(.86);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+/* シート（ダイアログ）：角を大きく。作業に集中できるよう、ほかより不透明にする */
+:root[data-skin="mac"] .dlg{border-radius:26px;border:0;background-color:var(--glSheet);background-image:var(--glShine);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);box-shadow:var(--glEdge),var(--shadow)}
+/* 操作部品：ガラスの上なのでぼかしは使わず、塗りだけ。押すと少し縮んで応える */
+:root[data-skin="mac"] .b,:root[data-skin="mac"] .ib,:root[data-skin="mac"] .spk{border-color:transparent;transition:transform .25s var(--spring),background .15s}
+:root[data-skin="mac"] .b:active,:root[data-skin="mac"] .ib:active{transform:scale(.95)}
+:root[data-skin="mac"] .seg{background:var(--bg2);border-radius:999px;padding:2px}:root[data-skin="mac"] .seg>.b{background:transparent;border:0;margin:0!important}
+:root[data-skin="mac"] .seg>.b.on{background:var(--glSel);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+:root[data-skin="mac"] .b.pri{background:var(--ac);border-color:transparent;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+/* スライダー：つまみはカプセル。操作している間はガラスのように大きく透ける */
+:root[data-skin="mac"] input.rg::-webkit-slider-thumb{width:22px;height:14px;border-radius:999px;background:#fff;border:0;box-shadow:0 1px 3px rgba(0,0,0,.3),0 0 0 .5px rgba(0,0,0,.08);transition:transform .25s var(--spring),background .2s}
+:root[data-skin="mac"] input.rg:active::-webkit-slider-thumb{transform:scale(1.5);background:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 .5px rgba(255,255,255,.6),0 4px 12px rgba(0,0,0,.25)}
+/* アクセシビリティの設定 */
+@media (prefers-reduced-transparency:reduce){:root[data-skin="mac"] #top .pthome,:root[data-skin="mac"] #mb,:root[data-skin="mac"] #top .pjn,:root[data-skin="mac"] #top .av,:root[data-skin="mac"] .pn,:root[data-skin="mac"] #pages,:root[data-skin="mac"] .dd,:root[data-skin="mac"] .spkpop,:root[data-skin="mac"] #cx,:root[data-skin="mac"] .cpkpop,:root[data-skin="mac"] .dlg{background-color:var(--glSolid);background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){:root[data-skin="mac"] #top .pthome,:root[data-skin="mac"] #mb,:root[data-skin="mac"] #top .pjn,:root[data-skin="mac"] #top .av,:root[data-skin="mac"] .pn,:root[data-skin="mac"] #pages,:root[data-skin="mac"] .dd,:root[data-skin="mac"] .spkpop,:root[data-skin="mac"] #cx,:root[data-skin="mac"] .cpkpop,:root[data-skin="mac"] .dlg{background-color:var(--glSolid);background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--tx2)}:root[data-skin="mac"] .pc{box-shadow:0 0 0 1px var(--tx2)}}
+@media (prefers-reduced-motion:reduce){:root[data-skin="mac"] .dd:not([hidden]),:root[data-skin="mac"] .spkpop,:root[data-skin="mac"] #cx,:root[data-skin="mac"] .cpkpop{animation:none}:root[data-skin="mac"] .b:active,:root[data-skin="mac"] .ib:active,:root[data-skin="mac"] input.rg:active::-webkit-slider-thumb{transform:none}}
 /* --- ハイコントラスト（明るさの設定にかかわらず、黒の背景に白い文字と線） --- */
 :root[data-skin="hc"]{color-scheme:dark;--rBtn:0;--rIn:0;
   --bg0:#000;--bg1:#000;--bg2:#000;--bg3:#1a1a1a;--bg4:#333;--ln:#fff;--dv:#fff;
@@ -11050,7 +11097,7 @@ var SKINS = [
   ["default", "標準", { dark: ["#1c1c1c", "#232323", "#0d0d0d", "#5a5a5a", "#ebebeb", "#7bb1ba", 0], light: ["#f5f5f5", "#eeeeee", "#9dc5cc", "#9dc5cc", "#2c2c2c", "#7bb1ba", 0] }],
   ["adobe", "モダン", { dark: ["#1e1e1e", "#2c2c2c", "#111111", "#4a4a4a", "#ebebeb", "#378ef0", 4], light: ["#f8f8f8", "#efefef", "#d5d5d5", "#cacaca", "#2c2c2c", "#1473e6", 4] }],
   ["win95", "レトロ", { dark: ["#c0c0c0", "#c0c0c0", "#808080", "#808080", "#000000", "#000080", 0, 1], light: ["#c0c0c0", "#c0c0c0", "#808080", "#808080", "#000000", "#000080", 0, 1] }],
-  ["mac", "ガラス", { dark: ["rgba(36,38,48,.6)", "rgba(60,62,76,.55)", "linear-gradient(135deg,#1b2a4a,#3a2250 50%,#4a2a24)", "rgba(255,255,255,.2)", "#ebebeb", "#0a84ff", 10, 0, 1], light: ["rgba(255,255,255,.55)", "rgba(255,255,255,.45)", "linear-gradient(135deg,#bcd7f5,#e8d5f3 45%,#f7e3cf)", "rgba(255,255,255,.8)", "#2c2c2c", "#007aff", 10, 0, 1] }],
+  ["mac", "ガラス", { dark: ["rgba(36,38,48,.6)", "rgba(60,62,76,.55)", "linear-gradient(160deg,#20242c,#262229 55%,#28241f)", "rgba(255,255,255,.2)", "#ebebeb", "#0a84ff", 10, 0, 1], light: ["rgba(255,255,255,.55)", "rgba(255,255,255,.45)", "linear-gradient(160deg,#e6ecf5,#efeaf3 55%,#f3ece6)", "rgba(255,255,255,.8)", "#2c2c2c", "#007aff", 10, 0, 1] }],
   ["hc", "ハイコントラスト", { dark: ["#000000", "#000000", "#ffffff", "#ffffff", "#ffffff", "#ffff00", 0], light: ["#000000", "#000000", "#ffffff", "#ffffff", "#ffffff", "#ffff00", 0] }]
 ];
 function skinMock(c) {
@@ -25602,7 +25649,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.49.0（ブラウザ版）"], ["更新日時", "2026/12/19 21:25"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.49.0（ブラウザ版）"], ["更新日時", "2026/12/19 22:02"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
