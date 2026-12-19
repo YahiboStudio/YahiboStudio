@@ -1117,7 +1117,7 @@ function projActs() {
 }
 function files(max) {
   if (st.srv === "checking" || st.loading && !st.list.length) return '<div class="empty">読み込み中…</div>';
-  if (st.srv === "none") return '<div class="empty">サーバーにつながりません</div>';
+  if (st.srv === "none") return '<div class="empty">サーバーに接続できません</div>';
   const xs = filterProjects(st.list, st.q);
   if (!xs.length) return '<div class="empty">' + (st.q ? "見つかりません" : "まだありません") + "</div>";
   return '<div class="files">' + xs.slice(0, max).map((p) => {
@@ -1298,7 +1298,7 @@ function home() {
   return "<h1>ホーム</h1>" + appSection("アプリ", "Web 版", WEB) + '<div class="sec"><h2>プロジェクト</h2><span class="cat">Scenario Writer</span>' + projActs() + (st.list.length > 8 ? '<button class="lk" data-go="projects">すべて表示</button>' : "") + "</div>" + files(8) + edFiles(8) + shareFiles(8) + cloudFiles(8) + appSection("デスクトップ版", "ダウンロード", DESK);
 }
 function apps() {
-  return "<h1>アプリ</h1>" + appSection("Web 版", "ブラウザーで開く", WEB) + appSection("デスクトップ版", "ダウンロード", DESK);
+  return "<h1>アプリ</h1>" + appSection("Web 版", "ブラウザで開く", WEB) + appSection("デスクトップ版", "ダウンロード", DESK);
 }
 function projects() {
   return '<h1>プロジェクト</h1><div class="sec"><span class="cat">Scenario Writer</span>' + projActs() + "</div>" + files(500) + edFiles(500) + shareFiles(500) + cloudFiles(500);

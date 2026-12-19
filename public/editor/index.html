@@ -1654,7 +1654,7 @@ const en = {
   "このブラウザでは変更履歴を使えません": "Version history is not supported in this browser",
   "このブラウザでは録音できません": "Recording is not supported in this browser",
   "このブラウザで書き出せます": "Export is supported in this browser",
-  "このブラウザは書き出しに対応していません（Chrome・Edge・Safari の新しい版で開いてください）": "This browser does not support export (use a recent version of Chrome, Edge, or Safari)",
+  "このブラウザは書き出しに対応していません（Chrome・Edge・Safari の新しいバージョンで開いてください）": "This browser does not support export (use a recent version of Chrome, Edge, or Safari)",
   "このプロパティのキーフレームをすべて削除": "Clear All Keyframes for This Property",
   "このページでは保存できませんでした": "Could not save on this page",
   "この圧縮の形式には対応していません": "This compression format is not supported",
@@ -2140,12 +2140,12 @@ const en = {
   "穏やかな曲": "Calm Music",
   "音がありません": "No audio",
   "音のファイルがありません": "No audio file",
-  "音を出せません": "Cannot output audio",
+  "音声を出力できません": "Cannot output audio",
   "音を読み込んでいます": "Loading audio",
   "音声": "Audio",
   "音声　ナレーション＋BGMミックス": "Audio  Narration + BGM Mix",
   "音声（BGM・効果音）": "Audio (BGM / SFX)",
-  "音声エンジンで音を出せませんでした（": "Audio engine failed to output sound (",
+  "音声エンジンで音声を出力できませんでした（": "Audio engine failed to output sound (",
   "音声クリップを選んでください": "Select an audio clip",
   "音声トラックがありません": "No audio tracks",
   "音声トラックを追加": "Add Audio Track",
@@ -2267,7 +2267,7 @@ const en = {
   "結合": "Join",
   "結合先（": "Target (",
   "件": " items",
-  "件、ファイルにありません。ファイルが壊れているおそれがあるため、取り込みを止めました": " rows are missing from the file. The file may be corrupted, so the import was stopped",
+  "件、ファイルにありません。ファイルが破損しているおそれがあるため、取り込みを中止しました": " rows are missing from the file. The file may be corrupted, so the import was stopped",
   "件（": " items (",
   "件のクリップを": " clips ",
   "件のプロキシを": " proxies ",
@@ -3088,7 +3088,7 @@ const en = {
   "要確認 {0}件": "{0} to review",
   "要確認の素材": "Media Needing Review",
   "要確認の素材はありません": "No media needing review",
-  "落ちたことがあるため止めています": "Stopped because it crashed before",
+  "クラッシュしたことがあるため無効にしています": "Stopped because it crashed before",
   "落ち着いた": "Calm",
   "両方": "Both",
   "両方を表示": "Show Both",
@@ -3122,7 +3122,7 @@ const en = {
   "この PC": "This PC",
   "チームで共有": "Shared with team",
   "ログインして表示": "Sign in to show",
-  "つなぎ直す": "Reconnect",
+  "再接続": "Reconnect",
   "クラウドのプロジェクトを読み込んでいます…": "Loading cloud projects…",
   "詳しい設定": "Details",
   "今日 {0}": "Today {0}",
@@ -6889,7 +6889,7 @@ function diffLink(prev, next2) {
     d.missing = prev.rows.filter((r) => !ids2.has(r.id)).map((r) => r.id);
     if (d.missing.length) {
       d.block = "missing";
-      d.messages.push("前回あった行が " + d.missing.length + " 件、ファイルにありません。ファイルが壊れているおそれがあるため、取り込みを止めました");
+      d.messages.push("前回あった行が " + d.missing.length + " 件、ファイルにありません。ファイルが破損しているおそれがあるため、取り込みを中止しました");
     }
     const ps2 = new Map(prev.scenes.map((s) => [s.id, s]));
     for (const s of next2.scenes) {
@@ -10546,7 +10546,7 @@ function testTone() {
   audioInit();
   var c = E.ctx;
   if (!c) {
-    toast("音を出せません");
+    toast("音声を出力できません");
     return;
   }
   if (c.state === "suspended") c.resume();
@@ -14824,7 +14824,7 @@ function csvCell(v) {
   return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
 }
 function creditCsv(rows) {
-  const head2 = ["クレジット", "素材サイト", "アドレス", "使った素材", "利用規約の写し"];
+  const head2 = ["クレジット", "素材サイト", "URL", "使った素材", "利用規約の写し"];
   const body = rows.map((r) => [r.credit, r.site, r.su, r.items.join(" / "), ymd(r.tat)].map(csvCell).join(","));
   return "\uFEFF" + [head2.join(",")].concat(body).join("\r\n") + "\r\n";
 }
@@ -14861,7 +14861,7 @@ function creditFormat(rows, fmt, title = "") {
     const body = rows.map((r, i) => [
       i + 1 + ". " + r.site,
       "   クレジット：" + r.credit,
-      r.su ? "   アドレス：" + r.su : "",
+      r.su ? "   URL：" + r.su : "",
       "   使った素材：" + r.items.join("、"),
       "   利用規約の写し：" + (r.tat ? ymd(r.tat) : "なし")
     ].filter(Boolean).join("\n"));
@@ -20499,7 +20499,7 @@ function cloudState(pv2) {
 function dot(p) {
   if (!p.pv) return "";
   var st = cloudState(p.pv);
-  return st === "ok" ? '<span class="fd-dot" title="接続しています"></span>' : st === "expired" ? '<span class="fd-dot wn" title="接続が解除されています"></span>' : '<span class="fd-dot off" title="' + (/^tm:/.test(p.pv) ? "つながっていません" : "ログインしていません") + '"></span>';
+  return st === "ok" ? '<span class="fd-dot" title="接続しています"></span>' : st === "expired" ? '<span class="fd-dot wn" title="接続が解除されています"></span>' : '<span class="fd-dot off" title="' + (/^tm:/.test(p.pv) ? "接続されていません" : "ログインしていません") + '"></span>';
 }
 function defPlace() {
   if (S.od && S.od.p === P && placeOf(odPlace())) return { id: odPlace() };
@@ -20659,7 +20659,7 @@ function listHtml() {
   if (st === "load") return '<div class="fd-empty"><span class="mu">読み込み中…</span></div>';
   if (st === "expired" || st === "login") {
     var p = placeOf(FD.id) || {};
-    if (k === "tm") return '<div class="fd-empty"><div class="fd-login">' + (p.icon || "").replace(/width="16" height="16"/, 'width="44" height="44"') + "<b>チームの保存先がつながっていません</b>" + b("Google ドライブをつなぐ", "fdLogin", null, "pri") + "</div></div>";
+    if (k === "tm") return '<div class="fd-empty"><div class="fd-login">' + (p.icon || "").replace(/width="16" height="16"/, 'width="44" height="44"') + "<b>チームの保存先が接続されていません</b>" + b("Google ドライブをつなぐ", "fdLogin", null, "pri") + "</div></div>";
     return '<div class="fd-empty"><div class="fd-login">' + (p.icon || "").replace(/width="16" height="16"/, 'width="44" height="44"') + "<b>" + (st === "expired" ? "接続が解除されています" : h(p.name) + "にログインしていません") + "</b>" + b(st === "expired" ? "再ログイン" : "ログイン", "fdLogin", null, "pri") + "</div></div>";
   }
   if (st === "err") return '<div class="fd-empty"><span class="t-er">' + h(FD.err) + "</span></div>";
@@ -20974,7 +20974,7 @@ function init$p() {
       cloudLogin(pv2).then(function() {
         if (FD && FD.id === pv2) load$2();
       }, function(e) {
-        if (e && e.message !== "cancel" && e.message !== "popup") toast((/^tm:/.test(pv2) ? "つなげませんでした：" : "ログインできませんでした：") + e.message);
+        if (e && e.message !== "cancel" && e.message !== "popup") toast((/^tm:/.test(pv2) ? "接続できませんでした：" : "ログインできませんでした：") + e.message);
       });
     },
     fdDel: function(v) {
@@ -22376,7 +22376,7 @@ function checks() {
   var cn = counts();
   if (P.script) o.push(cn.orphan ? ["wn", "台本", "台本で削除された行に紐づいたクリップ " + cn.orphan + "件", "台本を見る", "scrOrphan"] : ["ok", "台本", "孤立したクリップはありません"]);
   var f2 = xFmt();
-  o.push(f2 ? ["ok", "書き出し形式", f2[0] + (HOST ? "　FFmpeg で書き出します" : "　このブラウザで書き出せます")] : ["er", "書き出し形式", "このブラウザは書き出しに対応していません（Chrome・Edge・Safari の新しい版で開いてください）"]);
+  o.push(f2 ? ["ok", "書き出し形式", f2[0] + (HOST ? "　FFmpeg で書き出します" : "　このブラウザで書き出せます")] : ["er", "書き出し形式", "このブラウザは書き出しに対応していません（Chrome・Edge・Safari の新しいバージョンで開いてください）"]);
   return o;
 }
 function newJob() {
@@ -23456,7 +23456,7 @@ function render() {
         return "<span>" + x + "</span>";
       }).join(" / ") + "</span></button>";
     }).join("") + need2.map(function(x) {
-      return '<button class="npc"' + A("npLogin", x.id) + '><span class="npp">' + SV(x.id === "team" ? PIC.team : PIC.folder, 56) + "</span><b>" + h(x.n) + '</b><span class="npz">' + (x.st === "expired" ? "つなぎ直す" : "ログインして表示") + "</span></button>";
+      return '<button class="npc"' + A("npLogin", x.id) + '><span class="npp">' + SV(x.id === "team" ? PIC.team : PIC.folder, 56) + "</span><b>" + h(x.n) + '</b><span class="npz">' + (x.st === "expired" ? "再接続" : "ログインして表示") + "</span></button>";
     }).join("") + (wait2 ? '<p class="mu npnote">クラウドのプロジェクトを読み込んでいます…</p>' : "");
   } else if (NP.cat === "script") {
     grid = card("npFile", "", NP.src && NP.src.file, "file", NP.src && NP.src.file ? NP.src.file.name : "ファイルから選ぶ", ".swdx・連携ファイル");
@@ -24884,7 +24884,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 12:11"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 14:50"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -26220,7 +26220,7 @@ function openTeamFile(pj, id) {
   tmList(true).then(function() {
     setPv$1("tm:" + pj);
     if (!TM.ready()) {
-      stop("チームの保存先がつながっていません");
+      stop("チームの保存先が接続されていません");
       return;
     }
     return TM.list().then(function(L) {
@@ -26410,8 +26410,8 @@ function deskLogin(pv2) {
   deskOpen();
   dlg$1(
     (pv2 === "od" ? "OneDrive" : "Google ドライブ") + "にログイン",
-    '<p class="mu" role="status">ブラウザーでログインしています…</p><div class="odcode"><span class="mu">確認コード</span><b>' + h(deskCode(c)) + '</b></div><p class="t-er" id="odDeskErr" role="alert"></p>',
-    btn("ブラウザーをもう一度開く", "gdDeskOpen", "", "sec") + btn("キャンセル", "dlgNo", "", "sec"),
+    '<p class="mu" role="status">ブラウザでログインしています…</p><div class="odcode"><span class="mu">確認コード</span><b>' + h(deskCode(c)) + '</b></div><p class="t-er" id="odDeskErr" role="alert"></p>',
+    btn("ブラウザをもう一度開く", "gdDeskOpen", "", "sec") + btn("キャンセル", "dlgNo", "", "sec"),
     420
   );
   return new Promise(function(ok2, ng) {
@@ -26423,7 +26423,7 @@ function deskLogin(pv2) {
       if (DESK !== c || document.getElementById("dlg").hidden) return stop2(new Error("cancel"));
       if (Date.now() > end2) {
         close$1();
-        return stop2(new Error("時間が過ぎました。もう一度ログインしてください"));
+        return stop2(new Error("有効期限が切れました。もう一度ログインしてください"));
       }
       fetch(SITE + "api/handoff?c=" + c, { cache: "no-store" }).then(function(r) {
         return r.json().catch(function() {
@@ -26435,7 +26435,7 @@ function deskLogin(pv2) {
         if (DESK !== c) return stop2(new Error("cancel"));
         if (x.st === 410) {
           close$1();
-          return stop2(new Error(x.j.error || "時間が過ぎました"));
+          return stop2(new Error(x.j.error || "有効期限が切れました"));
         }
         if (!x.ok || !x.j.d) {
           setTimeout(tick2, 2e3);
@@ -26551,7 +26551,7 @@ function shTick() {
     if (x.ver > c.sh.ver && x.ver > SHSEEN) {
       SHSEEN = x.ver;
       PV$1 = c.pv;
-      dlg$1("新しい版が保存されました", "<p>「" + h(c.name.replace(/\.matsuko$/i, "")) + "」が" + (x.sbyName ? " " + h(x.sbyName) + " さんによって" : "") + "保存されました。</p>", btn("あとで", "dlgNo", "", "sec") + btn("読み込み直す", "shReload", "", "pri"), 420);
+      dlg$1("新しいバージョンが保存されました", "<p>「" + h(c.name.replace(/\.matsuko$/i, "")) + "」が" + (x.sbyName ? " " + h(x.sbyName) + " さんによって" : "") + "保存されました。</p>", btn("あとで", "dlgNo", "", "sec") + btn("読み込み直す", "shReload", "", "pri"), 420);
     }
   }).catch(function() {
   });
@@ -26739,7 +26739,7 @@ function openShare(pj, pv2, fid) {
     }
     if (pv2 === "od" && !x.mine && !odAll()) {
       again = go2;
-      dlg$1("OneDrive の権限を広げる", "<p>ほかの人の OneDrive のファイルを開くために、もう一度ログインしてください。</p>", btn("キャンセル", "dlgNo", "", "sec") + btn("ログイン", "odLoginAll", "", "pri"), 440);
+      dlg$1("OneDrive のアクセス権限を更新", "<p>ほかの人の OneDrive のファイルを開くために、もう一度ログインしてください。</p>", btn("キャンセル", "dlgNo", "", "sec") + btn("ログイン", "odLoginAll", "", "pri"), 440);
       return;
     }
     go2();
@@ -26833,8 +26833,8 @@ function gdNeedPick(pj, x) {
   if (HOST) {
     dlg$1(
       "「" + h(x.name.replace(/\.matsuko$/i, "")) + "」を使えるようにする",
-      "<p>ブラウザー版で、このファイルを一度選んでください。選んだあと、もう一度開いてください。</p>",
-      btn("キャンセル", "dlgNo", "", "sec") + btn("ブラウザーで開く", "shPickWeb", "", "sec") + btn("もう一度開く", "shPickAgain", "", "pri"),
+      "<p>ブラウザ版で、このファイルを一度選んでください。選んだあと、もう一度開いてください。</p>",
+      btn("キャンセル", "dlgNo", "", "sec") + btn("ブラウザで開く", "shPickWeb", "", "sec") + btn("もう一度開く", "shPickAgain", "", "pri"),
       460
     );
     return;
@@ -26870,7 +26870,7 @@ function shTake() {
       return;
     }
     if (r.share && r.share.ver > c.sh.ver) {
-      toast("新しい版を読み込んでから編集します");
+      toast("新しいバージョンを読み込んでから編集します");
       shReload();
       return;
     }
@@ -28212,9 +28212,9 @@ function changedDlg() {
 }
 function newerDlg() {
   dlg(
-    "新しい版があります",
-    "<p>「" + h(fname(P.saveFile)) + "」は、ほかの PC で保存された新しい版があります。</p>",
-    btn("このまま使う", "dlgNo", "", "sec") + btn("新しい版を開く", "pkgReopen", "", "pri")
+    "新しいバージョンがあります",
+    "<p>「" + h(fname(P.saveFile)) + "」は、ほかの PC で保存された新しいバージョンがあります。</p>",
+    btn("このまま使う", "dlgNo", "", "sec") + btn("新しいバージョンを開く", "pkgReopen", "", "pri")
   );
 }
 function conflictDlg(L) {
@@ -28311,7 +28311,7 @@ function naPlay(t) {
     return true;
   }).catch(function(e) {
     NA.failed = true;
-    toast("音声エンジンで音を出せませんでした（" + e + "）");
+    toast("音声エンジンで音声を出力できませんでした（" + e + "）");
     return false;
   });
 }
@@ -30384,7 +30384,7 @@ function editLayout(pg, ps2) {
   var tb = document.createElement("div");
   tb.id = "phtb";
   tb.setAttribute("role", "toolbar");
-  tb.setAttribute("aria-label", "道具");
+  tb.setAttribute("aria-label", "ツール");
   tb.innerHTML = toolbar$1();
   pg.appendChild(tb);
 }
@@ -34209,7 +34209,7 @@ function plugInspector(sid, f2) {
   var o = row("名前", "<span>" + h(f2.n || "—") + "</span>") + row("作った人", "<span>" + h(f2.v || "—") + "</span>") + row("形式", "<span>" + h(String(f2.fmt || "").toUpperCase()) + "</span>");
   o += row("場所", '<span class="mu" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0" title="' + h(f2.path || "") + '">' + h(String(f2.path || "").split(/[\\/]/).pop()) + "</span>");
   if (!HOST) return o + '<div class="mxnote t-wn">ブラウザ版では鳴りません</div>';
-  if (PLST.blocked.indexOf(f2.path) >= 0) return o + '<div class="mxnote"><span class="t-er">落ちたことがあるため止めています</span>' + btn("解除", "plugUnblock", f2.path, "s") + "</div>";
+  if (PLST.blocked.indexOf(f2.path) >= 0) return o + '<div class="mxnote"><span class="t-er">クラッシュしたことがあるため無効にしています</span>' + btn("解除", "plugUnblock", f2.path, "s") + "</div>";
   var e = PLST.failed[f2.path + "#" + f2.pid];
   if (e) return o + '<div class="mxnote"><span class="t-er">開けません：' + h(e) + "</span>" + btn("もう一度試す", "plugUnblock", f2.path, "s") + "</div>";
   if (PLP.key === sid + "/" + f2.id && PLP.lat > 0) o += row("遅れ", "<span>" + PLP.lat + " サンプル（" + (PLP.lat / 48).toFixed(1) + " ms）</span>");
