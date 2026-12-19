@@ -1,3 +1,8 @@
+/*! collab.js には次のライブラリが含まれています（どれも MIT License。全文はリポジトリの licenses/）。
+ * Yjs — Copyright (c) 2023 Kevin Jahns
+ * lib0 — Copyright (c) 2019 Kevin Jahns
+ * y-protocols — Copyright (c) 2019-2026 Kevin Jahns
+ */
 // 同時編集（ブラウザー）：画面の S と Yjs の文書をつなぎ、WebSocket で Durable Object とやり取りする
 // - index.html（元は MatsukoEditor の src/yahibo-scenario-writer.html）が、window.YSWC を呼ぶ
 //   - start()：共同作業モードになったとき
