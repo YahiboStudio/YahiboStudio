@@ -15677,7 +15677,7 @@ function unitBody(c, u) {
 }
 function unitSec(c, key, drag) {
   var u = baseOf(key), n = key.split("~")[1], host = n ? Object.assign({ id: c.id + "::" + key, type: c.type }, c.fxx[key]) : c, title = UNIT_TITLE[u] + (n ? " " + n : "");
-  var html = fsec(n ? "fx_" + key : u === "vig" ? "fxvig" : u, title, null, unitBody(host, u), 1);
+  var html = fsec(n ? "fx_" + key : u === "vig" ? "fxvig" : u, title, null, unitBody(host, u), 2);
   html = html.replace("</button>", '</button><button class="ib fxx" aria-label="' + title + 'を削除" title="削除"' + A("fxOff", n ? host.id + "|" : c.id + "|" + UNIT_KEYS[u].join(",")) + ">" + ic("close", 12) + "</button>");
   return html.replace('<div class="fs">', '<div class="fs" data-fxu="' + key + '" data-fxdrag>');
 }
@@ -15695,7 +15695,7 @@ function controls(c) {
   out += insTop;
   if (HOST && HOST.track && isVideoClip(c) && (c.trM || c.track)) out += fsec("track", "トラッキング", null, trackForm(c), 1).replace("</button>", '</button><button class="ib fxx" aria-label="トラッキングを削除" title="削除"' + A("trOff", c.id) + ">" + ic("close", 12) + "</button>");
   if (c.type === "adj") out += fsec("mask", "範囲", null, maskForm(c), 1);
-  if (c.type === "title" && c.st !== "credit") out += fsec("tanim", "アニメーション", null, titleAnimForm(c), 1);
+  if (c.type === "title" && c.st !== "credit") out += fsec("tanim", "アニメーション", null, titleAnimForm(c), 2);
   if (c.type !== "adj" && canKf(c) && !(c.type === "title" && !isShape(c))) out += fsec("fxmotion", "モーション", null, motionForm(c), 1);
   var tit = c.type === "title" && c.st !== "credit";
   if (pic2 || tit || c.type === "adj") {
@@ -17827,7 +17827,7 @@ function inspector0() {
   var L = S.sel.map(C).filter(Boolean), c = primary();
   if (!c) return { name: "", html: fsec("clip", "クリップ", null, "") };
   var mt = multiTitles();
-  if (mt && mt.indexOf(c) >= 0) return { name: "テロップ（" + mt.length + " 個）", html: fsec("clip", "テロップ（" + mt.length + " 個）", null, titleForm(c, 1, titleMotion(c)), 1) + (c.st !== "credit" ? fsec("tanim", "アニメーション", null, titleAnimForm(c), 1) : "") };
+  if (mt && mt.indexOf(c) >= 0) return { name: "テロップ（" + mt.length + " 個）", html: fsec("clip", "テロップ（" + mt.length + " 個）", null, titleForm(c, 1, titleMotion(c)), 1) + (c.st !== "credit" ? fsec("tanim", "アニメーション", null, titleAnimForm(c), 2) : "") };
   var pair2 = L.length === 2 && L[0].link && L[0].link === L[1].link;
   if (L.length > 1 && !pair2) {
     var tot = L.reduce(function(a2, x) {
@@ -17837,11 +17837,11 @@ function inspector0() {
       return x.link;
     }) ? "リンク解除" : "リンク", "lnk", "", "s") + btn("コピー", "copy", "", "s") + "</div>") };
   }
-  if (isShape(c)) return { name: "図形", html: fsec("shape", "図形", null, shapeForm(c), 1) + fsec("motion", "モーション・不透明度", null, motionForm(c), 1) + fsec("tanim", "アニメーション", null, titleAnimForm(c), 1) + fsec("clip", "クリップ", null, '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px">' + btn("再生ヘッドへ移動", "tToHead", "", "s") + btn("削除", "delSel", "", "s") + "</div>") };
+  if (isShape(c)) return { name: "図形", html: fsec("shape", "図形", null, shapeForm(c), 1) + fsec("motion", "モーション・不透明度", null, motionForm(c), 1) + fsec("tanim", "アニメーション", null, titleAnimForm(c), 2) + fsec("clip", "クリップ", null, '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px">' + btn("再生ヘッドへ移動", "tToHead", "", "s") + btn("削除", "delSel", "", "s") + "</div>") };
   if (c.type === "trans") return { name: "トランジション", html: fsec("trans", "トランジション", null, '<div class="fg"><span>種類</span><select class="inp" data-in="trk" aria-label="トランジションの種類">' + TRANSITIONS.map(function(x) {
     return '<option value="' + x.id + '"' + (x.id === c.tk ? " selected" : "") + ">" + h(x.name) + "</option>";
   }).join("") + '</select></div><div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(2) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.1" data-in="tdur" value="' + cLen(c).toFixed(2) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px;padding-top:8px">' + btn("再生ヘッドへ移動", "tToHead", "", "s") + btn("削除", "delSel", "", "s") + "</div>") };
-  if (c.type === "title") return { name: "テロップ", html: fsec("clip", "テロップ", null, titleForm(c, 0, titleMotion(c)), 1) + (c.st !== "credit" ? fsec("tanim", "アニメーション", null, titleAnimForm(c), 1) : "") };
+  if (c.type === "title") return { name: "テロップ", html: fsec("clip", "テロップ", null, titleForm(c, 0, titleMotion(c)), 1) + (c.st !== "credit" ? fsec("tanim", "アニメーション", null, titleAnimForm(c), 2) : "") };
   var m = c.m ? M(c.m) : null, a = pair2 ? L.filter(function(x) {
     return T$1(x.tr).kind === "a";
   })[0] : T$1(c.tr).kind === "a" ? c : null, v = T$1(c.tr).kind === "v" ? c : null;
@@ -24178,7 +24178,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 09:18"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 09:40"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -29365,7 +29365,7 @@ function sel$1(label, opts, cur2, style, key) {
 }
 function fsec(key, title, on, body, fx) {
   var o = S.open[key] !== 0 && !!body;
-  return '<div class="fs"><div class="h"><button class="tg" aria-expanded="' + o + '"' + A("sec", key) + ">" + (o ? TRI.d : TRI.rr) + (fx ? '<span class="fxb">fx</span>' : "") + h(title) + "</button></div>" + (o ? '<div class="bd">' + body + "</div>" : "") + "</div>";
+  return '<div class="fs"><div class="h"><button class="tg" aria-expanded="' + o + '"' + A("sec", key) + ">" + (o ? TRI.d : TRI.rr) + (fx === 2 ? '<span class="fxb">fx</span>' : "") + h(title) + "</button></div>" + (o ? '<div class="bd">' + body + "</div>" : "") + "</div>";
 }
 function transport(key, btns, end2) {
   return '<div class="tp"><span class="tc" data-time="' + key + '">' + tc(S.t[key]) + '</span><span class="mid">' + btns + '</span><span class="end">' + (end2 || "") + "</span></div>";
