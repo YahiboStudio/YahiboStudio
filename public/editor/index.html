@@ -15694,22 +15694,24 @@ function controls(c) {
   var m = c.m && M(c.m), pic2 = c.type === "media" && m && (m.k === "映像" || m.k === "画像"), out = "";
   var skip2 = { motion: 1, tanim: 1, tbg: 1, mask: 1, color: 1 }, ins = inspectorSecs(c), insTop = "", insEnd = "";
   if (c.type !== "trans") skip2.trans = 1;
+  var insClr = "";
   ins.forEach(function(q2) {
     if (skip2[q2.key]) return;
     if (q2.key === "clip" || q2.key === "shape" || q2.key === "trans") insTop += q2.html;
+    else if (q2.key === "clipclr") insClr += q2.html;
     else insEnd += q2.html;
   });
-  if (S.sel.length > 1 && !multiTitles() && !(S.sel.length === 2 && C(S.sel[0]) && C(S.sel[0]).link && C(S.sel[0]).link === (C(S.sel[1]) || {}).link)) return insTop + insEnd;
+  if (S.sel.length > 1 && !multiTitles() && !(S.sel.length === 2 && C(S.sel[0]) && C(S.sel[0]).link && C(S.sel[0]).link === (C(S.sel[1]) || {}).link)) return insTop + insEnd + insClr;
   out += insTop;
   if (HOST && HOST.track && isVideoClip(c) && (c.trM || c.track)) out += fsec("track", "トラッキング", null, trackForm(c), 1).replace("</button>", '</button><button class="ib fxx" aria-label="トラッキングを削除" title="削除"' + A("trOff", c.id) + ">" + ic("close", 12) + "</button>");
   if (c.type === "adj") out += fsec("mask", "範囲", null, maskForm(c), 1);
   if (c.type === "title" && c.st !== "credit") out += fsec("tanim", "アニメーション", null, titleAnimForm(c), 2);
   if (c.type !== "adj" && canKf(c) && !(c.type === "title" && !isShape(c))) out += fsec("fxmotion", "モーション", null, motionForm(c), 1);
-  var tit = c.type === "title" && c.st !== "credit";
+  var tit = c.type === "title" && c.st !== "credit", fxs = "";
   if (pic2 || tit || c.type === "adj") {
     if (c.type === "adj") out += fsec("color", "色補正", null, colorForm(c), 1);
     else activeOrder(c, hasColor(c)).forEach(function(u) {
-      out += unitSec(c, u, true);
+      fxs += unitSec(c, u, true);
     });
   }
   var tq = c.type === "media" && trPairs().filter(function(q2) {
@@ -15718,7 +15720,7 @@ function controls(c) {
   if (tq) out += fsec("tin", "開始トランジション", null, tq ? '<div class="fg"><span>種類</span><select class="inp" data-in="trk" aria-label="トランジションの種類">' + TRANSITIONS.map(function(x) {
     return '<option value="' + x.id + '"' + (x.id === tq.k ? " selected" : "") + ">" + h(x.name) + "</option>";
   }).join("") + "</select></div>" + numRow("長さ", c, "xd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + btn("削除", "trDel", c.id, "s") + "</div>" : '<div class="mu" style="padding:6px 0">なし</div>', 1);
-  out += insEnd;
+  out += insEnd + fxs + insClr;
   return out;
 }
 var WQ = 0;
@@ -24194,7 +24196,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 09:45"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 09:49"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
