@@ -25929,7 +25929,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.0（ブラウザ版）"], ["更新日時", "2026/12/19 23:55"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.0（ブラウザ版）"], ["更新日時", "2026/12/20 00:04"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -31482,23 +31482,32 @@ function head() {
 var navLast = null;
 function nav() {
   var el = document.getElementById("pages");
-  el.innerHTML = '<span class="pgind" aria-hidden="true"></span>' + D$2.pages.map(function(p) {
-    return "<button" + A("go", p[0]) + (S.page === p[0] ? ' aria-current="page"' : "") + ">" + p[1] + "</button>";
-  }).join("");
-  var ind = el.querySelector(".pgind"), cur2 = el.querySelector("[aria-current=page]");
-  if (!ind || !cur2) return;
-  var to = { x: cur2.offsetLeft, w: cur2.offsetWidth }, put2 = function(o) {
-    ind.style.transform = "translateX(" + o.x + "px)";
-    ind.style.width = o.w + "px";
-  };
-  if (navLast && (navLast.x !== to.x || navLast.w !== to.w) && to.w) {
+  var ind = el.querySelector(":scope>.pgind"), fresh = !ind;
+  if (fresh) {
+    el.innerHTML = "";
+    ind = document.createElement("span");
+    ind.className = "pgind";
+    ind.setAttribute("aria-hidden", "true");
     ind.style.transition = "none";
-    put2(navLast);
-    void ind.offsetWidth;
+    el.appendChild(ind);
+  }
+  while (ind.nextSibling) el.removeChild(ind.nextSibling);
+  ind.insertAdjacentHTML("afterend", D$2.pages.map(function(p) {
+    return "<button" + A("go", p[0]) + (S.page === p[0] ? ' aria-current="page"' : "") + ">" + p[1] + "</button>";
+  }).join(""));
+  var cur2 = el.querySelector("[aria-current=page]");
+  if (!cur2) return;
+  var to = { x: cur2.offsetLeft, w: cur2.offsetWidth };
+  if (!to.w) return;
+  if (!navLast || navLast.x !== to.x || navLast.w !== to.w) {
+    ind.style.transform = "translateX(" + to.x + "px)";
+    ind.style.width = to.w + "px";
+  }
+  if (fresh) {
+    getComputedStyle(ind).transform;
     ind.style.transition = "";
   }
-  put2(to);
-  if (to.w) navLast = to;
+  navLast = to;
 }
 addEventListener("resize", function() {
   var el = document.getElementById("pages"), ind = el && el.querySelector(".pgind"), cur2 = el && el.querySelector("[aria-current=page]");
