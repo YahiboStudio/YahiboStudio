@@ -13827,7 +13827,7 @@ function drawSel$1(x, c, W2, H, t) {
   L.forEach(function(q2) {
     var g2 = geoOf(c, q2, t, W2, H);
     liveGeo(c, q2, t, W2, H, g2);
-    if (g2.auto) return;
+    if (g2.auto || S.selDraw && S.selDraw.id === q2.id) return;
     x.save();
     x.translate(g2.cx, g2.cy);
     x.rotate(g2.r);
@@ -18989,7 +18989,7 @@ function selForm(c) {
   var sh = dv(c, "slS") || "rect";
   return '<div class="fg"><span>形</span><div class="sgx">' + SEL_SHAPES.map(function(q2) {
     var drawing = q2[0] === "path" && S.selDraw && S.selDraw.id === c.id;
-    return '<button class="' + (sh === q2[0] || drawing ? "on" : "") + '" aria-pressed="' + (sh === q2[0]) + '"' + (q2[0] === "path" ? A("selPath", c.id) : A("fxSet", c.id + "|slS|" + q2[0])) + '><svg viewBox="0 0 20 16" aria-hidden="true">' + q2[2] + "</svg>" + q2[1] + "</button>";
+    return '<button class="' + (sh === q2[0] && !(S.selDraw && S.selDraw.id === c.id) || drawing ? "on" : "") + '" aria-pressed="' + (sh === q2[0]) + '"' + (q2[0] === "path" ? A("selPath", c.id) : A("fxSet", c.id + "|slS|" + q2[0])) + '><svg viewBox="0 0 20 16" aria-hidden="true">' + q2[2] + "</svg>" + q2[1] + "</button>";
   }).join("") + "</div></div>" + (S.selDraw && S.selDraw.id === c.id ? '<div class="seldrop" style="padding-left:12px">プレビュー上で頂点を配置し、最初の点をクリックすると閉じます（Esc でやめる）</div>' : sh === "path" ? '<div class="fg"><span></span><button class="b s"' + A("selRedraw", c.id) + '>パスを描き直す</button></div><div class="seldrop" style="padding-left:12px">点をドラッグで移動・辺をダブルクリックで点を追加・Alt＋クリックで点を削除</div>' : "") + (sh === "auto" ? selAutoRows(c) : numRow("位置 X", c, "slX") + numRow("位置 Y", c, "slY") + numRow("幅", c, "slW") + numRow("高さ", c, "slH") + numRow("回転", c, "slR") + selTrackRows(c)) + numRow("境界のぼかし", c, "slF") + numRow("広げる・狭める", c, "slE") + '<div class="fg"><span>反転</span><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" data-in="fxChk" data-cid="' + c.id + '" data-k="slInv"' + (+dv(c, "slInv") ? " checked" : "") + ' aria-label="範囲の外にかける">範囲の外にかける</label></div>';
 }
 function unitList(c, keys, drag) {
@@ -25306,7 +25306,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.47.0（ブラウザ版）"], ["更新日時", "2026/12/19 16:01"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.47.0（ブラウザ版）"], ["更新日時", "2026/12/19 16:12"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
