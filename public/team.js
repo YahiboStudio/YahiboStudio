@@ -167,7 +167,7 @@
   /* デスクトップ版の Scenario Writer の窓：ログインはいつものブラウザーでして、受け渡しのコード（/api/desk）で受け取る。
      Google はアプリの中のログインを断るため。受け取ったログインは、デスクトップ版の Portal とも共有する（/__ysw/acct） */
   /* ログインの画面の文（site/i18n/ja.json の login。scripts/build-site.mjs が入れ直す） */
-  var LT = /*i18n:login*/{"title":"ログイン","withProvider":"{name} でログイン","noServer":"サーバーにつながりません","cancel":"キャンセル","inBrowser":"ブラウザーでログインしています…","code":"確認コード","reopen":"ブラウザーをもう一度開く","expiredRetry":"時間が過ぎました。もう一度ログインしてください","expired":"時間が過ぎました"}/*/i18n*/;
+  var LT = /*i18n:login*/{"title":"ログイン","withProvider":"{name} でログイン","noServer":"サーバーに接続できません","cancel":"キャンセル","inBrowser":"ブラウザでログインしています…","code":"確認コード","reopen":"ブラウザをもう一度開く","expiredRetry":"有効期限が切れました。もう一度ログインしてください","expired":"有効期限が切れました"}/*/i18n*/;
   function deskCode(c) { var x = c.slice(0, 6).toUpperCase(); return x.slice(0, 3) + '-' + x.slice(3); }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function deskLogin() {
