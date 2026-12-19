@@ -22,7 +22,7 @@
   /* 見た目はログインの画面（Yahibo Studio の .lgn）と同じ：色のぼかしの背景・丸い大きなカード・ロゴ・丸いボタン */
   var CSS = ':root{color-scheme:dark light;--ac:#3b8eea;--bg:#0d0f16;--card:#1d1f26;--tx:#f2f2f4;--tx2:#b4b6be;--mu:#8a8c94;--dv:#2e3038;--chip:#262830}' +
     '@media (prefers-color-scheme:light){:root{--bg:#eef0f6;--card:#fff;--tx:#17181c;--tx2:#4a4c55;--mu:#7a7c85;--dv:#e3e4ea;--chip:#f2f3f7}}' +
-    '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;font:15px/1.7 system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;color:var(--tx);' +
+    '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;font:15px/1.7 "Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","BIZ UDPGothic","Yu Gothic UI",Meiryo,sans-serif;color:var(--tx);' +
     'background:radial-gradient(1200px 600px at 15% 10%,color-mix(in srgb,var(--ac) 45%,transparent),transparent 60%),radial-gradient(900px 600px at 90% 90%,color-mix(in srgb,#8b5cf6 40%,transparent),transparent 60%),var(--bg)}' +
     '.bx{width:min(460px,100%);background:var(--card);border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.35);padding:36px 40px 28px;animation:in .35s cubic-bezier(.2,.8,.2,1)}' +
     '@keyframes in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.bx{animation:none}}' +
@@ -32,7 +32,7 @@
     '.ch.nw{background:color-mix(in srgb,var(--ac) 16%,var(--card));color:var(--tx);font-weight:700;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ac) 55%,transparent)}.ch small{display:block;font-size:11px;font-weight:400;color:var(--mu)}' +
     '.ar{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#fff}.ar svg{width:16px;height:16px}' +
     '.sub{font-size:12.5px;color:var(--mu)}.row{display:flex;flex-direction:column;gap:10px;margin-top:18px}' +
-    'button{font:inherit;border:0;cursor:pointer}.pri{height:48px;border-radius:24px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--ac),#6d6af0);box-shadow:0 6px 18px color-mix(in srgb,var(--ac) 35%,transparent);transition:filter .15s,transform .15s}' +
+    'button{font:inherit;border:0;cursor:pointer}.pri{height:48px;border-radius:24px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--ac),#6d6af0);transition:filter .15s,transform .15s}' +
     '.pri:hover{filter:brightness(1.08)}.pri:active{transform:scale(.98)}.sec{height:40px;border-radius:20px;background:none;color:var(--tx2);font-size:14px}.sec:hover{background:var(--chip)}button:disabled{opacity:.5;cursor:default}' +
     '.st{margin-top:12px;font-size:13px;min-height:1.7em;text-align:center;color:var(--tx2)}.st.err{color:#f08a7a}' +
     '.bar{height:4px;border-radius:2px;background:var(--chip);overflow:hidden;margin-top:12px;display:none}.bar i{display:block;height:100%;width:40%;border-radius:2px;background:linear-gradient(90deg,var(--ac),#8b5cf6);animation:sl 1.1s ease-in-out infinite}' +
@@ -44,7 +44,7 @@
   /** 読み込みを止めて、画面を差し替える（アプリが動き出して、保存を書き換えないように） */
   function takeOver(title, body) {
     try { window.stop(); } catch (e) {}
-    document.documentElement.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><style>' + CSS + '</style></head><body>' + body + '</body>';
+    document.documentElement.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap"><title>' + title + '</title><style>' + CSS + '</style></head><body>' + body + '</body>';
   }
   function target(extra) {
     var q = location.search.replace(/^\?/, '').split('&').filter(function (x) { return x && x.indexOf('ysw_moved=') !== 0; });
