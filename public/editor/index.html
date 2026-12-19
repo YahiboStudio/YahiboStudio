@@ -15696,8 +15696,7 @@ function controls(c) {
   if (HOST && HOST.track && isVideoClip(c) && (c.trM || c.track)) out += fsec("track", "トラッキング", null, trackForm(c), 1).replace("</button>", '</button><button class="ib fxx" aria-label="トラッキングを削除" title="削除"' + A("trOff", c.id) + ">" + ic("close", 12) + "</button>");
   if (c.type === "adj") out += fsec("mask", "範囲", null, maskForm(c), 1);
   if (c.type === "title" && c.st !== "credit") out += fsec("tanim", "アニメーション", null, titleAnimForm(c), 1);
-  if (c.type === "title" && c.st !== "credit" && c.st !== "shape") out += fsec("tbg", "背景", null, titleBgForm(c), 1);
-  if (c.type !== "adj" && canKf(c)) out += fsec("fxmotion", "モーション", null, c.type === "title" && !isShape(c) ? titleMotion(c) : motionForm(c), 1);
+  if (c.type !== "adj" && canKf(c) && !(c.type === "title" && !isShape(c))) out += fsec("fxmotion", "モーション", null, motionForm(c), 1);
   var tit = c.type === "title" && c.st !== "credit";
   if (pic2 || tit || c.type === "adj") {
     if (c.type === "adj") out += fsec("color", "色補正", null, colorForm(c), 1);
@@ -24179,7 +24178,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 09:04"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 09:18"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
