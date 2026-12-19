@@ -705,7 +705,7 @@ async function gdRelay(req, db, id, me) {
   const m = req.method;
   if (m !== 'GET' && !roles(me).some((x) => x !== VIEWER)) return json({ error: '閲覧者は保存できません' }, 403);
   let at;
-  try { at = await teamToken(db, id); } catch (e) { return json({ error: 'チームの保存先につなげません：' + e.message, relogin: true }, 502); }
+  try { at = await teamToken(db, id); } catch (e) { return json({ error: 'チームの保存先に接続できません：' + e.message, relogin: true }, 502); }
   if (!at) return json({ error: 'チームの保存先がありません' }, 404);
   const h = new Headers({ authorization: 'Bearer ' + at });
   for (const k of ['content-type', 'content-range', 'range', 'x-upload-content-type', 'x-upload-content-length']) { const v = req.headers.get(k); if (v) h.set(k, v); }
@@ -759,7 +759,7 @@ async function seedRoom(db, id) {
 }
 
 async function toRoom(req, db, id) {
-  if (!ROOM_NS) return json({ error: '共同作成のサーバーがつながっていません' }, 503);
+  if (!ROOM_NS) return json({ error: '共同作成のサーバーに接続できません' }, 503);
   if (req.headers.get('upgrade') !== 'websocket') return json({ error: 'WebSocket だけです' }, 426);
   const t = new URL(req.url).searchParams.get('t') || '';
   const h = await sha(t);
@@ -1148,7 +1148,7 @@ async function handle(ctx) {
   if (route === 'ping') return json({ ok: !!db, v: 4, clientId, googleId, gkey: env.GOOGLE_API_KEY || '', ws: !!env.ROOM, gcode: !!(env.GOOGLE_CLIENT_SECRET && googleId) });
   // Google ドライブのログイン：コードと更新の鍵を、Google の鍵（アクセストークン）に換える。受け渡しだけで、何も保存しない
   if (route === 'gtoken' && req.method === 'POST') return gtoken(req, env, googleId);
-  if (!db) return json({ error: 'D1 のデータベース（DB）がつながっていません' }, 503);
+  if (!db) return json({ error: 'D1 のデータベース（DB）に接続できません' }, 503);
   await setup(db);
   // WebSocket：ブラウザーはヘッダーを付けられないので、チケットで確かめる
   if (seg[0] === 'p' && isId(seg[1]) && seg[2] === 'ws' && seg.length === 3) return toRoom(req, db, seg[1]);
@@ -1173,7 +1173,7 @@ async function handle(ctx) {
     const r = await db.prepare('SELECT data, exp FROM handoffs WHERE h = ?').bind(h).first();
     if (!r) return json({ wait: true });
     await db.prepare('DELETE FROM handoffs WHERE h = ?').bind(h).run();
-    if (r.exp < Date.now()) return json({ error: '時間が過ぎました。もう一度ログインしてください' }, 410);
+    if (r.exp < Date.now()) return json({ error: '有効期限が切れました。もう一度ログインしてください' }, 410);
     return json({ d: r.data });
   }
   if (route === 'desk' && req.method === 'GET') {
@@ -1183,7 +1183,7 @@ async function handle(ctx) {
     const r = await db.prepare('SELECT pid, prov, exp FROM desks WHERE h = ?').bind(h).first();
     if (!r) return json({ wait: true });
     await db.prepare('DELETE FROM desks WHERE h = ?').bind(h).run();
-    if (r.exp < Date.now()) return json({ error: '時間が過ぎました。もう一度ログインしてください' }, 410);
+    if (r.exp < Date.now()) return json({ error: '有効期限が切れました。もう一度ログインしてください' }, 410);
     const tok = rnd(40, 'abcdefghijkmnpqrstuvwxyz23456789');
     await db.prepare('INSERT INTO sessions (h, pid, created) VALUES (?, ?, ?)').bind(await sha(tok), r.pid, Date.now()).run();
     const a = await ensureAccount(db, r.pid);
