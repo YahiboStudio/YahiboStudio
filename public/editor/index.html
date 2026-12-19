@@ -1302,6 +1302,14 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 :root[data-skin="win95"] #pages button{height:30px;color:#222;background:silver;box-shadow:inset -1px 0 #0a0a0a,inset 1px 1px #dfdfdf,inset -2px 0 grey,inset 2px 2px #fff;border-radius:3px 3px 0 0;margin-top:4px}
 :root[data-skin="win95"] #pages button[aria-current=page]{height:34px;margin:0 -2px;z-index:1;font-weight:700;color:#000}
 :root[data-skin="win95"] #pages button[aria-current=page]::before{display:none}
+/* 動き：Windows 95/98 のように、画面や部品はすぐに切り替える（ふわっと出る・浮き上がる動きはなし）。
+   メニューと選ぶ欄だけは、Windows 98 のように上から段々に開く */
+:root[data-skin="win95"] *,:root[data-skin="win95"] *::before,:root[data-skin="win95"] *::after{animation:none!important;transition:none!important}
+:root[data-skin="win95"]::view-transition-old(root),:root[data-skin="win95"]::view-transition-new(root){animation:none!important}
+:root[data-skin="win95"] .npc:hover,:root[data-skin="win95"] .npc:active,:root[data-skin="win95"] .b:active,:root[data-skin="win95"] .ib:active{transform:none!important}
+:root[data-skin="win95"] .dd:not([hidden]),:root[data-skin="win95"] .spkpop,:root[data-skin="win95"] #cx{animation:w98menu .16s steps(4,end)!important}
+@keyframes w98menu{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){:root[data-skin="win95"] .dd:not([hidden]),:root[data-skin="win95"] .spkpop,:root[data-skin="win95"] #cx{animation:none!important}}
 /* --- ガラス（Apple の「Liquid Glass を採用」に沿う）
    ・ガラスはナビゲーションの層（ツールバーの項目のまとまり・サイドバー・タブバー・メニュー・ポップオーバー・シート）だけに使う。コンテンツ（プレビュー・タイムライン）は不透明のまま
    ・ガラスの上にガラスを重ねない（パネルの中のボタンや入力欄は、ぼかしのない塗りにする）
@@ -25716,7 +25724,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.49.0（ブラウザ版）"], ["更新日時", "2026/12/19 22:19"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.49.0（ブラウザ版）"], ["更新日時", "2026/12/19 22:21"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
