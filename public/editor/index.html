@@ -3157,7 +3157,12 @@ const en = {
   "選択範囲の高さ": "Selection height",
   "選択範囲の回転": "Selection rotation",
   "選択範囲の境界のぼかし": "Selection feather",
-  "選択範囲の広げる・狭める": "Selection expand / contract"
+  "選択範囲の広げる・狭める": "Selection expand / contract",
+  "パスを描き直す": "Redraw path",
+  "点をドラッグで移動・辺をダブルクリックで点を追加・Alt＋クリックで点を削除": "Drag a point to move it · Double-click an edge to add a point · Alt+click a point to delete it",
+  "プレビュー上で頂点を配置し、最初の点をクリックすると閉じます（Esc でやめる）": "Place points on the preview, then click the first point to close the path (Esc to cancel)",
+  "点は 3 つ以上必要です": "A path needs at least 3 points",
+  "点は 64 個までです": "A path can have up to 64 points"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -9430,7 +9435,7 @@ function maskCanvas(c, u, w, h2, k, gray2) {
     return cv;
   });
 }
-var SEL_KEYS = ["slS", "slX", "slY", "slW", "slH", "slR", "slF", "slE", "slInv"];
+var SEL_KEYS = ["slS", "slX", "slY", "slW", "slH", "slR", "slF", "slE", "slInv", "slP"];
 function selCanvas(c, w, h2, k, gray2) {
   w = Math.max(1, Math.round(w));
   h2 = Math.max(1, Math.round(h2));
@@ -9447,7 +9452,53 @@ function selCanvas(c, w, h2, k, gray2) {
     var sstep = function(t) {
       return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
     };
+    var P2 = dv(c, "slS") === "path" && Array.isArray(c.slP) && c.slP.length >= 3 ? c.slP : null, pa = null;
+    if (P2) {
+      var hw0 = Math.max(0.5, dv(c, "slW") / 200 * w), hh0 = Math.max(0.5, dv(c, "slH") / 200 * h2);
+      var pc = document.createElement("canvas");
+      pc.width = mw;
+      pc.height = mh;
+      var px2 = pc.getContext("2d");
+      px2.filter = f2 > 0.6 ? "blur(" + (f2 * s / 3).toFixed(2) + "px)" : "none";
+      px2.translate(cx * s, cy * s);
+      px2.rotate(dv(c, "slR") * Math.PI / 180);
+      px2.scale(s, s);
+      px2.beginPath();
+      P2.forEach(function(q2, n) {
+        var X2 = q2[0] * hw0, Y = q2[1] * hh0;
+        if (n) px2.lineTo(X2, Y);
+        else px2.moveTo(X2, Y);
+      });
+      px2.closePath();
+      px2.fillStyle = "#fff";
+      px2.fill();
+      px2.lineJoin = "round";
+      if (e > 0) {
+        px2.lineWidth = 2 * e;
+        px2.strokeStyle = "#fff";
+        px2.stroke();
+      } else if (e < 0) {
+        px2.globalCompositeOperation = "destination-out";
+        px2.lineWidth = -2 * e;
+        px2.strokeStyle = "#000";
+        px2.stroke();
+      }
+      pa = px2.getImageData(0, 0, mw, mh).data;
+    }
     for (var j = 0; j < mh; j++) for (var i = 0; i < mw; i++) {
+      if (pa) {
+        var a0 = pa[(j * mw + i) * 4 + 3] / 255;
+        if (inv2) a0 = 1 - a0;
+        var o0 = (j * mw + i) * 4, g0 = Math.round(a0 * 255);
+        if (gray2) {
+          d[o0] = d[o0 + 1] = d[o0 + 2] = g0;
+          d[o0 + 3] = 255;
+        } else {
+          d[o0] = d[o0 + 1] = d[o0 + 2] = 255;
+          d[o0 + 3] = g0;
+        }
+        continue;
+      }
       var px = (i + 0.5) / s - cx, py = (j + 0.5) / s - cy, qx = px * ca - py * sa, qy = px * sa + py * ca, dist;
       if (ell) {
         var ex = qx / rx, ey = qy / ry;
@@ -11367,7 +11418,7 @@ function selList(c) {
 function geoOf(c, q2, t, W2, H) {
   var e = fxEval(c, t), p = q2.key === "sel" ? e : e.fxx && e.fxx[q2.key] || {};
   var u = 0.5 + dv(p, "slX") / 100, v = 0.5 + dv(p, "slY") / 100, a = toCanvas$1(c, t, u, v, W2, H);
-  return { cx: a[0], cy: a[1], hw: Math.max(1, dv(p, "slW") / 200 * a[2]), hh: Math.max(1, dv(p, "slH") / 200 * a[3]), r: (dv(p, "slR") + valueAt(c, "rot", t)) * Math.PI / 180, ell: dv(p, "slS") === "ellipse", dw: a[2], dh: a[3] };
+  return { cx: a[0], cy: a[1], hw: Math.max(1, dv(p, "slW") / 200 * a[2]), hh: Math.max(1, dv(p, "slH") / 200 * a[3]), r: (dv(p, "slR") + valueAt(c, "rot", t)) * Math.PI / 180, ell: dv(p, "slS") === "ellipse", path: dv(p, "slS") === "path" && Array.isArray(p.slP) && p.slP.length >= 3 ? p.slP : null, dw: a[2], dh: a[3] };
 }
 var HANDLES = [["nw", -1, -1], ["n", 0, -1], ["ne", 1, -1], ["w", -1, 0], ["e", 1, 0], ["sw", -1, 1], ["s", 0, 1], ["se", 1, 1]];
 function drawSel$1(x, c, W2, H, t) {
@@ -11385,14 +11436,30 @@ function drawSel$1(x, c, W2, H, t) {
     x.lineWidth = lw;
     x.strokeStyle = "rgba(0,0,0,.45)";
     x.beginPath();
-    if (g2.ell) x.ellipse(0, 0, g2.hw, g2.hh, 0, 0, Math.PI * 2);
+    if (g2.path) {
+      g2.path.forEach(function(q22, n) {
+        if (n) x.lineTo(q22[0] * g2.hw, q22[1] * g2.hh);
+        else x.moveTo(q22[0] * g2.hw, q22[1] * g2.hh);
+      });
+      x.closePath();
+    } else if (g2.ell) x.ellipse(0, 0, g2.hw, g2.hh, 0, 0, Math.PI * 2);
     else x.rect(-g2.hw, -g2.hh, g2.hw * 2, g2.hh * 2);
     x.lineWidth = lw * 3;
     x.stroke();
     x.lineWidth = lw;
     x.strokeStyle = BLUE;
     x.stroke();
-    if (g2.ell) {
+    if (g2.path) g2.path.forEach(function(q22) {
+      x.beginPath();
+      x.arc(q22[0] * g2.hw, q22[1] * g2.hh, hs * 0.6, 0, Math.PI * 2);
+      x.fillStyle = BLUE;
+      x.fill();
+      x.strokeStyle = "#fff";
+      x.lineWidth = lw;
+      x.stroke();
+      x.strokeStyle = BLUE;
+    });
+    if (g2.ell || g2.path) {
       x.setLineDash([4, 4]);
       x.globalAlpha = 0.6;
       x.strokeRect(-g2.hw, -g2.hh, g2.hw * 2, g2.hh * 2);
@@ -11422,11 +11489,101 @@ function drawSel$1(x, c, W2, H, t) {
     x.restore();
   });
   x.restore();
+  var D2 = S.selDraw;
+  if (D2 && D2.cid === c.id) {
+    x.save();
+    x.strokeStyle = BLUE;
+    x.lineWidth = lw;
+    x.fillStyle = BLUE;
+    x.beginPath();
+    D2.pts.forEach(function(q2, n) {
+      if (n) x.lineTo(q2[0], q2[1]);
+      else x.moveTo(q2[0], q2[1]);
+    });
+    if (D2.hov && D2.pts.length) x.lineTo(D2.hov[0], D2.hov[1]);
+    x.stroke();
+    D2.pts.forEach(function(q2, n) {
+      x.beginPath();
+      x.arc(q2[0], q2[1], n ? hs * 0.6 : hs, 0, Math.PI * 2);
+      if (n) x.fill();
+      else {
+        x.fillStyle = "#fff";
+        x.fill();
+        x.stroke();
+        x.fillStyle = BLUE;
+      }
+    });
+    x.restore();
+  }
+}
+var PATH_MAX$1 = 64;
+function selPathStart(id) {
+  var i = String(id).indexOf("::"), cid = i < 0 ? id : id.slice(0, i);
+  S.selDraw = { id, cid, pts: [] };
+  draw();
+  toast("プレビュー上で頂点を配置し、最初の点をクリックすると閉じます（Esc でやめる）");
+}
+function selPathFinish() {
+  var D2 = S.selDraw, c = D2 && C(D2.cid), ov = document.querySelector("canvas[data-trov]");
+  S.selDraw = null;
+  if (!c || !ov || D2.pts.length < 3) {
+    if (D2 && D2.pts.length) toast("点を 3 つ以上置いてください");
+    draw();
+    return;
+  }
+  var t = S.t.edit, W2 = ov.width, H = ov.height;
+  var L = D2.pts.map(function(q2) {
+    return fromCanvas(c, t, q2[0], q2[1], W2, H);
+  });
+  var u0 = Math.min.apply(null, L.map(function(q2) {
+    return q2[0];
+  })), u1 = Math.max.apply(null, L.map(function(q2) {
+    return q2[0];
+  }));
+  var v0 = Math.min.apply(null, L.map(function(q2) {
+    return q2[1];
+  })), v1 = Math.max.apply(null, L.map(function(q2) {
+    return q2[1];
+  }));
+  var hu = Math.max(1e-4, (u1 - u0) / 2), hv = Math.max(1e-4, (v1 - v0) / 2), mu = (u0 + u1) / 2, mv = (v0 + v1) / 2;
+  var host = hostById(D2.id);
+  if (!host) {
+    draw();
+    return;
+  }
+  mark();
+  host.slS = "path";
+  host.slR = 0;
+  host.slP = L.map(function(q2) {
+    return [+((q2[0] - mu) / hu).toFixed(4), +((q2[1] - mv) / hv).toFixed(4)];
+  });
+  ["slX", "slY", "slW", "slH"].forEach(function(k) {
+    if (c.kf) delete c.kf[D2.id === c.id ? k : D2.id.split("::")[1] + "/" + k];
+  });
+  setProp(D2.id, "slX", (mu - 0.5) * 100);
+  setProp(D2.id, "slY", (mv - 0.5) * 100);
+  setProp(D2.id, "slW", hu * 200);
+  setProp(D2.id, "slH", hv * 200);
+  changed();
+}
+function drawDown(e, ov) {
+  var D2 = S.selDraw, r = ov.getBoundingClientRect(), k = ov.width / Math.max(1, r.width), p = [(e.clientX - r.left) * k, (e.clientY - r.top) * k];
+  e.preventDefault();
+  e.stopPropagation();
+  var f2 = D2.pts[0], near2 = Math.max(8, ov.width / 90);
+  if (f2 && D2.pts.length >= 3 && Math.hypot(p[0] - f2[0], p[1] - f2[1]) < near2) return selPathFinish();
+  if (e.detail >= 2 && D2.pts.length >= 3) return selPathFinish();
+  if (D2.pts.length >= PATH_MAX$1) return toast("点は 64 個までです");
+  D2.pts.push(p);
+  redrawProg();
 }
 function hitAt$1(c, px, py, W2, H, t) {
   var L = selList(c), hs = Math.max(4, W2 / 160) * 1.8;
   for (var i = L.length - 1; i >= 0; i--) {
     var g2 = geoOf(c, L[i], t, W2, H), dx = px - g2.cx, dy = py - g2.cy, ca = Math.cos(-g2.r), sa = Math.sin(-g2.r), lx = dx * ca - dy * sa, ly = dx * sa + dy * ca;
+    if (g2.path) {
+      for (var pi = 0; pi < g2.path.length; pi++) if (Math.hypot(lx - g2.path[pi][0] * g2.hw, ly - g2.path[pi][1] * g2.hh) < hs) return { q: L[i], what: "pt", pi, g: g2 };
+    }
     if (Math.hypot(lx, ly - (-g2.hh - Math.max(4, W2 / 160) * 4)) < hs) return { q: L[i], what: "rot", g: g2 };
     for (var j = 0; j < HANDLES.length; j++) {
       var hd = HANDLES[j];
@@ -11441,9 +11598,11 @@ function onDown$6(e) {
   var ov = document.querySelector("canvas[data-trov]");
   if (!ov) return;
   var c = C(ov.dataset.trov);
-  if (!c || !selList(c).length) return;
+  if (!c) return;
   var r = ov.getBoundingClientRect();
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+  if (S.selDraw && S.selDraw.cid === c.id) return drawDown(e, ov);
+  if (!selList(c).length) return;
   var k = ov.width / Math.max(1, r.width), W2 = ov.width, H = ov.height, t = S.t.edit, at = function(ev) {
     return [(ev.clientX - r.left) * k, (ev.clientY - r.top) * k];
   };
@@ -11451,6 +11610,41 @@ function onDown$6(e) {
   if (!hit2) return;
   e.preventDefault();
   e.stopPropagation();
+  if (hit2.what === "pt") {
+    var host = hostById(hit2.q.id);
+    if (!host) return;
+    if (e.altKey) {
+      if (host.slP.length <= 3) return toast("点は 3 つ以上必要です");
+      mark();
+      host.slP = host.slP.filter(function(q2, n) {
+        return n !== hit2.pi;
+      });
+      changed();
+      return;
+    }
+    var mvd = false, g1 = hit2.g;
+    var mvp = function(ev) {
+      var p = at(ev);
+      if (!mvd) {
+        if (Math.hypot(p[0] - p0[0], p[1] - p0[1]) < 2) return;
+        mvd = true;
+        mark();
+      }
+      var dx = p[0] - g1.cx, dy = p[1] - g1.cy, ca = Math.cos(-g1.r), sa = Math.sin(-g1.r);
+      var L2 = host.slP.slice();
+      L2[hit2.pi] = [+((dx * ca - dy * sa) / g1.hw).toFixed(4), +((dx * sa + dy * ca) / g1.hh).toFixed(4)];
+      host.slP = L2;
+      redrawProg();
+    };
+    var upp = function() {
+      removeEventListener("pointermove", mvp, true);
+      removeEventListener("pointerup", upp, true);
+      if (mvd) changed();
+    };
+    addEventListener("pointermove", mvp, true);
+    addEventListener("pointerup", upp, true);
+    return;
+  }
   var g2 = hit2.g, id = hit2.q.id, cr = valueAt(c, "rot", t) * Math.PI / 180;
   g2.r * 180 / Math.PI - valueAt(c, "rot", t);
   var hp = HANDLES.filter(function(q2) {
@@ -11492,6 +11686,15 @@ function onHover(e) {
   if (S.page !== "fx" || e.buttons) return;
   var ov = document.querySelector("canvas[data-trov]"), mon = ov && ov.parentElement;
   if (!ov || !mon) return;
+  if (S.selDraw) {
+    var rr = ov.getBoundingClientRect(), kk = ov.width / Math.max(1, rr.width);
+    S.selDraw.hov = [(e.clientX - rr.left) * kk, (e.clientY - rr.top) * kk];
+    mon.querySelectorAll("canvas").forEach(function(cv) {
+      cv.style.cursor = "crosshair";
+    });
+    redrawProg();
+    return;
+  }
   var c = C(ov.dataset.trov);
   if (!c || !selList(c).length) {
     if (mon.style.cursor) mon.style.cursor = "";
@@ -11499,12 +11702,71 @@ function onHover(e) {
   }
   var r = ov.getBoundingClientRect(), k = ov.width / Math.max(1, r.width);
   var hit2 = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom ? hitAt$1(c, (e.clientX - r.left) * k, (e.clientY - r.top) * k, ov.width, ov.height, S.t.edit) : null;
-  var cur2 = !hit2 ? "" : hit2.what === "move" ? "move" : hit2.what === "rot" ? "grab" : /^(n|s)$/.test(hit2.what) ? "ns-resize" : /^(w|e)$/.test(hit2.what) ? "ew-resize" : /^(nw|se)$/.test(hit2.what) ? "nwse-resize" : "nesw-resize";
+  var cur2 = !hit2 ? "" : hit2.what === "pt" ? "pointer" : hit2.what === "move" ? "move" : hit2.what === "rot" ? "grab" : /^(n|s)$/.test(hit2.what) ? "ns-resize" : /^(w|e)$/.test(hit2.what) ? "ew-resize" : /^(nw|se)$/.test(hit2.what) ? "nwse-resize" : "nesw-resize";
   mon.querySelectorAll("canvas").forEach(function(cv) {
     cv.style.cursor = cur2;
   });
 }
+function onDbl$1(e) {
+  if (S.page !== "fx" || S.selDraw) return;
+  var ov = document.querySelector("canvas[data-trov]"), c = ov && C(ov.dataset.trov);
+  if (!c) return;
+  var r = ov.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+  var k = ov.width / Math.max(1, r.width), px = (e.clientX - r.left) * k, py = (e.clientY - r.top) * k, W2 = ov.width, H = ov.height, t = S.t.edit, near2 = Math.max(6, W2 / 120);
+  selList(c).some(function(q2) {
+    var g2 = geoOf(c, q2, t, W2, H);
+    if (!g2.path) return false;
+    var dx = px - g2.cx, dy = py - g2.cy, ca = Math.cos(-g2.r), sa = Math.sin(-g2.r), lx = dx * ca - dy * sa, ly = dx * sa + dy * ca;
+    var P2 = g2.path.map(function(p) {
+      return [p[0] * g2.hw, p[1] * g2.hh];
+    }), best = -1, bd = near2;
+    for (var i = 0; i < P2.length; i++) {
+      var a = P2[i], b3 = P2[(i + 1) % P2.length], vx = b3[0] - a[0], vy = b3[1] - a[1], L2 = vx * vx + vy * vy || 1, tt = Math.max(0, Math.min(1, ((lx - a[0]) * vx + (ly - a[1]) * vy) / L2));
+      var d = Math.hypot(lx - a[0] - vx * tt, ly - a[1] - vy * tt);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    }
+    if (best < 0) return false;
+    var host = hostById(q2.id);
+    if (!host) return false;
+    if (host.slP.length >= PATH_MAX$1) {
+      toast("点は 64 個までです");
+      return true;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    mark();
+    var L3 = host.slP.slice();
+    L3.splice(best + 1, 0, [+(lx / g2.hw).toFixed(4), +(ly / g2.hh).toFixed(4)]);
+    host.slP = L3;
+    changed();
+    return true;
+  });
+}
+function onKey$4(e) {
+  if (!S.selDraw) return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    e.stopPropagation();
+    S.selDraw = null;
+    draw();
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    e.stopPropagation();
+    selPathFinish();
+  } else if (e.key === "Backspace") {
+    e.preventDefault();
+    e.stopPropagation();
+    S.selDraw.pts.pop();
+    redrawProg();
+  }
+}
 function init$C() {
+  document.addEventListener("dblclick", onDbl$1, true);
+  document.addEventListener("keydown", onKey$4, true);
   document.addEventListener("pointerdown", onDown$6, true);
   document.addEventListener("pointermove", onHover);
 }
@@ -15847,7 +16109,7 @@ function lowerArea(c) {
 }
 var UNIT_TITLE = { sel: "選択範囲", glow: "発光", flash: "閃光", dclip: "斜めクリッピング", sharp: "シャープ", mono: "単色化", icomp: "画像・動画合成", seg: "人物の切り抜き", face: "顔を隠す", fade: "フェード", chroma: "クロマキー", rsz: "リサイズ", flip: "左右反転", loop: "画像ループ", color: "色補正", fxblur: "ぼかし", fxmosaic: "モザイク", rblur: "放射ブラー", lblur: "レンズブラー", mblur: "モーションブラー", vig: "周辺を暗く", stBorder: "縁取り", stGrad: "グラデーション", stBevel: "凸エッジ", stCrop: "クリッピング", stMask: "マスク", stShadow: "シャドー" };
 var UNIT_KEYS = {
-  sel: ["slS", "slX", "slY", "slW", "slH", "slR", "slF", "slE", "slInv"],
+  sel: ["slS", "slX", "slY", "slW", "slH", "slR", "slF", "slE", "slInv", "slP"],
   glow: ["glS", "glR"],
   flash: ["flA", "flC"],
   dclip: ["dcOn", "dcA", "dcP", "dcF"],
@@ -15958,12 +16220,17 @@ function unitBody(c, u) {
   }
   return "";
 }
-var SEL_SHAPES = [["rect", "四角形", '<rect x="3" y="3" width="14" height="10" fill="none" stroke="currentColor" stroke-width="1.6"/>'], ["ellipse", "楕円", '<ellipse cx="10" cy="8" rx="7.5" ry="5" fill="none" stroke="currentColor" stroke-width="1.6"/>']];
+var SEL_SHAPES = [
+  ["rect", "四角形", '<rect x="3" y="3" width="14" height="10" fill="none" stroke="currentColor" stroke-width="1.6"/>'],
+  ["ellipse", "楕円", '<ellipse cx="10" cy="8" rx="7.5" ry="5" fill="none" stroke="currentColor" stroke-width="1.6"/>'],
+  ["path", "パス", '<path d="M3 13 6 3 15 5 17 13z" fill="none" stroke="currentColor" stroke-width="1.4"/><g fill="currentColor"><rect x="1.6" y="11.6" width="2.8" height="2.8"/><rect x="4.6" y="1.6" width="2.8" height="2.8"/><rect x="13.6" y="3.6" width="2.8" height="2.8"/><rect x="15.6" y="11.6" width="2.8" height="2.8"/></g>']
+];
 function selForm(c) {
   var sh = dv(c, "slS") || "rect";
   return '<div class="fg"><span>形</span><div class="sgx">' + SEL_SHAPES.map(function(q2) {
-    return '<button class="' + (sh === q2[0] ? "on" : "") + '" aria-pressed="' + (sh === q2[0]) + '"' + A("fxSet", c.id + "|slS|" + q2[0]) + '><svg viewBox="0 0 20 16" aria-hidden="true">' + q2[2] + "</svg>" + q2[1] + "</button>";
-  }).join("") + "</div></div>" + numRow("位置 X", c, "slX") + numRow("位置 Y", c, "slY") + numRow("幅", c, "slW") + numRow("高さ", c, "slH") + numRow("回転", c, "slR") + numRow("境界のぼかし", c, "slF") + numRow("広げる・狭める", c, "slE") + '<div class="fg"><span>反転</span><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" data-in="fxChk" data-cid="' + c.id + '" data-k="slInv"' + (+dv(c, "slInv") ? " checked" : "") + ' aria-label="範囲の外にかける">範囲の外にかける</label></div>';
+    var drawing = q2[0] === "path" && S.selDraw && S.selDraw.id === c.id;
+    return '<button class="' + (sh === q2[0] || drawing ? "on" : "") + '" aria-pressed="' + (sh === q2[0]) + '"' + (q2[0] === "path" ? A("selPath", c.id) : A("fxSet", c.id + "|slS|" + q2[0])) + '><svg viewBox="0 0 20 16" aria-hidden="true">' + q2[2] + "</svg>" + q2[1] + "</button>";
+  }).join("") + "</div></div>" + (S.selDraw && S.selDraw.id === c.id ? '<div class="seldrop" style="padding-left:12px">プレビュー上で頂点を配置し、最初の点をクリックすると閉じます（Esc でやめる）</div>' : sh === "path" ? '<div class="fg"><span></span><button class="b s"' + A("selRedraw", c.id) + '>パスを描き直す</button></div><div class="seldrop" style="padding-left:12px">点をドラッグで移動・辺をダブルクリックで点を追加・Alt＋クリックで点を削除</div>' : "") + numRow("位置 X", c, "slX") + numRow("位置 Y", c, "slY") + numRow("幅", c, "slW") + numRow("高さ", c, "slH") + numRow("回転", c, "slR") + numRow("境界のぼかし", c, "slF") + numRow("広げる・狭める", c, "slE") + '<div class="fg"><span>反転</span><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" data-in="fxChk" data-cid="' + c.id + '" data-k="slInv"' + (+dv(c, "slInv") ? " checked" : "") + ' aria-label="範囲の外にかける">範囲の外にかける</label></div>';
 }
 function unitList(c, keys, drag) {
   var out = "", open2 = false;
@@ -23831,6 +24098,20 @@ function init$i() {
       S.kfProp = v;
       draw();
     },
+    selPath: function(v) {
+      var cc = hostById(v);
+      if (!cc) return;
+      if (Array.isArray(cc.slP) && cc.slP.length >= 3) {
+        mark();
+        cc.slS = "path";
+        changed();
+        return;
+      }
+      selPathStart(v);
+    },
+    selRedraw: function(v) {
+      selPathStart(v);
+    },
     fxSet: function(v) {
       var a = v.split("|"), cc = hostById(a[0]);
       if (!cc) return;
@@ -24517,7 +24798,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 10:41"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 10:49"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
