@@ -1524,6 +1524,14 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 :root[data-skin="mac"] .fd-top [data-a="fdNo"]:focus-visible,:root[data-skin="mac"] .dlg>.ph2 [data-a="dlgNo"]:focus-visible,:root[data-skin="mac"] .dlg>.ph2 [data-a="impNo"]:focus-visible{background-color:#ff5f57;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.4 3.4l5.2 5.2M8.6 3.4l-5.2 5.2' stroke='%238c1a10' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E")}
 :root[data-skin="mac"] .fd-top [data-a="fdNo"]:active,:root[data-skin="mac"] .dlg>.ph2 [data-a="dlgNo"]:active,:root[data-skin="mac"] .dlg>.ph2 [data-a="impNo"]:active{filter:brightness(.82)}
 :root[data-skin="mac"] .fd-top{padding-left:20px}
+/* ページの切り替えの下地（render.ts の nav）。テーマ「ガラス」だけ表示し、ばねのように滑らせる */
+.pgind{display:none}
+:root[data-skin="mac"] #pages{position:relative}
+:root[data-skin="mac"] #pages .pgind{display:block;position:absolute;left:0;top:4px;bottom:4px;border-radius:999px;background:var(--glSel);box-shadow:0 1px 3px rgba(0,0,0,.12);transition:transform .42s cubic-bezier(.3,1.25,.45,1),width .42s cubic-bezier(.3,1.25,.45,1);pointer-events:none;z-index:0}
+:root[data-skin="mac"] #pages button{position:relative;z-index:1}
+:root[data-skin="mac"] #pages button[aria-current=page]{background:transparent!important;box-shadow:none!important}
+:root[data-skin="mac"] #pages button:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){:root[data-skin="mac"] #pages .pgind{transition:none}}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -25921,7 +25929,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.0（ブラウザ版）"], ["更新日時", "2026/12/19 23:52"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.0（ブラウザ版）"], ["更新日時", "2026/12/19 23:55"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -31471,11 +31479,38 @@ function head() {
     window.MTB.init(top);
   }
 }
+var navLast = null;
 function nav() {
-  document.getElementById("pages").innerHTML = D$2.pages.map(function(p) {
+  var el = document.getElementById("pages");
+  el.innerHTML = '<span class="pgind" aria-hidden="true"></span>' + D$2.pages.map(function(p) {
     return "<button" + A("go", p[0]) + (S.page === p[0] ? ' aria-current="page"' : "") + ">" + p[1] + "</button>";
   }).join("");
+  var ind = el.querySelector(".pgind"), cur2 = el.querySelector("[aria-current=page]");
+  if (!ind || !cur2) return;
+  var to = { x: cur2.offsetLeft, w: cur2.offsetWidth }, put2 = function(o) {
+    ind.style.transform = "translateX(" + o.x + "px)";
+    ind.style.width = o.w + "px";
+  };
+  if (navLast && (navLast.x !== to.x || navLast.w !== to.w) && to.w) {
+    ind.style.transition = "none";
+    put2(navLast);
+    void ind.offsetWidth;
+    ind.style.transition = "";
+  }
+  put2(to);
+  if (to.w) navLast = to;
 }
+addEventListener("resize", function() {
+  var el = document.getElementById("pages"), ind = el && el.querySelector(".pgind"), cur2 = el && el.querySelector("[aria-current=page]");
+  if (ind && cur2) {
+    ind.style.transition = "none";
+    ind.style.transform = "translateX(" + cur2.offsetLeft + "px)";
+    ind.style.width = cur2.offsetWidth + "px";
+    navLast = { x: cur2.offsetLeft, w: cur2.offsetWidth };
+    void ind.offsetWidth;
+    ind.style.transition = "";
+  }
+});
 function draw() {
   applyProjectSettings();
   if (S.page !== "fx" && E) E.noFx = null;
