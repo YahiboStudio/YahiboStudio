@@ -8,4 +8,4 @@ export const CLIENT_ID = 'd39c6fc5-046e-495c-82ee-925331746176';
 export const GOOGLE_CLIENT_ID = '1067697618668-m5304cdan5eeevjrsc15rm96e3kn7ahe.apps.googleusercontent.com';
 
 // サイトの住所（Media Browser が規約のページを取りに行くときの名乗りに使う）。scripts/site.mjs と同じ値にする
-export const SITE = 'https://yahibostudio.pages.dev';
+export const SITE = 'https://yahibostudio.com';

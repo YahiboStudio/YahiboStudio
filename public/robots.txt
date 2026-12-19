@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://yahibostudio.pages.dev/sitemap.xml
+Sitemap: https://yahibostudio.com/sitemap.xml
