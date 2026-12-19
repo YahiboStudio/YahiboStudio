@@ -3182,7 +3182,11 @@ const en = {
   "波紋の中心 X": "Ripple center X",
   "波紋の中心 Y": "Ripple center Y",
   "色ずれの量": "Chromatic aberration amount",
-  "色ずれの角度": "Chromatic aberration angle"
+  "色ずれの角度": "Chromatic aberration angle",
+  "画像ファイルを読み込み": "Import image file",
+  "画像・動画ファイルを読み込み": "Import image or video file",
+  "画像ファイルを選んでください": "Choose an image file",
+  "画像か動画のファイルを選んでください": "Choose an image or video file"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -6655,6 +6659,10 @@ function probeDone(m, ok2) {
   }
   saveP();
   draw();
+  if (ok2) {
+    clearFxCache();
+    redrawProg();
+  }
 }
 function grabColor(src, w, hh) {
   try {
@@ -18561,7 +18569,12 @@ function fxApply(c, id) {
         return (m.k === "画像" || m.k === "映像") && m.id !== c.m && (m.url || m.file);
       })[0];
       if (cand) c.icM = cand.id;
-      else toast("重ねる画像・動画を読み込んでください");
+      else {
+        var pid = c.id;
+        setTimeout(function() {
+          ACT.fxPick("icM|" + pid);
+        }, 0);
+      }
     }
   } else if (id === "seg") {
     if (!c.sgM) c.sgM = "blur";
@@ -18863,7 +18876,7 @@ function stampRows() {
   }) ? S.stampM : imgs.length ? imgs[0].id : "", part = S.stampP || "eyes";
   return '<div class="fg"><span>スタンプ</span>' + (imgs.length ? '<select class="inp" data-in="stampM" aria-label="スタンプの画像">' + imgs.map(function(m) {
     return '<option value="' + h(m.id) + '"' + (m.id === cur2 ? " selected" : "") + ">" + h(m.n) + "</option>";
-  }).join("") + "</select>" : '<span class="mu">画像がありません</span>') + '</div><div class="fg"><span>位置</span><span class="seg">' + STAMP_PARTS.map(function(x) {
+  }).join("") + "</select>" : '<span class="mu">画像がありません</span>') + '</div><div class="fg"><span></span>' + btn("画像ファイルを読み込み", "fxPick", "stamp", "s") + '</div><div class="fg"><span>位置</span><span class="seg">' + STAMP_PARTS.map(function(x) {
     return btn(x[1], "stampP", x[0], "s" + (part === x[0] ? " on" : ""));
   }).join("") + "</span></div>" + (imgs.length ? '<div class="row" style="gap:6px">' + btn("スタンプを置く", "stampGo", cur2, "s") + "</div>" : "");
 }
@@ -19011,7 +19024,7 @@ function unitBody(c, u) {
       });
       return '<div class="fg"><span>素材</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="icM" aria-label="重ねる素材"><option value="">（選ぶ）</option>' + ms2.map(function(m) {
         return '<option value="' + m.id + '"' + (dv(c, "icM") === m.id ? " selected" : "") + ">" + h(m.n) + "</option>";
-      }).join("") + "</select></div>" + numRow("不透明度", c, "icO") + '<div class="fg"><span>合成</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="icB" aria-label="合成モード">' + IC_MODES.map(function(q2) {
+      }).join("") + '</select></div><div class="fg"><span></span>' + btn("画像・動画ファイルを読み込み", "fxPick", "icM|" + c.id, "s") + "</div>" + numRow("不透明度", c, "icO") + '<div class="fg"><span>合成</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="icB" aria-label="合成モード">' + IC_MODES.map(function(q2) {
         return '<option value="' + q2[0] + '"' + (dv(c, "icB") === q2[0] ? " selected" : "") + ">" + q2[1] + "</option>";
       }).join("") + "</select></div>";
     case "seg":
@@ -24823,6 +24836,50 @@ function init$i() {
       var a = String(v).split("|"), id = a[0], c = C(id.split("::")[0]);
       if (c) selDetail(c, id.split("::")[1] || "sel", a[1]);
     },
+    /* 画像・動画合成とスタンプ：外のファイルを読み込み、素材に追加して、そのまま選ぶ（v：'icM|クリップ' か 'stamp'） */
+    fxPick: function(v) {
+      var a = String(v).split("|"), img = a[0] === "stamp", ok2 = function(m) {
+        return m && (m.k === "画像" || !img && m.k === "映像");
+      };
+      var use = function(m) {
+        if (!ok2(m)) return toast(img ? "画像ファイルを選んでください" : "画像か動画のファイルを選んでください");
+        if (img) {
+          S.stampM = m.id;
+          draw();
+          return;
+        }
+        var c = hostById(a[1]);
+        if (!c) return;
+        mark();
+        c.icM = m.id;
+        changed();
+      };
+      if (HOST) {
+        HOST.media.pick(false).then(function(p) {
+          if (!p || !p.length) return;
+          var have2 = P.media.find(function(m) {
+            return m.path === p[0];
+          });
+          if (have2) return use(have2);
+          importPaths(p, null, function(added) {
+            if (added[0]) use(added[0]);
+          });
+        }).catch(function(e) {
+          toast(String(e));
+        });
+        return;
+      }
+      var i = document.createElement("input");
+      i.type = "file";
+      i.accept = img ? "image/*" : "image/*,video/*";
+      i.onchange = function() {
+        if (i.files && i.files.length) importFiles([i.files[0]], null, function(added) {
+          if (added[0]) use(added[0]);
+          else if (i.files[0]) toast(img ? "画像ファイルを選んでください" : "画像か動画のファイルを選んでください");
+        });
+      };
+      i.click();
+    },
     selTkClear: function(v) {
       var id = String(v), c = C(id.split("::")[0]);
       if (c) selTrackClear(c, id.split("::")[1] || "sel");
@@ -25438,7 +25495,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.48.0（ブラウザ版）"], ["更新日時", "2026/12/19 17:01"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.48.0（ブラウザ版）"], ["更新日時", "2026/12/19 17:20"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
