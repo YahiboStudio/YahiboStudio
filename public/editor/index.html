@@ -3162,7 +3162,13 @@ const en = {
   "点をドラッグで移動・辺をダブルクリックで点を追加・Alt＋クリックで点を削除": "Drag a point to move it · Double-click an edge to add a point · Alt+click a point to delete it",
   "プレビュー上で頂点を配置し、最初の点をクリックすると閉じます（Esc でやめる）": "Place points on the preview, then click the first point to close the path (Esc to cancel)",
   "点は 3 つ以上必要です": "A path needs at least 3 points",
-  "点は 64 個までです": "A path can have up to 64 points"
+  "点は 64 個までです": "A path can have up to 64 points",
+  "自動選択": "Auto select",
+  "選ぶもの": "Select by",
+  "色の範囲": "Color range",
+  "人物": "Person",
+  "プレビューをクリックして色を選びます（Esc でやめる）": "Click the preview to pick a color (Esc to cancel)",
+  "選択範囲の許容量": "Selection tolerance"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -4301,8 +4307,8 @@ function clipAt(c, m) {
   }
   return (lo + hi) / 2;
 }
-function mediaAtT(c, T2) {
-  return mediaAt(c, c.in + (T2 - c.start));
+function mediaAtT(c, T3) {
+  return mediaAt(c, c.in + (T3 - c.start));
 }
 function timeOfMedia(c, m) {
   return c.start + (clipAt(c, m) - c.in);
@@ -5155,17 +5161,17 @@ function kfList(c, p) {
 function hasKf(c, p) {
   return p ? !!kfList(c, p) : KF_PROPS.some((q2) => !!kfList(c, q2));
 }
-function srcTime(c, T2) {
-  return c.in + (T2 - c.start);
+function srcTime(c, T3) {
+  return c.in + (T3 - c.start);
 }
 function repTime(c, l, s) {
   const P2 = +(c.kfRep || 0);
   if (!(P2 > 0) || s <= l[0].t) return s;
   return l[0].t + (s - l[0].t) % P2;
 }
-function valueAt(c, p, T2) {
+function valueAt(c, p, T3) {
   const l = kfList(c, p);
-  if (l) return interp(l, repTime(c, l, srcTime(c, T2)));
+  if (l) return interp(l, repTime(c, l, srcTime(c, T3)));
   const v = c[p];
   return v == null ? KF_DEF[p] : v;
 }
@@ -5178,8 +5184,8 @@ function put$1(c, p, list2) {
   list2.sort((a, b3) => a.t - b3.t);
   c.kf[p] = list2;
 }
-function setKf(c, p, T2, v, e) {
-  const s = +srcTime(c, T2).toFixed(4), l = (kfList(c, p) || []).slice(), i = l.findIndex((k) => Math.abs(k.t - s) < KF_EPS);
+function setKf(c, p, T3, v, e) {
+  const s = +srcTime(c, T3).toFixed(4), l = (kfList(c, p) || []).slice(), i = l.findIndex((k) => Math.abs(k.t - s) < KF_EPS);
   if (i >= 0) l[i] = { ...l[i], v, ...{} };
   else {
     const prev = l.filter((k2) => k2.t < s).pop();
@@ -5190,8 +5196,8 @@ function setKf(c, p, T2, v, e) {
   }
   put$1(c, p, l);
 }
-function delKf(c, p, T2) {
-  const s = srcTime(c, T2), l = kfList(c, p);
+function delKf(c, p, T3) {
+  const s = srcTime(c, T3), l = kfList(c, p);
   if (!l) return;
   const keep2 = l.filter((k) => Math.abs(k.t - s) >= KF_EPS);
   if (keep2.length === l.length) return;
@@ -5200,27 +5206,27 @@ function delKf(c, p, T2) {
     clearKf(c, p);
   } else put$1(c, p, keep2);
 }
-function toggleKf(c, p, T2) {
-  if (kfIndex(c, p, srcTime(c, T2)) >= 0) {
-    delKf(c, p, T2);
+function toggleKf(c, p, T3) {
+  if (kfIndex(c, p, srcTime(c, T3)) >= 0) {
+    delKf(c, p, T3);
     return "removed";
   }
-  setKf(c, p, T2, valueAt(c, p, T2));
+  setKf(c, p, T3, valueAt(c, p, T3));
   return "added";
 }
-function setValue(c, p, T2, v) {
-  if (kfList(c, p)) setKf(c, p, T2, v);
+function setValue(c, p, T3, v) {
+  if (kfList(c, p)) setKf(c, p, T3, v);
   else c[p] = v;
 }
-function clearKf(c, p, T2) {
-  if (T2 != null && kfList(c, p)) c[p] = valueAt(c, p, T2);
+function clearKf(c, p, T3) {
+  if (T3 != null && kfList(c, p)) c[p] = valueAt(c, p, T3);
   if (c.kf) {
     delete c.kf[p];
     if (!Object.keys(c.kf).length) delete c.kf;
   }
 }
-function setEase(c, p, T2, e) {
-  const l = kfList(c, p), i = l ? kfIndex(c, p, srcTime(c, T2)) : -1;
+function setEase(c, p, T3, e) {
+  const l = kfList(c, p), i = l ? kfIndex(c, p, srcTime(c, T3)) : -1;
   if (!l || i < 0) return false;
   const n = l.slice();
   n[i] = { ...n[i], e };
@@ -5232,8 +5238,8 @@ function kfTimes(c, p) {
   const out = [];
   for (const q2 of p ? [p] : KF_PROPS)
     for (const k of kfList(c, q2) || []) {
-      const T2 = c.start + (k.t - c.in);
-      if (!out.some((x) => Math.abs(x - T2) < KF_EPS)) out.push(T2);
+      const T3 = c.start + (k.t - c.in);
+      if (!out.some((x) => Math.abs(x - T3) < KF_EPS)) out.push(T3);
     }
   return out.sort((a, b3) => a - b3);
 }
@@ -9112,6 +9118,9 @@ var DECO_DEF = {
   slF: 8,
   slE: 0,
   slInv: 0,
+  slA: "color",
+  slC: "#3c8c3c",
+  slT: 15,
   fxBlurAsp: 100,
   fxMosAsp: 100,
   fxMosT: "sq",
@@ -9688,14 +9697,14 @@ function geoUnit(buf, x, c, u, r) {
     x.translate(-cx, -cy);
     x.drawImage(TMP$1, 0, 0);
   } else {
-    var N = loopN(c), T2 = r.w / N, U2 = r.h / N, mod = function(a, b3) {
+    var N = loopN(c), T3 = r.w / N, U2 = r.h / N, mod = function(a, b3) {
       return (a % b3 + b3) % b3;
     };
-    var sx = mod(-dv(c, "lpX") / 100 * r.w, T2), sy = mod(-dv(c, "lpY") / 100 * r.h, U2);
+    var sx = mod(-dv(c, "lpX") / 100 * r.w, T3), sy = mod(-dv(c, "lpY") / 100 * r.h, U2);
     x.beginPath();
     x.rect(r.x, r.y, r.w, r.h);
     x.clip();
-    for (var j = 0; j <= N; j++) for (var i = 0; i <= N; i++) x.drawImage(TMP$1, r.x, r.y, r.w, r.h, r.x - sx + i * T2, r.y - sy + j * U2, T2, U2);
+    for (var j = 0; j <= N; j++) for (var i = 0; i <= N; i++) x.drawImage(TMP$1, r.x, r.y, r.w, r.h, r.x - sx + i * T3, r.y - sy + j * U2, T3, U2);
   }
   x.restore();
 }
@@ -9837,7 +9846,7 @@ function decoImages(c, w, h2, k, colorOn) {
     if (OVER_UNITS[u]) files[key] = overCanvas(p, u, w, h2, k).toDataURL("image/png");
     if (u === "stBorder") pads[key] = borderPad(p, k);
     else if (MASK_UNITS[u]) files[key] = maskCanvas(p, u, w, h2, k, true).toDataURL("image/png");
-    else if (u === "sel") files[key] = selCanvas(p, w, h2, k, true).toDataURL("image/png");
+    else if (u === "sel" && dv(p, "slS") !== "auto") files[key] = selCanvas(p, w, h2, k, true).toDataURL("image/png");
   });
   return { order, files, extra, pads };
 }
@@ -11291,6 +11300,7 @@ var FX_KF = {
   fsz: "文字サイズ",
   lh: "行間",
   ls: "文字の間隔",
+  slT: "選択範囲の許容量",
   slX: "選択範囲の位置 X",
   slY: "選択範囲の位置 Y",
   slW: "選択範囲の幅",
@@ -11368,12 +11378,12 @@ function fxKfKeys(c) {
     return KF_PROPS.indexOf(k) < 0 && c.kf[k] && c.kf[k].length;
   });
 }
-function fxEval(c, T2) {
+function fxEval(c, T3) {
   var keys = fxKfKeys(c);
   if (!keys.length) return c;
   var o = Object.assign({}, c), fx = null;
   keys.forEach(function(k) {
-    var v = valueAt(c, k, T2), i = k.indexOf("/");
+    var v = valueAt(c, k, T3), i = k.indexOf("/");
     if (i < 0) {
       o[k] = v;
       return;
@@ -11418,7 +11428,7 @@ function selList(c) {
 function geoOf(c, q2, t, W2, H) {
   var e = fxEval(c, t), p = q2.key === "sel" ? e : e.fxx && e.fxx[q2.key] || {};
   var u = 0.5 + dv(p, "slX") / 100, v = 0.5 + dv(p, "slY") / 100, a = toCanvas$1(c, t, u, v, W2, H);
-  return { cx: a[0], cy: a[1], hw: Math.max(1, dv(p, "slW") / 200 * a[2]), hh: Math.max(1, dv(p, "slH") / 200 * a[3]), r: (dv(p, "slR") + valueAt(c, "rot", t)) * Math.PI / 180, ell: dv(p, "slS") === "ellipse", path: dv(p, "slS") === "path" && Array.isArray(p.slP) && p.slP.length >= 3 ? p.slP : null, dw: a[2], dh: a[3] };
+  return { cx: a[0], cy: a[1], hw: Math.max(1, dv(p, "slW") / 200 * a[2]), hh: Math.max(1, dv(p, "slH") / 200 * a[3]), r: (dv(p, "slR") + valueAt(c, "rot", t)) * Math.PI / 180, auto: dv(p, "slS") === "auto", ell: dv(p, "slS") === "ellipse", path: dv(p, "slS") === "path" && Array.isArray(p.slP) && p.slP.length >= 3 ? p.slP : null, dw: a[2], dh: a[3] };
 }
 var HANDLES = [["nw", -1, -1], ["n", 0, -1], ["ne", 1, -1], ["w", -1, 0], ["e", 1, 0], ["sw", -1, 1], ["s", 0, 1], ["se", 1, 1]];
 function drawSel$1(x, c, W2, H, t) {
@@ -11430,6 +11440,7 @@ function drawSel$1(x, c, W2, H, t) {
   x.textBaseline = "middle";
   L.forEach(function(q2) {
     var g2 = geoOf(c, q2, t, W2, H);
+    if (g2.auto) return;
     x.save();
     x.translate(g2.cx, g2.cy);
     x.rotate(g2.r);
@@ -11580,7 +11591,9 @@ function drawDown(e, ov) {
 function hitAt$1(c, px, py, W2, H, t) {
   var L = selList(c), hs = Math.max(4, W2 / 160) * 1.8;
   for (var i = L.length - 1; i >= 0; i--) {
-    var g2 = geoOf(c, L[i], t, W2, H), dx = px - g2.cx, dy = py - g2.cy, ca = Math.cos(-g2.r), sa = Math.sin(-g2.r), lx = dx * ca - dy * sa, ly = dx * sa + dy * ca;
+    var g2 = geoOf(c, L[i], t, W2, H);
+    if (g2.auto) continue;
+    var dx = px - g2.cx, dy = py - g2.cy, ca = Math.cos(-g2.r), sa = Math.sin(-g2.r), lx = dx * ca - dy * sa, ly = dx * sa + dy * ca;
     if (g2.path) {
       for (var pi = 0; pi < g2.path.length; pi++) if (Math.hypot(lx - g2.path[pi][0] * g2.hw, ly - g2.path[pi][1] * g2.hh) < hs) return { q: L[i], what: "pt", pi, g: g2 };
     }
@@ -11602,6 +11615,7 @@ function onDown$6(e) {
   var r = ov.getBoundingClientRect();
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
   if (S.selDraw && S.selDraw.cid === c.id) return drawDown(e, ov);
+  if (S.selPick && String(S.selPick).split("::")[0] === c.id) return pickDown(e, ov, c);
   if (!selList(c).length) return;
   var k = ov.width / Math.max(1, r.width), W2 = ov.width, H = ov.height, t = S.t.edit, at = function(ev) {
     return [(ev.clientX - r.left) * k, (ev.clientY - r.top) * k];
@@ -11686,6 +11700,12 @@ function onHover(e) {
   if (S.page !== "fx" || e.buttons) return;
   var ov = document.querySelector("canvas[data-trov]"), mon = ov && ov.parentElement;
   if (!ov || !mon) return;
+  if (S.selPick) {
+    mon.querySelectorAll("canvas").forEach(function(cv) {
+      cv.style.cursor = "crosshair";
+    });
+    return;
+  }
   if (S.selDraw) {
     var rr = ov.getBoundingClientRect(), kk = ov.width / Math.max(1, rr.width);
     S.selDraw.hov = [(e.clientX - rr.left) * kk, (e.clientY - rr.top) * kk];
@@ -11746,7 +11766,52 @@ function onDbl$1(e) {
     return true;
   });
 }
+function pickDown(e, ov, c) {
+  e.preventDefault();
+  e.stopPropagation();
+  var r = ov.getBoundingClientRect(), k = ov.width / Math.max(1, r.width), id = S.selPick;
+  var uv = fromCanvas(c, S.t.edit, (e.clientX - r.left) * k, (e.clientY - r.top) * k, ov.width, ov.height);
+  var m = M(c.m), el = m && m.k === "画像" ? imgFor(m) : E.els[c.id];
+  if (m && m.k === "映像" && !(el && el.readyState >= 2)) el = E.last[c.id] || E.thumbs[m.id];
+  var w = el && (el.videoWidth || el.naturalWidth || el.width), h2 = el && (el.videoHeight || el.naturalHeight || el.height);
+  S.selPick = null;
+  if (!w || uv[0] < 0 || uv[0] > 1 || uv[1] < 0 || uv[1] > 1) {
+    draw();
+    return;
+  }
+  try {
+    var cv = document.createElement("canvas");
+    cv.width = cv.height = 5;
+    var x = cv.getContext("2d", { willReadFrequently: true });
+    x.drawImage(el, Math.max(0, Math.min(w - 5, uv[0] * w - 2.5)), Math.max(0, Math.min(h2 - 5, uv[1] * h2 - 2.5)), 5, 5, 0, 0, 5, 5);
+    var d = x.getImageData(0, 0, 5, 5).data, s3 = [0, 0, 0];
+    for (var i = 0; i < d.length; i += 4) {
+      s3[0] += d[i];
+      s3[1] += d[i + 1];
+      s3[2] += d[i + 2];
+    }
+    var hex2 = "#" + s3.map(function(v) {
+      return ("0" + Math.round(v / 25).toString(16)).slice(-2);
+    }).join("");
+    var host = hostById(id);
+    if (host) {
+      mark();
+      host.slC = hex2;
+      changed();
+      return;
+    }
+  } catch (er) {
+  }
+  draw();
+}
 function onKey$4(e) {
+  if (S.selPick && e.key === "Escape") {
+    e.preventDefault();
+    e.stopPropagation();
+    S.selPick = null;
+    draw();
+    return;
+  }
   if (!S.selDraw) return;
   if (e.key === "Escape") {
     e.preventDefault();
@@ -13753,7 +13818,7 @@ function splitFxClips(clips, fps) {
     }
     var a0 = Math.round(c.start * f2), a1 = Math.max(a0 + 1, Math.round(cEnd(c) * f2)), n = a1 - a0, step = Math.max(1, Math.ceil(n / 150)), segs = [];
     for (var q2 = a0; q2 < a1; q2 += step) {
-      var T2 = (q2 + step / 2) / f2, e = fxEval(c, Math.min(T2, cEnd(c) - 1e-6)), v = keys.map(function(k) {
+      var T3 = (q2 + step / 2) / f2, e = fxEval(c, Math.min(T3, cEnd(c) - 1e-6)), v = keys.map(function(k) {
         var i = k.indexOf("/"), x = i < 0 ? e[k] : (e.fxx && e.fxx[k.slice(0, i)] || {})[k.slice(i + 1)];
         return +(+x).toFixed(2);
       }), sig2 = v.join(",");
@@ -16016,19 +16081,27 @@ function kfTitleTools(c) {
     return '<option value="' + q2 + '"' + (q2 === p ? " selected" : "") + ">" + KF_LABEL[q2] + "</option>";
   }).join("") + '</select><label class="row" style="gap:4px"><span>繰り返し</span><input class="inp" type="number" min="0" step="0.1" data-in="kfRep" value="' + (c && +c.kfRep > 0 ? +c.kfRep : "") + '" placeholder="なし" aria-label="繰り返しの周期（秒）" style="width:52px"' + dis + '><span class="mu">秒</span></label><button class="b s" aria-label="このプロパティのキーフレームをすべて削除" title="このプロパティのキーフレームをすべて削除"' + A("kfClear") + dis + ">すべて削除</button>";
 }
+function segRow(c) {
+  var run2 = SEG.job && SEG.job.cid === c.id, has = !!(c.sg && c.sg.f), ok2 = aiHas("hseg");
+  return '<div class="fg"><span>マスク</span><span class="row" style="gap:8px;min-width:0">' + (run2 ? '<span class="prog" style="flex:1"><i data-segbar style="width:' + Math.round(SEG.job.p * 100) + '%"></i></span>' + btn("中止", "segStop", "", "s") : !ok2 ? '<span class="mu">未インストール</span>' + btn("環境設定", "segPrefs", "", "s") : (has ? '<span class="t-ok">作成済み</span>' : '<span class="mu">なし</span>') + btn(has ? "再作成" : "人物を探す", "segGo", "", "s")) + "</span></div>" + (has && !run2 ? aiRecord(c.sg.ai) : "");
+}
 function segForm(c) {
-  var run2 = SEG.job && SEG.job.cid === c.id, has = !!(c.sg && c.sg.f), mode = dv(c, "sgM") || "blur", ok2 = aiHas("hseg");
-  return '<div class="fg"><span>マスク</span><span class="row" style="gap:8px;min-width:0">' + (run2 ? '<span class="prog" style="flex:1"><i data-segbar style="width:' + Math.round(SEG.job.p * 100) + '%"></i></span>' + btn("中止", "segStop", "", "s") : !ok2 ? '<span class="mu">未インストール</span>' + btn("環境設定", "segPrefs", "", "s") : (has ? '<span class="t-ok">作成済み</span>' : '<span class="mu">なし</span>') + btn(has ? "再作成" : "人物を探す", "segGo", "", "s")) + "</span></div>" + (has && !run2 ? aiRecord(c.sg.ai) : "") + '<div class="fg"><span>適用方法</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="sgM" aria-label="人物の切り抜きの適用方法">' + SEG_MODES.map(function(x) {
+  var mode = dv(c, "sgM") || "blur";
+  return segRow(c) + '<div class="fg"><span>適用方法</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="sgM" aria-label="人物の切り抜きの適用方法">' + SEG_MODES.map(function(x) {
     return '<option value="' + x[0] + '"' + (mode === x[0] ? " selected" : "") + ">" + x[1] + "</option>";
   }).join("") + "</select></div>" + (mode === "blur" || mode === "dark" ? numRow("強さ", c, "sgA") : "") + '<div class="fg"><span>反転</span><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" data-in="fxChk" data-cid="' + c.id + '" data-k="sgI"' + (+c.sgI ? " checked" : "") + ' aria-label="人物側に適用">人物側に適用</label></div>';
 }
-function faceForm(c) {
-  var run2 = FACE.job && FACE.job.cid === c.id, has = !!(c.fc && c.fc.j), mode = dv(c, "fcM") || "mosaic", ok2 = aiHas("yunet"), L = has ? c.fc.faces || [] : [], sel3 = c.fcSel || [], ft = c.fcT === "sel" ? "sel" : "all";
+function faceRows(c) {
+  var run2 = FACE.job && FACE.job.cid === c.id, has = !!(c.fc && c.fc.j), ok2 = aiHas("yunet"), L = has ? c.fc.faces || [] : [], sel3 = c.fcSel || [], ft = c.fcT === "sel" ? "sel" : "all";
   return '<div class="fg"><span>顔</span><span class="row" style="gap:8px;min-width:0">' + (run2 ? '<span class="prog" style="flex:1"><i data-facebar style="width:' + Math.round(FACE.job.p * 100) + '%"></i></span>' + btn("中止", "faceStop", "", "s") : !ok2 ? '<span class="mu">未インストール</span>' + btn("環境設定", "segPrefs", "", "s") : (has ? '<span class="t-ok">' + L.length + " 人</span>" : '<span class="mu">なし</span>') + btn(has ? "探し直す" : "顔を探す", "faceGo", "", "s")) + "</span></div>" + (has && !run2 ? aiRecord(c.fc.ai) : "") + (has && L.length ? '<div class="fg"><span>対象</span><span class="seg">' + [["all", "全員"], ["sel", "選んだ顔"]].map(function(x) {
     return btn(x[1], "faceT", x[0], "s" + (ft === x[0] ? " on" : ""));
   }).join("") + "</span></div>" + (ft === "sel" ? '<div class="fg"><span>選んだ顔</span><span class="row" style="gap:4px;flex-wrap:wrap">' + L.map(function(q2) {
     return btn(String(q2.id), "facePick", String(q2.id), "s" + (sel3.indexOf(q2.id) >= 0 ? " on" : ""), "顔 " + q2.id);
-  }).join("") + "</span></div>" : "") : "") + '<div class="fg"><span>隠し方</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="fcM" aria-label="顔の隠し方">' + FACE_MODES.map(function(x) {
+  }).join("") + "</span></div>" : "") : "");
+}
+function faceForm(c) {
+  var has = !!(c.fc && c.fc.j), mode = dv(c, "fcM") || "mosaic", L = has ? c.fc.faces || [] : [];
+  return faceRows(c) + '<div class="fg"><span>隠し方</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="fcM" aria-label="顔の隠し方">' + FACE_MODES.map(function(x) {
     return '<option value="' + x[0] + '"' + (mode === x[0] ? " selected" : "") + ">" + x[1] + "</option>";
   }).join("") + "</select></div>" + (mode === "fill" ? colorRow("色", c, "fcC") : numRow("強さ", c, "fcA")) + (has && L.length ? stampRows() : "");
 }
@@ -16109,7 +16182,7 @@ function lowerArea(c) {
 }
 var UNIT_TITLE = { sel: "選択範囲", glow: "発光", flash: "閃光", dclip: "斜めクリッピング", sharp: "シャープ", mono: "単色化", icomp: "画像・動画合成", seg: "人物の切り抜き", face: "顔を隠す", fade: "フェード", chroma: "クロマキー", rsz: "リサイズ", flip: "左右反転", loop: "画像ループ", color: "色補正", fxblur: "ぼかし", fxmosaic: "モザイク", rblur: "放射ブラー", lblur: "レンズブラー", mblur: "モーションブラー", vig: "周辺を暗く", stBorder: "縁取り", stGrad: "グラデーション", stBevel: "凸エッジ", stCrop: "クリッピング", stMask: "マスク", stShadow: "シャドー" };
 var UNIT_KEYS = {
-  sel: ["slS", "slX", "slY", "slW", "slH", "slR", "slF", "slE", "slInv", "slP"],
+  sel: ["slS", "slX", "slY", "slW", "slH", "slR", "slF", "slE", "slInv", "slP", "slA", "slC", "slT"],
   glow: ["glS", "glR"],
   flash: ["flA", "flC"],
   dclip: ["dcOn", "dcA", "dcP", "dcF"],
@@ -16225,12 +16298,20 @@ var SEL_SHAPES = [
   ["ellipse", "楕円", '<ellipse cx="10" cy="8" rx="7.5" ry="5" fill="none" stroke="currentColor" stroke-width="1.6"/>'],
   ["path", "パス", '<path d="M3 13 6 3 15 5 17 13z" fill="none" stroke="currentColor" stroke-width="1.4"/><g fill="currentColor"><rect x="1.6" y="11.6" width="2.8" height="2.8"/><rect x="4.6" y="1.6" width="2.8" height="2.8"/><rect x="13.6" y="3.6" width="2.8" height="2.8"/><rect x="15.6" y="11.6" width="2.8" height="2.8"/></g>']
 ];
+SEL_SHAPES.push(["auto", "自動選択", '<path d="M3 15 12 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14 1.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7zM6 2l.5 1.2 1.2.5-1.2.5L6 5.4l-.5-1.2-1.2-.5 1.2-.5zM17.5 8l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z" fill="currentColor"/>']);
+var SEL_AUTO = [["color", "色の範囲"], ["person", "人物"], ["face", "顔"]];
+function selAutoRows(c) {
+  var a = dv(c, "slA") || "color", clip = C(String(c.id).split("::")[0]) || c, pick2 = S.selPick === c.id, col = dv(c, "slC");
+  return '<div class="fg"><span>選ぶもの</span><span class="seg">' + SEL_AUTO.map(function(q2) {
+    return '<button class="b s' + (a === q2[0] ? " on" : "") + '" aria-pressed="' + (a === q2[0]) + '"' + A("fxSet", c.id + "|slA|" + q2[0]) + ">" + q2[1] + "</button>";
+  }).join("") + "</span></div>" + (a === "color" ? '<div class="fg"><span>色</span><span class="row" style="gap:6px"><button class="cpk" data-cpk data-cid="' + c.id + '" data-k="slC" data-v="' + h(col) + '" aria-label="色" title="色" style="background:' + h(col) + '"></button><button class="b s' + (pick2 ? " on" : "") + '" aria-pressed="' + pick2 + '"' + A("selPick", c.id) + ">" + ic("pipette", 12) + " スポイト</button></span></div>" + (pick2 ? '<div class="seldrop" style="padding-left:12px">プレビューをクリックして色を選びます（Esc でやめる）</div>' : "") + numRow("許容量", c, "slT") : a === "person" ? segRow(clip) : faceRows(clip));
+}
 function selForm(c) {
   var sh = dv(c, "slS") || "rect";
   return '<div class="fg"><span>形</span><div class="sgx">' + SEL_SHAPES.map(function(q2) {
     var drawing = q2[0] === "path" && S.selDraw && S.selDraw.id === c.id;
     return '<button class="' + (sh === q2[0] || drawing ? "on" : "") + '" aria-pressed="' + (sh === q2[0]) + '"' + (q2[0] === "path" ? A("selPath", c.id) : A("fxSet", c.id + "|slS|" + q2[0])) + '><svg viewBox="0 0 20 16" aria-hidden="true">' + q2[2] + "</svg>" + q2[1] + "</button>";
-  }).join("") + "</div></div>" + (S.selDraw && S.selDraw.id === c.id ? '<div class="seldrop" style="padding-left:12px">プレビュー上で頂点を配置し、最初の点をクリックすると閉じます（Esc でやめる）</div>' : sh === "path" ? '<div class="fg"><span></span><button class="b s"' + A("selRedraw", c.id) + '>パスを描き直す</button></div><div class="seldrop" style="padding-left:12px">点をドラッグで移動・辺をダブルクリックで点を追加・Alt＋クリックで点を削除</div>' : "") + numRow("位置 X", c, "slX") + numRow("位置 Y", c, "slY") + numRow("幅", c, "slW") + numRow("高さ", c, "slH") + numRow("回転", c, "slR") + numRow("境界のぼかし", c, "slF") + numRow("広げる・狭める", c, "slE") + '<div class="fg"><span>反転</span><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" data-in="fxChk" data-cid="' + c.id + '" data-k="slInv"' + (+dv(c, "slInv") ? " checked" : "") + ' aria-label="範囲の外にかける">範囲の外にかける</label></div>';
+  }).join("") + "</div></div>" + (S.selDraw && S.selDraw.id === c.id ? '<div class="seldrop" style="padding-left:12px">プレビュー上で頂点を配置し、最初の点をクリックすると閉じます（Esc でやめる）</div>' : sh === "path" ? '<div class="fg"><span></span><button class="b s"' + A("selRedraw", c.id) + '>パスを描き直す</button></div><div class="seldrop" style="padding-left:12px">点をドラッグで移動・辺をダブルクリックで点を追加・Alt＋クリックで点を削除</div>' : "") + (sh === "auto" ? selAutoRows(c) : numRow("位置 X", c, "slX") + numRow("位置 Y", c, "slY") + numRow("幅", c, "slW") + numRow("高さ", c, "slH") + numRow("回転", c, "slR")) + numRow("境界のぼかし", c, "slF") + numRow("広げる・狭める", c, "slE") + '<div class="fg"><span>反転</span><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" data-in="fxChk" data-cid="' + c.id + '" data-k="slInv"' + (+dv(c, "slInv") ? " checked" : "") + ' aria-label="範囲の外にかける">範囲の外にかける</label></div>';
 }
 function unitList(c, keys, drag) {
   var out = "", open2 = false;
@@ -18519,6 +18600,7 @@ function init$r() {
     ccGam: { min: -100, max: 100, step: 1, unit: "", def: 0, dec: 0 },
     ccLutAmt: { min: 0, max: 100, step: 1, unit: "%", def: 100, dec: 0 },
     fxBlur: { min: 0, max: 40, step: 0.5, unit: "px", def: 0, dec: 1 },
+    slT: { min: 0, max: 100, step: 1, unit: "%", def: 15, dec: 0 },
     slX: { min: -50, max: 50, step: 0.5, unit: "%", def: 0, dec: 1 },
     slY: { min: -50, max: 50, step: 0.5, unit: "%", def: 0, dec: 1 },
     slW: { min: 1, max: 200, step: 0.5, unit: "%", def: 30, dec: 1 },
@@ -24112,6 +24194,10 @@ function init$i() {
     selRedraw: function(v) {
       selPathStart(v);
     },
+    selPick: function(v) {
+      S.selPick = S.selPick === v ? null : v;
+      draw();
+    },
     fxSet: function(v) {
       var a = v.split("|"), cc = hostById(a[0]);
       if (!cc) return;
@@ -24798,7 +24884,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 10:49"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 11:07"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -28271,6 +28357,78 @@ function transView(c, s, e, side) {
   if (!(c.start <= e + TR_EPS && end(c) > e + TR_EPS)) return null;
   return c.start > s ? { ...c, start: s, in: c.in - (c.start - s) } : c;
 }
+var BLEND = 0.05;
+var T1, T2;
+function cvs(o, w, h2) {
+  if (!o) o = document.createElement("canvas");
+  if (o.width !== w || o.height !== h2) {
+    o.width = w;
+    o.height = h2;
+  }
+  return o;
+}
+function localTime(c) {
+  var ve = E.els[c.id];
+  return ve && ve.readyState >= 2 && ve.currentTime != null ? ve.currentTime : mediaAt(c, c.in + (S.t.edit - c.start));
+}
+function hexRgb(s) {
+  var m = /^#?([0-9a-f]{6})$/i.exec(String(s || ""));
+  var x = m ? parseInt(m[1], 16) : 3968060;
+  return [x >> 16 & 255, x >> 8 & 255, x & 255];
+}
+function selAutoMask(q2, c, base2, m, w, h2, k) {
+  var a = dv(q2, "slA") || "color", mw = Math.max(1, Math.min(w, 480)), mh = Math.max(1, Math.round(h2 * mw / w)), r = mw / w;
+  T1 = cvs(T1, mw, mh);
+  var x = T1.getContext("2d", { willReadFrequently: true });
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.filter = "none";
+  x.globalCompositeOperation = "copy";
+  x.imageSmoothingEnabled = true;
+  x.imageSmoothingQuality = "medium";
+  if (a === "color") {
+    x.drawImage(base2, m, m, w, h2, 0, 0, mw, mh);
+    var im = x.getImageData(0, 0, mw, mh), d = im.data, rgb2 = hexRgb(dv(q2, "slC")), sim = Math.max(1e-3, (+dv(q2, "slT") || 0) / 100), s3 = 1 / (255 * 255 * 3);
+    for (var p = 0; p < d.length; p += 4) {
+      var dr = d[p] - rgb2[0], dg = d[p + 1] - rgb2[1], db = d[p + 2] - rgb2[2], diff = Math.sqrt((dr * dr + dg * dg + db * db) * s3);
+      var v = diff < sim ? 1 : Math.max(0, 1 - (diff - sim) / BLEND);
+      d[p] = d[p + 1] = d[p + 2] = 255;
+      d[p + 3] = Math.round(v * d[p + 3]);
+    }
+    x.putImageData(im, 0, 0);
+  } else {
+    var sg = a === "face" ? c.fc : c.sg, mk = sg ? segMask(sg, localTime(c), false) : null;
+    if (!mk) return null;
+    x.drawImage(mk, 0, 0, mw, mh);
+  }
+  var e = (+dv(q2, "slE") || 0) * k * r;
+  if (Math.abs(e) >= 0.3) {
+    T2 = cvs(T2, mw, mh);
+    var y = T2.getContext("2d", { willReadFrequently: true });
+    y.globalCompositeOperation = "copy";
+    y.filter = "blur(" + (Math.abs(e) / 2).toFixed(2) + "px)";
+    y.drawImage(T1, 0, 0);
+    y.filter = "none";
+    var im2 = y.getImageData(0, 0, mw, mh), d2 = im2.data, grow = e > 0;
+    for (var i = 3; i < d2.length; i += 4) d2[i] = grow ? Math.min(255, d2[i] * 2) : Math.max(0, d2[i] * 2 - 255);
+    x.putImageData(im2, 0, 0);
+  }
+  var out = document.createElement("canvas");
+  out.width = w;
+  out.height = h2;
+  var o = out.getContext("2d"), f2 = Math.max(0, (+dv(q2, "slF") || 0) * k / 3);
+  o.imageSmoothingEnabled = true;
+  o.imageSmoothingQuality = "high";
+  if (f2 >= 0.3) o.filter = "blur(" + f2.toFixed(2) + "px)";
+  o.drawImage(T1, 0, 0, w, h2);
+  o.filter = "none";
+  if (+dv(q2, "slInv")) {
+    o.globalCompositeOperation = "xor";
+    o.fillStyle = "#fff";
+    o.fillRect(0, 0, w, h2);
+    o.globalCompositeOperation = "source-over";
+  }
+  return out;
+}
 var E;
 function audioInit() {
   if (E.ctx) return;
@@ -29466,7 +29624,7 @@ function runUnits(src, fw, fh, c, ord, cp2, H, title) {
       x.drawImage(z, 0, 0);
     }
   };
-  var grp = null, cvs = function(n) {
+  var grp = null, cvs2 = function(n) {
     var v = SELBUF[n] = SELBUF[n] || document.createElement("canvas");
     if (v.width !== w || v.height !== h2) {
       v.width = w;
@@ -29476,14 +29634,22 @@ function runUnits(src, fw, fh, c, ord, cp2, H, title) {
   };
   var close2 = function() {
     if (!grp) return;
-    var t = cvs(1), tx = t.getContext("2d");
+    var t = cvs2(1), tx = t.getContext("2d");
     tx.globalCompositeOperation = "copy";
     tx.drawImage(UBUF, 0, 0);
+    var mk = grp.slS === "auto" ? selAutoMask(grp, c, cvs2(0), m, w0, h0, k) : selCanvas(grp, w0, h0, k, false);
+    if (!mk) {
+      x.globalCompositeOperation = "copy";
+      x.drawImage(cvs2(0), 0, 0);
+      x.globalCompositeOperation = "source-over";
+      grp = null;
+      return;
+    }
     tx.globalCompositeOperation = "destination-in";
-    tx.drawImage(selCanvas(grp, w0, h0, k, false), m, m);
+    tx.drawImage(mk, m, m);
     tx.globalCompositeOperation = "source-over";
     x.globalCompositeOperation = "copy";
-    x.drawImage(cvs(0), 0, 0);
+    x.drawImage(cvs2(0), 0, 0);
     x.globalCompositeOperation = "source-over";
     x.drawImage(t, 0, 0);
     grp = null;
@@ -29492,7 +29658,7 @@ function runUnits(src, fw, fh, c, ord, cp2, H, title) {
     var u = baseOf(key), q2 = paramsOf(c, key);
     if (u === "sel") {
       close2();
-      var b3 = cvs(0).getContext("2d");
+      var b3 = cvs2(0).getContext("2d");
       b3.globalCompositeOperation = "copy";
       b3.drawImage(UBUF, 0, 0);
       b3.globalCompositeOperation = "source-over";
@@ -30071,6 +30237,7 @@ function init$e() {
     trash: '<path d="M8 4h8l1 2h4v2H3V6h4zM5 9h14l-1 12H6z"/>',
     hand: '<path d="M9 11V5.5a1.5 1.5 0 013 0V10h1V4.5a1.5 1.5 0 013 0V10h1V6.5a1.5 1.5 0 013 0V15c0 4-3 7-7 7-3 0-5-1.5-6-4l-2-4a1.5 1.5 0 012.5-1.5L9 14z"/>',
     text: '<path d="M5 5h14v3h-5.5v11h-3V8H5z"/>',
+    pipette: '<path d="M17.7 2.6a2.2 2.2 0 0 1 3.1 3.1l-2.6 2.6 1 1-1.6 1.6-1-1-7.8 7.8-3.6 1.2-1 1-1.4-1.4 1-1 1.2-3.6 7.8-7.8-1-1L13.6 5zM8 13.6l-1 3 .4.4 3-1 6.6-6.6-2.4-2.4z"/>',
     magnet: '<path d="M6 3h4v8a2 2 0 0 0 4 0V3h4v8a6 6 0 0 1-12 0zm0 0v3h4V3zm8 0v3h4V3z" fill-rule="evenodd"/>',
     addTrk: '<path d="M3 5h12v3H3zm0 6h12v3H3zm0 6h8v3H3zm15-4h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>',
     plus: '<path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/>',
