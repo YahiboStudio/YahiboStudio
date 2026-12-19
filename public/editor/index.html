@@ -15679,7 +15679,15 @@ function unitSec(c, key, drag) {
   var u = baseOf(key), n = key.split("~")[1], host = n ? Object.assign({ id: c.id + "::" + key, type: c.type }, c.fxx[key]) : c, title = UNIT_TITLE[u] + (n ? " " + n : "");
   var html = fsec(n ? "fx_" + key : u === "vig" ? "fxvig" : u, title, null, unitBody(host, u), 2);
   html = html.replace("</button>", '</button><button class="ib fxx" aria-label="' + title + 'を削除" title="削除"' + A("fxOff", n ? host.id + "|" : c.id + "|" + UNIT_KEYS[u].join(",")) + ">" + ic("close", 12) + "</button>");
-  return html.replace('<div class="fs">', '<div class="fs" data-fxu="' + key + '" data-fxdrag>');
+  return html.replace('<div class="fs">', '<div class="fs" data-fxu="' + key + '"' + (drag ? " data-fxdrag" : "") + ">");
+}
+function addedFx(c) {
+  if (!c || c.type === "adj" || c.type === "trans") return "";
+  var m = c.m && M(c.m), pic2 = c.type === "media" && m && (m.k === "映像" || m.k === "画像");
+  if (!pic2 && !(c.type === "title" && c.st !== "credit")) return "";
+  return activeOrder(c, hasColor(c)).map(function(u) {
+    return unitSec(c, u, false);
+  }).join("");
 }
 function controls(c) {
   if (!c) return '<div class="mu" style="padding:16px">再生ヘッドの位置にクリップがありません</div>';
@@ -15701,7 +15709,7 @@ function controls(c) {
   if (pic2 || tit || c.type === "adj") {
     if (c.type === "adj") out += fsec("color", "色補正", null, colorForm(c), 1);
     else activeOrder(c, hasColor(c)).forEach(function(u) {
-      out += unitSec(c, u);
+      out += unitSec(c, u, true);
     });
   }
   var tq = c.type === "media" && trPairs().filter(function(q2) {
@@ -15710,7 +15718,6 @@ function controls(c) {
   if (tq) out += fsec("tin", "開始トランジション", null, tq ? '<div class="fg"><span>種類</span><select class="inp" data-in="trk" aria-label="トランジションの種類">' + TRANSITIONS.map(function(x) {
     return '<option value="' + x.id + '"' + (x.id === tq.k ? " selected" : "") + ">" + h(x.name) + "</option>";
   }).join("") + "</select></div>" + numRow("長さ", c, "xd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + btn("削除", "trDel", c.id, "s") + "</div>" : '<div class="mu" style="padding:6px 0">なし</div>', 1);
-  if (pic2 && !hasColor(c)) out += fsec("color", "色補正", null, colorForm(c), 1);
   out += insEnd;
   return out;
 }
@@ -17804,14 +17811,17 @@ function tlPanel(compact) {
 function tlFoot() {
   return '<div class="tlfoot"><button aria-label="縮小" title="縮小（' + keyOf$2("zout") + '）"' + A("zout") + '>−</button><input type="range" min="0" max="100" value="' + zoomVal() + '" data-in="zoom" aria-label="タイムラインの拡大率"><button aria-label="拡大" title="拡大（' + keyOf$2("zin") + '）"' + A("zin") + ">＋</button></div>";
 }
+var NOFX = 0;
 function inspectorSecs(c) {
   var keep2 = S.sel;
   if (c && primary() !== c) S.sel = [c.id];
   var r;
+  NOFX = 1;
   try {
     r = inspector$1();
   } finally {
     S.sel = keep2;
+    NOFX = 0;
   }
   return r.html.split('<div class="fs">').slice(1).map(function(x) {
     var m = /data-a="sec" data-v="([^"]*)"/.exec(x);
@@ -17820,6 +17830,12 @@ function inspectorSecs(c) {
 }
 function inspector$1() {
   var r = inspector0(), c = primary();
+  if (c && !NOFX) {
+    var vc = S.sel.map(C).filter(function(x) {
+      return x && T$1(x.tr).kind === "v";
+    });
+    if (vc.length === 1 || multiTitles()) r.html += addedFx(vc[0] || c);
+  }
   if (c) r.html += fsec("clipclr", "クリップの色", null, colorChips(c), 1);
   return r;
 }
@@ -17850,7 +17866,7 @@ function inspector0() {
   if (speedable(c) && !(v && v.type === "media" && m && m.k === "映像")) h2 += fsec("speed", "再生速度", null, numRow("再生速度", c, "spd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + btn("元に戻す", "spdReset", c.id, "s") + "</div>", 1);
   if (v && v.type === "media") h2 += fsec("motion", "モーション・不透明度", null, motionForm(v), 1);
   if (v && v.type === "adj") h2 += fsec("mask", "範囲", null, maskForm(v), 1);
-  if (v && (v.type === "adj" || m && (m.k === "映像" || m.k === "画像"))) h2 += fsec("color", "色補正", null, colorForm(v), 1);
+  if (v && v.type === "adj") h2 += fsec("color", "色補正", null, colorForm(v), 1);
   var tq = v && trPairs().filter(function(q2) {
     return q2.b === v;
   })[0];
@@ -24178,7 +24194,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 09:40"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 09:45"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
