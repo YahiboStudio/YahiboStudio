@@ -1394,13 +1394,13 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 :root[data-skin="mac"][data-theme="light"]{--bg0:#ffffff;--bg1:rgba(250,250,252,.62);--bg2:rgba(120,120,128,.12);--bg3:rgba(120,120,128,.18);--bg4:rgba(120,120,128,.24);
   --ln:transparent;--dv:rgba(0,0,0,.08);--bd:rgba(0,0,0,.1);--bdh:rgba(0,0,0,.18);--bdb:rgba(0,0,0,.06);--bdbh:rgba(0,0,0,.14);--tr:rgba(0,0,0,.1);--bd2:rgba(0,0,0,.28);
   --lane:rgba(0,0,0,.025);--chip:rgba(120,120,128,.12);--shadow:0 18px 50px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.06);
-  --wall:linear-gradient(160deg,#e6ecf5 0%,#efeaf3 55%,#f3ece6 100%);--content:#ffffff;--gl:rgba(255,255,255,.58);--glSheet:rgba(248,248,250,.86);--glSel:rgba(255,255,255,.95);--glSolid:#f4f4f6;
+  --wall:#eceef3;--content:#ffffff;--gl:rgba(255,255,255,.58);--glSheet:rgba(248,248,250,.86);--glSel:rgba(255,255,255,.95);--glSolid:#f4f4f6;
   --glEdge:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25),inset 0 0 0 .5px rgba(255,255,255,.6),0 0 0 .5px rgba(0,0,0,.08),0 8px 30px rgba(0,0,0,.1);
   --glShine:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 45%)}
 :root[data-skin="mac"][data-theme="dark"]{--bg0:#1e1e20;--bg1:rgba(44,44,48,.58);--bg2:rgba(255,255,255,.08);--bg3:rgba(255,255,255,.13);--bg4:rgba(255,255,255,.19);
   --ln:transparent;--dv:rgba(255,255,255,.08);--bd:rgba(255,255,255,.12);--bdh:rgba(255,255,255,.22);--bdb:rgba(255,255,255,.08);--bdbh:rgba(255,255,255,.18);--tr:rgba(255,255,255,.1);--bd2:rgba(255,255,255,.3);
   --lane:rgba(255,255,255,.03);--chip:rgba(255,255,255,.08);--shadow:0 20px 56px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.3);
-  --wall:linear-gradient(160deg,#20242c 0%,#262229 55%,#28241f 100%);--content:#1b1b1d;--gl:rgba(50,50,56,.55);--glSheet:rgba(40,40,44,.9);--glSel:rgba(255,255,255,.2);--glSolid:#2a2a2e;
+  --wall:#222429;--content:#1b1b1d;--gl:rgba(50,50,56,.55);--glSheet:rgba(40,40,44,.9);--glSel:rgba(255,255,255,.2);--glSolid:#2a2a2e;
   --glEdge:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 .5px rgba(255,255,255,.12),0 0 0 .5px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
   --glShine:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%)}
 :root[data-skin="mac"][data-theme="dark"][data-accent="blue"]{--ac:#0a84ff;--ach:#409cff}
@@ -25912,7 +25912,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.0（ブラウザ版）"], ["更新日時", "2026/12/19 23:43"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.0（ブラウザ版）"], ["更新日時", "2026/12/19 23:45"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
