@@ -1225,9 +1225,6 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 :root{--rIn:0}
 .inp,.spk,.spkpop,.cpk,.cpkpop,.cpkin,.fd-find,.stp button{border-radius:var(--rIn)!important}
 
-/* テロップの項目の中の区切り（文字の設定と、位置・大きさの設定の間） */
-.fsub{height:1px;background:var(--dv);margin:6px -12px}
-
 </style>
 </head>
 <body>
@@ -17695,7 +17692,8 @@ function hotEdit(el) {
   });
 }
 function titleForm(c, multi, motion) {
-  return '<div style="display:flex;flex-direction:column;gap:6px;padding:4px 0">' + (multi ? "" : '<label for="ttext" class="t2">文字</label><textarea class="inp" id="ttext" data-in="ttext" rows="3" placeholder="テキストを入力" style="width:100%;height:78px;padding:6px 8px;resize:none;overflow-y:auto">' + h(c.label) + "</textarea>") + fontRow(c) + /* 文字の色：スタイルの塗りが 1 色のとき（テキスト＋など）。押すと色選び（colorPicker.ts）が開く */
+  return '<div style="display:flex;flex-direction:column;gap:6px;padding:4px 0">' + /* 位置・文字サイズ・拡大率など（モーション）も同じ項目の上に入れる */
+  (motion || "") + (multi ? "" : '<label for="ttext" class="t2">文字</label><textarea class="inp" id="ttext" data-in="ttext" rows="3" placeholder="テキストを入力" style="width:100%;height:78px;padding:6px 8px;resize:none;overflow-y:auto">' + h(c.label) + "</textarea>") + fontRow(c) + /* 文字の色：スタイルの塗りが 1 色のとき（テキスト＋など）。押すと色選び（colorPicker.ts）が開く */
   (c.look && typeof c.look.fill === "string" ? '<div class="fg"><span>文字の色</span><button class="cpk" data-cpk data-cid="' + c.id + '" data-k="look.fill" data-v="' + h(c.look.fill) + '" aria-label="文字の色" title="文字の色" style="background:' + h(c.look.fill) + '"></button></div>' : "") + (fontById(c.font).weight ? "" : '<div class="fg"><span>太さ</span><span class="seg">' + [[400, "細め"], [700, "標準"], [900, "極太"]].map(function(x) {
     return btn(x[1], "tSet", "weight|" + x[0], "s" + ((c.weight || 700) === x[0] ? " on" : ""));
   }).join("") + "</span></div>") + '<div class="fg"><span>揃え</span><span class="seg">' + [["left", "左"], ["center", "中央"], ["right", "右"]].map(function(x) {
@@ -17704,8 +17702,7 @@ function titleForm(c, multi, motion) {
   }).join("") + '</span></div><div class="fg"><span>書体</span><span class="seg">' + btn("<b>B</b>", "tSet", "bold|1", "s" + (+c.bold ? " on" : ""), "太字") + btn('<i style="font-family:serif">I</i>', "tSet", "italic|1", "s" + (+c.italic ? " on" : ""), "斜体") + "</span></div>" + numRow("行間", c, "lh") + numRow("文字の間隔", c, "ls") + /* スタイル：プレビューで文字の一部を選んでいれば、その部分だけに付ける（canvasEdit.ts） */
   '<div class="fg"><span>スタイル</span><select class="inp" data-in="tlook" aria-label="スタイル" style="height:28px;min-width:0;width:100%"><option value="">なし</option>' + (c.look && !presetById(c.lookId) ? '<option value="custom" selected>カスタム</option>' : "") + TITLE_PRESETS.map(function(p) {
     return '<option value="' + p.id + '"' + (c.look && c.lookId === p.id ? " selected" : "") + ">" + h(p.name) + "</option>";
-  }).join("") + "</select></div>" + ringRows(c) + /* 位置・文字サイズ・拡大率など（モーション）も同じ項目に入れる */
-  (motion ? '<div class="fsub"></div>' + motion : "") + (multi ? "" : '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div>') + '<div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px;flex-wrap:wrap">' + (multi ? "" : btn("再生ヘッドへ移動", "tToHead", "", "s")) + btn("削除", "delSel", "", "s") + "</div></div>";
+  }).join("") + "</select></div>" + ringRows(c) + (multi ? "" : '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div>') + '<div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px;flex-wrap:wrap">' + (multi ? "" : btn("再生ヘッドへ移動", "tToHead", "", "s")) + btn("削除", "delSel", "", "s") + "</div></div>";
 }
 function titleBgForm(c) {
   var on = !!+c.bgOn, col = c.bgC || "#000000";
@@ -24181,7 +24178,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 08:57"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.46.0（ブラウザ版）"], ["更新日時", "2026/12/19 09:01"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
