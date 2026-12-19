@@ -9465,21 +9465,36 @@ function strokePaint(cx, c, w, hh, sw) {
   return sv$1(c, "spStroke");
 }
 function linePath(p, ends, w, th) {
-  var X2 = w / 2, t = th / 2, A2 = th * 3, D2 = th * 1.2;
-  var x0 = ends[0] === "a" ? -X2 + A2 * 0.9 : ends[0] === "d" ? -X2 + D2 : -X2, x1 = ends[1] === "a" ? X2 - A2 * 0.9 : ends[1] === "d" ? X2 - D2 : X2;
-  p.rect(x0, -t, Math.max(0, x1 - x0), th);
-  [[ends[0], -X2, 1], [ends[1], X2, -1]].forEach(function(q2) {
-    var e = q2[0], x = q2[1], dir = q2[2];
-    if (e === "a") {
-      p.moveTo(x, 0);
-      p.lineTo(x + dir * A2, -A2 / 2);
-      p.lineTo(x + dir * A2, A2 / 2);
-      p.closePath();
-    } else if (e === "d") {
-      p.moveTo(x + dir * D2 * 2, 0);
-      p.arc(x + dir * D2, 0, D2, 0, Math.PI * 2);
-    }
-  });
+  var X2 = w / 2, t = th / 2, A2 = Math.min(th * 3, w * 0.35), H2 = Math.max(A2 / 2, t * 1.6), D2 = Math.min(th * 1.2, w * 0.2);
+  var L = ends[0], R2 = ends[1], x0 = L === "d" ? -X2 + D2 : -X2, x1 = R2 === "d" ? X2 - D2 : X2;
+  if (L === "a") {
+    p.moveTo(-X2, 0);
+    p.lineTo(-X2 + A2, -H2);
+    p.lineTo(-X2 + A2, -t);
+  } else p.moveTo(x0, -t);
+  if (R2 === "a") {
+    p.lineTo(X2 - A2, -t);
+    p.lineTo(X2 - A2, -H2);
+    p.lineTo(X2, 0);
+    p.lineTo(X2 - A2, H2);
+    p.lineTo(X2 - A2, t);
+  } else {
+    p.lineTo(x1, -t);
+    p.lineTo(x1, t);
+  }
+  if (L === "a") {
+    p.lineTo(-X2 + A2, t);
+    p.lineTo(-X2 + A2, H2);
+  } else p.lineTo(x0, t);
+  p.closePath();
+  if (L === "d") {
+    p.moveTo(-X2 + D2 * 2, 0);
+    p.arc(-X2 + D2, 0, D2, 0, Math.PI * 2);
+  }
+  if (R2 === "d") {
+    p.moveTo(X2, 0);
+    p.arc(X2 - D2, 0, D2, 0, Math.PI * 2);
+  }
 }
 function shapePath(kind, w, hh, r, o) {
   var path2 = new Path2D();
@@ -26025,7 +26040,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 08:43"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 08:53"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
