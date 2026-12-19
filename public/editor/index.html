@@ -1532,6 +1532,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 :root[data-skin="mac"] #pages button[aria-current=page]{background:transparent!important;box-shadow:none!important}
 :root[data-skin="mac"] #pages button:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){:root[data-skin="mac"] #pages .pgind{transition:none}}
+.lictm{margin:14px 0 0;font-size:12px;line-height:1.7}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -3562,7 +3563,12 @@ const en = {
   "レトロ": "Retro",
   "ガラス": "Glass",
   "ハイコントラスト": "High contrast",
-  "カラーモード": "Color mode"
+  "カラーモード": "Color mode",
+  "Microsoft、OneDrive は、米国 Microsoft Corporation の米国およびその他の国における登録商標または商標です。": "Microsoft and OneDrive are trademarks or registered trademarks of Microsoft Corporation in the United States and/or other countries.",
+  "Google ドライブ は、Google LLC の商標です。": "Google Drive is a trademark of Google LLC.",
+  "Apple、iCloud、iCloud Drive、Mac は、米国およびその他の国で登録された Apple Inc. の商標です。": "Apple, iCloud, iCloud Drive, and Mac are trademarks of Apple Inc., registered in the U.S. and other countries.",
+  "Dropbox は、Dropbox, Inc. の商標または登録商標です。": "Dropbox is a trademark or registered trademark of Dropbox, Inc.",
+  "その他、記載されている会社名・製品名は、各社の商標または登録商標です。": "Other company and product names mentioned are trademarks or registered trademarks of their respective owners."
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -24208,10 +24214,17 @@ var LICENSES = [
 ].concat(FONTS.map(function(f2) {
   return [f2[0], "SIL Open Font License 1.1", ["fonts/" + f2[1] + "-OFL.txt"]];
 })).concat([["ライブラリ（Rust・npm）", "一覧", ["libraries.md"]]]);
+const TRADEMARKS = [
+  "Microsoft、OneDrive は、米国 Microsoft Corporation の米国およびその他の国における登録商標または商標です。",
+  "Google ドライブ は、Google LLC の商標です。",
+  "Apple、iCloud、iCloud Drive、Mac は、米国およびその他の国で登録された Apple Inc. の商標です。",
+  "Dropbox は、Dropbox, Inc. の商標または登録商標です。",
+  "その他、記載されている会社名・製品名は、各社の商標または登録商標です。"
+];
 function openLicenses() {
   infoDlg("ライセンス", '<p class="mu" style="margin:0 0 10px">Matsuko Editor は、次のソフトウェア・モデル・フォントを使用しています。</p>' + LICENSES.map(function(x, i) {
     return '<div class="kv lic" style="padding:0"><span>' + h(x[0]) + '</span><span class="licr"><span>' + h(x[1]) + "</span>" + btn("全文", "licShow", String(i), "sec") + "</span></div>";
-  }).join(""));
+  }).join("") + '<p class="mu lictm">' + TRADEMARKS.map(h).join("<br>") + "</p>");
 }
 function showLicense(i) {
   var x = LICENSES[+i];
@@ -25929,7 +25942,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.0（ブラウザ版）"], ["更新日時", "2026/12/20 00:29"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 00:52"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
