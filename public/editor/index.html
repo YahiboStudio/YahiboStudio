@@ -1534,6 +1534,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 @media (prefers-reduced-motion:reduce){:root[data-skin="mac"] #pages .pgind{transition:none}}
 .lictm{margin:14px 0 0;font-size:12px;line-height:1.7}
 .pnav button{display:flex;align-items:center;gap:8px}.pnav button svg{width:16px;height:16px;flex:none;opacity:.85}.pnav button[aria-current=true] svg{opacity:1}
+.tsh{font-size:12px;font-weight:600;color:var(--tx2);margin:14px 0 8px}.tsh:first-child{margin-top:0}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -3583,7 +3584,9 @@ const en = {
   "両端が丸の線": "Line with dots on both ends",
   "丸と矢印の線": "Line with dot and arrow",
   "線の長さ": "Line length",
-  "線の太さ": "Line thickness"
+  "線の太さ": "Line thickness",
+  "基本図形": "Basic shapes",
+  "矢印": "Arrows"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -9262,7 +9265,7 @@ function aiPrefs() {
     var act = !x.available ? '<span class="mu">この PC では使えません</span>' : j != null ? '<span class="row" style="gap:8px;min-width:200px"><span class="prog" style="flex:1"><i style="width:' + Math.round(j * 100) + '%"></i></span>' + btn("中止", "aiCancel", x.id, "s") + "</span>" : x.installed ? '<span class="row" style="gap:8px"><span class="t-ok">インストール済み</span>' + btn("削除", "aiRemove", x.id, "s") + "</span>" : need2.length ? '<span class="mu">先に「' + h(name(need2[0])) + "」をインストールしてください</span>" : btn("インストール（" + mb$1(x.size) + "）", "aiInstall", x.id, "s");
     return '<div class="airow"><span><b style="font-weight:500">' + h(x.name) + '</b><br><span class="mu">' + h(x.desc) + "</span></span><span>" + act + "</span></div>";
   };
-  var used = {}, out = CATS$1.map(function(g2) {
+  var used = {}, out = CATS$2.map(function(g2) {
     var L = AI.list.filter(function(x) {
       return g2[1].indexOf(x.id) >= 0;
     });
@@ -9282,7 +9285,7 @@ function aiPrefs() {
   }, 0)) + "）", "aiInstallAll", "", "s")) + "</div>" : "";
   return '<p class="mu" style="margin:0 0 6px">AIによる支援機能を追加します。AIは' + (H.web ? "このブラウザ" : "PC") + "の中だけで動作し、外部にデータが送信されることはありません。</p>" + all + out + (rest.length ? '<div class="pgrp">その他</div>' + rest.map(row2).join("") : "");
 }
-var CATS$1 = [["実行環境", ["ort"]], ["トラッキング", ["vit"]], ["人物の切り抜き", ["hseg"]], ["顔", ["yunet"]], ["物体検出", ["yolox_nano", "yolox_tiny", "yolox_s"]], ["文字起こし", ["w_tiny", "w_base", "w_small", "w_medium", "w_turbo"]]];
+var CATS$2 = [["実行環境", ["ort"]], ["トラッキング", ["vit"]], ["人物の切り抜き", ["hseg"]], ["顔", ["yunet"]], ["物体検出", ["yolox_nano", "yolox_tiny", "yolox_s"]], ["文字起こし", ["w_tiny", "w_base", "w_small", "w_medium", "w_turbo"]]];
 var BIG = ["w_medium", "w_turbo"];
 function aiInstall(id) {
   var H = aiHost();
@@ -9541,8 +9544,23 @@ function thumb(k) {
   drawShape(cv.getContext("2d"), 96, 96, { spK: k, spW: 680, spH: LINES[k] ? 60 : /^ar/.test(k) && k !== "arU" ? 420 : 680, spFill: "#9aa4b2", spFillOn: 1 });
   return THUMB[k] = cv.toDataURL();
 }
+var CATS$1 = [
+  ["基本図形", ["rect", "rrect", "circle", "tri", "diamond", "star"]],
+  ["多角形", ["pent", "hex", "oct", "poly"]],
+  ["矢印", ["arR", "arLR", "arU", "arChev", "arPent"]],
+  ["線", ["ln", "lnA", "lnAA", "lnD", "lnDD", "lnDA"]]
+];
 function shapeGallery() {
-  return '<div class="tsg" role="list">' + SHAPES.map(function(x) {
+  return CATS$1.map(function(g2) {
+    return '<h4 class="tsh">' + h(g2[0]) + "</h4>" + oneGallery(g2[1].map(function(k) {
+      return SHAPES.filter(function(x) {
+        return x[0] === k;
+      })[0];
+    }));
+  }).join("");
+}
+function oneGallery(L) {
+  return '<div class="tsg" role="list">' + L.map(function(x) {
     return '<button class="tsl" role="listitem" title="' + h(x[1]) + 'を追加" aria-label="' + h(x[1]) + 'を追加"' + A("shapeAdd", x[0]) + '><span class="tsb"><img src="' + thumb(x[0]) + '" alt=""></span><span class="tsn">' + h(x[1]) + "</span></button>";
   }).join("") + "</div>";
 }
@@ -26040,7 +26058,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 08:53"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 08:57"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
