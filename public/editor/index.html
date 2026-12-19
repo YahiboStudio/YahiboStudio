@@ -93,7 +93,7 @@ body.fit{overflow:hidden}
 
 /* ヘッダー */
 #top{height:44px;flex:none;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--bg1);border-bottom:1px solid var(--ln);white-space:nowrap}
-#top .logo{font-size:15px;color:var(--ac);font-weight:600;letter-spacing:.01em}
+#top .logo{font-size:15px;color:var(--tx);font-weight:600;letter-spacing:.01em}
 #top .pthome{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-right:-4px;border-radius:6px;color:var(--tx2);flex:none}
 #top .pthome:hover{background:var(--bg3);color:var(--tx)}
 #top button.pthome{border:0;background:none;padding:0;cursor:pointer}#top button.pthome:hover{background:var(--bg3)}
@@ -223,19 +223,19 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac);width:14px;height:
 .tl .rd{position:absolute;left:0;right:0;top:28px;height:3px;background:#3fb950}
 .tl .lane{position:absolute;left:0;right:0;background:var(--lane)}
 .tl .ci{position:absolute;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
-.ci.video{background:#8fd3ee;border:1px solid #d9f3fc}
-.ci.video.on{background:#bfe9f8;box-shadow:inset 0 0 0 2px var(--wt)}
+.ci.video{background:#7bb1ba;border:1px solid #cfe4e7}
+.ci.video.on{background:#a9cfd5;box-shadow:inset 0 0 0 2px var(--wt)}
 .ci .chd{height:18px;display:flex;align-items:center;gap:4px;padding:0 5px;color:#06222f}
 .ci .fm{position:absolute;left:0;right:0;top:18px;bottom:0;opacity:.95}
-.ci.title{background:#8fd3ee;border:1px solid #d9f3fc;display:flex;align-items:center;gap:4px;padding:0 6px;color:#06222f}
-.ci.title.on{background:#bfe9f8;box-shadow:inset 0 0 0 2px var(--wt)}
+.ci.title{background:#7bb1ba;border:1px solid #cfe4e7;display:flex;align-items:center;gap:4px;padding:0 6px;color:#06222f}
+.ci.title.on{background:#a9cfd5;box-shadow:inset 0 0 0 2px var(--wt)}
 .ci.title.shape{background:#f3c27a;border-color:#fbe4c2;color:#3a2400}
 .ci.title.shape.on{background:#f8dbab}
 .ci.adj{background:#b565d6;border:1px solid #e4b8f5;color:#26072f;padding:0 10px;line-height:18px}
 .ci.trans{background:repeating-linear-gradient(135deg,#3d7fd9 0 8px,#5a95e6 8px 16px);border:1px solid #a9c9f5;color:#fff;padding:0 8px;line-height:18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ci.na{background:#8e6bd1;border:1px solid #cdb8f2;color:#14072e;padding:0 10px}
-.ci.bgm{background:repeating-linear-gradient(135deg,#1aa184 0 6px,#25bf98 6px 12px);border:1px solid #7fe0c4;color:#032a20;padding:0 10px}
-.ci.wave{background:#2f78b7;border:1px solid #8cc4ee;cursor:default}
+.ci.bgm{background:repeating-linear-gradient(135deg,#4f8f99 0 6px,#5fa0aa 6px 12px);border:1px solid #a9cfd5;color:#032a20;padding:0 10px}
+.ci.wave{background:#3a7680;border:1px solid #9dc5cc;cursor:default}
 .ci.trk{background:#8a6a1c;color:#fff3d6;padding:0 8px}
 .ci.tr{background:repeating-linear-gradient(135deg,rgba(255,255,255,.6) 0 3px,transparent 3px 7px);border:1px solid #fff;cursor:default}
 .ci.fxm{width:14px;height:14px;background:#ffb02e;color:#3a2200;font-size:9px;font-style:italic;font-weight:500;text-align:center;line-height:14px;cursor:default}
@@ -330,8 +330,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac);width:14px;height:
 .tl2 .ci .cl{position:absolute;left:6px;top:2px;line-height:14px;font-weight:500;pointer-events:none;z-index:1;color:#06222f;text-shadow:0 0 3px rgba(255,255,255,.5)}
 .tl2 .ci.wave .cl{color:#fff;text-shadow:0 0 3px rgba(0,0,0,.8)}
 /* 音声のクリップ：無地の背景に、明るい色で波形を描く */
-.tl2 .ci.snd.wave{background:#22639a;border-color:#7fbde8}
-.tl2 .ci.snd.bgm{background:#157a63;border-color:#6fd8b8}
+.tl2 .ci.snd.wave{background:#2f6670;border-color:#9dc5cc}
+.tl2 .ci.snd.bgm{background:#3f7f89;border-color:#9dc5cc}
 .tl2 .ci.snd.na{background:#5b3fa3;border-color:#bba5ee}
 .tl2 .ci.snd .cl{color:#fff;text-shadow:0 0 3px rgba(0,0,0,.8)}
 /* ゲインライン・フェードのハンドル */
@@ -878,7 +878,7 @@ button.mxslot{border:0;color:var(--tx);font:inherit;font-size:10px;text-align:le
 .atl-c{position:absolute;top:1px;bottom:1px;box-sizing:border-box;border:1px solid rgba(255,255,255,.22);border-radius:3px;overflow:hidden;z-index:2}
 .atl-c.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
 .atl-ch{height:16px;padding:0 6px;font-size:10px;font-weight:600;color:#111;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
-.atl-c.wave .atl-ch{background:#cfe9ff}.atl-c.bgm .atl-ch{background:#c4f5e4}.atl-c.na .atl-ch{background:#e4dafc}
+.atl-c.wave .atl-ch{background:#d8ecef}.atl-c.bgm .atl-ch{background:#cfe4e7}.atl-c.na .atl-ch{background:#e4dafc}
 .atl-c.on .atl-ch{background:var(--ac);color:#fff}
 .atl-ch{cursor:grab}
 .atl-ed{position:absolute;top:0;bottom:0;width:6px;z-index:4;cursor:ew-resize}
@@ -1024,7 +1024,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .lbr:hover{background:var(--bg3,rgba(255,255,255,.06))}
 .lbi{flex:none;width:34px;height:34px;border-radius:6px;display:grid;place-items:center;background:#3a4a5a;color:#dfe8f2}
 .lbi.lbim{background:var(--bg2);overflow:hidden}.lbi.lbim img{width:100%;height:100%;object-fit:cover;display:block}
-.lbi.k-audioF{background:#2f6b45;color:#c8f0d4}.lbi.k-image{background:#6b5a2f;color:#f4e6c2}.lbi.k-film{background:#2f4a6b;color:#c8dcf4}
+.lbi.k-audioF{background:#2f5f66;color:#cfe4e7}.lbi.k-image{background:#6b5a2f;color:#f4e6c2}.lbi.k-film{background:#2f4a6b;color:#c8dcf4}
 .lbn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .lbn b{font-weight:500;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbn .mu{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -19936,7 +19936,7 @@ function canUse$1(m) {
   return m.url && !m.loading || m.sample && m.k !== "音声" && m.k !== "テイク";
 }
 function bg(m) {
-  return m.thumb ? "#000 url(" + m.thumb + ") center / cover" : m.k === "音声" ? "#2f6b45" : m.k === "テイク" ? "#5a4a8a" : (m.col || ["#555"])[0];
+  return m.thumb ? "#000 url(" + m.thumb + ") center / cover" : m.k === "音声" ? "#2f5f66" : m.k === "テイク" ? "#5a4a8a" : (m.col || ["#555"])[0];
 }
 function code(m) {
   return m.c && (!m.file || m.cSet) ? m.c : "";
@@ -19949,13 +19949,13 @@ function dur(m) {
   return m.k === "画像" ? "" : mmss(m.d);
 }
 function card$1(m, cols) {
-  var can = canUse$1(m), on = S.asel === m.id, wv = !m.thumb && (m.k === "音声" || m.k === "テイク") && m.d ? '<span class="tbw">' + waveOf(m, 0, m.d, cols === 1 ? 260 : 120, m.k === "テイク" ? "#c9b8f2" : "#9fe0b4") + "</span>" : "";
+  var can = canUse$1(m), on = S.asel === m.id, wv = !m.thumb && (m.k === "音声" || m.k === "テイク") && m.d ? '<span class="tbw">' + waveOf(m, 0, m.d, cols === 1 ? 260 : 120, m.k === "テイク" ? "#c9b8f2" : "#b9dde2") + "</span>" : "";
   var cd = code(m), d = dur(m);
   return '<div class="apc' + (on ? " on" : "") + '"' + (can ? ' data-am="' + m.id + '"' : "") + A("asel", m.id) + ' title="' + h(m.n) + '"><div class="apth" style="background:' + bg(m) + '"' + (m.k === "映像" && m.url ? ' data-scv="' + m.id + '"' : "") + ">" + wv + (cd ? '<span class="apb tl">' + h(cd) + "</span>" : "") + (d ? '<span class="apb br">' + d + "</span>" : "") + (isUsed(m) ? '<span class="apu" title="使用中">' + SV$1('<path d="M5 12l5 5 9-10"/>').replace('width="16" height="16"', 'width="10" height="10"').replace('stroke-width="1.8"', 'stroke-width="3.2"') + "</span>" : "") + (can ? '<button class="apadd" aria-label="「' + h(m.n) + '」をタイムラインに追加" title="タイムラインに追加"' + A("addtl", m.id) + ">" + ic("plus", 14) + "</button>" : "") + '</div><div class="apn">' + rdot(m) + "<span>" + h(m.n) + "</span></div></div>";
 }
 function row$2(m) {
   var can = canUse$1(m), on = S.asel === m.id, r = D$2.rights[m.r] || ["—", ""];
-  var wv = !m.thumb && (m.k === "音声" || m.k === "テイク") && m.d ? '<span class="tbw">' + waveOf(m, 0, m.d, 52, m.k === "テイク" ? "#c9b8f2" : "#9fe0b4") + "</span>" : "";
+  var wv = !m.thumb && (m.k === "音声" || m.k === "テイク") && m.d ? '<span class="tbw">' + waveOf(m, 0, m.d, 52, m.k === "テイク" ? "#c9b8f2" : "#b9dde2") + "</span>" : "";
   return '<div class="apr' + (on ? " on" : "") + '"' + (can ? ' data-am="' + m.id + '"' : "") + A("asel", m.id) + '><span class="apth" style="background:' + bg(m) + '">' + wv + '</span><span class="aprn"><b>' + h(m.n) + '</b><span class="' + (m.r === "wn" ? "t-wn" : "mu") + '">' + rdot(m) + h(r[0]) + '</span></span><span class="mu apcd">' + h(code(m)) + '</span><span class="mu apdu">' + dur(m) + "</span></div>";
 }
 function projBody() {
@@ -20633,7 +20633,7 @@ function clipHtml(c, r, pps) {
     if (c.type === "adj") return '<div class="ci adj' + cls + '" data-c="' + c.id + '"' + tip + ' style="' + st + cst + "line-height:" + (r.h - 2) + 'px">' + nm + tm + "</div>";
     return '<div class="ci video' + cls + '" data-c="' + c.id + '"' + tip + ' style="' + st + (cc ? "border-color:" + cc + ";" : "") + '"><div class="chd"' + (cc ? ' style="background:' + cc + ';color:#1a1a1a"' : "") + ">" + fx + nm + spdTag(c) + (c.link ? '<span class="lnk" aria-hidden="true">⛓</span>' : "") + "</div>" + (r.h >= 40 ? '<div class="fm" style="' + filmStyle(m) + '"></div>' : "") + tm + "</div>";
   }
-  var k = m && m.k === "音声" ? "bgm" : m && m.k === "テイク" ? "na" : "wave", fill = { wave: "#cfe9ff", bgm: "#c4f5e4", na: "#e4dafc" }[k];
+  var k = m && m.k === "音声" ? "bgm" : m && m.k === "テイク" ? "na" : "wave", fill = { wave: "#d8ecef", bgm: "#cfe4e7", na: "#e4dafc" }[k];
   return '<div class="ci ' + k + " snd" + cls + '" data-c="' + c.id + '"' + tip + ' style="' + st + cst + '">' + (m && m.k !== "画像" ? waveOf(m, mediaAt(c, c.in), mediaAt(c, c.out), Math.max(4, Math.round(w)), fill, waveOpt(c)) : "") + '<span class="cl">' + nm + spdTag(c) + (c.vol ? "　" + (c.vol > 0 ? "+" : "") + (+c.vol).toFixed(1) + " dB" : "") + "</span>" + gainHtml(c, w, r.h - 2, pps, tr.lock) + tm + "</div>";
 }
 function waveOpt(c) {
@@ -25494,7 +25494,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.49.0（ブラウザ版）"], ["更新日時", "2026/12/19 20:56"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.49.0（ブラウザ版）"], ["更新日時", "2026/12/19 21:04"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
@@ -32118,7 +32118,7 @@ function atlOnHead(t, follow2) {
   }
   paintHead();
 }
-var KIND_COL = { wave: "#cfe9ff", bgm: "#c4f5e4", na: "#e4dafc" }, KIND_COL_LT = { wave: "#2f6fb5", bgm: "#1d8762", na: "#6a4fc2" };
+var KIND_COL = { wave: "#d8ecef", bgm: "#cfe4e7", na: "#e4dafc" }, KIND_COL_LT = { wave: "#2f6670", bgm: "#2f6f78", na: "#6a4fc2" };
 function lightUi() {
   try {
     return getComputedStyle(document.documentElement).colorScheme === "light";
