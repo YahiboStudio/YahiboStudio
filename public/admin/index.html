@@ -10,18 +10,18 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Yahibo Studio">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:image" content="https://yahibostudio.pages.dev/og.png">
+<meta property="og:image" content="https://yahibostudio.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Yahibo Studio">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="学校・職場の管理者の方へ｜Yahibo Studio">
 <meta name="twitter:description" content="学校・職場の Microsoft アカウント・Google Workspace で Yahibo Studio のログインや OneDrive・Google ドライブの保存を使うときに、管理者が行う承認の手順です。">
-<meta name="twitter:image" content="https://yahibostudio.pages.dev/og.png">
+<meta name="twitter:image" content="https://yahibostudio.com/og.png">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<link rel="canonical" href="https://yahibostudio.pages.dev/admin/">
-<meta property="og:url" content="https://yahibostudio.pages.dev/admin/">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://yahibostudio.pages.dev/#org","name":"Yahibo Studio","url":"https://yahibostudio.pages.dev/","logo":"https://yahibostudio.pages.dev/logo-120.png","sameAs":["https://github.com/YahiboStudio/YahiboStudioApp"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Yahibo Studio","item":"https://yahibostudio.pages.dev/"},{"@type":"ListItem","position":2,"name":"学校・職場の管理者の方へ","item":"https://yahibostudio.pages.dev/admin/"}]}]}</script>
+<link rel="canonical" href="https://yahibostudio.com/admin/">
+<meta property="og:url" content="https://yahibostudio.com/admin/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://yahibostudio.com/#org","name":"Yahibo Studio","url":"https://yahibostudio.com/","logo":"https://yahibostudio.com/logo-120.png","sameAs":["https://github.com/YahiboStudio/YahiboStudioApp"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Yahibo Studio","item":"https://yahibostudio.com/"},{"@type":"ListItem","position":2,"name":"学校・職場の管理者の方へ","item":"https://yahibostudio.com/admin/"}]}]}</script>
 <meta name="theme-color" content="#141414">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="/favicon-192.png?v=2" type="image/png" sizes="192x192">
@@ -43,7 +43,7 @@
   <p class="lgl-date">最終更新日：2026年12月16日</p>
   <p class="lgl-lead">学校・職場のアカウントでは、組織の設定によって、Yahibo Studio のログインや OneDrive・Google ドライブへの保存の前に「管理者の承認が必要です」と出ることがあります。そのときは、組織の管理者が次の手順で承認すると、組織のメンバー全員が使えるようになります。</p>
   <section class="gd" id="s1"><h2>1. Yahibo Studio が使う権限</h2><dl class="gdl"><dt>Microsoft（Microsoft Graph・委任されたアクセス許可）</dt><dd><code>openid</code>・<code>profile</code>・<code>offline_access</code>：ログインと、ログインを保つため<br><code>User.Read</code>：名前とアカウントの ID を読むため<br><code>Files.ReadWrite</code>：本人の OneDrive にプロジェクトと素材を保存するため<br><code>Files.ReadWrite.All</code>：チームで共有されたプロジェクト・素材を開くため</dd><dt>Google</dt><dd><code>openid</code>・<code>email</code>・<code>profile</code>：ログインのため<br><code>drive.file</code>：Yahibo Studio が作ったファイルと、利用者が選んだファイルだけを読み書きするため</dd><dt>アプリの情報</dt><dd>Microsoft のアプリケーション (クライアント) ID：<code>d39c6fc5-046e-495c-82ee-925331746176</code><br>Google の OAuth クライアント ID：<code>1067697618668-m5304cdan5eeevjrsc15rm96e3kn7ahe.apps.googleusercontent.com</code></dd></dl></section>
-<section class="gd" id="s2"><h2>2. Microsoft（Entra ID）：承認のリンクから</h2><ul class="lgl"><li>組織の「グローバル管理者」「特権ロール管理者」「クラウド アプリケーション管理者」のいずれかのアカウントで、次のリンクを開きます。</li><li><a href="https://login.microsoftonline.com/organizations/v2.0/adminconsent?client_id=d39c6fc5-046e-495c-82ee-925331746176&scope=openid%20profile%20offline_access%20https%3A%2F%2Fgraph.microsoft.com%2FUser.Read%20https%3A%2F%2Fgraph.microsoft.com%2FFiles.ReadWrite%20https%3A%2F%2Fgraph.microsoft.com%2FFiles.ReadWrite.All&redirect_uri=https%3A%2F%2Fyahibostudio.pages.dev%2Fauth%2F&state=admin">組織全体に Yahibo Studio を承認する</a></li><li>表示された権限を確かめて「承諾」を押します。</li><li>承認が終わると、このページに戻ります。メンバーは、もう一度ログインしてください。</li></ul></section>
+<section class="gd" id="s2"><h2>2. Microsoft（Entra ID）：承認のリンクから</h2><ul class="lgl"><li>組織の「グローバル管理者」「特権ロール管理者」「クラウド アプリケーション管理者」のいずれかのアカウントで、次のリンクを開きます。</li><li><a href="https://login.microsoftonline.com/organizations/v2.0/adminconsent?client_id=d39c6fc5-046e-495c-82ee-925331746176&scope=openid%20profile%20offline_access%20https%3A%2F%2Fgraph.microsoft.com%2FUser.Read%20https%3A%2F%2Fgraph.microsoft.com%2FFiles.ReadWrite%20https%3A%2F%2Fgraph.microsoft.com%2FFiles.ReadWrite.All&redirect_uri=https%3A%2F%2Fyahibostudio.com%2Fauth%2F&state=admin">組織全体に Yahibo Studio を承認する</a></li><li>表示された権限を確かめて「承諾」を押します。</li><li>承認が終わると、このページに戻ります。メンバーは、もう一度ログインしてください。</li></ul></section>
 <section class="gd" id="s3"><h2>3. Microsoft（Entra ID）：管理センターから</h2><ul class="lgl"><li><a href="https://entra.microsoft.com/">Microsoft Entra 管理センター</a>を開きます。</li><li>「Entra ID」→「エンタープライズ アプリ」→「すべてのアプリケーション」で「Yahibo Studio」を開きます（だれかが一度ログインを試すと出ます）。</li><li>「セキュリティ」→「アクセス許可」で「<組織名> に管理者の同意を与えます」を押し、承諾します。</li><li>ユーザーの同意を許す設定にしたい場合は、「エンタープライズ アプリ」→「同意とアクセス許可」→「ユーザーの同意設定」で変えられます。</li></ul></section>
 <section class="gd" id="s4"><h2>4. Google Workspace</h2><ul class="lgl"><li><a href="https://admin.google.com/">Google 管理コンソール</a>を開きます。</li><li>「セキュリティ」→「アクセスとデータ管理」→「API の制御」→「サードパーティ製アプリのアクセスを管理」を開きます。</li><li>「新しいアプリを設定」で、上の Google の OAuth クライアント ID を入れて「Yahibo Studio」を選びます。</li><li>対象の組織部門を選び、アクセスを「信頼できる」または「制限付き（Google のサービスへのアクセスを許可）」にして保存します。</li><li>反映には少し時間がかかることがあります。メンバーは、もう一度ログインしてください。</li></ul></section>
 <section class="gd" id="s5"><h2>5. 承認を取り消すとき</h2><ul class="lgl"><li>Microsoft：Entra 管理センターの「エンタープライズ アプリ」で「Yahibo Studio」を開き、「プロパティ」で「ユーザーのサインインを有効にしますか?」をいいえにするか、アプリを削除します。</li><li>Google：管理コンソールの「サードパーティ製アプリのアクセスを管理」で、Yahibo Studio のアクセスを「ブロック」にします。</li><li>プロジェクトのファイルは、組織の OneDrive・Google ドライブに残ります。</li></ul></section>
