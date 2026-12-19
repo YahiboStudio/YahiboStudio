@@ -16743,7 +16743,6 @@ function onJob$2(e) {
   mark();
   c.sg = e.data;
   delete c.sg.cached;
-  if (!c.sgM) c.sgM = "blur";
   clearFxCache();
   toast(cached2 ? "前回作成したマスクを適用しました" : "人物のマスクを作りました");
   changed();
@@ -16891,7 +16890,6 @@ function onFace(e) {
   mark();
   c.fc = Object.assign({}, e.data, { all: e.data.f });
   delete c.fc.cached;
-  if (!c.fcM) c.fcM = "mosaic";
   var n = (e.data.faces || []).length;
   if (c.fcT === "sel") {
     c.fcSel = (c.fcSel || []).filter(function(x) {
@@ -25308,7 +25306,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.47.0（ブラウザ版）"], ["更新日時", "2026/12/19 15:42"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.47.0（ブラウザ版）"], ["更新日時", "2026/12/19 16:01"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
