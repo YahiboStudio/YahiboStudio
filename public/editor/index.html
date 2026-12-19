@@ -9298,7 +9298,7 @@ function unitOn(c, key, colorOn) {
   if (u === "ripple") return (+c.rpA || 0) > 0;
   if (u === "rgbs") return (+c.caA || 0) > 0;
   if (u === "mono") return (+c.moS || 0) > 0;
-  if (u === "icomp") return !!c.icM;
+  if (u === "icomp") return c.icM != null;
   if (u === "seg") return !!c.sgM;
   if (u === "face") return !!c.fcM;
   if (u === "fade") return (+c.fdI || 0) > 0 || (+c.fdO || 0) > 0;
@@ -18568,13 +18568,7 @@ function fxApply(c, id) {
       var cand = P.media.filter(function(m) {
         return (m.k === "画像" || m.k === "映像") && m.id !== c.m && (m.url || m.file);
       })[0];
-      if (cand) c.icM = cand.id;
-      else {
-        var pid = c.id;
-        setTimeout(function() {
-          ACT.fxPick("icM|" + pid);
-        }, 0);
-      }
+      c.icM = cand ? cand.id : "";
     }
   } else if (id === "seg") {
     if (!c.sgM) c.sgM = "blur";
@@ -25495,7 +25489,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.48.0（ブラウザ版）"], ["更新日時", "2026/12/19 17:20"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.48.0（ブラウザ版）"], ["更新日時", "2026/12/19 17:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
