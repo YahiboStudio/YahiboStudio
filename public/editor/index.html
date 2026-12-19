@@ -3569,7 +3569,21 @@ const en = {
   "Google ドライブ は、Google LLC の商標です。": "Google Drive is a trademark of Google LLC.",
   "Apple、iCloud、iCloud Drive、Mac は、米国およびその他の国で登録された Apple Inc. の商標です。": "Apple, iCloud, iCloud Drive, and Mac are trademarks of Apple Inc., registered in the U.S. and other countries.",
   "Dropbox は、Dropbox, Inc. の商標または登録商標です。": "Dropbox is a trademark or registered trademark of Dropbox, Inc.",
-  "その他、記載されている会社名・製品名は、各社の商標または登録商標です。": "Other company and product names mentioned are trademarks or registered trademarks of their respective owners."
+  "その他、記載されている会社名・製品名は、各社の商標または登録商標です。": "Other company and product names mentioned are trademarks or registered trademarks of their respective owners.",
+  "角丸四角形": "Rounded rectangle",
+  "右矢印": "Right arrow",
+  "左右矢印": "Left-right arrow",
+  "上矢印": "Up arrow",
+  "シェブロン": "Chevron",
+  "ホームベース": "Pentagon arrow",
+  "線": "Line",
+  "矢印線": "Arrow line",
+  "両矢印線": "Double arrow line",
+  "丸付きの線": "Line with dot",
+  "両端が丸の線": "Line with dots on both ends",
+  "丸と矢印の線": "Line with dot and arrow",
+  "線の長さ": "Line length",
+  "線の太さ": "Line thickness"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -9349,8 +9363,24 @@ var SHAPES = [
   ["star", "星"],
   ["circle", "円"],
   ["diamond", "ひし形"],
-  ["poly", "多角形"]
+  ["poly", "多角形"],
+  ["rrect", "角丸四角形"],
+  ["arR", "右矢印"],
+  ["arLR", "左右矢印"],
+  ["arU", "上矢印"],
+  ["arChev", "シェブロン"],
+  ["arPent", "ホームベース"],
+  ["ln", "線"],
+  ["lnA", "矢印線"],
+  ["lnAA", "両矢印線"],
+  ["lnD", "丸付きの線"],
+  ["lnDD", "両端が丸の線"],
+  ["lnDA", "丸と矢印の線"]
 ];
+var LINES = { ln: ["n", "n"], lnA: ["n", "a"], lnAA: ["a", "a"], lnD: ["n", "d"], lnDD: ["d", "d"], lnDA: ["d", "a"] };
+function isLine(k) {
+  return !!LINES[k];
+}
 var SHAPE_DEF = { spK: "rect", spW: 420, spH: 420, spR: 0, spSW: 0, spFill: "#ffffff", spStroke: "#ffffff", spFillOn: 1, spN: 5, spIn: 45, spStT: "color", spStroke2: "#ff8a00", spStAng: 90, spStImg: "" };
 function sv$1(c, k) {
   var v = c && c[k];
@@ -9361,7 +9391,25 @@ function isShape(c) {
 }
 function points(k, w, h2, c) {
   var sides = k === "poly" ? Math.max(3, Math.min(64, Math.round(sv$1(c, "spN")))) : { tri: 3, pent: 5, hex: 6, oct: 8, diamond: 4 }[k], pts = [];
-  if (k === "rect") return [[-w / 2, -h2 / 2], [w / 2, -h2 / 2], [w / 2, h2 / 2], [-w / 2, h2 / 2]];
+  if (k === "rect" || k === "rrect") return [[-w / 2, -h2 / 2], [w / 2, -h2 / 2], [w / 2, h2 / 2], [-w / 2, h2 / 2]];
+  var X2 = w / 2, Y = h2 / 2, hl = Math.min(w * 0.4, h2), t = h2 * 0.225;
+  if (k === "arR") return [[-X2, -t], [X2 - hl, -t], [X2 - hl, -Y], [X2, 0], [X2 - hl, Y], [X2 - hl, t], [-X2, t]];
+  if (k === "arLR") {
+    hl = Math.min(w * 0.3, h2);
+    return [[-X2, 0], [-X2 + hl, -Y], [-X2 + hl, -t], [X2 - hl, -t], [X2 - hl, -Y], [X2, 0], [X2 - hl, Y], [X2 - hl, t], [-X2 + hl, t], [-X2 + hl, Y]];
+  }
+  if (k === "arU") {
+    var hv = Math.min(h2 * 0.4, w), tw = w * 0.225;
+    return [[0, -Y], [X2, -Y + hv], [tw, -Y + hv], [tw, Y], [-tw, Y], [-tw, -Y + hv], [-X2, -Y + hv]];
+  }
+  if (k === "arChev") {
+    var d = Math.min(w * 0.45, h2 * 0.6);
+    return [[-X2, -Y], [X2 - d, -Y], [X2, 0], [X2 - d, Y], [-X2, Y], [-X2 + d, 0]];
+  }
+  if (k === "arPent") {
+    var e = Math.min(w * 0.35, h2 * 0.6);
+    return [[-X2, -Y], [X2 - e, -Y], [X2, 0], [X2 - e, Y], [-X2, Y]];
+  }
   if (k === "star") {
     var n = Math.max(3, Math.round(sv$1(c, "spN"))), ir = Math.max(5, Math.min(95, sv$1(c, "spIn"))) / 100;
     for (var i = 0; i < n * 2; i++) {
@@ -9416,9 +9464,28 @@ function strokePaint(cx, c, w, hh, sw) {
   }
   return sv$1(c, "spStroke");
 }
+function linePath(p, ends, w, th) {
+  var X2 = w / 2, t = th / 2, A2 = th * 3, D2 = th * 1.2;
+  var x0 = ends[0] === "a" ? -X2 + A2 * 0.9 : ends[0] === "d" ? -X2 + D2 : -X2, x1 = ends[1] === "a" ? X2 - A2 * 0.9 : ends[1] === "d" ? X2 - D2 : X2;
+  p.rect(x0, -t, Math.max(0, x1 - x0), th);
+  [[ends[0], -X2, 1], [ends[1], X2, -1]].forEach(function(q2) {
+    var e = q2[0], x = q2[1], dir = q2[2];
+    if (e === "a") {
+      p.moveTo(x, 0);
+      p.lineTo(x + dir * A2, -A2 / 2);
+      p.lineTo(x + dir * A2, A2 / 2);
+      p.closePath();
+    } else if (e === "d") {
+      p.moveTo(x + dir * D2 * 2, 0);
+      p.arc(x + dir * D2, 0, D2, 0, Math.PI * 2);
+    }
+  });
+}
 function shapePath(kind, w, hh, r, o) {
   var path2 = new Path2D();
   if (kind === "circle" || kind === "ellipse") path2.ellipse(0, 0, w / 2, hh / 2, 0, 0, Math.PI * 2);
+  else if (LINES[kind]) linePath(path2, LINES[kind], w, hh);
+  else if (kind === "rrect") roundPoly(path2, points(kind, w, hh, o || {}), Math.max(r || 0, Math.min(w, hh) * 0.2));
   else roundPoly(path2, points(kind, w, hh, o || {}), Math.max(0, r || 0));
   return path2;
 }
@@ -9447,7 +9514,7 @@ function drawShape(cx, W2, H, c) {
   cx.restore();
 }
 function shapeRect(W2, H, c) {
-  var k = H / 1080, sw = Math.max(0, sv$1(c, "spSW") * k), w = sv$1(c, "spW") * k + sw * 2, hh = sv$1(c, "spH") * k + sw * 2;
+  var k = H / 1080, sw = Math.max(0, sv$1(c, "spSW") * k), w = sv$1(c, "spW") * k + sw * 2, hh = sv$1(c, "spH") * k * (LINES[sv$1(c, "spK")] ? 3 : 1) + sw * 2;
   return [W2 / 2 - w / 2, H / 2 - hh / 2, w, hh];
 }
 var THUMB = {};
@@ -9456,7 +9523,7 @@ function thumb(k) {
   var cv = document.createElement("canvas");
   cv.width = 96;
   cv.height = 96;
-  drawShape(cv.getContext("2d"), 96, 96, { spK: k, spW: 680, spH: 680, spFill: "#9aa4b2", spFillOn: 1 });
+  drawShape(cv.getContext("2d"), 96, 96, { spK: k, spW: 680, spH: LINES[k] ? 60 : /^ar/.test(k) && k !== "arU" ? 420 : 680, spFill: "#9aa4b2", spFillOn: 1 });
   return THUMB[k] = cv.toDataURL();
 }
 function shapeGallery() {
@@ -11365,7 +11432,7 @@ function skinCards() {
     return '<button class="skc sk-' + x[0] + " " + (S.skin === x[0] ? " on" : "") + '" aria-pressed="' + (S.skin === x[0]) + '"' + A("pSkin", x[0]) + ">" + skinMock(x[2][th]) + '<span class="skn">' + x[1] + "</span></button>";
   }).join("") + "</span>";
 }
-var PNAV_IC = { general: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/></svg>', timeline: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h9M3 10h14M3 14h7"/><path d="M14 3v14"/></svg>', audio: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8v4h3l4 3.5v-11L6 8z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5.5a6.3 6.3 0 0 1 0 9"/></svg>', video: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="11" height="10" rx="1.5"/><path d="M13.5 9l4-2.5v7l-4-2.5"/></svg>', plugins: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v3.5M13 3v3.5M5 6.5h10v3a5 5 0 0 1-10 0z"/><path d="M10 14.5V17"/></svg>', cache: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="10" cy="5" rx="6" ry="2.3"/><path d="M4 5v10c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3V5M4 10c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3"/></svg>', cloud: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15.5h8a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 5.2 7.2 4 4 0 0 0 6 15.5z"/></svg>', keys: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="15" height="10" rx="1.5"/><path d="M5.5 8h1M9.5 8h1M13.5 8h1M6 12h8"/></svg>', ai: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z"/><path d="M15.5 13.5l.6 1.5 1.4.5-1.4.5-.6 1.5-.6-1.5-1.4-.5 1.4-.5z"/></svg>' };
+var PNAV_IC = { general: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h2.6M9.4 5H17M3 10h8.6M15.4 10H17M3 15h3.6M10.4 15H17"/><circle cx="7.5" cy="5" r="1.9"/><circle cx="13.5" cy="10" r="1.9"/><circle cx="8.5" cy="15" r="1.9"/></svg>', timeline: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h9M3 10h14M3 14h7"/><path d="M14 3v14"/></svg>', audio: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8v4h3l4 3.5v-11L6 8z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5.5a6.3 6.3 0 0 1 0 9"/></svg>', video: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="11" height="10" rx="1.5"/><path d="M13.5 9l4-2.5v7l-4-2.5"/></svg>', plugins: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v3.5M13 3v3.5M5 6.5h10v3a5 5 0 0 1-10 0z"/><path d="M10 14.5V17"/></svg>', cache: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="10" cy="5" rx="6" ry="2.3"/><path d="M4 5v10c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3V5M4 10c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3"/></svg>', cloud: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15.5h8a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 5.2 7.2 4 4 0 0 0 6 15.5z"/></svg>', keys: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="15" height="10" rx="1.5"/><path d="M5.5 8h1M9.5 8h1M13.5 8h1M6 12h8"/></svg>', ai: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z"/><path d="M15.5 13.5l.6 1.5 1.4.5-1.4.5-.6 1.5-.6-1.5-1.4-.5 1.4-.5z"/></svg>' };
 function prefRow(label, ctl) {
   return '<div class="prow"><div><div>' + label + "</div></div><div>" + ctl + "</div></div>";
 }
@@ -21415,7 +21482,7 @@ function shapeForm(c) {
   var k = sv$1(c, "spK"), chk2 = '<input type="checkbox" data-in="fxChk" data-cid="' + c.id + '" data-k="spFillOn"' + (+sv$1(c, "spFillOn") ? " checked" : "") + ' aria-label="塗りつぶす" style="justify-self:start">';
   return '<div class="fg"><span>形</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="spK" aria-label="図形の形">' + SHAPES.map(function(x) {
     return '<option value="' + x[0] + '"' + (k === x[0] ? " selected" : "") + ">" + x[1] + "</option>";
-  }).join("") + "</select></div>" + numRow("サイズ", c, "spSz") + numRow("幅", c, "spW") + numRow("高さ", c, "spH") + (k !== "circle" ? numRow("角丸", c, "spR") : "") + (k === "star" ? numRow("先の数", c, "spN") + numRow("内側の大きさ", c, "spIn") : k === "poly" ? numRow("頂点の数", c, "spN") : "") + '<div class="fg"><span>塗りつぶし</span>' + chk2 + "</div>" + colorRow("塗りの色", c, "spFill") + numRow("ストローク", c, "spSW") + strokeRows(c);
+  }).join("") + "</select></div>" + numRow("サイズ", c, "spSz") + (isLine(k) ? numRow("線の長さ", c, "spW") + numRow("線の太さ", c, "spH") : numRow("幅", c, "spW") + numRow("高さ", c, "spH") + (k !== "circle" ? numRow("角丸", c, "spR") : "")) + (k === "star" ? numRow("先の数", c, "spN") + numRow("内側の大きさ", c, "spIn") : k === "poly" ? numRow("頂点の数", c, "spN") : "") + '<div class="fg"><span>塗りつぶし</span>' + chk2 + "</div>" + colorRow("塗りの色", c, "spFill") + numRow("ストローク", c, "spSW") + strokeRows(c);
 }
 function strokeRows(c) {
   var t = sv$1(c, "spStT"), imgs = P.media.filter(function(m) {
@@ -25414,6 +25481,16 @@ function init$i() {
       var c = C(S.sel[0]);
       if (c && c.st === "shape") {
         c.spK = v;
+        if (/^ln/.test(v)) {
+          c.spW = 600;
+          c.spH = 14;
+        } else if (/^ar/.test(v) && v !== "arU") {
+          c.spW = 520;
+          c.spH = 300;
+        } else if (v === "arU") {
+          c.spW = 300;
+          c.spH = 520;
+        }
         delete c.label;
         changed();
       }
@@ -25948,7 +26025,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 08:31"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 08:43"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
