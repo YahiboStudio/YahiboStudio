@@ -1,14 +1,14 @@
 /* ================================================================
-   前の住所（yahibostudio.pages.dev）から新しい住所（yahibostudio.com）への引き継ぎと転送（W6・W7）
-   ブラウザーの保存（localStorage・IndexedDB）は住所ごとに分かれているので、前の住所のデータを新しい住所へ渡してから移る。
+   前のアドレス（yahibostudio.pages.dev）から新しいアドレス（yahibostudio.com）への引き継ぎと転送（W6・W7）
+   ブラウザーの保存（localStorage・IndexedDB）はアドレスごとに分かれているので、前のアドレスのデータを新しいアドレスへ渡してから移る。
    役目は 3 つ（script の data-role）：
-   - old：前の住所のページ（functions/_middleware.js が head のいちばん前に入れる）
+   - old：前のアドレスのページ（functions/_middleware.js が head のいちばん前に入れる）
        前の版のデスクトップ版の窓（window.__yswApp === 'desktop'）では何もしない（今までどおり動く）。
-       それ以外は、読み込みを止めて新しい住所へ移す。このブラウザーにデータがあり、まだ渡していなければ ?ysw_moved=1 を付ける
-   - in：新しい住所の、?ysw_moved=1 の付いたページ（同じく middleware が入れる）
-       アプリが動き出す前に止めて「データを移す」を出す。押すと、前の住所の /migrate/ を小さな窓で開き、そこからデータを受け取る
-   - src：前の住所の /migrate/（小さな窓）。このブラウザーの前の住所のデータを読んで、開いた窓（新しい住所）へ送る
-   受け取る側は、新しい住所にすでにあるもの（同じ名前の設定・同じ鍵のデータ）は変えずに残す。前の住所のデータは消さない
+       それ以外は、読み込みを止めて新しいアドレスへ移す。このブラウザーにデータがあり、まだ渡していなければ ?ysw_moved=1 を付ける
+   - in：新しいアドレスの、?ysw_moved=1 の付いたページ（同じく middleware が入れる）
+       アプリが動き出す前に止めて「データを移す」を出す。押すと、前のアドレスの /migrate/ を小さな窓で開き、そこからデータを受け取る
+   - src：前のアドレスの /migrate/（小さな窓）。このブラウザーの前のアドレスのデータを読んで、開いた窓（新しいアドレス）へ送る
+   受け取る側は、新しいアドレスにすでにあるもの（同じ名前の設定・同じ鍵のデータ）は変えずに残す。前のアドレスのデータは消さない
    ================================================================ */
 (function () {
   'use strict';
@@ -35,25 +35,25 @@
     return location.pathname + (q.length ? '?' + q.join('&') : '') + location.hash;
   }
 
-  /* ---------- old：前の住所のページ ---------- */
+  /* ---------- old：前のアドレスのページ ---------- */
   if (role === 'old') {
     if (window.__yswApp === 'desktop') return;
-    takeOver('Yahibo Studio', '<div class="bx"><p>新しい住所 yahibostudio.com に移動しています…</p></div>');
+    takeOver('Yahibo Studio', '<div class="bx"><p>新しいアドレス yahibostudio.com に移動しています…</p></div>');
     var go = function (has) { location.replace(NEW + target(has && !ls(MOVED) ? 'ysw_moved=1' : '')); };
     var n = 0; try { for (var i = 0; i < localStorage.length; i++) if (localStorage.key(i) !== MOVED) n++; } catch (e) {}
     dbList().then(function (L) { go(n > 0 || !!(L && L.length)); }, function () { go(n > 0); });
     return;
   }
 
-  /* ---------- in：新しい住所で受け取る ---------- */
+  /* ---------- in：新しいアドレスで受け取る ---------- */
   if (role === 'in') {
     var clean = target('');
     if (ls(SKIP)) { history.replaceState(null, '', clean); return; }
     takeOver('データの引き継ぎ - Yahibo Studio',
-      '<div class="bx"><h1>Yahibo Studio は新しい住所に移りました</h1>' +
+      '<div class="bx"><h1>Yahibo Studio は新しいアドレスに移りました</h1>' +
       '<p>これからは <b>yahibostudio.com</b> を使用してください。</p>' +
-      '<p>前の住所（yahibostudio.pages.dev）で、このブラウザーに保存していたデータ（Matsuko Editor のプロジェクト、Scenario Writer の鍵、設定など）を、新しい住所に移せます。</p>' +
-      '<p class="sub">前の住所のデータは消えません。新しい住所にすでにあるデータは、そのまま残します。</p>' +
+      '<p>前のアドレス（yahibostudio.pages.dev）で、このブラウザーに保存していたデータ（Matsuko Editor のプロジェクト、Scenario Writer の鍵、設定など）を、新しいアドレスに移せます。</p>' +
+      '<p class="sub">前のアドレスのデータは消えません。新しいアドレスにすでにあるデータは、そのまま残します。</p>' +
       '<div class="row"><button id="mv">データを移す</button><button id="sk" class="b2">移さずに開く</button></div><div class="st" id="st" role="status"></div></div>');
     var st = document.getElementById('st'), bMv = document.getElementById('mv'), bSk = document.getElementById('sk');
     var say = function (t, err) { st.textContent = t; st.className = 'st' + (err ? ' err' : ''); };
@@ -62,7 +62,7 @@
     bMv.onclick = function () {
       pop = window.open(OLD + '/migrate/?to=' + encodeURIComponent(location.origin), 'ysw-migrate', 'popup,width=480,height=300');
       if (!pop) { say('小さな窓を開けませんでした。ブラウザーでポップアップを許可してから、もう一度押してください。', true); return; }
-      busy = true; bMv.disabled = bSk.disabled = true; say('前の住所のデータを読んでいます…');
+      busy = true; bMv.disabled = bSk.disabled = true; say('前のアドレスのデータを読んでいます…');
     };
     var openDb = function (m) {
       return (have ? Promise.resolve(have) : dbList().then(function (L) { have = L || []; return have; })).then(function (L) {
@@ -119,12 +119,12 @@
     return;
   }
 
-  /* ---------- src：前の住所の小さな窓から送る ---------- */
+  /* ---------- src：前のアドレスの小さな窓から送る ---------- */
   if (role === 'src') {
     var to = new URLSearchParams(location.search).get('to') || '';
     var okTo = to === NEW || to === 'https://www.yahibostudio.com' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(to) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     var msg = document.getElementById('msg');
-    if (!window.opener || !okTo) { if (msg) msg.textContent = 'このページは、Yahibo Studio の新しい住所の「データを移す」から開いたときに使います。'; return; }
+    if (!window.opener || !okTo) { if (msg) msg.textContent = 'このページは、Yahibo Studio の新しいアドレスの「データを移す」から開いたときに使います。'; return; }
     var waiting = null, stopped = false;
     var send = function (d) { return new Promise(function (res, rej) { if (stopped) return rej(new Error('stop')); waiting = res; window.opener.postMessage(d, to); }); };
     window.addEventListener('message', function (e) {
