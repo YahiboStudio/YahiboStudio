@@ -3170,7 +3170,19 @@ const en = {
   "色の範囲": "Color range",
   "人物": "Person",
   "プレビューをクリックして色を選びます（Esc でやめる）": "Click the preview to pick a color (Esc to cancel)",
-  "選択範囲の許容量": "Selection tolerance"
+  "選択範囲の許容量": "Selection tolerance",
+  "波紋": "Ripple",
+  "色ずれ": "Chromatic aberration",
+  "振幅": "Amplitude",
+  "波長": "Wavelength",
+  "速さ": "Speed",
+  "波紋の振幅": "Ripple amplitude",
+  "波紋の波長": "Ripple wavelength",
+  "波紋の速さ": "Ripple speed",
+  "波紋の中心 X": "Ripple center X",
+  "波紋の中心 Y": "Ripple center Y",
+  "色ずれの量": "Chromatic aberration amount",
+  "色ずれの角度": "Chromatic aberration angle"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -9193,6 +9205,13 @@ var DECO_DEF = {
   dcP: 0,
   dcF: 0,
   srA: 0,
+  rpA: 0,
+  rpL: 80,
+  rpS: 1,
+  rpX: 0,
+  rpY: 0,
+  caA: 0,
+  caD: 0,
   fdI: 0,
   fdO: 0,
   moS: 0,
@@ -9223,7 +9242,7 @@ function hasShadow(c) {
 function needsOrder(c) {
   return !!c && (!!c.slS || Object.keys(c.fxx || {}).some(function(k) {
     return k.indexOf("sel~") === 0;
-  }) || hasOver(c) || hasMask(c) || (+c.rbA || 0) >= 0.5 || (+c.lbR || 0) >= 0.5 || !!+c.rsOn || !!+c.flOn || !!+c.lpOn || !!+c.ckOn || (+c.glS || 0) > 0 || (+c.flA || 0) > 0 || !!+c.dcOn || (+c.srA || 0) > 0 || (+c.moS || 0) > 0 || !!c.icM || !!c.sgM || !!c.fcM || !!(c.fxOrder && c.fxOrder.length) || !!(c.fxx && Object.keys(c.fxx).length));
+  }) || hasOver(c) || hasMask(c) || (+c.rbA || 0) >= 0.5 || (+c.lbR || 0) >= 0.5 || !!+c.rsOn || !!+c.flOn || !!+c.lpOn || !!+c.ckOn || (+c.glS || 0) > 0 || (+c.flA || 0) > 0 || !!+c.dcOn || (+c.srA || 0) > 0 || (+c.rpA || 0) > 0 || (+c.caA || 0) > 0 || (+c.moS || 0) > 0 || !!c.icM || !!c.sgM || !!c.fcM || !!(c.fxOrder && c.fxOrder.length) || !!(c.fxx && Object.keys(c.fxx).length));
 }
 function rgb$1(hex2) {
   var m = /^#?([0-9a-f]{6})$/i.exec(hex2 || "");
@@ -9243,7 +9262,7 @@ function cached(key, make) {
   if (KEYS$2.length > 40) delete CACHE$1[KEYS$2.shift()];
   return v;
 }
-var UNITS = ["sel", "color", "fxblur", "fxmosaic", "rblur", "lblur", "mblur", "vig", "stBorder", "stGrad", "stBevel", "stCrop", "stMask", "stShadow", "rsz", "flip", "loop", "chroma", "glow", "flash", "dclip", "sharp", "mono", "icomp", "seg", "face", "fade"];
+var UNITS = ["sel", "color", "fxblur", "fxmosaic", "rblur", "lblur", "mblur", "vig", "stBorder", "stGrad", "stBevel", "stCrop", "stMask", "stShadow", "rsz", "flip", "loop", "chroma", "glow", "flash", "dclip", "sharp", "ripple", "rgbs", "mono", "icomp", "seg", "face", "fade"];
 var OVER_UNITS = { stBorder: 1, stGrad: 1, stBevel: 1 }, MASK_UNITS = { stCrop: 1, stMask: 1 };
 function styleOn(c, key) {
   return key === "stBorder" ? dv(c, "bdW") > 0 : key === "stShadow" ? dv(c, "shOp") > 0 : key === "stCrop" ? dv(c, "cpL") > 0 || dv(c, "cpR") > 0 || dv(c, "cpT") > 0 || dv(c, "cpB") > 0 : key === "stMask" ? !!dv(c, "mkS") : key === "stGrad" ? dv(c, "grOp") > 0 : key === "stBevel" ? dv(c, "bvW") > 0 : false;
@@ -9268,6 +9287,8 @@ function unitOn(c, key, colorOn) {
   if (u === "flash") return (+c.flA || 0) > 0;
   if (u === "dclip") return !!+c.dcOn;
   if (u === "sharp") return (+c.srA || 0) > 0;
+  if (u === "ripple") return (+c.rpA || 0) > 0;
+  if (u === "rgbs") return (+c.caA || 0) > 0;
   if (u === "mono") return (+c.moS || 0) > 0;
   if (u === "icomp") return !!c.icM;
   if (u === "seg") return !!c.sgM;
@@ -13729,6 +13750,13 @@ var FX_KF = {
   dcP: "斜めクリッピングの位置",
   dcF: "斜めクリッピングのぼかし",
   srA: "シャープの量",
+  rpA: "波紋の振幅",
+  rpL: "波紋の波長",
+  rpS: "波紋の速さ",
+  rpX: "波紋の中心 X",
+  rpY: "波紋の中心 Y",
+  caA: "色ずれの量",
+  caD: "色ずれの角度",
   moS: "単色化の強さ",
   icO: "合成の不透明度",
   bvW: "凸エッジの幅",
@@ -17087,6 +17115,42 @@ function extraUnit(buf, x, c, u, k, r, clip) {
     x.putImageData(im2, 0, 0);
     return true;
   }
+  if (u === "ripple") {
+    var A2 = dv(c, "rpA") * k;
+    if (!(A2 > 0)) return true;
+    var L = Math.max(1, dv(c, "rpL") * k), sp = +dv(c, "rpS") || 0, tt = S.t.edit - ((clip || c).start || 0), ph2 = sp * tt;
+    var cxr = w / 2 + dv(c, "rpX") / 100 * w, cyr = h2 / 2 + dv(c, "rpY") / 100 * h2;
+    var imr = x.getImageData(0, 0, w, h2), sr = new Uint8ClampedArray(imr.data), orr = imr.data;
+    for (var ry = 0; ry < h2; ry++) for (var rx = 0; rx < w; rx++) {
+      var ddx = rx + 0.5 - cxr, ddy = ry + 0.5 - cyr, dd = Math.max(1e-6, Math.hypot(ddx, ddy)), dsp = A2 * Math.sin(2 * Math.PI * (dd / L - ph2));
+      var qx = Math.round(rx - ddx / dd * dsp), qy = Math.round(ry - ddy / dd * dsp);
+      qx = qx < 0 ? 0 : qx >= w ? w - 1 : qx;
+      qy = qy < 0 ? 0 : qy >= h2 ? h2 - 1 : qy;
+      var po = (ry * w + rx) * 4, pq = (qy * w + qx) * 4;
+      orr[po] = sr[pq];
+      orr[po + 1] = sr[pq + 1];
+      orr[po + 2] = sr[pq + 2];
+      orr[po + 3] = sr[pq + 3];
+    }
+    x.putImageData(imr, 0, 0);
+    return true;
+  }
+  if (u === "rgbs") {
+    var amt2 = dv(c, "caA") * k;
+    if (!(amt2 > 0)) return true;
+    var an = dv(c, "caD") * Math.PI / 180, sx = Math.round(Math.cos(an) * amt2), sy = Math.round(Math.sin(an) * amt2);
+    if (!sx && !sy) return true;
+    var imc = x.getImageData(0, 0, w, h2), sc = new Uint8ClampedArray(imc.data), oc = imc.data, cw = function(v, n) {
+      return v < 0 ? 0 : v >= n ? n - 1 : v;
+    };
+    for (var cy2 = 0; cy2 < h2; cy2++) for (var cx2 = 0; cx2 < w; cx2++) {
+      var o2 = (cy2 * w + cx2) * 4;
+      oc[o2] = sc[(cw(cy2 - sy, h2) * w + cw(cx2 - sx, w)) * 4];
+      oc[o2 + 2] = sc[(cw(cy2 + sy, h2) * w + cw(cx2 + sx, w)) * 4 + 2];
+    }
+    x.putImageData(imc, 0, 0);
+    return true;
+  }
   if (u === "glow") {
     var st = Math.max(0, dv(c, "glS") / 100), rr = Math.max(1, dv(c, "glR") * k);
     if (!st) return true;
@@ -17290,6 +17354,8 @@ var I$1 = {
   glow: f("M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z") + '<circle cx="12" cy="12" r="5.6" stroke-width="1.2"/><circle cx="12" cy="12" r="8.4" stroke-width=".6"/>',
   flash: f("M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z"),
   mono: '<path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/>' + f("M12 3.5S6 9.9 6 14a6 6 0 0 0 6 6z"),
+  ripple: '<circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5" stroke-width=".8"/>',
+  rgbs: '<circle cx="10" cy="12" r="5.5" stroke="#f55"/><circle cx="14" cy="12" r="5.5" stroke="#58f"/>',
   sharp: F + '<path d="M5.5 15.5 9 9l3 6 3-6 3.5 6.5"/>',
   chroma: F + '<path d="M3.5 9 9 3.5M3.5 14.5 14.5 3.5M3.5 20 20 3.5M9 20.5 20.5 9M14.5 20.5l6-6" stroke-width=".6"/><path d="M9.5 11a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0zM7.5 19a4.5 4.5 0 0 1 9 0"/>',
   icomp: '<rect x="3" y="3" width="13" height="11" rx="2"/>' + f("M10 10h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z"),
@@ -18411,7 +18477,7 @@ function fxApply(c, id) {
     changed();
     return;
   }
-  var unit = id.indexOf("cc:") === 0 ? "color" : id === "sel" ? "sel" : id === "blur" ? "fxblur" : id === "mosaic" ? "fxmosaic" : id === "vig" || id === "rblur" || id === "lblur" || id === "rsz" || id === "flip" || id === "loop" || id === "chroma" || id === "glow" || id === "flash" || id === "dclip" || id === "sharp" || id === "mono" || id === "icomp" || id === "seg" || id === "face" || id === "fade" ? id : { "st:shadow": "stShadow", "st:border": "stBorder", "st:crop": "stCrop", "st:mask": "stMask", "st:maskRect": "stMask", "st:maskEllipse": "stMask", "st:grad": "stGrad", "st:bevel": "stBevel" }[id];
+  var unit = id.indexOf("cc:") === 0 ? "color" : id === "sel" ? "sel" : id === "blur" ? "fxblur" : id === "mosaic" ? "fxmosaic" : id === "vig" || id === "rblur" || id === "lblur" || id === "rsz" || id === "flip" || id === "loop" || id === "chroma" || id === "glow" || id === "flash" || id === "dclip" || id === "sharp" || id === "ripple" || id === "rgbs" || id === "mono" || id === "icomp" || id === "seg" || id === "face" || id === "fade" ? id : { "st:shadow": "stShadow", "st:border": "stBorder", "st:crop": "stCrop", "st:mask": "stMask", "st:maskRect": "stMask", "st:maskEllipse": "stMask", "st:grad": "stGrad", "st:bevel": "stBevel" }[id];
   var INIT = { sel: { slS: "rect" }, rblur: { rbA: 30 }, lblur: { lbR: 12 }, blur: { fxBlur: 8 }, mosaic: { fxMosaic: 24 }, vig: { fxVig: 40 }, "st:border": { bdW: 8 }, "st:shadow": { shOp: 60 }, "st:crop": { cpL: 10, cpR: 10 }, "st:mask": { mkS: "rect" }, "st:maskRect": { mkS: "rect" }, "st:maskEllipse": { mkS: "ellipse" }, "st:grad": { grOp: 40 }, "st:bevel": { bvW: 12 } };
   if (unit && MULTI[unit] && (c.type === "media" || c.type === "title") && unitOn(c, unit, false)) {
     mark();
@@ -18469,6 +18535,19 @@ function fxApply(c, id) {
   } else if (id === "sharp") {
     if (!(+c.srA > 0)) c.srA = 80;
     S.open.sharp = 1;
+  } else if (id === "ripple") {
+    if (!(+c.rpA > 0)) {
+      c.rpA = 12;
+      c.rpL = c.rpL || 80;
+      c.rpS = c.rpS != null ? c.rpS : 1;
+    }
+    S.open.ripple = 1;
+  } else if (id === "rgbs") {
+    if (!(+c.caA > 0)) {
+      c.caA = 8;
+      c.caD = c.caD || 0;
+    }
+    S.open.rgbs = 1;
   } else if (id === "mono") {
     if (!(+c.moS > 0)) {
       c.moS = 100;
@@ -18556,9 +18635,9 @@ function fxLib() {
       return ["cc:" + p.id, p.name, { warm: "linear-gradient(135deg,#f6c27a,#e07b39)", cool: "linear-gradient(135deg,#9fd3f5,#3b7bd1)", vivid: "linear-gradient(135deg,#ff5f6d,#ffc371)", soft: "linear-gradient(135deg,#c9bfb2,#8e8a84)", bright: "linear-gradient(135deg,#fff3c4,#f5c542)", night: "linear-gradient(135deg,#3a4a7a,#141a33)", mono: "linear-gradient(135deg,#eee,#333)" }[p.id]];
     })],
     ["ブラー", [["rblur", "放射ブラー", "repeating-conic-gradient(#9ab 0 6deg,#cde 6deg 12deg)"], ["lblur", "レンズブラー", "radial-gradient(circle at 30% 40%,#fff8 0 12%,transparent 13%),radial-gradient(circle at 65% 60%,#fff6 0 16%,transparent 17%),#7a8a9a"], ["mb", "モーションブラー", "linear-gradient(90deg,transparent,var(--ac) 45%,var(--ac) 55%,transparent),var(--bg4)"]]],
-    ["変形", [["rsz", "リサイズ", "linear-gradient(#8ab,#8ab) center/80% 45% no-repeat,#2a3a4a"], ["flip", "左右反転", "linear-gradient(90deg,#8ab 0 50%,#456 50%)"], ["loop", "画像ループ", "repeating-linear-gradient(90deg,#8ab 0 30%,#456 30% 50%) 0 0/50% 50%"]]],
+    ["変形", [["rsz", "リサイズ", "linear-gradient(#8ab,#8ab) center/80% 45% no-repeat,#2a3a4a"], ["flip", "左右反転", "linear-gradient(90deg,#8ab 0 50%,#456 50%)"], ["ripple", "波紋", "repeating-radial-gradient(circle,#8ab 0 3px,#345 3px 7px)"], ["loop", "画像ループ", "repeating-linear-gradient(90deg,#8ab 0 30%,#456 30% 50%) 0 0/50% 50%"]]],
     ["光", [["glow", "発光", "radial-gradient(circle,#fff 0,#9cf 30%,#234 70%)"], ["flash", "閃光", "radial-gradient(circle,#fff 0 40%,#ddd 70%,#888)"]]],
-    ["色・質感", [["mono", "単色化", "linear-gradient(90deg,#3a2a1a,#d8b48a)"], ["sharp", "シャープ", "repeating-linear-gradient(90deg,#222 0 3px,#ddd 3px 6px)"]]],
+    ["色・質感", [["mono", "単色化", "linear-gradient(90deg,#3a2a1a,#d8b48a)"], ["rgbs", "色ずれ", "linear-gradient(90deg,#f44 0 30%,#ddd 30% 70%,#48f 70%)"], ["sharp", "シャープ", "repeating-linear-gradient(90deg,#222 0 3px,#ddd 3px 6px)"]]],
     ["合成", [["chroma", "クロマキー", "linear-gradient(90deg,#3c4 0 50%,#456 50%)"], ["icomp", "画像・動画合成", "linear-gradient(135deg,#f6c27a 0 50%,#3b7bd1 50%)"], ["seg", "人物の切り抜き", "radial-gradient(ellipse 22% 38% at 50% 62%,#f0d9c4 0 96%,transparent 100%),radial-gradient(circle at 50% 26%,#f0d9c4 0 13%,transparent 14%),linear-gradient(135deg,#6b8aa8,#2a3a4a)"], ["fade", "フェード", "linear-gradient(90deg,#000,#8ab 50%,#000)"]]]
     /* トラッキング（デスクトップ版）：追い方ごとに付ける */
   ].concat([["トラッキング", [["tr:std", "標準トラッカー", "radial-gradient(circle,transparent 0 30%,var(--ac) 31% 36%,transparent 37%),linear-gradient(90deg,transparent 49%,var(--ac) 49% 51%,transparent 51%),#2a3a4a"], ["tr:vit", "AI トラッカー（ViT）", "linear-gradient(#0000,#0000) padding-box,radial-gradient(circle,#9cf 0 18%,transparent 20%),repeating-linear-gradient(90deg,#3a4a6a 0 4px,#2a3a5a 4px 8px)"], ["tr:det", "AI トラッカー（物体検出）", "linear-gradient(var(--ac),var(--ac)) 30% 30%/40% 2px no-repeat,linear-gradient(var(--ac),var(--ac)) 30% 70%/40% 2px no-repeat,linear-gradient(var(--ac),var(--ac)) 30% 30%/2px 40% no-repeat,linear-gradient(var(--ac),var(--ac)) 70% 30%/2px 40% no-repeat,#3a4a3a"], ["sel", "選択範囲", "linear-gradient(#0000,#0000) padding-box,#2a3a4a"]]]]).concat([
@@ -18624,7 +18703,7 @@ function canFx(c, id) {
     return faceReady() && !!fm && (fm.k === "映像" || fm.k === "画像") && aiSrcOk(fm);
   }
   if (id.indexOf("tr:") === 0) return !!(HOST && HOST.track) && isVideoClip(c);
-  if (id === "glow" || id === "flash" || id === "dclip" || id === "sharp" || id === "mono" || id === "fade") return pic2 || tit;
+  if (id === "glow" || id === "flash" || id === "dclip" || id === "sharp" || id === "ripple" || id === "rgbs" || id === "mono" || id === "fade") return pic2 || tit;
   if (id === "rblur" || id === "lblur" || id === "rsz" || id === "flip" || id === "loop") return pic2 || tit;
   return pic2 || c.type === "adj" || tit;
 }
@@ -18851,10 +18930,12 @@ function lowerArea(c) {
   if (m === "tl") return tl;
   return "<div " + pvh("fxS", 260, true) + ';flex:none;position:relative;display:flex;flex-direction:column;border-bottom:1px solid var(--ln)">' + tl + vsplitter("fxS") + "</div>" + kf + tlFoot();
 }
-var UNIT_TITLE = { sel: "選択範囲", glow: "発光", flash: "閃光", dclip: "斜めクリッピング", sharp: "シャープ", mono: "単色化", icomp: "画像・動画合成", seg: "人物の切り抜き", face: "顔を隠す", fade: "フェード", chroma: "クロマキー", rsz: "リサイズ", flip: "左右反転", loop: "画像ループ", color: "色補正", fxblur: "ぼかし", fxmosaic: "モザイク", rblur: "放射ブラー", lblur: "レンズブラー", mblur: "モーションブラー", vig: "周辺を暗く", stBorder: "縁取り", stGrad: "グラデーション", stBevel: "凸エッジ", stCrop: "クリッピング", stMask: "マスク", stShadow: "シャドー" };
+var UNIT_TITLE = { sel: "選択範囲", glow: "発光", flash: "閃光", dclip: "斜めクリッピング", sharp: "シャープ", ripple: "波紋", rgbs: "色ずれ", mono: "単色化", icomp: "画像・動画合成", seg: "人物の切り抜き", face: "顔を隠す", fade: "フェード", chroma: "クロマキー", rsz: "リサイズ", flip: "左右反転", loop: "画像ループ", color: "色補正", fxblur: "ぼかし", fxmosaic: "モザイク", rblur: "放射ブラー", lblur: "レンズブラー", mblur: "モーションブラー", vig: "周辺を暗く", stBorder: "縁取り", stGrad: "グラデーション", stBevel: "凸エッジ", stCrop: "クリッピング", stMask: "マスク", stShadow: "シャドー" };
 var UNIT_KEYS = {
   sel: ["slS", "slX", "slY", "slW", "slH", "slR", "slF", "slE", "slInv", "slP", "slA", "slC", "slT"],
   glow: ["glS", "glR"],
+  ripple: ["rpA", "rpL", "rpS", "rpX", "rpY"],
+  rgbs: ["caA", "caD"],
   flash: ["flA", "flC"],
   dclip: ["dcOn", "dcA", "dcP", "dcF"],
   sharp: ["srA"],
@@ -18916,6 +18997,10 @@ function unitBody(c, u) {
       return numRow("角度", c, "dcA") + numRow("位置", c, "dcP") + numRow("境界のぼかし", c, "dcF");
     case "sharp":
       return numRow("量", c, "srA");
+    case "ripple":
+      return numRow("振幅", c, "rpA") + numRow("波長", c, "rpL") + numRow("速さ", c, "rpS") + numRow("中心 X", c, "rpX") + numRow("中心 Y", c, "rpY");
+    case "rgbs":
+      return numRow("量", c, "caA") + numRow("角度", c, "caD");
     case "mono":
       return numRow("強さ", c, "moS") + colorRow("色", c, "moC");
     case "fade":
@@ -21172,6 +21257,13 @@ function init$q() {
     ckB: { min: 0, max: 100, step: 1, unit: "%", def: 10, dec: 0 },
     ckSp: { min: 0, max: 100, step: 1, unit: "%", def: 50, dec: 0 },
     glS: { min: 0, max: 300, step: 1, unit: "%", def: 60, dec: 0 },
+    rpA: { min: 0, max: 100, step: 0.5, unit: "px", def: 12, dec: 1 },
+    rpL: { min: 10, max: 400, step: 1, unit: "px", def: 80, dec: 0 },
+    rpS: { min: -5, max: 5, step: 0.1, unit: "", def: 1, dec: 1 },
+    rpX: { min: -50, max: 50, step: 0.5, unit: "%", def: 0, dec: 1 },
+    rpY: { min: -50, max: 50, step: 0.5, unit: "%", def: 0, dec: 1 },
+    caA: { min: 0, max: 100, step: 0.5, unit: "px", def: 8, dec: 1 },
+    caD: { min: -180, max: 180, step: 1, unit: "°", def: 0, dec: 0 },
     glR: { min: 1, max: 200, step: 1, unit: "px", def: 20, dec: 0 },
     flA: { min: 0, max: 100, step: 1, unit: "%", def: 60, dec: 0 },
     dcA: { min: -180, max: 180, step: 1, unit: "°", def: 30, dec: 0 },
@@ -25346,7 +25438,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.47.0（ブラウザ版）"], ["更新日時", "2026/12/19 16:39"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.48.0（ブラウザ版）"], ["更新日時", "2026/12/19 17:01"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
