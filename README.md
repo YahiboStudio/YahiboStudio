@@ -1,9 +1,9 @@
 # Yahibo Studio
 
-[Yahibo Studio](https://yahibostudio.pages.dev/)（Matsuko Editor・Scenario Writer・Yahibo Studio）のサイトと、そのサーバーのリポジトリです。Cloudflare Pages で公開しています。今は仮の住所 `yahibostudio.pages.dev` です。ドメイン `yahibostudio.com` を取ったら、つなぎ替えます（手順：`docs/domain.md`。住所は `scripts/site.mjs` で決めます）。
+[Yahibo Studio](https://yahibostudio.com/)（Matsuko Editor・Scenario Writer・Yahibo Studio）のサイトと、そのサーバーのリポジトリです。Cloudflare Pages で公開しています。今は仮の住所 `yahibostudio.pages.dev` です。ドメイン `yahibostudio.com` を取ったら、つなぎ替えます（手順：`docs/domain.md`。住所は `scripts/site.mjs` で決めます）。
 
 - アプリのソースコード・ダウンロード・不具合の報告：[YahiboStudio/YahiboStudioApp](https://github.com/YahiboStudio/YahiboStudioApp)
-- 使い方：<https://yahibostudio.pages.dev/guide/>
+- 使い方：<https://yahibostudio.com/guide/>
 - セキュリティの問題：[SECURITY.md](SECURITY.md)
 - ライセンス：ソースコードは [Apache License 2.0](LICENSE)。名前とロゴの扱いは [YahiboStudioApp の TRADEMARKS.md](https://github.com/YahiboStudio/YahiboStudioApp/blob/main/TRADEMARKS.md)
 

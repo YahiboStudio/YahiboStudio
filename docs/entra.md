@@ -10,7 +10,7 @@ Yahibo Studio のサイト（Yahibo Studio・Scenario Writer）に「ログイ�
    | --- | --- |
    | 名前 | `Yahibo Studio`（何でもよい。ログインの画面に出ます） |
    | サポートされているアカウントの種類 | **任意の組織ディレクトリ内のアカウント (任意の Microsoft Entra ID テナント - マルチテナント) と個人の Microsoft アカウント (Skype、Xbox など)** |
-   | リダイレクト URI | プラットフォーム **シングルページ アプリケーション (SPA)**、URI `https://yahibostudio.pages.dev/auth/`（登録のあと「認証」で `https://yahibostudio.pages.dev/scenario/` も足す） |
+   | リダイレクト URI | プラットフォーム **シングルページ アプリケーション (SPA)**、URI `https://yahibostudio.com/auth/`（登録のあと「認証」で `https://yahibostudio.com/scenario/` も足す。前の住所 `https://yahibostudio.pages.dev/auth/`・`/scenario/` も、前の版のアプリのために残す） |
 3. 「概要」に出る **アプリケーション (クライアント) ID** を控える（秘密の値ではありません）
 
 ログインから戻る先は **`/auth/`**（小さなページ。`site/auth/index.html`）です。前の版のアプリのために `/scenario/` も登録しておきます（`public/team.js` の `REDIR`）。ドメインを取ったら、「認証」→「シングルページ アプリケーション」に `https://（ドメイン）/scenario/` を足します。
