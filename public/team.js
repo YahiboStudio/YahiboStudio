@@ -166,6 +166,8 @@
   }
   /* デスクトップ版の Scenario Writer の窓：ログインはいつものブラウザーでして、受け渡しのコード（/api/desk）で受け取る。
      Google はアプリの中のログインを断るため。受け取ったログインは、デスクトップ版の Portal とも共有する（/__ysw/acct） */
+  /* ログインの画面の文（site/i18n/ja.json の login。scripts/build-site.mjs が入れ直す） */
+  var LT = /*i18n:login*/{"title":"ログイン","withProvider":"{name} でログイン","noServer":"サーバーにつながりません","cancel":"キャンセル","inBrowser":"ブラウザーでログインしています…","code":"確認コード","reopen":"ブラウザーをもう一度開く","expiredRetry":"時間が過ぎました。もう一度ログインしてください","expired":"時間が過ぎました"}/*/i18n*/;
   function deskCode(c) { var x = c.slice(0, 6).toUpperCase(); return x.slice(0, 3) + '-' + x.slice(3); }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function deskLogin() {
@@ -176,7 +178,7 @@
     var ov = document.createElement('div'); ov.id = 'ysw-desk';
     ov.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font:14px system-ui,sans-serif';
     var box = document.createElement('div');
-    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'ログイン');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', LT.title);
     box.style.cssText = 'background:#fff;color:#1d1d1f;border-radius:12px;padding:22px;width:min(340px,calc(100vw - 32px));box-shadow:0 12px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px';
     ov.appendChild(box); document.body.appendChild(ov);
     var B = 'padding:9px 12px;border-radius:8px;border:1px solid #c9c9cf;background:#fff;color:inherit;font:inherit;cursor:pointer';
@@ -185,32 +187,32 @@
     function close() { clearTimeout(timer); code = ''; ov.remove(); }
     function pick(err) {
       code = ''; clearTimeout(timer);
-      box.innerHTML = '<h2 style="margin:0 0 4px;font-size:17px">ログイン</h2>' +
-        ps.map(function (p) { return '<button type="button" data-p="' + p[0] + '" style="' + P + '">' + p[1] + ' でログイン</button>'; }).join('') +
-        (ps.length ? '' : '<div>サーバーにつながりません</div>') +
+      box.innerHTML = '<h2 style="margin:0 0 4px;font-size:17px">' + LT.title + '</h2>' +
+        ps.map(function (p) { return '<button type="button" data-p="' + p[0] + '" style="' + P + '">' + LT.withProvider.replace('{name}', p[1]) + '</button>'; }).join('') +
+        (ps.length ? '' : '<div>' + LT.noServer + '</div>') +
         '<div role="alert" style="color:#d7373f;min-height:1em">' + esc(err || '') + '</div>' +
-        '<button type="button" data-x style="' + B + '">キャンセル</button>';
+        '<button type="button" data-x style="' + B + '">' + LT.cancel + '</button>';
     }
     function openB() { window.open(location.origin + '/app/?desk=' + code + '&prov=' + prov, '_blank'); }
     function wait(p) {
       prov = p; code = rnd(40);
       openB();
-      box.innerHTML = '<h2 style="margin:0 0 4px;font-size:17px">ログイン</h2>' +
-        '<div role="status" style="color:#6e6e73">ブラウザーでログインしています…</div>' +
-        '<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;background:#f2f2f5;border-radius:8px"><span style="font-size:12px;color:#6e6e73">確認コード</span><b style="font-size:24px;letter-spacing:.12em">' + deskCode(code) + '</b></div>' +
+      box.innerHTML = '<h2 style="margin:0 0 4px;font-size:17px">' + LT.title + '</h2>' +
+        '<div role="status" style="color:#6e6e73">' + LT.inBrowser + '</div>' +
+        '<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;background:#f2f2f5;border-radius:8px"><span style="font-size:12px;color:#6e6e73">' + LT.code + '</span><b style="font-size:24px;letter-spacing:.12em">' + deskCode(code) + '</b></div>' +
         '<div role="alert" style="color:#d7373f;min-height:1em"></div>' +
-        '<button type="button" data-r style="' + B + '">ブラウザーをもう一度開く</button>' +
-        '<button type="button" data-x style="' + B + '">キャンセル</button>';
+        '<button type="button" data-r style="' + B + '">' + LT.reopen + '</button>' +
+        '<button type="button" data-x style="' + B + '">' + LT.cancel + '</button>';
       poll(code, Date.now() + 600000);
     }
     function poll(c, end) {
       timer = setTimeout(function () {
         if (code !== c) return;
-        if (Date.now() > end) { pick('時間が過ぎました。もう一度ログインしてください'); return; }
+        if (Date.now() > end) { pick(LT.expiredRetry); return; }
         fetch('/api/desk?c=' + c, { cache: 'no-store' }).then(function (r) {
           return r.json().catch(function () { return {}; }).then(function (j) {
             if (code !== c) return;
-            if (r.status === 410) { pick(j.error || '時間が過ぎました'); return; }
+            if (r.status === 410) { pick(j.error || LT.expired); return; }
             if (!r.ok || j.wait || !j.pid || !j.tok) { poll(c, end); return; }
             ID = { pid: j.pid, tok: j.tok, name: j.name || '', email: j.email || '', ms: true, prov: j.prov || prov };
             try { localStorage.setItem('ysw.team', JSON.stringify(ID)); localStorage.setItem('ysw.desklast', j.tok); } catch (e) {}

@@ -16,7 +16,7 @@
     var a = document.createElement('a');
     a.className = 'b';
     a.href = '/scenario/?login=1&ret=' + encodeURIComponent('/app/');
-    a.textContent = 'ログイン';
+    a.textContent = /*i18n:common.nav.login*/"ログイン"/*/i18n*/;
     box.insertBefore(a, box.firstChild);
   }).catch(function () {});
 })();

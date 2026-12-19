@@ -1,71 +1,11 @@
-// プライバシーポリシーと利用規約の文（scripts/build-site.mjs の legal() で /privacy/・/terms/ にする）
-// 中身を変えたら、DATE（最終更新日）も直す。大きく変えたときは、サイトのお知らせでも知らせる。
-// 段落の中では <a> を使ってよい（ここで書いた文だけ。利用者の入力は入れない）
-
-export const DATE = '2026年12月16日';
+// プライバシーポリシー・利用規約・管理者の方へ（scripts/build-site.mjs の legal() で /privacy/・/terms/・/admin/ にする）
+// 文は site/i18n/ja.json の legal にある。中身を変えたら、legal.date（最終更新日）も直す。大きく変えたときは、サイトのお知らせでも知らせる。
+// 段落の中では <a> を使ってよい（ja.json に書いた文だけ。利用者の入力は入れない）
+// 文の中の {issues}・{msId}・{googleId}・{msConsent} には、下の値が入る
 import { SITE } from './site.mjs';
+import { get } from './i18n.mjs';
 
 const ISSUES = 'https://github.com/YahiboStudio/YahiboStudioApp/issues';
-
-export const PRIVACY = {
-  slug: 'privacy',
-  title: 'プライバシーポリシー',
-  desc: 'Yahibo Studio（アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser）が受け取る情報と、その使い方・保存する場所・削除のしかたを説明します。',
-  lead: 'Yahibo Studio（以下「本サービス」）は、アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser（Web 版とデスクトップ版）と、このサイトのことです。本サービスを使うときに受け取る情報と、その扱いを説明します。',
-  secs: [
-    { t: '1. 受け取る情報', items: [
-      ['アカウントの情報', 'Microsoft または Google でログインしたとき、そのサービスから受け取る、名前・メールアドレス・アカウントの ID です。パスワードは受け取りません。'],
-      ['表示名', 'Yahibo アカウントやプロジェクトで使う名前です。自分で変えられます。'],
-      ['プロジェクトの中身', 'Scenario Writer のサーバーに保存したプロジェクト（企画書・構成・キャスト・絵コンテ・台本・メモ・メンバーと役割など）と、その変更の履歴です。'],
-      ['クラウドの紐づけ', 'OneDrive・Google ドライブを紐づけたときの、そのアカウントのメールアドレスです。クラウドにログインするための鍵（アクセストークン）は、サーバーには送らず、使っているブラウザーやパソコンの中にだけ置きます。'],
-      ['素材サイトと利用規約の写し', 'Yahibo Media Browser で登録した素材サイト（名前・アドレス・クレジットの書き方・メモなど）と、保存した利用規約のページの文と日時です。'],
-      ['使うときの記録', 'サーバー（Cloudflare）が、届いたリクエストの日時・IP アドレス・ブラウザーの種類などを、一時的に記録することがあります。'],
-    ] },
-    { t: '2. 情報を使う目的', p: '受け取った情報は、次のことだけに使います。',
-      list: ['ログインして、本人を確かめるため', 'プロジェクトを保存・共有し、メンバーと同時に編集できるようにするため', 'プロジェクトのメンバーに、表示名・役割・編集中であることを表示するため', '素材サイトの一覧と利用規約の写しを保存し、あとで確かめられるようにするため', '不正な使い方を防ぎ、不具合を調べて直すため'],
-      after: '広告や、本サービスとかかわりのない目的には使いません。情報を売ることもしません。' },
-    { t: '3. Google のデータの扱い', p: 'Google でログインしたとき、本サービスは「openid」「email」「profile」の範囲で、名前・メールアドレス・アカウントの ID を受け取ります。Google ドライブを使うときは「drive.file」の範囲で、本サービスが作ったファイルと、利用者が選んだファイルだけを読み書きします。ドライブのほかのファイルは見ません。',
-      list: ['Google から受け取ったデータは、上の目的のためだけに使い、広告には使いません。', '人がそのデータを読むのは、利用者が許したとき、安全のために必要なとき、法律で求められたときだけです。', 'Google から受け取ったデータを、ほかの人に売ったり渡したりしません。'],
-      after: 'Yahibo Studio\'s use and transfer of information received from Google APIs to any other app will adhere to <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.' },
-    { t: '4. Microsoft のデータの扱い', p: 'Microsoft でログインしたとき、名前・メールアドレス・アカウントの ID を受け取ります。OneDrive を使うときは、本サービスのフォルダー（Matsuko Editor・Yahibo Studio）のファイルを読み書きします。受け取ったデータの使い方は、Google のデータと同じです。' },
-    { t: '5. 保存する場所と、ほかの会社に任せること', items: [
-      ['Cloudflare', 'サイトとサーバー（Cloudflare Pages・Workers・D1・Durable Objects）を、Cloudflare, Inc. のサービスで動かしています。アカウントとプロジェクトの中身は、ここに保存します。'],
-      ['Microsoft・Google', 'ログインと、利用者が選んだときのクラウドへの保存に使います。クラウドに保存したファイルは、利用者自身のアカウントに置かれます。'],
-      ['GitHub', 'デスクトップ版のダウンロードと更新の確認に、GitHub のリリースを使います。'],
-      ['Google Fonts', 'このサイトの文字の表示に、Google Fonts を使います。'],
-    ], after: '法律で求められたときを除いて、受け取った情報をこれら以外のだれかに渡すことはありません。' },
-    { t: '6. ブラウザーとパソコンに置くもの', p: 'ログインの状態、設定、最近開いたプロジェクト、クラウドの鍵などを、ブラウザーのローカルストレージや、パソコンのアプリのデータのフォルダーに置きます。広告や追跡のための Cookie は使いません。デスクトップ版の Matsuko Editor で作ったプロジェクトは、利用者が選んだフォルダーに保存し、サーバーには送りません。デスクトップ版の Yahibo Media Browser がダウンロードしたファイル・ダウンロードの記録（ファイル名・ダウンロードしたページのアドレス）・利用規約のページの画面の画像も、パソコンの中だけに置き、サーバーには送りません。' },
-    { t: '7. 利用規約のページを取りに行くこと', p: 'Yahibo Media Browser で「規約を保存」を押したとき、または規約が変わっていないかを確かめるとき（1 つのサイトにつき 1 日 1 回まで）に、本サービスのサーバーが、利用者が登録した利用規約のページを取りに行き、その文を保存します。このとき、利用者の情報はそのサイトに送りません。デスクトップ版では、アプリの中で開いたページの文を送ることもあります。' },
-    { t: '8. 情報の削除', list: ['表示名は、アカウントのページでいつでも変えられます。', 'ログインの方法（Microsoft・Google）とクラウドの紐づけは、アカウントのページで解除できます。', 'プロジェクトは、管理者がプロジェクトの一覧から削除できます。削除すると、サーバーの中身も消えます。', 'Yahibo Media Browser で登録した素材サイトは、いつでも削除できます。利用規約の写しを削除したいときは、下の「お問い合わせ」から連絡してください。', 'Yahibo アカウントそのものを削除したいときは、下の「お問い合わせ」から連絡してください。確かめたうえで、アカウントの情報を削除します。'],
-      after: 'Google や Microsoft のアカウントの設定で、本サービスへのアクセスの許可を、いつでも取り消せます。' },
-    { t: '9. 安全のための取り組み', p: '通信はすべて HTTPS で暗号化します。ログインのしるし（セッション）は、サーバーには元に戻せない形（ハッシュ）で置きます。プロジェクトの中身は、そのプロジェクトのメンバーだけが読めるようにしています。' },
-    { t: '10. 子どもの利用', p: '本サービスは、学校などで使われることがあります。13 歳未満の人が使うときは、保護者や先生の同意のもとで使ってください。' },
-    { t: '11. このポリシーの変更', p: '内容を変えるときは、このページで知らせます。大きく変えるときは、サイトでも知らせます。' },
-    { t: '12. お問い合わせ', p: `このポリシーや、情報の扱いについての問い合わせは、<a href="${ISSUES}">GitHub の Issues</a> から送ってください。個人の情報を含む問い合わせは、そこに「連絡を希望」と書いてもらえれば、個別に連絡します。` },
-  ],
-};
-
-export const TERMS = {
-  slug: 'terms',
-  title: '利用規約',
-  desc: 'Yahibo Studio（アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser）を使うときの約束です。',
-  lead: 'この規約は、Yahibo Studio（アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser とこのサイト。以下「本サービス」）を使うときの約束です。本サービスを使うと、この規約に同意したものとします。',
-  secs: [
-    { t: '1. 本サービスについて', p: '本サービスは、映像制作の企画・台本づくりと動画編集のためのアプリです。今は「Alpha（試験版）」として、無料で提供しています。機能や画面は、予告なく変わることがあります。' },
-    { t: '2. アカウント', list: ['Yahibo アカウントは、Microsoft または Google のアカウントで作ります。', 'アカウントは本人だけが使ってください。ほかの人に貸したり、ゆずったりしないでください。', 'ログインしたパソコンやブラウザーをほかの人と共有するときは、使い終わったらログアウトしてください。'] },
-    { t: '3. 作ったものの権利', p: '本サービスで作った企画書・台本・動画などの権利は、それを作った利用者（またはチーム）にあります。本サービスは、保存・表示・共有のために必要な範囲でだけ、その中身を扱います。' },
-    { t: '4. してはいけないこと', list: ['法律や公の秩序に反すること', 'ほかの人の著作権・肖像権・プライバシーなどの権利を侵すこと', 'ほかの人のアカウントを使うこと、招待されていないプロジェクトに入ろうとすること', 'サーバーに強い負荷をかけること、本サービスの仕組みを壊したり、不正にアクセスしたりすること', 'ほかの利用者が困ることや、本サービスの運営をじゃますること'] },
-    { t: '5. データの保存とバックアップ', p: '本サービスは、データを失わないように努めますが、試験版のため、不具合などでデータが失われることがあります。大切なプロジェクトは、ファイルに書き出したり、クラウドに保存したりして、利用者自身でもバックアップを取ってください。' },
-    { t: '6. 止めること・変えること', p: '保守や不具合の修正、そのほかの理由で、本サービスの全部または一部を、予告なく止めたり、変えたり、終えたりすることがあります。' },
-    { t: '7. 利用の制限', p: 'この規約に反したときや、本サービスの運営に問題があるときは、そのアカウントの利用を制限したり、削除したりすることがあります。' },
-    { t: '8. 保証と責任', p: '本サービスは、今のままの形で提供します。目的に合うこと、不具合がないこと、いつでも使えることは保証しません。本サービスを使ったこと、または使えなかったことで生じた損害について、法律で認められる範囲で、責任を負いません。' },
-    { t: '9. ほかのサービス', p: 'ログインやクラウドの保存には、Microsoft・Google などのサービスを使います。それらのサービスの使い方は、それぞれの会社の規約に従ってください。Yahibo Media Browser で開く素材サイトと、その素材の使い方は、それぞれのサイトの利用規約に従ってください。保存した利用規約の写しは確認の助けのためのもので、その内容が正しいこと・新しいことは保証しません。' },
-    { t: '10. 個人の情報', p: '個人の情報の扱いは、<a href="/privacy/">プライバシーポリシー</a>に書いています。' },
-    { t: '11. 規約の変更', p: 'この規約を変えるときは、このページで知らせます。変えたあとに本サービスを使うと、新しい規約に同意したものとします。' },
-    { t: '12. 準拠法', p: 'この規約は、日本の法律に従って解釈します。' },
-    { t: '13. お問い合わせ', p: `この規約についての問い合わせは、<a href="${ISSUES}">GitHub の Issues</a> から送ってください。` },
-  ],
-};
 
 // 学校・職場の管理者向け：Yahibo Studio を組織で使えるようにする承認の手順（/admin/）
 const MS_ID = 'd39c6fc5-046e-495c-82ee-925331746176';
@@ -75,41 +15,26 @@ const MS_CONSENT = 'https://login.microsoftonline.com/organizations/v2.0/adminco
   + '&scope=' + encodeURIComponent(MS_SCOPES.map((s) => (/^[A-Z]/.test(s) ? 'https://graph.microsoft.com/' + s : s)).join(' '))
   + '&redirect_uri=' + encodeURIComponent(SITE + '/auth/') + '&state=admin';
 
-export const ADMIN = {
-  slug: 'admin',
-  title: '学校・職場の管理者の方へ',
-  desc: '学校・職場の Microsoft アカウント・Google Workspace で Yahibo Studio のログインや OneDrive・Google ドライブの保存を使うときに、管理者が行う承認の手順です。',
-  lead: '学校・職場のアカウントでは、組織の設定によって、Yahibo Studio のログインや OneDrive・Google ドライブへの保存の前に「管理者の承認が必要です」と出ることがあります。そのときは、組織の管理者が次の手順で承認すると、組織のメンバー全員が使えるようになります。',
-  secs: [
-    { t: '1. Yahibo Studio が使う権限', items: [
-      ['Microsoft（Microsoft Graph・委任されたアクセス許可）', '<code>openid</code>・<code>profile</code>・<code>offline_access</code>：ログインと、ログインを保つため<br><code>User.Read</code>：名前とアカウントの ID を読むため<br><code>Files.ReadWrite</code>：本人の OneDrive にプロジェクトと素材を保存するため<br><code>Files.ReadWrite.All</code>：チームで共有されたプロジェクト・素材を開くため'],
-      ['Google', '<code>openid</code>・<code>email</code>・<code>profile</code>：ログインのため<br><code>drive.file</code>：Yahibo Studio が作ったファイルと、利用者が選んだファイルだけを読み書きするため'],
-      ['アプリの情報', `Microsoft のアプリケーション (クライアント) ID：<code>${MS_ID}</code><br>Google の OAuth クライアント ID：<code>${G_ID}</code>`],
-    ] },
-    { t: '2. Microsoft（Entra ID）：承認のリンクから', list: [
-      '組織の「グローバル管理者」「特権ロール管理者」「クラウド アプリケーション管理者」のいずれかのアカウントで、次のリンクを開きます。',
-      `<a href="${MS_CONSENT}">組織全体に Yahibo Studio を承認する</a>`,
-      '表示された権限を確かめて「承諾」を押します。',
-      '承認が終わると、このページに戻ります。メンバーは、もう一度ログインしてください。',
-    ] },
-    { t: '3. Microsoft（Entra ID）：管理センターから', list: [
-      '<a href="https://entra.microsoft.com/">Microsoft Entra 管理センター</a>を開きます。',
-      '「Entra ID」→「エンタープライズ アプリ」→「すべてのアプリケーション」で「Yahibo Studio」を開きます（だれかが一度ログインを試すと出ます）。',
-      '「セキュリティ」→「アクセス許可」で「<組織名> に管理者の同意を与えます」を押し、承諾します。',
-      'ユーザーの同意を許す設定にしたい場合は、「エンタープライズ アプリ」→「同意とアクセス許可」→「ユーザーの同意設定」で変えられます。',
-    ] },
-    { t: '4. Google Workspace', list: [
-      '<a href="https://admin.google.com/">Google 管理コンソール</a>を開きます。',
-      '「セキュリティ」→「アクセスとデータ管理」→「API の制御」→「サードパーティ製アプリのアクセスを管理」を開きます。',
-      '「新しいアプリを設定」で、上の Google の OAuth クライアント ID を入れて「Yahibo Studio」を選びます。',
-      '対象の組織部門を選び、アクセスを「信頼できる」または「制限付き（Google のサービスへのアクセスを許可）」にして保存します。',
-      '反映には少し時間がかかることがあります。メンバーは、もう一度ログインしてください。',
-    ] },
-    { t: '5. 承認を取り消すとき', list: [
-      'Microsoft：Entra 管理センターの「エンタープライズ アプリ」で「Yahibo Studio」を開き、「プロパティ」で「ユーザーのサインインを有効にしますか?」をいいえにするか、アプリを削除します。',
-      'Google：管理コンソールの「サードパーティ製アプリのアクセスを管理」で、Yahibo Studio のアクセスを「ブロック」にします。',
-      'プロジェクトのファイルは、組織の OneDrive・Google ドライブに残ります。',
-    ] },
-    { t: '6. お問い合わせ', p: `承認の手順についての問い合わせは、<a href="${ISSUES}">GitHub の Issues</a> から送ってください。扱う情報は<a href="/privacy/">プライバシーポリシー</a>に書いています。` },
-  ],
+const VARS = { issues: ISSUES, msId: MS_ID, googleId: G_ID, msConsent: MS_CONSENT };
+const fillVars = (v) => (typeof v === 'string' ? v.replace(/\{(\w+)\}/g, (m, k) => (k in VARS ? VARS[k] : m))
+  : Array.isArray(v) ? v.map(fillVars) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fillVars(x)])) : v);
+/* ja.json の形（{ title, desc, lead, sections: [{ title, text, items: [{ name, text }], list, after }] }）を、legal() が使う形にする */
+const doc = (slug) => {
+  const d = fillVars(get('legal.' + slug));
+  return {
+    slug, title: d.title, desc: d.desc, lead: d.lead,
+    secs: d.sections.map((x) => {
+      const r = { t: x.title };
+      if (x.text) r.p = x.text;
+      if (x.items) r.items = x.items.map((i) => [i.name, i.text]);
+      if (x.list) r.list = x.list;
+      if (x.after) r.after = x.after;
+      return r;
+    }),
+  };
 };
+
+export const DATE = get('legal.date');
+export const PRIVACY = doc('privacy');
+export const TERMS = doc('terms');
+export const ADMIN = doc('admin');

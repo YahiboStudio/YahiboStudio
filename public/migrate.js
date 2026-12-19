@@ -16,6 +16,9 @@
   var OLD = (me && me.getAttribute('data-old')) || 'https://yahibostudio.pages.dev';
   var NEW = (me && me.getAttribute('data-new')) || 'https://yahibostudio.com';
   var MOVED = 'ysw.moved', SKIP = 'ysw.migrate.skip';
+  /* 画面の文（site/i18n/ja.json の migrate。scripts/build-site.mjs が入れ直す） */
+  var M = /*i18n:migrate*/{"movingTitle":"新しいアドレスに移動しています","pageTitle":"データの引き継ぎ - Yahibo Studio","heading":"Yahibo Studio は新しいアドレスに移りました","oldLabel":"前のアドレス","newLabel":"新しいアドレス","useNew":"これからは <b>yahibostudio.com</b> を使用してください。","explain":"前のアドレス（yahibostudio.pages.dev）で、このブラウザーに保存していたデータ（Matsuko Editor のプロジェクト、Scenario Writer の鍵、設定など）を、新しいアドレスに移せます。","keep":"前のアドレスのデータは消えません。新しいアドレスにすでにあるデータは、そのまま残します。","move":"データを移す","skip":"移さずに開く","popupBlocked":"小さな窓を開けませんでした。ブラウザーでポップアップを許可してから、もう一度押してください。","preparing":"準備しています…","reading":"前のアドレスのデータを読んでいます…","moving":"移しています…（{n} 件）","done":"移しました。開いています…","failed":"移せませんでした：{msg}","popupClosed":"小さな窓が閉じられたため、途中で止まりました。もう一度押してください。","srcOnly":"このページは、Yahibo Studio の新しいアドレスの「データを移す」から開いたときに使います。","sending":"データを送っています…","sent":"送りました。この窓は閉じます。","sendFailed":"送れませんでした：{msg}"}/*/i18n*/;
+  var fmt = function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }); };
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function dbList() { return indexedDB.databases ? indexedDB.databases().catch(function () { return []; }) : Promise.resolve(null); }
@@ -55,7 +58,7 @@
   /* ---------- old：前のアドレスのページ ---------- */
   if (role === 'old') {
     if (window.__yswApp === 'desktop') return;
-    takeOver('Yahibo Studio', '<div class="bx">' + HEAD + '<h1>新しいアドレスに移動しています</h1><div class="mv"><span class="ch">yahibostudio.pages.dev</span>' + ARROW + '<span class="ch nw">yahibostudio.com</span></div><div class="sp" aria-hidden="true"></div></div>');
+    takeOver('Yahibo Studio', '<div class="bx">' + HEAD + '<h1>' + M.movingTitle + '</h1><div class="mv"><span class="ch">yahibostudio.pages.dev</span>' + ARROW + '<span class="ch nw">yahibostudio.com</span></div><div class="sp" aria-hidden="true"></div></div>');
     var go = function (has) { location.replace(NEW + target(has && !ls(MOVED) ? 'ysw_moved=1' : '')); };
     var n = 0; try { for (var i = 0; i < localStorage.length; i++) if (localStorage.key(i) !== MOVED) n++; } catch (e) {}
     dbList().then(function (L) { go(n > 0 || !!(L && L.length)); }, function () { go(n > 0); });
@@ -66,22 +69,22 @@
   if (role === 'in') {
     var clean = target('');
     if (ls(SKIP)) { history.replaceState(null, '', clean); return; }
-    takeOver('データの引き継ぎ - Yahibo Studio',
-      '<div class="bx" id="bx">' + HEAD + '<h1>Yahibo Studio は新しいアドレスに移りました</h1>' +
-      '<div class="mv"><span class="ch"><small>前のアドレス</small>yahibostudio.pages.dev</span>' + ARROW + '<span class="ch nw"><small>新しいアドレス</small>yahibostudio.com</span></div>' +
-      '<p>これからは <b>yahibostudio.com</b> を使用してください。</p>' +
-      '<p>前のアドレス（yahibostudio.pages.dev）で、このブラウザーに保存していたデータ（Matsuko Editor のプロジェクト、Scenario Writer の鍵、設定など）を、新しいアドレスに移せます。</p>' +
-      '<p class="sub">前のアドレスのデータは消えません。新しいアドレスにすでにあるデータは、そのまま残します。</p>' +
-      '<div class="row"><button id="mv" class="pri">データを移す</button><button id="sk" class="sec">移さずに開く</button></div><div class="bar" aria-hidden="true"><i></i></div><div class="st" id="st" role="status"></div></div>');
+    takeOver(M.pageTitle,
+      '<div class="bx" id="bx">' + HEAD + '<h1>' + M.heading + '</h1>' +
+      '<div class="mv"><span class="ch"><small>' + M.oldLabel + '</small>yahibostudio.pages.dev</span>' + ARROW + '<span class="ch nw"><small>' + M.newLabel + '</small>yahibostudio.com</span></div>' +
+      '<p>' + M.useNew + '</p>' +
+      '<p>' + M.explain + '</p>' +
+      '<p class="sub">' + M.keep + '</p>' +
+      '<div class="row"><button id="mv" class="pri">' + M.move + '</button><button id="sk" class="sec">' + M.skip + '</button></div><div class="bar" aria-hidden="true"><i></i></div><div class="st" id="st" role="status"></div></div>');
     var st = document.getElementById('st'), bMv = document.getElementById('mv'), bSk = document.getElementById('sk');
     var bx = document.getElementById('bx');
     var say = function (t, err) { st.textContent = t; st.className = 'st' + (err ? ' err' : ''); bx.className = 'bx' + (busy && !err ? ' busy' : ''); };
-    var pop = null, count = 0, q = Promise.resolve(), have = null, busy = false;
+    var pop = null, count = 0, q = Promise.resolve(), have = null, busy = false, done = false;
     bSk.onclick = function () { lsSet(SKIP, String(Date.now())); location.replace(clean); };
     bMv.onclick = function () {
       pop = window.open(OLD + '/migrate/?to=' + encodeURIComponent(location.origin), 'ysw-migrate', 'popup,width=480,height=300');
-      if (!pop) { say('小さな窓を開けませんでした。ブラウザーでポップアップを許可してから、もう一度押してください。', true); return; }
-      busy = true; bMv.disabled = bSk.disabled = true; say('前のアドレスのデータを読んでいます…');
+      if (!pop) { say(M.popupBlocked, true); return; }
+      busy = true; bMv.disabled = bSk.disabled = true; say(M.reading);
     };
     var openDb = function (m) {
       return (have ? Promise.resolve(have) : dbList().then(function (L) { have = L || []; return have; })).then(function (L) {
@@ -115,15 +118,15 @@
             r.onerror = function (e) { e.preventDefault(); e.stopPropagation(); };
           });
           tx.oncomplete = tx.onerror = tx.onabort = function () { res(); };
-        }).then(function () { count += d.items.length; say('移しています…（' + count + ' 件）'); });
+        }).then(function () { count += d.items.length; say(fmt(M.moving, { n: count })); });
       }
       if (d.t === 'end') {
         Object.keys(DBS).forEach(function (k) { try { DBS[k].close(); } catch (e) {} });
-        say('移しました。開いています…');
+        done = true; say(M.done);
         setTimeout(function () { location.replace(clean); }, 900);
         return Promise.resolve();
       }
-      if (d.t === 'err') { say('移せませんでした：' + d.msg, true); bMv.disabled = bSk.disabled = false; busy = false; }
+      if (d.t === 'err') { say(fmt(M.failed, { msg: d.msg }), true); bMv.disabled = bSk.disabled = false; busy = false; }
       return Promise.resolve();
     };
     window.addEventListener('message', function (e) {
@@ -131,10 +134,10 @@
       var d = e.data;
       if (d.t === 'hello') { pop.postMessage({ t: 'go' }, OLD); return; }
       q = q.then(function () { return handle(d); }).then(function () { if (d.t !== 'end' && d.t !== 'err') pop.postMessage({ t: 'ack' }, OLD); },
-        function (er) { say('移せませんでした：' + (er && er.message || er), true); bMv.disabled = bSk.disabled = false; busy = false; try { pop.postMessage({ t: 'stop' }, OLD); } catch (x) {} });
+        function (er) { say(fmt(M.failed, { msg: er && er.message || er }), true); bMv.disabled = bSk.disabled = false; busy = false; try { pop.postMessage({ t: 'stop' }, OLD); } catch (x) {} });
     });
     /* 小さな窓が途中で閉じられたとき */
-    setInterval(function () { if (busy && pop && pop.closed && st.textContent.indexOf('移しました') < 0) { busy = false; bMv.disabled = bSk.disabled = false; say('小さな窓が閉じられたため、途中で止まりました。もう一度押してください。', true); } }, 1000);
+    setInterval(function () { if (busy && pop && pop.closed && !done) { busy = false; bMv.disabled = bSk.disabled = false; say(M.popupClosed, true); } }, 1000);
     return;
   }
 
@@ -143,7 +146,7 @@
     var to = new URLSearchParams(location.search).get('to') || '';
     var okTo = to === NEW || to === 'https://www.yahibostudio.com' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(to) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     var msg = document.getElementById('msg');
-    if (!window.opener || !okTo) { if (msg) msg.textContent = 'このページは、Yahibo Studio の新しいアドレスの「データを移す」から開いたときに使います。'; return; }
+    if (!window.opener || !okTo) { if (msg) msg.textContent = M.srcOnly; return; }
     var waiting = null, stopped = false;
     var send = function (d) { return new Promise(function (res, rej) { if (stopped) return rej(new Error('stop')); waiting = res; window.opener.postMessage(d, to); }); };
     window.addEventListener('message', function (e) {
@@ -162,7 +165,7 @@
       });
     };
     var run = function () {
-      if (msg) msg.textContent = 'データを送っています…';
+      if (msg) msg.textContent = M.sending;
       var items = {}; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k !== MOVED) items[k] = localStorage.getItem(k); } } catch (e) {}
       send({ t: 'ls', items: items }).then(dbList).then(function (L) {
         return (L || []).reduce(function (p, info) {
@@ -182,12 +185,12 @@
       }).then(function () {
         lsSet(MOVED, String(Date.now()));
         window.opener.postMessage({ t: 'end' }, to);
-        if (msg) msg.textContent = '送りました。この窓は閉じます。';
+        if (msg) msg.textContent = M.sent;
         setTimeout(function () { window.close(); }, 400);
       }, function (er) {
         if (stopped) return;
         try { window.opener.postMessage({ t: 'err', msg: String(er && er.message || er) }, to); } catch (x) {}
-        if (msg) msg.textContent = '送れませんでした：' + (er && er.message || er);
+        if (msg) msg.textContent = fmt(M.sendFailed, { msg: er && er.message || er });
       });
     };
     window.opener.postMessage({ t: 'hello' }, to);
