@@ -1257,7 +1257,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
   --ln:var(--s2-gray-50);--dv:var(--s2-gray-200);--bd:var(--s2-gray-300);--bdh:var(--s2-gray-400);--bdb:var(--s2-gray-300);--bdbh:var(--s2-gray-400);--tr:var(--s2-gray-300);--bd2:var(--s2-gray-500);
   --tx:var(--s2-gray-800);--tx2:var(--s2-gray-700);--mu:var(--s2-gray-600);--wt:var(--s2-gray-900);--chip:var(--s2-gray-100);--monbg:var(--s2-gray-25);--shadow:var(--s2-drop-shadow-elevated);--s2-elev:var(--s2-gray-75);--s2-elev-bd:var(--s2-gray-300)}
 :root[data-skin="adobe"][data-accent="blue"]{--ac:var(--s2-accent-background-color-default);--ach:var(--s2-accent-background-color-hover)}
-:root[data-skin="adobe"] body{font-family:'Adobe Clean','Source Sans 3','Segoe UI',system-ui,'Noto Sans JP',sans-serif}
+:root[data-skin="adobe"] body{font-family:'Adobe Clean','Noto Sans JP Variable','Noto Sans JP',sans-serif}
 /* 枠（レイヤー 1）の上に、角の丸いパネル（レイヤー 2）を並べる */
 :root[data-skin="adobe"] #top,:root[data-skin="adobe"] #mb{background:var(--bg1);border-bottom:0}
 :root[data-skin="adobe"] #page{background:var(--ln);gap:4px;padding:4px}
@@ -1405,7 +1405,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
   --glShine:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%)}
 :root[data-skin="mac"][data-theme="dark"][data-accent="blue"]{--ac:#0a84ff;--ach:#409cff}
 :root[data-skin="mac"][data-theme="light"][data-accent="blue"]{--ac:#007aff;--ach:#0a6fe0}
-:root[data-skin="mac"] body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;background:var(--wall)}
+:root[data-skin="mac"] body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP Variable','Noto Sans JP',sans-serif;background:var(--wall)}
 :root[data-skin="mac"] #app{background:var(--wall);gap:0}
 /* ガラスの素材：半透明＋背景のぼかしと彩度＋上辺の光（スペキュラー）＋縁の光 */
 :root[data-skin="mac"] #top .pthome,:root[data-skin="mac"] #mb,:root[data-skin="mac"] #top .pjn,:root[data-skin="mac"] #top .av,:root[data-skin="mac"] .pn,:root[data-skin="mac"] #pages,:root[data-skin="mac"] .dd,:root[data-skin="mac"] .spkpop,:root[data-skin="mac"] #cx,:root[data-skin="mac"] .cpkpop{background-color:var(--gl);background-image:var(--glShine);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:var(--glEdge);border:0}
@@ -1514,6 +1514,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .kv.lic{grid-template-columns:1fr auto;min-height:36px;border-bottom:1px solid var(--dv)}
 .licr{display:flex;align-items:center;gap:10px;color:var(--mu)}
 .lictx{margin:0;white-space:pre-wrap;word-break:break-word;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--tx)}
+:root[data-skin="mac"] #top .pthome svg{transform:translateY(-1px)} /* 家の形は下が重いので、目で見て中央になるよう少し上げる */
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -25911,7 +25912,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.0（ブラウザ版）"], ["更新日時", "2026/12/19 23:09"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.0（ブラウザ版）"], ["更新日時", "2026/12/19 23:43"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
