@@ -1242,6 +1242,79 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 /* ウィンドウ（ダイアログ・メニュー）の縁取り：ボタンと同じくはっきりした縁にする */
 .dlg,.dd{border-color:var(--bd)!important}
 
+/* ===== テーマ（環境設定 → 一般 → テーマ。html の data-skin。default は上のままの見た目） =====
+   アクセントカラーが「標準」（data-accent="blue"）のときだけ、テーマの色に変える */
+/* --- モダン（Adobe 風） --- */
+:root[data-skin="adobe"]{--rBtn:4px;--rIn:4px}
+:root[data-skin="adobe"][data-theme="dark"]{--bg0:#1b1b1b;--bg1:#1e1e1e;--bg2:#2c2c2c;--bg3:#323232;--bg4:#3e3e3e;--ln:#111;--dv:#3a3a3a;--bd:#5a5a5a;--bdh:#7a7a7a;--bdb:#4a4a4a;--bdbh:#6a6a6a;--bd2:#787878}
+:root[data-skin="adobe"][data-theme="light"]{--bg0:#fff;--bg1:#f8f8f8;--bg2:#efefef;--bg3:#e8e8e8;--bg4:#dadada;--ln:#d5d5d5;--dv:#e1e1e1;--bd:#b3b3b3;--bdh:#8e8e8e;--bdb:#cacaca;--bdbh:#b3b3b3;--bd2:#8e8e8e}
+:root[data-skin="adobe"][data-theme="dark"][data-accent="blue"]{--ac:#378ef0;--ach:#4b9cf5}
+:root[data-skin="adobe"][data-theme="light"][data-accent="blue"]{--ac:#1473e6;--ach:#0d66d0}
+:root[data-skin="adobe"] body{font-family:'Adobe Clean','Source Sans 3','Noto Sans JP',sans-serif}
+:root[data-skin="adobe"] .b.pri,:root[data-skin="adobe"] .b.sec{border-radius:16px!important}
+:root[data-skin="adobe"] .dlg{border-radius:4px}
+/* --- レトロ（Windows 95 風。明るさの設定にかかわらず灰色の画面） --- */
+:root[data-skin="win95"]{color-scheme:light;--rBtn:0;--rIn:0;
+  --bg0:#ffffff;--bg1:#c0c0c0;--bg2:#c0c0c0;--bg3:#d4d0c8;--bg4:#dfdfdf;--ln:#808080;--dv:#808080;
+  --bd:#808080;--bdh:#404040;--bdb:#808080;--bdbh:#404040;--tr:#a0a0a0;--bd2:#404040;
+  --tx:#000;--tx2:#000;--mu:#404040;--wt:#000;--inv:#fff;--chip:#c0c0c0;--page:#008080;--lane:#b4b4b4;--monbg:#808080;--shadow:2px 2px 0 #000;--lkh:rgba(0,0,128,.12)}
+:root[data-skin="win95"][data-accent="blue"]{--ac:#000080;--ach:#0000a8}
+:root[data-skin="win95"] body{font-family:'MS UI Gothic','Tahoma','Noto Sans JP',sans-serif;-webkit-font-smoothing:none}
+:root[data-skin="win95"] .b,:root[data-skin="win95"] .ib,:root[data-skin="win95"] .stp button,:root[data-skin="win95"] .ms button,:root[data-skin="win95"] .spk,:root[data-skin="win95"] #mb>button:hover{background:#c0c0c0;color:#000;border:1px solid;border-color:#fff #000 #000 #fff;box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf}
+:root[data-skin="win95"] .b:active,:root[data-skin="win95"] .ib:active,:root[data-skin="win95"] .b.on{border-color:#000 #fff #fff #000;box-shadow:inset 1px 1px #808080,inset -1px -1px #dfdfdf;background:#c0c0c0;color:#000}
+:root[data-skin="win95"] .b.pri{background:#c0c0c0;color:#000;outline:1px solid #000;font-weight:600}
+:root[data-skin="win95"] .inp,:root[data-skin="win95"] input[type="text"],:root[data-skin="win95"] input[type="number"],:root[data-skin="win95"] textarea{background:#fff;color:#000;border:1px solid;border-color:#808080 #fff #fff #808080;box-shadow:inset 1px 1px #000}
+:root[data-skin="win95"] .dlg{border-radius:0;border:1px solid;border-color:#dfdfdf #000 #000 #dfdfdf!important;box-shadow:inset -1px -1px #808080,inset 1px 1px #fff,2px 2px 0 rgba(0,0,0,.4)}
+:root[data-skin="win95"] .dlg h2{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:3px 6px;font-size:13px}
+:root[data-skin="win95"] #top{background:linear-gradient(90deg,#000080,#1084d0);color:#fff}
+:root[data-skin="win95"] #top,:root[data-skin="win95"] #top *:not(.av span){color:#fff}:root[data-skin="win95"] #top button:hover{background:rgba(255,255,255,.18)}
+/* --- ガラス（Liquid Glass 風：色のある背景の上に、すりガラスの半透明のパネルを重ねる） --- */
+:root[data-skin="mac"]{--rBtn:10px;--rIn:10px}
+:root[data-skin="mac"][data-theme="light"]{--bg0:rgba(255,255,255,.72);--bg1:rgba(255,255,255,.52);--bg2:rgba(255,255,255,.46);--bg3:rgba(255,255,255,.62);--bg4:rgba(255,255,255,.78);
+  --ln:rgba(255,255,255,.55);--dv:rgba(0,0,0,.08);--bd:rgba(255,255,255,.75);--bdh:rgba(255,255,255,.95);--bdb:rgba(255,255,255,.7);--bdbh:rgba(255,255,255,.95);--tr:rgba(0,0,0,.12);--bd2:rgba(0,0,0,.25);
+  --lane:rgba(255,255,255,.3);--chip:rgba(255,255,255,.55);--shadow:0 12px 40px rgba(40,60,100,.25);--glass:linear-gradient(135deg,#bcd7f5 0%,#e8d5f3 45%,#f7e3cf 100%)}
+:root[data-skin="mac"][data-theme="dark"]{--bg0:rgba(20,22,30,.7);--bg1:rgba(36,38,48,.55);--bg2:rgba(48,50,62,.5);--bg3:rgba(70,72,86,.55);--bg4:rgba(90,92,108,.6);
+  --ln:rgba(255,255,255,.12);--dv:rgba(255,255,255,.08);--bd:rgba(255,255,255,.2);--bdh:rgba(255,255,255,.35);--bdb:rgba(255,255,255,.16);--bdbh:rgba(255,255,255,.3);--tr:rgba(255,255,255,.12);--bd2:rgba(255,255,255,.3);
+  --lane:rgba(255,255,255,.04);--chip:rgba(255,255,255,.1);--shadow:0 12px 40px rgba(0,0,0,.5);--glass:linear-gradient(135deg,#1b2a4a 0%,#3a2250 50%,#4a2a24 100%)}
+:root[data-skin="mac"][data-theme="dark"][data-accent="blue"]{--ac:#0a84ff;--ach:#409cff}
+:root[data-skin="mac"][data-theme="light"][data-accent="blue"]{--ac:#007aff;--ach:#0a6fe0}
+:root[data-skin="mac"] body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;background:var(--glass)}
+:root[data-skin="mac"] #app{background:var(--glass);gap:6px;padding:6px}
+:root[data-skin="mac"] #top,:root[data-skin="mac"] #mb,:root[data-skin="mac"] #pages,:root[data-skin="mac"] .pn,:root[data-skin="mac"] .dlg,:root[data-skin="mac"] .dd,:root[data-skin="mac"] .spkpop{-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.22),0 6px 24px rgba(0,0,0,.12)}
+:root[data-skin="mac"] #top,:root[data-skin="mac"] #pages,:root[data-skin="mac"] .pn{border-radius:16px;border:0;overflow:hidden}
+:root[data-skin="mac"] .dlg{border-radius:22px}
+:root[data-skin="mac"] .b,:root[data-skin="mac"] .ib,:root[data-skin="mac"] .spk{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+:root[data-skin="mac"] .b.pri,:root[data-skin="mac"] .b.sec{border-radius:999px!important}
+:root[data-skin="mac"] .b.pri,:root[data-skin="mac"] .b.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 14px color-mix(in srgb,var(--ac) 40%,transparent)}
+/* --- ハイコントラスト（明るさの設定にかかわらず、黒の背景に白い文字と線） --- */
+:root[data-skin="hc"]{color-scheme:dark;--rBtn:0;--rIn:0;
+  --bg0:#000;--bg1:#000;--bg2:#000;--bg3:#1a1a1a;--bg4:#333;--ln:#fff;--dv:#fff;
+  --bd:#fff;--bdh:#ffff00;--bdb:#fff;--bdbh:#ffff00;--tr:#fff;--bd2:#fff;
+  --tx:#fff;--tx2:#fff;--mu:#e6e6e6;--wt:#fff;--inv:#000;--chip:#000;--page:#000;--lane:#000;--monbg:#000;--shadow:none;--lkh:rgba(255,255,0,.2)}
+:root[data-skin="hc"][data-accent="blue"]{--ac:#ffff00;--ach:#ffff66}
+:root[data-skin="hc"] .b.on,:root[data-skin="hc"] .b.pri,:root[data-skin="hc"] .sw.on{color:#000!important}
+:root[data-skin="hc"] .b,:root[data-skin="hc"] .ib,:root[data-skin="hc"] .spk,:root[data-skin="hc"] .inp{border-width:2px}
+:root[data-skin="hc"] :focus-visible{outline:3px solid #00ffff!important;outline-offset:1px}
+:root[data-skin="hc"] a{color:#00ffff}
+/* 環境設定：テーマの見本 */
+.skg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.prow.skrow{grid-template-columns:1fr;gap:8px}
+.skc{display:flex;flex-direction:column;gap:6px;padding:6px;border:2px solid transparent;border-radius:0;background:none;color:var(--tx);cursor:pointer;text-align:left}
+.skc:hover{background:var(--bg3)}.skc.on{border-color:var(--ac)}
+.skm{display:flex;flex-direction:column;gap:1px;height:84px;border-radius:0;overflow:hidden;box-shadow:0 0 0 1px rgba(128,128,128,.35)}
+.skt{height:14px;flex:none;display:flex;align-items:center;padding:0 6px;font-size:8px;font-weight:600}
+.skb{flex:1;display:flex;gap:1px;min-height:0}
+.sks{width:34%;display:flex;flex-direction:column;gap:5px;padding:7px 6px}.sks i{display:block;height:3px;border-radius:2px;opacity:.45}.sks i:nth-child(2){width:70%}.sks i:nth-child(3){width:50%}
+.skr{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;padding:7px}
+.skbt{width:34px;height:12px;box-sizing:border-box}.skbt.pri{width:26px}
+.skl{flex-basis:100%;height:16px;padding:3px}.skl span{display:block;width:60%;height:100%}
+.skn{font-size:12px;font-weight:500}
+.skm.gl{gap:3px;padding:3px}.skm.gl>span,.skm.gl .skb>span{border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}.skm.gl .skb{gap:3px}
+/* ハイコントラスト：アクセントカラー（黄）で塗った所の文字は黒にする */
+:root[data-skin="hc"] .apadd,:root[data-skin="hc"] .apchip.on,:root[data-skin="hc"] .apib.pri,:root[data-skin="hc"] .atl-c.on .atl-ch,:root[data-skin="hc"] .b.on,:root[data-skin="hc"] .ib.play.on,:root[data-skin="hc"] .ms button[aria-pressed=true],:root[data-skin="hc"] .mxs .ms button[aria-pressed=true],:root[data-skin="hc"] .npo button.on,:root[data-skin="hc"] .sgx button.on,:root[data-skin="hc"] .tb2.m[aria-pressed=true],:root[data-skin="hc"] .tlib.on,:root[data-skin="hc"] /* エフェクトをドラッグしているとき */
+.fxgh,:root[data-skin="hc"] /* 主ボタン（丸型） */
+.b.pri,:root[data-skin="hc"] html.phone .phx{color:#000!important}
+
 </style>
 </head>
 <body>
@@ -3191,7 +3264,12 @@ const en = {
   "画像ファイルを読み込み": "Import image file",
   "画像・動画ファイルを読み込み": "Import image or video file",
   "画像ファイルを選んでください": "Choose an image file",
-  "画像か動画のファイルを選んでください": "Choose an image or video file"
+  "画像か動画のファイルを選んでください": "Choose an image or video file",
+  "モダン": "Modern",
+  "レトロ": "Retro",
+  "ガラス": "Glass",
+  "ハイコントラスト": "High contrast",
+  "カラーモード": "Color mode"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -3370,6 +3448,7 @@ function persist() {
     localStorage.setItem("matsuko.ui", JSON.stringify({ page: S.page }));
     localStorage.setItem("mtheme", S.theme);
     localStorage.setItem("maccent", S.accent);
+    localStorage.setItem("mskin", S.skin);
   } catch (e) {
   }
 }
@@ -3378,6 +3457,7 @@ function init$M() {
     page: "edit",
     theme: "system",
     accent: "blue",
+    skin: "default",
     bin: "all",
     mq: "",
     mtype: "",
@@ -3435,6 +3515,7 @@ function init$M() {
     });
     S.theme = localStorage.getItem("mtheme") || S.theme;
     S.accent = localStorage.getItem("maccent") || S.accent;
+    S.skin = localStorage.getItem("mskin") || S.skin;
   } catch (e) {
   }
   if (!D$2.pages.some(function(p) {
@@ -3442,6 +3523,7 @@ function init$M() {
   })) S.page = "edit";
   if (["light", "dark", "system"].indexOf(S.theme) < 0) S.theme = "system";
   if (["blue", "green", "orange", "purple"].indexOf(S.accent) < 0) S.accent = "blue";
+  if (["default", "adobe", "win95", "mac", "hc"].indexOf(S.skin) < 0) S.skin = "default";
 }
 const COLORS = [
   ["白", "#ffffff"],
@@ -10964,6 +11046,25 @@ function openPrefs(tab) {
   S.capture = null;
   renderPrefs();
 }
+var SKINS = [
+  ["default", "標準", { dark: ["#1c1c1c", "#232323", "#0d0d0d", "#5a5a5a", "#ebebeb", "#7bb1ba", 0], light: ["#f5f5f5", "#eeeeee", "#9dc5cc", "#9dc5cc", "#2c2c2c", "#7bb1ba", 0] }],
+  ["adobe", "モダン", { dark: ["#1e1e1e", "#2c2c2c", "#111111", "#4a4a4a", "#ebebeb", "#378ef0", 4], light: ["#f8f8f8", "#efefef", "#d5d5d5", "#cacaca", "#2c2c2c", "#1473e6", 4] }],
+  ["win95", "レトロ", { dark: ["#c0c0c0", "#c0c0c0", "#808080", "#808080", "#000000", "#000080", 0, 1], light: ["#c0c0c0", "#c0c0c0", "#808080", "#808080", "#000000", "#000080", 0, 1] }],
+  ["mac", "ガラス", { dark: ["rgba(36,38,48,.6)", "rgba(60,62,76,.55)", "linear-gradient(135deg,#1b2a4a,#3a2250 50%,#4a2a24)", "rgba(255,255,255,.2)", "#ebebeb", "#0a84ff", 10, 0, 1], light: ["rgba(255,255,255,.55)", "rgba(255,255,255,.45)", "linear-gradient(135deg,#bcd7f5,#e8d5f3 45%,#f7e3cf)", "rgba(255,255,255,.8)", "#2c2c2c", "#007aff", 10, 0, 1] }],
+  ["hc", "ハイコントラスト", { dark: ["#000000", "#000000", "#ffffff", "#ffffff", "#ffffff", "#ffff00", 0], light: ["#000000", "#000000", "#ffffff", "#ffffff", "#ffffff", "#ffff00", 0] }]
+];
+function skinMock(c) {
+  var bg1 = c[0], bg2 = c[1], ln = c[2], bd = c[3], tx = c[4], ac = c[5], r = c[6] + "px", w95 = c[7], gl = c[8];
+  var top = w95 ? "background:linear-gradient(90deg,#000080,#1084d0);color:#fff" : "background:" + bg1 + ";color:" + tx;
+  var bt = w95 ? "background:#c0c0c0;border:1px solid;border-color:#fff #000 #000 #fff;box-shadow:inset -1px -1px #808080" : "background:" + bg2 + ";border:1px solid " + bd + ";border-radius:" + r;
+  return '<span class="skm' + (gl ? " gl" : "") + '" style="background:' + ln + '"><span class="skt" style="' + top + '">Matsuko Editor</span><span class="skb"><span class="sks" style="background:' + bg2 + '"><i style="background:' + tx + '"></i><i style="background:' + tx + '"></i><i style="background:' + tx + '"></i></span><span class="skr" style="background:' + bg1 + '"><span class="skbt" style="' + bt + '"></span><span class="skbt pri" style="background:' + ac + ";border-radius:" + r + '"></span><span class="skl" style="background:' + bg2 + '"><span style="background:' + ac + ";border-radius:" + r + '"></span></span></span></span></span>';
+}
+function skinCards() {
+  var th = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  return '<span class="skg">' + SKINS.map(function(x) {
+    return '<button class="skc sk-' + x[0] + " " + (S.skin === x[0] ? " on" : "") + '" aria-pressed="' + (S.skin === x[0]) + '"' + A("pSkin", x[0]) + ">" + skinMock(x[2][th]) + '<span class="skn">' + x[1] + "</span></button>";
+  }).join("") + "</span>";
+}
 function prefRow(label, ctl) {
   return '<div class="prow"><div><div>' + label + "</div></div><div>" + ctl + "</div></div>";
 }
@@ -10971,7 +11072,7 @@ function renderPrefs() {
   var d = document.getElementById("dlg"), t = S.ptab, body = "";
   var dv2 = devTab(t);
   if (dv2 != null) body = dv2;
-  else if (t === "general") body = "<h3>一般</h3>" + langRow() + prefRow("テーマ", '<span class="seg">' + [["light", "ライト"], ["dark", "ダーク"], ["system", "システムに合わせる"]].map(function(x) {
+  else if (t === "general") body = "<h3>一般</h3>" + langRow() + '<div class="prow skrow"><div><div>テーマ</div></div><div>' + skinCards() + "</div></div>" + prefRow("カラーモード", '<span class="seg">' + [["light", "ライト"], ["dark", "ダーク"], ["system", "システムに合わせる"]].map(function(x) {
     return btn(x[1], "pTheme", x[0], "s" + (S.theme === x[0] ? " on" : ""));
   }).join("") + "</span>") + prefRow("表示サイズ", '<span class="seg">' + [[0.9, "大"], [0.75, "デフォルト"], [0.65, "小"]].map(function(x) {
     return btn(x[1], "pUi", x[0], "s" + (PREF.ui === x[0] ? " on" : ""));
@@ -22189,6 +22290,7 @@ function applyDesign() {
   var r = S.theme === "system" ? mq.matches ? "light" : "dark" : S.theme;
   document.documentElement.dataset.theme = r;
   document.documentElement.dataset.accent = S.accent;
+  document.documentElement.dataset.skin = S.skin;
   persist();
 }
 function toast(m) {
@@ -25032,6 +25134,12 @@ function init$i() {
       applyDesign();
       renderPrefs();
     },
+    pSkin: function(v) {
+      S.skin = v;
+      applyDesign();
+      draw();
+      renderPrefs();
+    },
     kSet: function(v) {
       S.capture = v;
       S.kFocus = v;
@@ -25494,7 +25602,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.49.0（ブラウザ版）"], ["更新日時", "2026/12/19 21:04"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.49.0（ブラウザ版）"], ["更新日時", "2026/12/19 21:25"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
