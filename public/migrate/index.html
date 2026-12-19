@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>データの引き継ぎ - Yahibo Studio</title>
-<style>:root{color-scheme:dark light}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:14px/1.7 system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;background:#141414;color:#e6e6e6}@media (prefers-color-scheme:light){body{background:#f4f4f4;color:#1a1a1a}}p{margin:24px;text-align:center}</style>
+<style>:root{color-scheme:dark light;--ac:#3b8eea;--bg:#0d0f16;--tx:#e8e8ec}@media (prefers-color-scheme:light){:root{--bg:#eef0f6;--tx:#17181c}}body{margin:0;min-height:100vh;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font:14px/1.7 system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;color:var(--tx);background:radial-gradient(500px 300px at 15% 10%,color-mix(in srgb,var(--ac) 45%,transparent),transparent 60%),radial-gradient(400px 300px at 90% 90%,color-mix(in srgb,#8b5cf6 40%,transparent),transparent 60%),var(--bg)}img{width:44px;height:44px;border-radius:10px}p{margin:0 24px;text-align:center}</style>
 </head>
 <body>
 <!-- 前のアドレス（yahibostudio.pages.dev）のデータを、新しいアドレスへ送る小さな窓（public/migrate.js の src） -->
+<img src="/logo-120.png" alt="">
 <p id="msg">準備しています…</p>
 <script src="/migrate.js" data-role="src"></script>
 </body>

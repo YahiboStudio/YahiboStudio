@@ -19,11 +19,28 @@
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function dbList() { return indexedDB.databases ? indexedDB.databases().catch(function () { return []; }) : Promise.resolve(null); }
-  var CSS = ':root{color-scheme:dark light}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:15px/1.7 system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;background:#141414;color:#e6e6e6}' +
-    '@media (prefers-color-scheme:light){body{background:#f4f4f4;color:#1a1a1a}.bx{background:#fff!important}.sub{color:#555!important}.b2{background:#e6e6e6!important;color:#1a1a1a!important}}' +
-    '.bx{max-width:460px;margin:24px;padding:28px 28px 24px;background:#1f1f1f;border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.3)}h1{font-size:18px;margin:0 0 10px}p{margin:0 0 12px}.sub{color:#a8a8a8;font-size:13px}' +
-    '.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}button{font:inherit;border:0;border-radius:6px;padding:8px 16px;cursor:pointer;background:#3b8eea;color:#fff}.b2{background:#2a2a2a;color:#e6e6e6}button:disabled{opacity:.5;cursor:default}' +
-    '.st{margin-top:14px;font-size:13px;min-height:1.7em}.st.err{color:#f08a7a}';
+  /* 見た目はログインの画面（Yahibo Studio の .lgn）と同じ：色のぼかしの背景・丸い大きなカード・ロゴ・丸いボタン */
+  var CSS = ':root{color-scheme:dark light;--ac:#3b8eea;--bg:#0d0f16;--card:#1d1f26;--tx:#f2f2f4;--tx2:#b4b6be;--mu:#8a8c94;--dv:#2e3038;--chip:#262830}' +
+    '@media (prefers-color-scheme:light){:root{--bg:#eef0f6;--card:#fff;--tx:#17181c;--tx2:#4a4c55;--mu:#7a7c85;--dv:#e3e4ea;--chip:#f2f3f7}}' +
+    '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;font:15px/1.7 system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;color:var(--tx);' +
+    'background:radial-gradient(1200px 600px at 15% 10%,color-mix(in srgb,var(--ac) 45%,transparent),transparent 60%),radial-gradient(900px 600px at 90% 90%,color-mix(in srgb,#8b5cf6 40%,transparent),transparent 60%),var(--bg)}' +
+    '.bx{width:min(460px,100%);background:var(--card);border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.35);padding:36px 40px 28px;animation:in .35s cubic-bezier(.2,.8,.2,1)}' +
+    '@keyframes in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.bx{animation:none}}' +
+    '.hd{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}.hd img{width:32px;height:32px;border-radius:8px}' +
+    'h1{font-size:26px;font-weight:800;line-height:1.35;margin:16px 0 6px;letter-spacing:.02em}p{margin:0 0 10px;color:var(--tx2);font-size:14px}p b{color:var(--tx)}' +
+    '.mv{display:flex;align-items:center;gap:10px;margin:18px 0 16px}.ch{flex:1;min-width:0;text-align:center;padding:10px 8px;border-radius:12px;background:var(--chip);font-size:13px;color:var(--mu);overflow-wrap:anywhere}' +
+    '.ch.nw{background:color-mix(in srgb,var(--ac) 16%,var(--card));color:var(--tx);font-weight:700;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ac) 55%,transparent)}.ch small{display:block;font-size:11px;font-weight:400;color:var(--mu)}' +
+    '.ar{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#fff}.ar svg{width:16px;height:16px}' +
+    '.sub{font-size:12.5px;color:var(--mu)}.row{display:flex;flex-direction:column;gap:10px;margin-top:18px}' +
+    'button{font:inherit;border:0;cursor:pointer}.pri{height:48px;border-radius:24px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--ac),#6d6af0);box-shadow:0 6px 18px color-mix(in srgb,var(--ac) 35%,transparent);transition:filter .15s,transform .15s}' +
+    '.pri:hover{filter:brightness(1.08)}.pri:active{transform:scale(.98)}.sec{height:40px;border-radius:20px;background:none;color:var(--tx2);font-size:14px}.sec:hover{background:var(--chip)}button:disabled{opacity:.5;cursor:default}' +
+    '.st{margin-top:12px;font-size:13px;min-height:1.7em;text-align:center;color:var(--tx2)}.st.err{color:#f08a7a}' +
+    '.bar{height:4px;border-radius:2px;background:var(--chip);overflow:hidden;margin-top:12px;display:none}.bar i{display:block;height:100%;width:40%;border-radius:2px;background:linear-gradient(90deg,var(--ac),#8b5cf6);animation:sl 1.1s ease-in-out infinite}' +
+    '@keyframes sl{from{transform:translateX(-100%)}to{transform:translateX(250%)}}.busy .bar{display:block}' +
+    '.sp{width:28px;height:28px;margin:4px auto 0;border-radius:50%;border:3px solid var(--chip);border-top-color:var(--ac);animation:rt .8s linear infinite}@keyframes rt{to{transform:rotate(360deg)}}' +
+    '@media (max-width:520px){.bx{padding:28px 22px 22px}h1{font-size:22px}}';
+  var HEAD = '<div class="hd"><img src="/logo-120.png" alt=""><span>Yahibo Studio</span></div>';
+  var ARROW = '<span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
   /** 読み込みを止めて、画面を差し替える（アプリが動き出して、保存を書き換えないように） */
   function takeOver(title, body) {
     try { window.stop(); } catch (e) {}
@@ -38,7 +55,7 @@
   /* ---------- old：前のアドレスのページ ---------- */
   if (role === 'old') {
     if (window.__yswApp === 'desktop') return;
-    takeOver('Yahibo Studio', '<div class="bx"><p>新しいアドレス yahibostudio.com に移動しています…</p></div>');
+    takeOver('Yahibo Studio', '<div class="bx">' + HEAD + '<h1>新しいアドレスに移動しています</h1><div class="mv"><span class="ch">yahibostudio.pages.dev</span>' + ARROW + '<span class="ch nw">yahibostudio.com</span></div><div class="sp" aria-hidden="true"></div></div>');
     var go = function (has) { location.replace(NEW + target(has && !ls(MOVED) ? 'ysw_moved=1' : '')); };
     var n = 0; try { for (var i = 0; i < localStorage.length; i++) if (localStorage.key(i) !== MOVED) n++; } catch (e) {}
     dbList().then(function (L) { go(n > 0 || !!(L && L.length)); }, function () { go(n > 0); });
@@ -50,13 +67,15 @@
     var clean = target('');
     if (ls(SKIP)) { history.replaceState(null, '', clean); return; }
     takeOver('データの引き継ぎ - Yahibo Studio',
-      '<div class="bx"><h1>Yahibo Studio は新しいアドレスに移りました</h1>' +
+      '<div class="bx" id="bx">' + HEAD + '<h1>Yahibo Studio は新しいアドレスに移りました</h1>' +
+      '<div class="mv"><span class="ch"><small>前のアドレス</small>yahibostudio.pages.dev</span>' + ARROW + '<span class="ch nw"><small>新しいアドレス</small>yahibostudio.com</span></div>' +
       '<p>これからは <b>yahibostudio.com</b> を使用してください。</p>' +
       '<p>前のアドレス（yahibostudio.pages.dev）で、このブラウザーに保存していたデータ（Matsuko Editor のプロジェクト、Scenario Writer の鍵、設定など）を、新しいアドレスに移せます。</p>' +
       '<p class="sub">前のアドレスのデータは消えません。新しいアドレスにすでにあるデータは、そのまま残します。</p>' +
-      '<div class="row"><button id="mv">データを移す</button><button id="sk" class="b2">移さずに開く</button></div><div class="st" id="st" role="status"></div></div>');
+      '<div class="row"><button id="mv" class="pri">データを移す</button><button id="sk" class="sec">移さずに開く</button></div><div class="bar" aria-hidden="true"><i></i></div><div class="st" id="st" role="status"></div></div>');
     var st = document.getElementById('st'), bMv = document.getElementById('mv'), bSk = document.getElementById('sk');
-    var say = function (t, err) { st.textContent = t; st.className = 'st' + (err ? ' err' : ''); };
+    var bx = document.getElementById('bx');
+    var say = function (t, err) { st.textContent = t; st.className = 'st' + (err ? ' err' : ''); bx.className = 'bx' + (busy && !err ? ' busy' : ''); };
     var pop = null, count = 0, q = Promise.resolve(), have = null, busy = false;
     bSk.onclick = function () { lsSet(SKIP, String(Date.now())); location.replace(clean); };
     bMv.onclick = function () {
