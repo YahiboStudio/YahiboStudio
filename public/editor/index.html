@@ -1253,21 +1253,55 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 :root[data-skin="adobe"] body{font-family:'Adobe Clean','Source Sans 3','Noto Sans JP',sans-serif}
 :root[data-skin="adobe"] .b.pri,:root[data-skin="adobe"] .b.sec{border-radius:16px!important}
 :root[data-skin="adobe"] .dlg{border-radius:4px}
-/* --- レトロ（Windows 95 風。明るさの設定にかかわらず灰色の画面） --- */
+/* --- レトロ（Windows 95/98 風。ボタン・入力欄・スクロールバー・スライダーは 98.css（skin98.css）を使う。
+   ここでは、98.css にない部品（パネル・ダイアログ・メニュー・タブ・チェックボックスなど）を、98.css と同じ線と色で描く --- */
 :root[data-skin="win95"]{color-scheme:light;--rBtn:0;--rIn:0;
   --bg0:#ffffff;--bg1:#c0c0c0;--bg2:#c0c0c0;--bg3:#d4d0c8;--bg4:#dfdfdf;--ln:#808080;--dv:#808080;
   --bd:#808080;--bdh:#404040;--bdb:#808080;--bdbh:#404040;--tr:#a0a0a0;--bd2:#404040;
-  --tx:#000;--tx2:#000;--mu:#404040;--wt:#000;--inv:#fff;--chip:#c0c0c0;--page:#008080;--lane:#b4b4b4;--monbg:#808080;--shadow:2px 2px 0 #000;--lkh:rgba(0,0,128,.12)}
+  --tx:#222;--tx2:#222;--mu:#404040;--wt:#000;--inv:#fff;--chip:#c0c0c0;--page:#008080;--lane:#b4b4b4;--monbg:#808080;--shadow:none;--lkh:rgba(0,0,128,.12);
+  --w98raised:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px grey,inset 2px 2px #dfdfdf;
+  --w98sunken:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px grey;
+  --w98window:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf,inset -2px -2px grey,inset 2px 2px #fff;
+  --w98field:inset -1px -1px #fff,inset 1px 1px grey,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a;
+  --w98title:linear-gradient(90deg,navy,#1084d0)}
 :root[data-skin="win95"][data-accent="blue"]{--ac:#000080;--ach:#0000a8}
-:root[data-skin="win95"] body{font-family:'MS UI Gothic','Tahoma','Noto Sans JP',sans-serif;-webkit-font-smoothing:none}
-:root[data-skin="win95"] .b,:root[data-skin="win95"] .ib,:root[data-skin="win95"] .stp button,:root[data-skin="win95"] .ms button,:root[data-skin="win95"] .spk,:root[data-skin="win95"] #mb>button:hover{background:#c0c0c0;color:#000;border:1px solid;border-color:#fff #000 #000 #fff;box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf}
-:root[data-skin="win95"] .b:active,:root[data-skin="win95"] .ib:active,:root[data-skin="win95"] .b.on{border-color:#000 #fff #fff #000;box-shadow:inset 1px 1px #808080,inset -1px -1px #dfdfdf;background:#c0c0c0;color:#000}
-:root[data-skin="win95"] .b.pri{background:#c0c0c0;color:#000;outline:1px solid #000;font-weight:600}
-:root[data-skin="win95"] .inp,:root[data-skin="win95"] input[type="text"],:root[data-skin="win95"] input[type="number"],:root[data-skin="win95"] textarea{background:#fff;color:#000;border:1px solid;border-color:#808080 #fff #fff #808080;box-shadow:inset 1px 1px #000}
-:root[data-skin="win95"] .dlg{border-radius:0;border:1px solid;border-color:#dfdfdf #000 #000 #dfdfdf!important;box-shadow:inset -1px -1px #808080,inset 1px 1px #fff,2px 2px 0 rgba(0,0,0,.4)}
-:root[data-skin="win95"] .dlg h2{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:3px 6px;font-size:13px}
-:root[data-skin="win95"] #top{background:linear-gradient(90deg,#000080,#1084d0);color:#fff}
-:root[data-skin="win95"] #top,:root[data-skin="win95"] #top *:not(.av span){color:#fff}:root[data-skin="win95"] #top button:hover{background:rgba(255,255,255,.18)}
+:root[data-skin="win95"] body{font-family:"Pixelated MS Sans Serif","MS UI Gothic","Meiryo UI",Tahoma,sans-serif;-webkit-font-smoothing:none}
+/* 押している状態・選んでいる状態は、98.css の押したボタンと同じへこみ */
+:root[data-skin="win95"] .b.on,:root[data-skin="win95"] .seg>.b.on{box-shadow:var(--w98sunken);background:#c0c0c0;color:#000;border:0}
+:root[data-skin="win95"] .b,:root[data-skin="win95"] .ib,:root[data-skin="win95"] .stp button,:root[data-skin="win95"] .ms button{color:#222}
+:root[data-skin="win95"] .b.pri{background:silver;color:#222;font-weight:700}
+/* 入力欄の形をした部品（選ぶ欄など）は、98.css の入力欄と同じ白いへこみ */
+:root[data-skin="win95"] .inp,:root[data-skin="win95"] .spk{background:#fff;color:#222;border:0;box-shadow:var(--w98field)}
+:root[data-skin="win95"] .spk:hover{background:#fff}
+/* チェックボックス：98.css の線とチェックの印 */
+:root[data-skin="win95"] input[type=checkbox]{-webkit-appearance:none;appearance:none;width:13px;height:13px;margin:0;border:0;border-radius:0;background:#fff no-repeat center;box-shadow:var(--w98field);flex:none}
+:root[data-skin="win95"] input[type=checkbox]:checked{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg width='7' height='7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M7 0H6v1H5v1H4v1H3v1H2V3H1V2H0v3h1v1h1v1h1V6h1V5h1V4h1V3h1V0z' fill='%23000'/%3E%3C/svg%3E")}
+:root[data-skin="win95"] input[type=checkbox]:disabled{background-color:silver}
+:root[data-skin="win95"] input[type=checkbox]:focus-visible{outline:1px dotted #000;outline-offset:2px}
+/* パネルとダイアログは、98.css のウィンドウの枠 */
+:root[data-skin="win95"] .pn,:root[data-skin="win95"] .pc{box-shadow:var(--w98window)}
+:root[data-skin="win95"] .ph{background:silver;border-bottom:1px solid grey;box-shadow:0 1px 0 #fff}
+:root[data-skin="win95"] .dlg{background:silver;border:0!important;border-radius:0;padding:3px 3px 12px;box-shadow:var(--w98window),2px 2px 0 rgba(0,0,0,.25)}
+:root[data-skin="win95"] .dlg>h2,:root[data-skin="win95"] .dlg>.ph2{background:var(--w98title);color:#fff;margin:0 0 12px;padding:3px 3px 3px 6px;min-height:22px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+:root[data-skin="win95"] .dlg>.ph2 h2{background:none;color:#fff;margin:0;padding:0;font-size:12px;font-weight:700}
+:root[data-skin="win95"] .dlg>.ph2 .b{height:18px;padding:0 8px;font-size:11px}
+/* 閉じるボタンは、98.css のタイトルバーの × */
+:root[data-skin="win95"] .dlg>.ph2 .b[data-a=dlgNo],:root[data-skin="win95"] .dlg>.ph2 .b[data-a=impNo]{width:16px;min-width:16px;height:14px;padding:0;font-size:0;color:transparent;background:silver url("data:image/svg+xml;charset=utf-8,%3Csvg width='8' height='7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v1h1v1h1v1h1v1H6V6H5V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0V0z' fill='%23000'/%3E%3C/svg%3E") no-repeat center}
+:root[data-skin="win95"] .dlg>:not(h2):not(.ph2){margin-left:9px;margin-right:9px}
+/* メニュー：ウィンドウの枠、選んでいる項目は紺 */
+:root[data-skin="win95"] .dd,:root[data-skin="win95"] .spkpop,:root[data-skin="win95"] #cx,:root[data-skin="win95"] .cpkpop{background:silver;border:0!important;border-radius:0;padding:3px;box-shadow:var(--w98window),2px 2px 0 rgba(0,0,0,.25)}
+:root[data-skin="win95"] .it{border-radius:0}:root[data-skin="win95"] .it:hover:not(:disabled),:root[data-skin="win95"] .it:focus-visible{background:navy;color:#fff}:root[data-skin="win95"] .it:hover .sc{color:#fff}
+:root[data-skin="win95"] .spkpop .spki:hover,:root[data-skin="win95"] .spkpop .spki.on{background:navy;color:#fff}
+/* 上部バー：98.css のタイトルバー */
+:root[data-skin="win95"] #top{background:var(--w98title);color:#fff;border-bottom:0}
+:root[data-skin="win95"] #top,:root[data-skin="win95"] #top *:not(.av span){color:#fff}
+:root[data-skin="win95"] #mb>button{border-radius:0;color:#fff}:root[data-skin="win95"] #mb>button:hover,:root[data-skin="win95"] #mb>button[aria-expanded=true]{background:transparent;box-shadow:inset -1px -1px rgba(0,0,0,.5),inset 1px 1px rgba(255,255,255,.7)}
+:root[data-skin="win95"] #top .pjn,:root[data-skin="win95"] #top .pthome{border-radius:0}:root[data-skin="win95"] #top .pthome:hover{background:transparent;box-shadow:inset -1px -1px rgba(0,0,0,.5),inset 1px 1px rgba(255,255,255,.7)}
+/* 下のページの切り替え：98.css のタブ */
+:root[data-skin="win95"] #pages{background:silver;border-top:0;padding:4px 6px 0;gap:0;align-items:flex-end}
+:root[data-skin="win95"] #pages button{height:30px;color:#222;background:silver;box-shadow:inset -1px 0 #0a0a0a,inset 1px 1px #dfdfdf,inset -2px 0 grey,inset 2px 2px #fff;border-radius:3px 3px 0 0;margin-top:4px}
+:root[data-skin="win95"] #pages button[aria-current=page]{height:34px;margin:0 -2px;z-index:1;font-weight:700;color:#000}
+:root[data-skin="win95"] #pages button[aria-current=page]::before{display:none}
 /* --- ガラス（Apple の「Liquid Glass を採用」に沿う）
    ・ガラスはナビゲーションの層（ツールバーの項目のまとまり・サイドバー・タブバー・メニュー・ポップオーバー・シート）だけに使う。コンテンツ（プレビュー・タイムライン）は不透明のまま
    ・ガラスの上にガラスを重ねない（パネルの中のボタンや入力欄は、ぼかしのない塗りにする）
@@ -25682,7 +25716,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.49.0（ブラウザ版）"], ["更新日時", "2026/12/19 22:05"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.49.0（ブラウザ版）"], ["更新日時", "2026/12/19 22:19"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     help: function() {
