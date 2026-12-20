@@ -1577,6 +1577,15 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 :root[data-skin="win95"] #top~#mb,:root[data-skin="win95"] body>#mb{height:22px;background:silver;border:0;border-bottom:1px solid grey;box-shadow:0 1px 0 #fff;padding:0 2px;margin:0}
 :root[data-skin="win95"] #top~#mb>button,:root[data-skin="win95"] body>#mb>button{color:#000;height:18px;padding:0 7px;font-size:12px}
 :root[data-skin="win95"] #top~#mb>button:hover,:root[data-skin="win95"] #top~#mb>button[aria-expanded=true]{background:navy;color:#fff;box-shadow:none}
+/* レトロ：メニューバーに移したホームのボタンとアプリ名を、メニューの項目と同じ大きさにする */
+:root[data-skin="win95"] #mb>.pthome{display:inline-flex;align-items:center;justify-content:center;width:auto;height:18px;padding:0 6px;color:#000;border-radius:0;background:none}
+:root[data-skin="win95"] #mb>.pthome svg{width:13px;height:13px}
+:root[data-skin="win95"] #mb>.pthome:hover{background:navy;color:#fff;box-shadow:none}
+:root[data-skin="win95"] #mb>.logo{font-size:12px;font-weight:700;color:#000;padding:0 7px;letter-spacing:0}
+:root[data-skin="win95"] #top{padding-left:6px}
+/* レトロ：タイトルバーには「MatsukoEditor.exe」だけを表示する（ウインドウのボタンは残す） */
+:root[data-skin="win95"] #top>*:not(.mtb-ctl){display:none!important}
+:root[data-skin="win95"] #top::before{content:'MatsukoEditor.exe';flex:1;font-size:12px;font-weight:700;color:#fff;padding-left:2px}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -26448,7 +26457,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 12:15"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 12:26"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -32002,8 +32011,14 @@ function head() {
     return '<span style="background:' + p[1] + ";color:" + p[2] + '">' + p[0] + "</span>";
   }).join("") + "</span>" : ""));
   if (mb2) {
-    if (document.documentElement.dataset.skin === "win95") top.parentNode.insertBefore(mb2, top.nextSibling);
-    else top.insertBefore(mb2, top.querySelector(".logo").nextSibling);
+    mb2.querySelectorAll(".pthome,.logo").forEach(function(x) {
+      x.remove();
+    });
+    if (document.documentElement.dataset.skin === "win95") {
+      top.parentNode.insertBefore(mb2, top.nextSibling);
+      var hm2 = top.querySelector(".pthome");
+      if (hm2) mb2.insertBefore(hm2, mb2.firstChild);
+    } else top.insertBefore(mb2, top.querySelector(".logo").nextSibling);
   }
   if (HOST && window.MTB) {
     top.hidden = false;
