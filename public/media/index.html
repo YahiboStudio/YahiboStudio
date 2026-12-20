@@ -331,6 +331,17 @@ tr.sel .wf,tr:hover .wf{color:var(--act,var(--ac))}
 .mprev.cp audio{width:100%}
 .isel{width:100%;height:34px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx);padding:0 8px;font:inherit}
 .hcode{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;margin:8px 0}.hcode b{font-size:20px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.fonts .hd h1{flex:1}
+.fnote{margin:0 0 12px;line-height:1.6}
+.ftool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.ftool input:not([type=checkbox]){flex:1;min-width:160px;height:30px;padding:0 8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.ftool select,.fops select{height:30px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;padding:0 6px}
+.fsec{margin-bottom:22px}.fsec h2{font-size:13px;font-weight:600;margin:0 0 6px;color:var(--mu)}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 220px auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
+.fpv{font-size:24px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmeta{display:flex;flex-direction:column;min-width:0}.fmeta b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fops{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+@media (max-width:700px){.frow{grid-template-columns:1fr auto}.fmeta{grid-column:1/-1;order:-1}}
 /*! Adobe Spectrum design tokens（@adobe/spectrum-tokens 15.9.1）
 Copyright 2026 Adobe
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License.
@@ -915,7 +926,7 @@ function gaSet(v) {
 const OD_AUTH = "https://login.microsoftonline.com/common/oauth2/v2.0/";
 const GRAPH = "https://graph.microsoft.com/v1.0";
 const OD_SCOPE0 = "openid profile offline_access User.Read Files.ReadWrite";
-const odScope = () => (load("od") || {}).all ? OD_SCOPE0 + ".All" : OD_SCOPE0;
+const odScope = () => (load$1("od") || {}).all ? OD_SCOPE0 + ".All" : OD_SCOPE0;
 const GAPI = "https://www.googleapis.com/drive/v3";
 const GUP = "https://www.googleapis.com/upload/drive/v3";
 const FOLDER = "application/vnd.google-apps.folder";
@@ -923,7 +934,7 @@ const KEYS = { od: "matsuko.od", gd: "matsuko.gd" };
 const NAMES = { od: "OneDrive", gd: "Google ドライブ" };
 const CL = { cfg: null };
 const now = () => Math.floor(Date.now() / 1e3);
-function load(pv) {
+function load$1(pv) {
   try {
     return JSON.parse(localStorage.getItem(KEYS[pv]) || "null");
   } catch (e) {
@@ -977,7 +988,7 @@ async function cloudCfg(api2) {
 }
 const cloudOn = (pv) => !!(CL.cfg && CL.cfg[pv]);
 function cloudUser(pv) {
-  const t = load(pv);
+  const t = load$1(pv);
   if (pv === "od") return t && t.rt ? { name: t.name || "", email: t.email || "" } : null;
   return gaUser();
 }
@@ -1047,7 +1058,7 @@ async function odToken(p) {
   const body = new URLSearchParams(Object.assign({ client_id: CL.cfg.od, scope: odScope() }, p));
   const j = await fetch(OD_AUTH + "token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body }).then((r) => r.json());
   if (!j.access_token) throw new Error(j.error_description || j.error || "token");
-  const old = load("od") || {};
+  const old = load$1("od") || {};
   let id = {};
   try {
     if (j.id_token) id = JSON.parse(decodeURIComponent(escape(atob(j.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))));
@@ -1057,7 +1068,7 @@ async function odToken(p) {
   return j.access_token;
 }
 async function token(pv) {
-  const t = pv === "gd" ? gaLoad() : load(pv);
+  const t = pv === "gd" ? gaLoad() : load$1(pv);
   if (t && t.at && t.exp - 60 > now()) return t.at;
   if (pv === "od" && t && t.rt) {
     try {
@@ -1076,7 +1087,7 @@ async function req(pv, url, o) {
   if (r.status === 401) {
     if (pv === "gd") gaExpire();
     else {
-      const t = load(pv);
+      const t = load$1(pv);
       if (t) {
         t.exp = 0;
         store(pv, t);
@@ -1181,9 +1192,9 @@ function setRoot(id) {
 }
 async function gList(lib) {
   const files = [], root = await gRoot(false), seen = {};
-  const F = "id,name,size,modifiedTime,mimeType,thumbnailLink";
+  const F2 = "id,name,size,modifiedTime,mimeType,thumbnailLink";
   async function walk(id, rel, depth) {
-    const v = await gFind(q(id) + " in parents", F);
+    const v = await gFind(q(id) + " in parents", F2);
     const subs = [];
     v.forEach((x) => {
       const p = rel ? rel + "/" + x.name : x.name;
@@ -1199,7 +1210,7 @@ async function gList(lib) {
   if (root) await walk(root, "", 0);
   const more = (lib && lib.gd || []).filter((id) => !seen[id]).slice(0, 300);
   await Promise.all(more.map(async (id) => {
-    const r = await req("gd", GAPI + "/files/" + encodeURIComponent(id) + "?fields=" + encodeURIComponent(F + ",trashed"));
+    const r = await req("gd", GAPI + "/files/" + encodeURIComponent(id) + "?fields=" + encodeURIComponent(F2 + ",trashed"));
     if (!r.ok) return;
     const x = await r.json();
     if (x.trashed) return;
@@ -1225,9 +1236,9 @@ async function gSub(name, make) {
   const j = await okJson(await req("gd", GAPI + "/files?fields=id", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, mimeType: FOLDER, parents: [root] }) }));
   return j.id;
 }
-async function gPut(meta, blob, id, onp) {
+async function gPut(meta2, blob, id, onp) {
   const url = id ? GUP + "/files/" + encodeURIComponent(id) + "?uploadType=resumable&fields=id,name" : GUP + "/files?uploadType=resumable&fields=id,name";
-  const r0 = await req("gd", url, { method: id ? "PATCH" : "POST", headers: { "content-type": "application/json; charset=UTF-8", "X-Upload-Content-Type": blob.type || "application/octet-stream", "X-Upload-Content-Length": String(blob.size) }, body: JSON.stringify(id ? {} : meta) });
+  const r0 = await req("gd", url, { method: id ? "PATCH" : "POST", headers: { "content-type": "application/json; charset=UTF-8", "X-Upload-Content-Type": blob.type || "application/octet-stream", "X-Upload-Content-Length": String(blob.size) }, body: JSON.stringify(id ? {} : meta2) });
   if (!r0.ok) await okJson(r0);
   const loc = r0.headers.get("location");
   if (!blob.size) return okJson(await fetch(loc, { method: "PUT", body: blob }));
@@ -1332,18 +1343,18 @@ async function cloudLibSave(pv, lib) {
   }
   return m;
 }
-async function cloudUpload(pv, folder, file, meta, onp) {
+async function cloudUpload(pv, folder, file, meta2, onp) {
   let name = file.name;
   if (pv === "od") {
     const j2 = await odPut(folder + "/" + file.name, file, onp);
     name = j2 && j2.name ? j2.name : file.name;
-    if (meta) await odSetText(folder + "/" + name + ".ymeta.json", JSON.stringify(Object.assign({}, meta, { name }), null, 2));
+    if (meta2) await odSetText(folder + "/" + name + ".ymeta.json", JSON.stringify(Object.assign({}, meta2, { name }), null, 2));
     return name;
   }
   const dir = await gSub(folder, true);
   const j = await gPut({ name, parents: [dir] }, file, "", onp);
   name = j && j.name ? j.name : name;
-  if (meta) await gPut({ name: name + ".ymeta.json", parents: [dir], mimeType: "application/json" }, new Blob([JSON.stringify(Object.assign({}, meta, { name }), null, 2)], { type: "application/json" }), "", null);
+  if (meta2) await gPut({ name: name + ".ymeta.json", parents: [dir], mimeType: "application/json" }, new Blob([JSON.stringify(Object.assign({}, meta2, { name }), null, 2)], { type: "application/json" }), "", null);
   return name;
 }
 async function cloudDelete(pv, x) {
@@ -1365,6 +1376,417 @@ async function invoke(cmd, args = {}, options) {
 function convertFileSrc(filePath, protocol = "asset") {
   return window.__TAURI_INTERNALS__.convertFileSrc(filePath, protocol);
 }
+var DB = "yahibo-fonts", ST = "fonts", CH = "yahibo-fonts";
+var dbp = null;
+function db() {
+  if (!dbp) dbp = new Promise(function(ok, ng) {
+    if (typeof indexedDB === "undefined") return ng(new Error("IndexedDB を使えません"));
+    var r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = function() {
+      if (!r.result.objectStoreNames.contains(ST)) r.result.createObjectStore(ST, { keyPath: "id" });
+    };
+    r.onsuccess = function() {
+      ok(r.result);
+    };
+    r.onerror = function() {
+      ng(r.error);
+    };
+  });
+  return dbp;
+}
+function tx(mode, fn) {
+  return db().then(function(d) {
+    return new Promise(function(ok, ng) {
+      var t = d.transaction(ST, mode), s = t.objectStore(ST), out = fn(s);
+      t.oncomplete = function() {
+        ok(out && out.result !== void 0 ? out.result : void 0);
+      };
+      t.onerror = function() {
+        ng(t.error);
+      };
+      t.onabort = function() {
+        ng(t.error || new Error("保存できませんでした"));
+      };
+    });
+  });
+}
+function fontList() {
+  return tx("readonly", function(s) {
+    return s.getAll();
+  }).then(function(L) {
+    return (L || []).map(meta).sort(function(a, b) {
+      return a.name.localeCompare(b.name, "ja");
+    });
+  }, function() {
+    return [];
+  });
+}
+function meta(r) {
+  return { id: r.id, name: r.name, family: r.family, weight: r.weight || 400, license: r.license || "", licenseUrl: r.licenseUrl || "", source: r.source, fsId: r.fsId || "", at: r.at || 0, size: r.size || 0 };
+}
+function fontSave(rec) {
+  rec.size = (rec.parts || []).reduce(function(n, p) {
+    return n + (p.data ? p.data.byteLength : 0);
+  }, 0);
+  rec.at = rec.at || Date.now();
+  return tx("readwrite", function(s) {
+    return s.put(rec);
+  }).then(function() {
+    notify();
+    return meta(rec);
+  });
+}
+function fontRemove(id) {
+  return tx("readwrite", function(s) {
+    return s.delete(id);
+  }).then(function() {
+    if (typeof document !== "undefined" && document.fonts) REG[id] && REG[id].forEach(function(f) {
+      document.fonts.delete(f);
+    });
+    delete REG[id];
+    notify();
+  });
+}
+function familyOf(id) {
+  return "YF-" + id;
+}
+var REG = {};
+function fontRegisterAll() {
+  if (typeof document === "undefined" || !document.fonts || typeof FontFace === "undefined") return fontList();
+  return tx("readonly", function(s) {
+    return s.getAll();
+  }).then(function(L) {
+    (L || []).forEach(function(r) {
+      if (REG[r.id]) return;
+      REG[r.id] = (r.parts || []).map(function(p) {
+        try {
+          var f = new FontFace(familyOf(r.id), p.data, p.range ? { unicodeRange: p.range, weight: String(r.weight || 400) } : { weight: String(r.weight || 400) });
+          document.fonts.add(f);
+          f.load().catch(function() {
+          });
+          return f;
+        } catch (e) {
+          return null;
+        }
+      }).filter(Boolean);
+    });
+    return (L || []).map(meta);
+  }, function() {
+    return [];
+  });
+}
+var bc = null;
+function chan() {
+  if (!bc && typeof BroadcastChannel !== "undefined") bc = new BroadcastChannel(CH);
+  return bc;
+}
+function notify() {
+  var c = chan();
+  if (c) c.postMessage("changed");
+  LIS.forEach(function(f) {
+    f();
+  });
+}
+var LIS = [];
+function onFontsChanged(f) {
+  LIS.push(f);
+  var c = chan();
+  if (c) c.addEventListener("message", function() {
+    f();
+  });
+}
+var API$1 = "https://api.fontsource.org/v1/fonts";
+var CAT = null;
+function fsCatalog() {
+  if (!CAT) CAT = fetch(API$1).then(function(r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function(L) {
+    return (L || []).filter(function(x) {
+      return x && x.id && x.family && (x.styles || []).indexOf("normal") >= 0;
+    });
+  }).catch(function(e) {
+    CAT = null;
+    throw e;
+  });
+  return CAT;
+}
+function fsAdd(x, weight, each) {
+  return fetch(API$1 + "/" + encodeURIComponent(x.id)).then(function(r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function(d) {
+    var v = d.variants && d.variants[String(weight)] && d.variants[String(weight)].normal;
+    if (!v) throw new Error("この太さはありません");
+    var subs = Object.keys(v).filter(function(k) {
+      return v[k] && v[k].url && v[k].url.woff2;
+    });
+    var parts = [], i = 0, done = 0;
+    function next() {
+      if (i >= subs.length) return Promise.resolve();
+      var k = subs[i++];
+      return fetch(v[k].url.woff2).then(function(r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.arrayBuffer();
+      }).then(function(b) {
+        parts.push({ data: b, range: d.unicodeRange && d.unicodeRange[k] || "" });
+        done++;
+        if (each) each(done, subs.length);
+        return next();
+      });
+    }
+    return Promise.all([next(), next(), next(), next(), next(), next()]).then(function() {
+      var lic = d.license || {};
+      return fontSave({ id: "fs-" + x.id + "-" + weight, name: d.family + (weight !== 400 ? "（" + weight + "）" : ""), family: d.family, weight, license: lic.type || x.license || "", licenseUrl: lic.url || "", source: "fontsource", fsId: x.id, parts });
+    });
+  });
+}
+var PREV = {};
+function fsPreview(x, text) {
+  if (typeof FontFace === "undefined" || x.type !== "google") return Promise.resolve("");
+  var fam = "YFP-" + x.id, key = x.id + "|" + text;
+  if (PREV[key]) return PREV[key];
+  var w = (x.weights || []).indexOf(400) >= 0 ? 400 : (x.weights || [400])[0];
+  PREV[key] = fetch("https://fonts.googleapis.com/css2?family=" + encodeURIComponent(x.family).replace(/%20/g, "+") + ":wght@" + w + "&text=" + encodeURIComponent(text)).then(function(r) {
+    return r.ok ? r.text() : "";
+  }).then(function(css) {
+    var m = /url\((https:[^)]+)\)/.exec(css || "");
+    if (!m) return "";
+    return fetch(m[1]).then(function(r) {
+      return r.arrayBuffer();
+    }).then(function(b) {
+      var f = new FontFace(fam, b);
+      document.fonts.add(f);
+      return f.load().then(function() {
+        return fam;
+      });
+    });
+  }).catch(function() {
+    return "";
+  });
+  return PREV[key];
+}
+function fileAdd(file, name) {
+  return file.arrayBuffer().then(function(b) {
+    var fam = "YFT-" + Date.now();
+    var test = new FontFace(fam, b);
+    return test.load().then(function() {
+      var id = "f-" + Date.now().toString(36);
+      return fontSave({ id, name: name || file.name.replace(/\.(ttf|otf|woff2?)$/i, ""), family: name || file.name, weight: 400, license: "", licenseUrl: "", source: "file", parts: [{ data: b, range: "" }] });
+    }, function() {
+      throw new Error("フォントのファイルとして読めませんでした");
+    });
+  });
+}
+var F = { cat: null, err: "", busy: false, mine: [], q: "", jp: true, kind: "", sample: "", prog: {}, w: {}, file: null, fileName: "", fileOk: false };
+var X = null;
+var KIND = { "sans-serif": "ゴシック", serif: "明朝", display: "デザイン", handwriting: "手書き風", monospace: "等幅" };
+var LIMIT = 120;
+function fontsInit(ctx) {
+  X = ctx;
+  function re() {
+    fontRegisterAll().then(function(L) {
+      F.mine = L;
+      if (X.isView()) X.draw();
+    });
+  }
+  re();
+  onFontsChanged(re);
+}
+function fontsCount() {
+  return F.mine.length;
+}
+function load() {
+  if (F.cat || F.busy) return;
+  F.busy = true;
+  F.err = "";
+  fsCatalog().then(function(L) {
+    F.cat = L;
+  }, function(e) {
+    F.err = String(e && e.message || e);
+  }).then(function() {
+    F.busy = false;
+    X.draw();
+  });
+}
+function sampleOf() {
+  return F.sample || "あいうえお 永 Abc 123";
+}
+function list$1() {
+  var q2 = F.q.trim().toLowerCase();
+  return (F.cat || []).filter(function(x) {
+    return (!F.jp || (x.subsets || []).indexOf("japanese") >= 0) && (!F.kind || x.category === F.kind) && (!q2 || x.family.toLowerCase().indexOf(q2) >= 0 || x.id.indexOf(q2) >= 0);
+  });
+}
+function wOf(x) {
+  var W = x.weights || [400];
+  return F.w[x.id] || (W.indexOf(400) >= 0 ? 400 : W[0]);
+}
+function fontsView() {
+  var h2 = X.h, btn2 = X.btn;
+  load();
+  var mine = F.mine.length ? '<section class="fsec"><h2>追加したフォント（' + F.mine.length + "）</h2>" + F.mine.map(function(f) {
+    return `<div class="frow"><div class="fpv" style="font-family:'` + h2(familyOf(f.id)) + `',sans-serif">` + h2(sampleOf()) + '</div><div class="fmeta"><b>' + h2(f.name) + '</b><span class="mu">' + h2([f.source === "file" ? "ファイルから追加" : "Fontsource", f.license, Math.round(f.size / 1024 / 1024 * 10) / 10 + " MB"].filter(Boolean).join("・")) + '</span></div><div class="fops">' + (f.licenseUrl ? X.web(f.licenseUrl, "ライセンス") : "") + btn2("fontDel", f.id, "削除") + "</div></div>";
+  }).join("") + "</section>" : "";
+  var L = list$1(), more = L.length > LIMIT;
+  var have = {};
+  F.mine.forEach(function(f) {
+    have[f.fsId + "-" + f.weight] = 1;
+  });
+  var cat = F.busy ? '<p class="mu">フォントの一覧を読み込んでいます…</p>' : F.err ? '<p class="mu">フォントの一覧を読み込めませんでした：' + h2(F.err) + "</p>" + btn2("fontRetry", null, "読み込み直す") : L.length ? L.slice(0, LIMIT).map(function(x) {
+    var w = wOf(x), done = have[x.id + "-" + w], pr = F.prog[x.id];
+    return '<div class="frow"><div class="fpv" data-fsp="' + h2(x.id) + '">' + h2(sampleOf()) + '</div><div class="fmeta"><b>' + h2(x.family) + '</b><span class="mu">' + h2([KIND[x.category] || x.category, x.license].filter(Boolean).join("・")) + '</span></div><div class="fops">' + ((x.weights || []).length > 1 ? '<select data-ch="fontW" data-v="' + h2(x.id) + '" aria-label="太さ">' + x.weights.map(function(n) {
+      return '<option value="' + n + '"' + (n === w ? " selected" : "") + ">" + n + "</option>";
+    }).join("") + "</select>" : "") + (done ? '<span class="tag">追加済み</span>' : pr ? '<span class="mu">' + pr + "</span>" : btn2("fontAdd", x.id, "追加", "pri")) + "</div></div>";
+  }).join("") + (more ? '<p class="mu">ほかに ' + (L.length - LIMIT) + " 件あります。名前で絞り込んでください。</p>" : "") : '<p class="mu">該当するフォントはありません</p>';
+  var kinds = '<select data-ch="fontKind" aria-label="分類"><option value="">すべての分類</option>' + Object.keys(KIND).map(function(k) {
+    return '<option value="' + k + '"' + (F.kind === k ? " selected" : "") + ">" + KIND[k] + "</option>";
+  }).join("") + "</select>";
+  return '<main class="main fonts"><div class="hd"><h1>フォント</h1>' + btn2("fontFile", null, "ファイルから追加…") + '</div><p class="mu fnote">追加したフォントは、Matsuko Editor で使用できます。「探す」の一覧は Fontsource（Google Fonts と同じ SIL Open Font License などのフォント）です。</p><div class="ftool"><input data-in="fontQ" placeholder="フォントを検索" aria-label="フォントを検索" value="' + h2(F.q) + '"><input data-in="fontS" placeholder="見本の文" aria-label="見本の文" value="' + h2(F.sample) + '">' + kinds + '<label class="ck"><input type="checkbox" data-ch="fontJp"' + (F.jp ? " checked" : "") + ">日本語のフォントだけ</label></div>" + mine + '<section class="fsec"><h2>探す</h2>' + cat + "</section></main>";
+}
+function fontsAfter() {
+  if (!F.cat) return;
+  var s = sampleOf(), byId = {};
+  F.cat.forEach(function(x) {
+    byId[x.id] = x;
+  });
+  document.querySelectorAll("[data-fsp]").forEach(function(el) {
+    var x = byId[el.dataset.fsp];
+    if (!x) return;
+    fsPreview(x, s).then(function(fam) {
+      if (fam && el.isConnected) el.style.fontFamily = "'" + fam + "',sans-serif";
+    });
+  });
+}
+function fontsDlg() {
+  var h2 = X.h, btn2 = X.btn;
+  if (F.del) return '<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fdT"><h2 id="fdT">「' + h2(F.del.name) + '」を削除しますか？</h2><p class="mu">このフォントを使っているテロップは、ゴシックで表示されます。</p><div class="ft">' + btn2("fontDelNo", null, "キャンセル") + btn2("fontDelGo", null, "削除", "pri") + "</div></div></div>";
+  if (!F.file) return "";
+  return '<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ffT"><h2 id="ffT">ファイルからフォントを追加</h2><div class="fld"><span>ファイル</span><span>' + h2(F.file.name) + '</span></div><label class="fld"><span>名前</span><input data-in="fontName" value="' + h2(F.fileName) + '"></label><label class="ck" style="margin-top:10px"><input type="checkbox" data-ch="fontOk"' + (F.fileOk ? " checked" : "") + '>このフォントを動画で使ってよいか、ライセンスを確かめました</label><div class="ft">' + btn2("fontFileNo", null, "キャンセル") + '<button class="btn pri" data-a="fontFileGo"' + (F.fileOk ? "" : " disabled") + ">追加</button></div></div></div>";
+}
+function fontsInput(k, el) {
+  if (k === "fontQ") {
+    F.q = el.value;
+    X.draw();
+    return true;
+  }
+  if (k === "fontS") {
+    F.sample = el.value;
+    document.querySelectorAll(".fonts .fpv").forEach(function(p) {
+      p.textContent = sampleOf();
+    });
+    clearTimeout(F.t);
+    F.t = setTimeout(fontsAfter, 400);
+    return true;
+  }
+  if (k === "fontName") {
+    F.fileName = el.value;
+    return true;
+  }
+  return false;
+}
+function fontsChange(k, el) {
+  if (k === "fontJp") {
+    F.jp = el.checked;
+    X.draw();
+    return true;
+  }
+  if (k === "fontKind") {
+    F.kind = el.value;
+    X.draw();
+    return true;
+  }
+  if (k === "fontW") {
+    F.w[el.dataset.v] = +el.value;
+    X.draw();
+    return true;
+  }
+  if (k === "fontOk") {
+    F.fileOk = el.checked;
+    X.draw();
+    return true;
+  }
+  return false;
+}
+var FONT_ACT = {
+  fontRetry: function() {
+    F.err = "";
+    load();
+    X.draw();
+  },
+  fontAdd: function(id) {
+    var x = (F.cat || []).find(function(y) {
+      return y.id === id;
+    });
+    if (!x || F.prog[id]) return;
+    F.prog[id] = "読み込んでいます…";
+    X.draw();
+    fsAdd(x, wOf(x), function(n, all) {
+      F.prog[id] = n + " / " + all;
+      var el = document.querySelector('[data-fsp="' + id + '"]');
+      if (el) {
+        var o = el.parentNode.querySelector(".fops .mu");
+        if (o) o.textContent = F.prog[id];
+      }
+    }).then(function() {
+      X.toast("「" + x.family + "」を追加しました");
+    }, function(e) {
+      X.toast("追加できませんでした：" + (e && e.message || e));
+    }).then(function() {
+      delete F.prog[id];
+      X.draw();
+    });
+  },
+  fontDel: function(id) {
+    var f = F.mine.find(function(y) {
+      return y.id === id;
+    });
+    if (!f) return;
+    F.del = f;
+    X.draw();
+  },
+  fontDelNo: function() {
+    F.del = null;
+    X.draw();
+  },
+  fontDelGo: function() {
+    var f = F.del;
+    F.del = null;
+    X.draw();
+    if (f) fontRemove(f.id).then(function() {
+      X.toast("「" + f.name + "」を削除しました");
+    });
+  },
+  fontFile: function() {
+    var inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = ".ttf,.otf,.woff,.woff2";
+    inp.onchange = function() {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      F.file = f;
+      F.fileName = f.name.replace(/\.(ttf|otf|woff2?)$/i, "");
+      F.fileOk = false;
+      X.draw();
+    };
+    inp.click();
+  },
+  fontFileNo: function() {
+    F.file = null;
+    X.draw();
+  },
+  fontFileGo: function() {
+    if (!F.file || !F.fileOk) return;
+    var f = F.file, n = F.fileName.trim() || f.name;
+    F.file = null;
+    X.draw();
+    fileAdd(f, n).then(function() {
+      X.toast("「" + n + "」を追加しました");
+    }, function(e) {
+      X.toast("追加できませんでした：" + (e && e.message || e));
+    });
+  }
+};
 var TauriEvent;
 (function(TauriEvent2) {
   TauriEvent2["WINDOW_RESIZED"] = "tauri://resize";
@@ -1681,6 +2103,7 @@ async function delSite(id) {
   st.team[st.view] = list().filter((x) => x.id !== id);
 }
 const I = {
+  font: '<path d="M3 16L8 4l5 12M4.8 11.8h6.4M13.5 16v-5.2a2.5 2.5 0 0 1 5 0V16M13.5 13.2h5"/>',
   star: '<path d="m10 3 2.1 4.4 4.8.6-3.5 3.3.9 4.7L10 13.7 5.7 16l.9-4.7L3.1 8l4.8-.6z"/>',
   team: '<circle cx="7.5" cy="7" r="2.5"/><circle cx="13.5" cy="8" r="2"/><path d="M3 16c.5-2.8 2.3-4 4.5-4s4 1.2 4.5 4M12 12.2c2 0 3.5 1 4 3.3"/>',
   plus: '<path d="M10 4v12M4 10h12"/>',
@@ -1747,6 +2170,7 @@ function nav() {
     else s += hd("保存先") + n("dest:pc", "pc", "この PC") + (st.conf.dests || []).map((d) => n("dest:" + d.id, d.kind === "team" || d.kind === "folder" ? "team" : "cloud", d.name, d.on ? "" : '<span class="mu">オフ</span>')).join("") + '<button class="nva" data-a="view" data-v="dl">' + svg("plus") + "保存先を追加</button>";
   }
   if (logged()) s += hd("チームのプロジェクト") + (st.projects.length ? st.projects.map((p) => n(p.id, "team", p.name || "無題のプロジェクト", st.team[p.id] ? st.team[p.id].length : "")).join("") : '<div class="nve">なし</div>');
+  s += n("fonts", "font", "フォント", fontsCount() || "");
   s += hd("素材サイト") + n("mine", "star", "登録したサイト", st.mine.length || "") + (logged() ? n("terms", "doc", "規約の写し") : "");
   return '<nav class="nav" aria-label="一覧">' + s + "</nav>";
 }
@@ -1856,9 +2280,9 @@ function mats() {
     const m = x.meta || {}, d = (st.conf.dests || []).find((y) => y.id === x.dest);
     L.push({ key: "f:" + x.path, name: x.name, path: x.path, at: m.at || x.mt, size: x.size, ctx: m.site || {}, page: m.page || "", url: m.url || "", where: [d ? d.name : ""], dest: x.dest, copies: [] });
   });
-  const F = st.conf.found || [];
+  const F2 = st.conf.found || [];
   L.forEach((x) => {
-    for (const f of F) {
+    for (const f of F2) {
       const r = relOf(x.path, f.path);
       if (r) {
         x.mk = { lib: f.path, rel: r };
@@ -2097,10 +2521,10 @@ function compareView(t) {
   const head = '<div class="hd"><h1>' + h(s ? s.name : "") + (t.a ? "：規約の比較" : "：規約の写し") + '</h1><span class="grow"></span>' + (DESK && t.a && shotOf(t.a) ? btn("shot", t.a, "以前のスクリーンショット") : "") + (DESK && shotOf(t.b) ? btn("shot", t.b, "スクリーンショット") : "") + (cb ? openLink(cb.url, "規約のページ", "", t.site) : "") + "</div>";
   if (tbx == null || t.a && ta == null) return '<main class="main cmpw">' + head + '<div class="empty">読み込んでいます…</div></main>';
   const d = diffLines(splitLines(ta || ""), splitLines(tbx)), n = diffCount(d);
-  const rows = sideBySide(d), F = st.fold && t.a ? foldSame(rows) : rows;
+  const rows = sideBySide(d), F2 = st.fold && t.a ? foldSame(rows) : rows;
   const sum = '<div class="flt"><span class="mu">' + (ca ? "前：" + fmtAt(ca.at) + "　" : "") + "今回：" + (cb ? fmtAt(cb.at) : "") + '</span><span class="grow"></span>' + (t.a ? '<span class="dn">−' + n.del + '</span><span class="ad">＋' + n.add + '</span><label class="ck"><input type="checkbox" data-in="fold"' + (st.fold ? " checked" : "") + ">違いのあるところだけ</label>" : "") + "</div>";
   const cell = (x, cls) => '<td class="' + cls + '">' + (x == null ? "" : h(x)) + "</td>";
-  const side = '<table class="dif"><colgroup><col><col></colgroup>' + (t.a ? "<thead><tr><th>前の写し</th><th>今回の写し</th></tr></thead>" : "") + "<tbody>" + F.map((r) => "fold" in r ? '<tr class="fold"><td colspan="2">同じ ' + r.fold + " 行</td></tr>" : '<tr class="o-' + r.op + '">' + (t.a ? cell(r.left, r.op === "d" || r.op === "c" ? "l del" : "l") : "") + cell(r.right, r.op === "a" || r.op === "c" ? "r add" : "r") + "</tr>").join("") + "</tbody></table>";
+  const side = '<table class="dif"><colgroup><col><col></colgroup>' + (t.a ? "<thead><tr><th>前の写し</th><th>今回の写し</th></tr></thead>" : "") + "<tbody>" + F2.map((r) => "fold" in r ? '<tr class="fold"><td colspan="2">同じ ' + r.fold + " 行</td></tr>" : '<tr class="o-' + r.op + '">' + (t.a ? cell(r.left, r.op === "d" || r.op === "c" ? "l del" : "l") : "") + cell(r.right, r.op === "a" || r.op === "c" ? "r add" : "r") + "</tr>").join("") + "</tbody></table>";
   const uni = '<div class="uni">' + (st.fold && t.a ? foldUni(d) : d).map((x) => "fold" in x ? '<div class="fold">同じ ' + x.fold + " 行</div>" : '<div class="u-' + x.op + '">' + (x.op === "d" ? "−" : x.op === "a" ? "＋" : "") + h(x.text) + "</div>").join("") + "</div>";
   return '<main class="main cmpw' + (t.a ? "" : " one") + '">' + head + sum + side + uni + "</main>";
 }
@@ -2193,10 +2617,10 @@ function draw() {
   const t = st.tabsList.find((x) => x.id === st.tab);
   if (!t) st.tab = "home";
   const v = st.view, isMat = v.startsWith("m:") || v.startsWith("dest:") || v.startsWith("cloud:") || v === "star" || v.startsWith("col:");
-  const center = v === "dl" ? dlView() : v === "home" ? homeView() + matPanel() : isMat ? matView() + matPanel() : v === "terms" ? termsView() : main() + panel();
+  const center = v === "dl" ? dlView() : v === "home" ? homeView() + matPanel() : isMat ? matView() + matPanel() : v === "terms" ? termsView() : v === "fonts" ? fontsView() : main() + panel();
   const has = (v === "home" || isMat) && st.msel || st.sel && (v === "mine" || isProj(v));
   const home = () => '<div class="body' + (has ? " has-sel" : "") + '">' + nav() + center + "</div>";
-  document.getElementById("app").innerHTML = tabs() + (t ? '<div class="body">' + (t.web ? webView(t) : compareView(t)) + "</div>" : home()) + dlg();
+  document.getElementById("app").innerHTML = tabs() + (t ? '<div class="body">' + (t.web ? webView(t) : compareView(t)) + "</div>" : home()) + dlg() + fontsDlg();
   if (DESK) {
     if (window.MTB) window.MTB.init(document.getElementById("bar"));
     place();
@@ -2211,6 +2635,7 @@ function draw() {
   const f = document.querySelector(".sheet input:not([type=checkbox]),.sheet button.pri:not([disabled])");
   if (f && st.dlg && st.dlg !== "menu" && !document.querySelector(".sheet :focus")) f.focus();
   wfFill();
+  if (v === "fonts") fontsAfter();
 }
 function engine() {
   const id = ls("ymb.engine");
@@ -2349,13 +2774,13 @@ function webView(t) {
 }
 const CLOUD_NAMES = { onedrive: "OneDrive", gdrive: "Google ドライブ", icloud: "iCloud Drive", dropbox: "Dropbox" };
 function destRows() {
-  const D = st.conf.dests || [], F = st.conf.found || [];
-  const rows = F.map((f) => {
+  const D = st.conf.dests || [], F2 = st.conf.found || [];
+  const rows = F2.map((f) => {
     const d = D.find((x) => x.path === f.path);
     return { key: "f:" + f.path, d, name: f.name || CLOUD_NAMES[f.service] || f.service, path: f.path, kind: f.service, found: true };
   });
   D.forEach((d) => {
-    if (!F.some((f) => f.path === d.path)) rows.push({ key: "d:" + d.id, d, name: d.name, path: d.path, kind: d.kind, found: false });
+    if (!F2.some((f) => f.path === d.path)) rows.push({ key: "d:" + d.id, d, name: d.name, path: d.path, kind: d.kind, found: false });
   });
   return rows;
 }
@@ -2423,13 +2848,13 @@ async function apiSend(r, only) {
     return;
   }
   const f = new File([b], r.name), c = r.ctx || {};
-  const meta = { v: 1, app: "Yahibo Media Browser", name: r.name, url: r.url || "", page: r.page || "", at: r.at || Date.now(), size: f.size, site: c.site ? c : null };
+  const meta2 = { v: 1, app: "Yahibo Media Browser", name: r.name, url: r.url || "", page: r.page || "", at: r.at || Date.now(), size: f.size, site: c.site ? c : null };
   for (const pv of L) {
     const S = st.apiUp[r.id] = st.apiUp[r.id] || {};
     S[pv] = "doing";
     redraw();
     try {
-      await cloudUpload(pv, folderName(c.name || ""), f, meta, null);
+      await cloudUpload(pv, folderName(c.name || ""), f, meta2, null);
       S[pv] = "done";
     } catch (e) {
       S[pv] = "fail";
@@ -2734,6 +3159,7 @@ async function run(fn) {
   draw();
 }
 const ACT = {
+  ...FONT_ACT,
   view: async (v) => {
     st.view = v;
     st.sel = "";
@@ -3033,6 +3459,7 @@ async function submit() {
   });
   if (!st.err) ACT.sel(s.id);
 }
+fontsInit({ h, btn: (a, v, label, cls) => btn(a, v, label, cls), draw: () => draw(), toast, web: (url, label) => openLink(url, label, "sm"), isView: () => st.view === "fonts" });
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-a]");
   if (!el || el.disabled) return;
@@ -3045,6 +3472,7 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("input", (e) => {
   const el = e.target, k = el.dataset && el.dataset.in;
+  if (k && fontsInput(k, el)) return;
   if (k === "q" || k === "tq") {
     st.q = el.value;
     if (k === "tq" && DESK && st.tab !== "home") st.tab = "home";
@@ -3077,6 +3505,7 @@ document.addEventListener("input", (e) => {
 document.addEventListener("change", (e) => {
   const el = e.target, k = el.dataset && el.dataset.ch;
   if (!k) return;
+  if (fontsChange(k, el)) return;
   const x = mats().find((m) => m.key === st.msel);
   if (k === "dirSel") {
     call("mb_set_dir", { dir: el.value }).then((c) => {
@@ -3133,8 +3562,8 @@ async function upload(files) {
       i++;
       const pre = (files.length > 1 ? i + "/" + files.length + "：" : "") + f.name;
       toast(pre + " をアップロードしています");
-      const meta = ctx ? { v: 1, app: "Yahibo Media Browser", name: f.name, url: "", page: s.url, at: Date.now(), size: f.size, site: ctx } : null;
-      await cloudUpload(pv, folderName(s ? s.name : ""), f, meta, (a, b) => {
+      const meta2 = ctx ? { v: 1, app: "Yahibo Media Browser", name: f.name, url: "", page: s.url, at: Date.now(), size: f.size, site: ctx } : null;
+      await cloudUpload(pv, folderName(s ? s.name : ""), f, meta2, (a, b) => {
         if (b > 4 * 1048576) toast(pre + "：" + Math.round(a / b * 100) + "%");
       });
     }
