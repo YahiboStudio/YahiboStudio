@@ -3251,6 +3251,21 @@ const FIND_CAT = { music: "m:music", se: "m:se", image: "m:visual", video: "m:vi
 const FIND_WORD = { music: "フリー BGM", se: "フリー 効果音", image: "フリー素材 画像", video: "フリー素材 動画" };
 function applyFind(q2) {
   if (!q2 || typeof q2 !== "object") return;
+  if (DESK && typeof q2.page === "string" && /^https?:\/\//.test(q2.page)) {
+    openWeb(q2.page, String(q2.sc || "me"), String(q2.site || ""));
+    draw();
+    return;
+  }
+  if (DESK && typeof q2.show === "string") {
+    st.view = "m:all";
+    st.q = "";
+    st.sel = "";
+    const x = mats().find((m) => m.path === q2.show || (m.copies || []).some((c) => c.path === q2.show));
+    st.msel = x ? x.key : "";
+    if (!x) toast("この素材は Media Browser の一覧にありません");
+    draw();
+    return;
+  }
   const kind = String(q2.kind || ""), s = q2.site ? siteIn(q2.sc || "me", String(q2.site)) : null;
   st.q = String(q2.q || "").slice(0, 60);
   if (DESK) {

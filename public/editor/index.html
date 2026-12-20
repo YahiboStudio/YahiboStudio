@@ -3834,7 +3834,19 @@ const en = {
   "タイムラインで表示": "Show in timeline",
   "確認済み": "Reviewed",
   "書き出しはできます。内容を確かめたら「確認済み」をクリックしてください。": 'You can still export. After checking each item, click "Reviewed".',
-  "すべての素材を確認しました": "All media reviewed"
+  "すべての素材を確認しました": "All media reviewed",
+  "Media Browser で表示": "Show in Media Browser",
+  "素材サイトのページを開く": "Open the stock site page",
+  "素材を差し替え…": "Replace media…",
+  "「{0}」を差し替え": 'Replace "{0}"',
+  "タイムラインのクリップの位置と長さはそのままで、使う素材だけを変えます。": "Clips keep their position and length on the timeline; only the media they use changes.",
+  "差し替えられる素材がプロジェクトにありません。": "There is no media in the project that can replace it.",
+  "差し替える": "Replace",
+  "Media Browser で選ぶ": "Choose in Media Browser",
+  "Media Browser で素材を選び、「Matsuko Editor に送る」をクリックすると差し替えます": 'Choose media in Media Browser and click "Send to Matsuko Editor" to replace it',
+  "「{0}」のクリップ {1} 件を「{2}」に差し替えました": 'Replaced {1} clips of "{0}" with "{2}"',
+  "「{0}」のクリップ {1} 件を「{2}」に差し替えました（差し替えた素材のほうが短いため、最後は止まって表示されます）": 'Replaced {1} clips of "{0}" with "{2}" (the new media is shorter, so the end shows a still frame)',
+  "この素材は Media Browser の一覧にありません": "This media is not in the Media Browser list"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -18485,6 +18497,7 @@ function credMap(recs) {
   });
   return o;
 }
+var REPL = { hook: null };
 function importRecs(recs) {
   if (!recs.length) return;
   var cm = credMap(recs);
@@ -18496,6 +18509,11 @@ function importRecs(recs) {
       m.cred = c;
       m.src = c.name;
       if (m.r === "wn") m.r = "free";
+    }
+    if (REPL.hook) {
+      var f2 = REPL.hook;
+      REPL.hook = null;
+      f2(m);
     }
   });
 }
@@ -18811,6 +18829,15 @@ function creditSave() {
     URL.revokeObjectURL(u);
   }, 1e3);
 }
+function mbShow(id) {
+  var m = M(id);
+  if (!m || !m.path || !HOST || !HOST.mbFind) return;
+  HOST.mbFind({ show: m.path }).then(function() {
+    return HOST.openApp("media");
+  }).catch(function(e) {
+    toast(String(e));
+  });
+}
 function mbFind(id) {
   var m = M(id);
   if (!m) return;
@@ -18872,6 +18899,7 @@ function allowMiss() {
 const mediaLink = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   ALLOW,
+  REPL,
   TERMS,
   allowCheck,
   autoCred,
@@ -18892,6 +18920,7 @@ const mediaLink = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePro
   mbFind,
   mbImp,
   mbPoll,
+  mbShow,
   mbSites,
   siteGroups,
   termsCheck,
@@ -19045,8 +19074,92 @@ function reviewDlg() {
   }).join("");
   dlg$3("確認が必要な素材", rows ? '<p class="mu" style="margin:0 0 10px">書き出しはできます。内容を確かめたら「確認済み」をクリックしてください。</p><div class="odl">' + rows + "</div>" : '<p class="mu">ありません</p>', btn("閉じる", "dlgNo", "", "pri"), 760);
 }
+var VIS = ["映像", "画像"], AUD = ["音声", "テイク"];
+function sameGroup(a, b3) {
+  return VIS.indexOf(a.k) >= 0 && VIS.indexOf(b3.k) >= 0 || AUD.indexOf(a.k) >= 0 && AUD.indexOf(b3.k) >= 0;
+}
+function mbItems(m) {
+  var o = [];
+  if (HOST && m.path) o.push(["Media Browser で表示", "mbShow@" + m.id]);
+  if (m.cred && /^https?:\/\//.test(m.cred.page || "")) o.push(["素材サイトのページを開く", "credPage@" + m.id]);
+  if (isUsed(m) && (VIS.indexOf(m.k) >= 0 || AUD.indexOf(m.k) >= 0)) o.push(["素材を差し替え…", "mrep@" + m.id]);
+  return o;
+}
+function replaceMedia(from, to) {
+  var n = 0;
+  P.clips.forEach(function(c) {
+    if (c.m !== from.id) return;
+    var len = c.out - c.in;
+    c.m = to.id;
+    if (to.k === "画像") {
+      c.in = 0;
+      c.out = len;
+    } else if (to.d && c.out > to.d) {
+      c.in = Math.max(0, to.d - len);
+      c.out = c.in + len;
+    }
+    n++;
+  });
+  return n;
+}
+function doReplace(fromId, to) {
+  var from = M(fromId);
+  if (!from || !to || from.id === to.id) return;
+  mark();
+  var n = replaceMedia(from, to);
+  changed();
+  toast("「" + from.n + "」のクリップ " + n + " 件を「" + to.n + "」に差し替えました" + (to.d && to.k !== "画像" && P.clips.some(function(c) {
+    return c.m === to.id && c.out - c.in > to.d + 0.01;
+  }) ? "（差し替えた素材のほうが短いため、最後は止まって表示されます）" : ""));
+}
+function repDlg(id) {
+  var m = M(id);
+  if (!m) return;
+  var L2 = P.media.filter(function(x) {
+    return x.id !== m.id && sameGroup(m, x) && x.url && !x.loading;
+  });
+  var rows = L2.map(function(x) {
+    return '<div class="odr"><div class="odn"><b>' + h(x.n) + '</b><span class="mu">' + h(x.k) + "</span></div>" + btn("差し替える", "mrepGo", x.id, "sec s") + "</div>";
+  }).join("");
+  REP_FROM = id;
+  dlg$3(
+    "「" + m.n + "」を差し替え",
+    '<p class="mu" style="margin:0 0 10px">タイムラインのクリップの位置と長さはそのままで、使う素材だけを変えます。</p>' + (rows ? '<div class="odl">' + rows + "</div>" : '<p class="mu">差し替えられる素材がプロジェクトにありません。</p>'),
+    (HOST ? btn("Media Browser で選ぶ", "mrepMb", id, "sec") : "") + btn("閉じる", "dlgNo", "", "pri"),
+    560
+  );
+}
+var REP_FROM = "";
 function init$A() {
   Object.assign(ACT, {
+    mbShow: function(v) {
+      mbShow(v);
+    },
+    credPage: function(v) {
+      var m = M(v);
+      if (!m || !m.cred || !/^https?:\/\//.test(m.cred.page || "")) return;
+      if (HOST && HOST.mbFind) HOST.mbFind({ page: m.cred.page, site: m.cred.site || "", sc: m.cred.sc || "me" }).then(function() {
+        return HOST.openApp("media");
+      }).catch(function(e) {
+        toast(String(e));
+      });
+      else window.open(m.cred.page, "_blank", "noopener");
+    },
+    mrep: function(v) {
+      repDlg(v);
+    },
+    mrepGo: function(v) {
+      close$2();
+      doReplace(REP_FROM, M(v));
+    },
+    mrepMb: function(v) {
+      close$2();
+      REPL.hook = function(to) {
+        doReplace(v, to);
+      };
+      mbFind(v);
+      toast("Media Browser で素材を選び、「Matsuko Editor に送る」をクリックすると差し替えます");
+    },
     mrvDlg: function() {
       reviewDlg();
     },
@@ -26744,7 +26857,7 @@ function init$k() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 18:31"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 18:51"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -38410,6 +38523,8 @@ function mediaItems(id) {
   if (S.page !== "media") o.push(["メディアページで見る", "cxMedia@" + id]);
   var ex = assetCx(id);
   if (ex.length) o = o.concat(["-"], ex);
+  var mb2 = mbItems(m);
+  if (mb2.length) o = o.concat(["-"], mb2);
   if (HOST && m.missing) o.push(["再リンク…", "relink@" + id]);
   o.push("-", ["削除", "mdel@" + id]);
   return o;
