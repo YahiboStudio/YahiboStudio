@@ -1611,6 +1611,12 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 :root[data-skin="adobe"] #tip{border-radius:8px}
 :root[data-skin="hc"] #tip{background:#000;border:2px solid #fff}
 @media (prefers-reduced-motion:reduce){#tip.in{animation:none}}
+
+/* 素材の状態の印（MB9-1） */
+.chip.mis{font-size:10.5px;padding:0 6px;height:17px;line-height:17px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.mis-r{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.mis-r .chip.mis{margin-left:0}
+.box.mis-b{margin:10px 12px;border-color:var(--wn)}
+.mstar{color:#e0a800;margin-left:4px}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -3802,7 +3808,20 @@ const en = {
   "今後表示しない": "Don't show again",
   "次のヒント": "Next tip",
   "ヒントを表示": "Show tip",
-  "ヒントを表示する": "Show tips"
+  "ヒントを表示する": "Show tips",
+  "確認が必要": "Needs review",
+  "スター付き": "Starred",
+  "クレジット未設定": "No credit",
+  "期限切れ": "Expired",
+  "期限まで {0} 日": "Expires in {0} days",
+  "規約の変更": "Terms changed",
+  "チームで未許可": "Not approved by team",
+  "重複": "Duplicate",
+  "確認が必要です": "Please review",
+  "Media Browser のタグ": "Media Browser tags",
+  "Media Browser の整理": "Media Browser organization",
+  "スター": "Star",
+  "コレクション": "Collection"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -3905,7 +3924,7 @@ function init$P() {
     ],
     rights: { ok: ["許可済み", "c-ok"], wn: ["要確認", "c-wn"], free: ["フリー素材", "c-in"], own: ["自社収録", "c-in"] },
     bins: [["all", "全素材"], ["映像", "映像"], ["音声", "音声（BGM・効果音）"], ["テイク", "ナレーション テイク"], ["画像", "画像"], ["台本", "台本"]],
-    smart: [["used", "使用中"], ["unused", "未使用"], ["wn", "権利 要確認"]],
+    smart: [["used", "使用中"], ["unused", "未使用"], ["wn", "権利 要確認"], ["chk", "確認が必要"], ["star", "スター付き"]],
     scenes: [
       { id: "s1", no: "S1", n: "朝の商店街", t: "0:00", shot: "ロング", m: "v01" },
       { id: "s2", no: "S2", n: "八百屋 外観", t: "0:24", shot: "引き", m: "v02" },
@@ -18146,81 +18165,6 @@ function fxIcon(id, size2) {
   var s = 22;
   return '<svg class="fxico" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b3 + "</svg>";
 }
-function bins() {
-  return P.bins || (P.bins = []);
-}
-function binById(id) {
-  return bins().filter(function(b3) {
-    return b3.id === id;
-  })[0];
-}
-function inBin(m, sel3) {
-  if (!sel3 || sel3 === "all") return true;
-  if (sel3.indexOf("b:") === 0) return m.bin === sel3.slice(2);
-  if (sel3 === "used") return isUsed(m);
-  if (sel3 === "unused") return !isUsed(m) && m.k !== "台本";
-  if (sel3 === "wn") return m.r === "wn";
-  return m.k === sel3;
-}
-function addBin() {
-  mark();
-  var n = 1, name;
-  do {
-    name = "新しいビン" + (n > 1 ? " " + n : "");
-    n++;
-  } while (bins().some(function(b22) {
-    return b22.name === name;
-  }));
-  var b3 = { id: uid("bin"), name };
-  bins().push(b3);
-  S.bin = "b:" + b3.id;
-  S.binEdit = b3.id;
-  changed();
-  focusBinName();
-}
-function renameBin(id, name) {
-  var b3 = binById(id);
-  S.binEdit = null;
-  name = String(name || "").trim();
-  if (!b3 || !name || name === b3.name) {
-    changed();
-    return;
-  }
-  mark();
-  b3.name = name;
-  changed();
-}
-function deleteBin(id) {
-  var b3 = binById(id);
-  if (!b3) return;
-  mark();
-  P.bins = bins().filter(function(x) {
-    return x !== b3;
-  });
-  P.media.forEach(function(m) {
-    if (m.bin === id) delete m.bin;
-  });
-  if (S.bin === "b:" + id) S.bin = "all";
-  if (S.ebin === "b:" + id) S.ebin = "all";
-  changed();
-  toast("ビン「" + b3.name + "」を削除しました");
-}
-function moveToBin(mid, id) {
-  var m = M(mid), b3 = id && binById(id);
-  if (!m || id && !b3 || (m.bin || "") === (id || "")) return;
-  mark();
-  if (b3) m.bin = b3.id;
-  else delete m.bin;
-  changed();
-  toast(b3 ? "「" + m.n + "」をビン「" + b3.name + "」に入れました" : "「" + m.n + "」をビンから出しました");
-}
-function focusBinName() {
-  var el = document.querySelector('[data-in="binname"]');
-  if (el) {
-    el.focus();
-    el.select();
-  }
-}
 function cleanCred(x) {
   if (!x || typeof x !== "object") return null;
   const o = x;
@@ -18378,6 +18322,14 @@ function libSearch(L2, q2) {
 function dupKey(name, size2) {
   const n = String(name || "").toLowerCase().replace(/ \(\d+\)(?=\.[^.]+$|$)/, "").trim();
   return n + "|" + (size2 || 0);
+}
+const DAY = 864e5;
+function expState(exp, now2) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(exp || "");
+  if (!m) return { st: "", days: 0 };
+  const end2 = new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59).getTime();
+  const days = Math.ceil((end2 - now2) / DAY);
+  return { st: end2 < now2 ? "past" : days <= 14 ? "soon" : "", days };
 }
 function who$2() {
   var t2 = null;
@@ -18931,6 +18883,210 @@ const mediaLink = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePro
   termsDlg,
   termsOk
 }, Symbol.toStringTag, { value: "Module" }));
+const LIB_FILE = ".yahibo-library.json";
+const MEDIA_DIR$1 = "Yahibo Media";
+function cleanMeta(m) {
+  if (!m || typeof m !== "object") return null;
+  const o = m;
+  const r = { t: Number.isFinite(o.t) ? Number(o.t) : 0 };
+  if (o.star === true) r.star = true;
+  if (Array.isArray(o.tags)) {
+    const t2 = o.tags.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().slice(0, 40)).slice(0, 20);
+    if (t2.length) r.tags = t2;
+  }
+  if (typeof o.col === "string" && o.col.trim()) r.col = o.col.trim().slice(0, 40);
+  if (typeof o.exp === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.exp)) r.exp = o.exp;
+  return r;
+}
+function parseLib(text) {
+  let o = {};
+  try {
+    const j = JSON.parse(text || "{}");
+    if (j && typeof j === "object" && !Array.isArray(j)) o = j;
+  } catch {
+    o = {};
+  }
+  const items2 = {};
+  const src = o.items && typeof o.items === "object" ? o.items : {};
+  Object.keys(src).slice(0, 2e4).forEach((k) => {
+    const m = cleanMeta(src[k]);
+    if (m && k && k.length <= 600) items2[k] = m;
+  });
+  const gd = Array.isArray(o.gd) ? o.gd.filter((x) => typeof x === "string" && /^[\w-]{10,120}$/.test(x)).slice(0, 5e3) : [];
+  return Object.assign({}, o, { v: 1, items: items2, gd: Array.from(new Set(gd)) });
+}
+function relOf(path2, root) {
+  const sep2 = root.includes("\\") ? "\\" : "/";
+  const base2 = root.replace(/[\\/]+$/, "") + sep2 + MEDIA_DIR$1 + sep2;
+  const win = sep2 === "\\";
+  const p = win ? path2.toLowerCase() : path2, b3 = win ? base2.toLowerCase() : base2;
+  if (!p.startsWith(b3) || path2.length <= base2.length) return null;
+  return path2.slice(base2.length).split(/[\\/]+/).join("/");
+}
+var ORG = { meta: {}, libs: [], at: 0, busy: false };
+function readMeta() {
+  try {
+    return JSON.parse(localStorage.getItem("ymb.meta") || "{}") || {};
+  } catch (e) {
+    return {};
+  }
+}
+function orgLoad(force) {
+  if (ORG.busy || Date.now() - ORG.at < 3e4) return;
+  ORG.meta = readMeta();
+  ORG.at = Date.now();
+  if (!HOST || !HOST.mbConf || !HOST.mbCloudLib) return;
+  ORG.busy = true;
+  HOST.mbConf().then(function(c) {
+    var F2 = c && c.found || [];
+    return Promise.all(F2.map(function(f2) {
+      return HOST.mbCloudLib(f2.path).then(function(t2) {
+        return { root: f2.path, items: parseLib(t2).items };
+      }).catch(function() {
+        return null;
+      });
+    }));
+  }).then(function(L2) {
+    ORG.libs = (L2 || []).filter(Boolean);
+  }).catch(function() {
+  }).then(function() {
+    ORG.busy = false;
+    draw();
+  });
+}
+function orgOf(m) {
+  if (!m || !m.path) return null;
+  for (var i = 0; i < ORG.libs.length; i++) {
+    var r = relOf(m.path, ORG.libs[i].root);
+    if (r && ORG.libs[i].items[r]) return ORG.libs[i].items[r];
+  }
+  return ORG.meta[m.path] || null;
+}
+function orgTags() {
+  var o = {};
+  P.media.forEach(function(m) {
+    var g2 = orgOf(m);
+    (g2 && g2.tags || []).forEach(function(t2) {
+      o[t2] = (o[t2] || 0) + 1;
+    });
+  });
+  return Object.keys(o).sort().map(function(t2) {
+    return [t2, o[t2]];
+  });
+}
+function dupSet() {
+  var by = {};
+  P.media.forEach(function(m) {
+    if (m.file && m.size) {
+      var k = dupKey(m.f || m.n, m.size);
+      by[k] = (by[k] || 0) + 1;
+    }
+  });
+  return by;
+}
+function issuesOf(m, dups) {
+  var o = [];
+  if (!m || m.k === "台本" || m.sample) return o;
+  if (m.file && !m.cred && m.r !== "own" && m.k !== "テイク") o.push(["cred", "クレジット未設定", "c-wn"]);
+  var g2 = orgOf(m), e = expState(g2 && g2.exp || m.ex || "", Date.now());
+  if (e.st === "past") o.push(["exp", "期限切れ", "c-er"]);
+  else if (e.st === "soon") o.push(["exp", "期限まで " + e.days + " 日", "c-wn"]);
+  if (m.cred && TERMS.list.some(function(x) {
+    return x.site === m.cred.site && x.sc === (m.cred.sc || "me");
+  })) o.push(["terms", "規約の変更", "c-wn"]);
+  if (ALLOW.miss.indexOf(m) >= 0) o.push(["allow", "チームで未許可", "c-er"]);
+  if (m.file && m.size && ((dups || dupSet())[dupKey(m.f || m.n, m.size)] || 0) > 1) o.push(["dup", "重複", "c-mu"]);
+  return o;
+}
+function issueChips(m, dups) {
+  return issuesOf(m, dups).map(function(x) {
+    return '<span class="chip ' + x[2] + ' mis">' + x[1] + "</span>";
+  }).join("");
+}
+function bins() {
+  return P.bins || (P.bins = []);
+}
+function binById(id) {
+  return bins().filter(function(b3) {
+    return b3.id === id;
+  })[0];
+}
+function inBin(m, sel3) {
+  if (!sel3 || sel3 === "all") return true;
+  if (sel3.indexOf("b:") === 0) return m.bin === sel3.slice(2);
+  if (sel3 === "used") return isUsed(m);
+  if (sel3 === "unused") return !isUsed(m) && m.k !== "台本";
+  if (sel3 === "wn") return m.r === "wn";
+  if (sel3 === "chk") return issuesOf(m).length > 0;
+  if (sel3 === "star") {
+    var g2 = orgOf(m);
+    return !!(g2 && g2.star);
+  }
+  if (sel3.indexOf("t:") === 0) {
+    var g22 = orgOf(m);
+    return !!(g22 && g22.tags && g22.tags.indexOf(sel3.slice(2)) >= 0);
+  }
+  return m.k === sel3;
+}
+function addBin() {
+  mark();
+  var n = 1, name;
+  do {
+    name = "新しいビン" + (n > 1 ? " " + n : "");
+    n++;
+  } while (bins().some(function(b22) {
+    return b22.name === name;
+  }));
+  var b3 = { id: uid("bin"), name };
+  bins().push(b3);
+  S.bin = "b:" + b3.id;
+  S.binEdit = b3.id;
+  changed();
+  focusBinName();
+}
+function renameBin(id, name) {
+  var b3 = binById(id);
+  S.binEdit = null;
+  name = String(name || "").trim();
+  if (!b3 || !name || name === b3.name) {
+    changed();
+    return;
+  }
+  mark();
+  b3.name = name;
+  changed();
+}
+function deleteBin(id) {
+  var b3 = binById(id);
+  if (!b3) return;
+  mark();
+  P.bins = bins().filter(function(x) {
+    return x !== b3;
+  });
+  P.media.forEach(function(m) {
+    if (m.bin === id) delete m.bin;
+  });
+  if (S.bin === "b:" + id) S.bin = "all";
+  if (S.ebin === "b:" + id) S.ebin = "all";
+  changed();
+  toast("ビン「" + b3.name + "」を削除しました");
+}
+function moveToBin(mid, id) {
+  var m = M(mid), b3 = id && binById(id);
+  if (!m || id && !b3 || (m.bin || "") === (id || "")) return;
+  mark();
+  if (b3) m.bin = b3.id;
+  else delete m.bin;
+  changed();
+  toast(b3 ? "「" + m.n + "」をビン「" + b3.name + "」に入れました" : "「" + m.n + "」をビンから出しました");
+}
+function focusBinName() {
+  var el = document.querySelector('[data-in="binname"]');
+  if (el) {
+    el.focus();
+    el.select();
+  }
+}
 var R;
 function mediaList() {
   var q2 = S.mq.trim(), L2 = P.media.filter(function(m) {
@@ -18980,26 +19136,49 @@ function tlText(m) {
   });
   return o.length ? o.slice(0, 4).join(" / ") + (o.length > 4 ? " ほか" : "") : "—";
 }
+function issBox(m) {
+  var L2 = issuesOf(m);
+  if (!L2.length) return "";
+  return '<div class="box mis-b"><div class="t-wn" style="margin-bottom:6px">確認が必要です</div><div class="mis-r">' + L2.map(function(x) {
+    return '<span class="chip ' + x[2] + ' mis">' + x[1] + "</span>";
+  }).join("") + "</div></div>";
+}
+function orgBox(m) {
+  var g2 = orgOf(m);
+  if (!g2 || !(g2.star || g2.tags && g2.tags.length || g2.col || g2.exp)) return "";
+  return ph("Media Browser の整理") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + kv("スター", g2.star ? '<span class="mstar">★</span>' : "—") + kv("タグ", g2.tags && g2.tags.length ? g2.tags.map(function(t2) {
+    return '<span class="chip c-mu mis">' + h(t2) + "</span>";
+  }).join("") : "—") + kv("コレクション", h(g2.col || "—")) + kv("期限", h(g2.exp || "—")) + "</div>";
+}
 function init$z() {
   R = {};
   R.media = function() {
+    orgLoad();
+    termsCheck(false);
+    allowCheck(false);
+    var DUP = dupSet();
     var ub = bins(), bins$1 = D$2.bins.map(binRow).join("") + '<div class="row" style="padding:12px 8px 6px 16px"><span class="mu grow">ビン</span><button class="ib" aria-label="ビンを作る" title="ビンを作る"' + A("binAdd") + ">" + ic("plus", 14) + "</button></div>" + ub.map(function(b3) {
       var id = "b:" + b3.id;
       if (S.binEdit === b3.id) return '<div class="bin selr"><input class="inp grow" data-in="binname" data-bid="' + b3.id + '" value="' + h(b3.name) + '" aria-label="ビンの名前" style="height:24px"></div>';
       return '<div class="bin li' + (S.bin === id ? " selr" : "") + '" role="button" tabindex="0" data-binid="' + b3.id + '"' + A("bin", id) + '><span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(b3.name) + '</span><span class="mu">' + binCount(id) + "</span></div>";
-    }).join("") + '<div style="padding:12px 16px 6px" class="mu">スマートビン</div>' + D$2.smart.map(binRow).join("");
+    }).join("") + '<div style="padding:12px 16px 6px" class="mu">スマートビン</div>' + D$2.smart.map(binRow).join("") + (orgTags().length ? '<div style="padding:12px 16px 6px" class="mu">Media Browser のタグ</div>' + orgTags().map(function(t2) {
+      return binRow(["t:" + t2[0], t2[0]]);
+    }).join("") : "");
     function binRow(b3) {
       return '<div class="bin li' + (S.bin === b3[0] ? " selr" : "") + '" role="button" tabindex="0"' + (b3[0] === "all" ? ' data-binid=""' : "") + A("bin", b3[0]) + '><span class="grow">' + h(b3[1]) + '</span><span class="mu">' + binCount(b3[0]) + "</span></div>";
     }
     var L2 = mediaList(), m = M(S.media) || L2[0] || P.media[0], body, tag = function(x) {
       return x.sample ? ' <span class="chip c-mu" style="margin-left:6px">サンプル</span>' : "";
+    }, star = function(x) {
+      var g2 = orgOf(x);
+      return g2 && g2.star ? ' <span class="mstar" title="スター付き" aria-label="スター付き">★</span>' : "";
     };
     if (!P.media.length) body = '<div class="scroll" style="display:flex;align-items:center;justify-content:center"><div style="text-align:center;line-height:2"><div style="font-size:15px;font-weight:500">素材がまだありません</div><div style="margin-top:10px">' + btn("＋ 読み込み", "imp", "", "pri") + "</div></div></div>";
     else if (S.mview === "list") body = '<div class="mt h"><span></span><span>名前</span><span>種別</span><span>長さ</span><span>記号</span><span>権利</span><span>台本行</span><span>状態</span></div><div class="scroll">' + L2.map(function(x) {
-      return '<div class="mt r li' + (m && x.id === m.id ? " selr" : "") + '" role="button" tabindex="0"' + A("mrow", x.id) + ' title="ダブルクリックでタイムラインに追加">' + mthumb(x, 64, 36) + '<span style="font-size:13px">' + h(x.n) + tag(x) + '</span><span class="t2">' + h(x.k) + "</span><span>" + (x.d ? mmss(x.d) : "—") + "</span><span>" + (x.c && (!x.file || x.cSet) ? h(x.c) : "—") + "</span><span>" + rightsChip(x) + '</span><span class="mu">' + h(x.sr) + "</span><span>" + (HOST && x.file ? '<span data-pxt="' + x.id + '" data-short>' + (jobText(x, 1) || useText(x)) + "</span>" : useText(x)) + "</span></div>";
+      return '<div class="mt r li' + (m && x.id === m.id ? " selr" : "") + '" role="button" tabindex="0"' + A("mrow", x.id) + ' title="ダブルクリックでタイムラインに追加">' + mthumb(x, 64, 36) + '<span style="font-size:13px">' + h(x.n) + tag(x) + star(x) + issueChips(x, DUP) + '</span><span class="t2">' + h(x.k) + "</span><span>" + (x.d ? mmss(x.d) : "—") + "</span><span>" + (x.c && (!x.file || x.cSet) ? h(x.c) : "—") + "</span><span>" + rightsChip(x) + '</span><span class="mu">' + h(x.sr) + "</span><span>" + (HOST && x.file ? '<span data-pxt="' + x.id + '" data-short>' + (jobText(x, 1) || useText(x)) + "</span>" : useText(x)) + "</span></div>";
     }).join("") + (L2.length ? "" : '<div class="mu" style="padding:24px">該当する素材はありません</div>') + "</div>";
     else body = '<div class="scroll"><div class="thg">' + L2.map(function(x) {
-      return '<div class="tc li' + (m && x.id === m.id ? " selr" : "") + '" role="button" tabindex="0"' + A("mrow", x.id) + ">" + mthumb(x, "fill") + '<div style="margin-top:6px;font-size:13px">' + h(x.n) + tag(x) + '</div><div class="row" style="gap:8px;margin-top:4px"><span class="mu">' + h(x.k) + "　" + (x.d ? mmss(x.d) : "—") + '</span><span class="grow"></span>' + rightsChip(x) + "</div></div>";
+      return '<div class="tc li' + (m && x.id === m.id ? " selr" : "") + '" role="button" tabindex="0"' + A("mrow", x.id) + ">" + mthumb(x, "fill") + '<div style="margin-top:6px;font-size:13px">' + h(x.n) + tag(x) + star(x) + "</div>" + (issuesOf(x, DUP).length ? '<div class="mis-r">' + issueChips(x, DUP) + "</div>" : "") + '<div class="row" style="gap:8px;margin-top:4px"><span class="mu">' + h(x.k) + "　" + (x.d ? mmss(x.d) : "—") + '</span><span class="grow"></span>' + rightsChip(x) + "</div></div>";
     }).join("") + "</div></div>";
     var jf = HOST && !IMP.total ? jobsFoot() : "", foot = jf ? jf : IMP.total ? "<span>読み込み中：" + h(IMP.cur) + '</span><div class="prog" style="width:200px"><i style="width:' + Math.round(IMP.done / IMP.total * 100) + '%"></i></div><span class="t-ac">' + IMP.done + " / " + IMP.total + '</span><span class="grow"></span>' : '<span class="grow"></span><span class="mu">読み込んだ素材 ' + P.media.filter(function(x) {
       return x.file;
@@ -19010,11 +19189,11 @@ function init$z() {
       var prev = m.thumb ? '<img src="' + m.thumb + '" alt="" style="width:240px;height:135px;object-fit:contain;display:block">' : m.k === "映像" ? '<div class="th" style="width:240px;height:135px;background:' + m.col[0] + '"></div>' : mthumb(m, 240, 135);
       var miss = m.missing ? '<div class="box" style="margin:10px 12px;border-color:var(--wn)"><div class="t-wn" style="margin-bottom:6px">ファイルが見つかりません</div><div class="mu" style="margin-bottom:10px;word-break:break-all">' + h(m.path || m.f) + "</div>" + btn("再リンク…", "relink", m.id, "pri") + "</div>" : "";
       var canAdd = (m.url || m.sample || HOST && m.file && !m.missing) && (m.k === "映像" || m.k === "画像" || m.k === "音声" && m.url);
-      right = ph("素材の詳細", '<span class="x">' + h(m.n) + "</span>") + '<div class="scroll"><div class="mon" style="height:150px">' + prev + "</div>" + miss + (canAdd ? '<div class="row" style="gap:8px;padding:10px 12px;border-bottom:1px solid var(--dv)">' + btn(ic("plus", 14) + "タイムラインに追加", "addtl", m.id, "on", "", "flex:1") + (m.file ? btn("削除", "mdel", m.id) : "") + "</div>" : m.file ? '<div class="row" style="padding:10px 12px;border-bottom:1px solid var(--dv)">' + btn("削除", "mdel", m.id) + "</div>" : "") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + kv("ファイル", h(m.f)) + (HOST && m.path ? kv("場所", '<span title="' + h(m.path) + '" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">' + h(m.path) + "</span>") : "") + kv(m.k === "映像" || m.k === "画像" ? "解像度" : "形式", h(m.res || "—")) + kv("長さ", m.d ? hms(m.d) : "—") + kv("記号", '<input class="inp" aria-label="記号" data-in="mcode" data-mid="' + m.id + '" value="' + h(m.file && !m.cSet ? "" : m.c || "") + '" placeholder="' + h(m.c || "") + '" style="height:26px;width:100%">') + kv("ビン", '<select class="inp" aria-label="ビン" data-in="mbin" data-mid="' + m.id + '" style="height:26px;width:100%"><option value="">なし</option>' + bins().map(function(b3) {
+      right = ph("素材の詳細", '<span class="x">' + h(m.n) + "</span>") + '<div class="scroll"><div class="mon" style="height:150px">' + prev + "</div>" + miss + issBox(m) + (canAdd ? '<div class="row" style="gap:8px;padding:10px 12px;border-bottom:1px solid var(--dv)">' + btn(ic("plus", 14) + "タイムラインに追加", "addtl", m.id, "on", "", "flex:1") + (m.file ? btn("削除", "mdel", m.id) : "") + "</div>" : m.file ? '<div class="row" style="padding:10px 12px;border-bottom:1px solid var(--dv)">' + btn("削除", "mdel", m.id) + "</div>" : "") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + kv("ファイル", h(m.f)) + (HOST && m.path ? kv("場所", '<span title="' + h(m.path) + '" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">' + h(m.path) + "</span>") : "") + kv(m.k === "映像" || m.k === "画像" ? "解像度" : "形式", h(m.res || "—")) + kv("長さ", m.d ? hms(m.d) : "—") + kv("記号", '<input class="inp" aria-label="記号" data-in="mcode" data-mid="' + m.id + '" value="' + h(m.file && !m.cSet ? "" : m.c || "") + '" placeholder="' + h(m.c || "") + '" style="height:26px;width:100%">') + kv("ビン", '<select class="inp" aria-label="ビン" data-in="mbin" data-mid="' + m.id + '" style="height:26px;width:100%"><option value="">なし</option>' + bins().map(function(b3) {
         return '<option value="' + b3.id + '"' + (m.bin === b3.id ? " selected" : "") + ">" + h(b3.name) + "</option>";
       }).join("") + "</select>") + (m.size ? kv("サイズ", mb(m.size)) : "") + (m.px !== -1 || m.file ? kv("プロキシ", px) : "") + "</div>" + ph("権利情報", r ? '<span style="font-weight:400">' + stl(r[0], r[1]) + "</span>" : "") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + kv("状態", '<select class="inp" aria-label="権利の状態" data-in="rights" style="height:26px;width:100%">' + [["ok", "許可済み"], ["wn", "要確認"], ["free", "フリー素材"], ["own", "自社収録"]].map(function(o) {
         return '<option value="' + o[0] + '"' + (m.r === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
-      }).join("") + "</select>") + kv("権利者", h(m.ho)) + kv("出典", h(m.src)) + kv("許諾", h(m.pm)) + kv("期限", h(m.ex)) + "</div>" + ph("素材の元", m.cred ? '<span style="font-weight:400" class="mu">' + h(m.cred.name) + "</span>" : "") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + (m.cred ? kv("素材サイト", m.cred.su ? '<a href="' + h(m.cred.su) + '" target="_blank" rel="noopener">' + h(m.cred.name) + "</a>" : h(m.cred.name)) + (m.cred.page ? kv("ページ", '<a href="' + h(m.cred.page) + '" target="_blank" rel="noopener" title="' + h(m.cred.page) + '" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">' + h(m.cred.page) + "</a>") : "") + kv("クレジット", h(m.cred.credit || "—")) + kv("取得", m.cred.at ? h(ymd(m.cred.at)) : "—") + kv("規約の写し", m.cred.tat ? h(ymd(m.cred.tat)) : "—") : "") + (!m.cred && credCandOf(m.id) ? kv("候補", h(credCandOf(m.id).name)) : "") + '<div class="row" style="gap:8px;padding:6px 12px;flex-wrap:wrap">' + (!m.cred && credCandOf(m.id) ? btn("「" + h(credCandOf(m.id).name) + "」にする", "credCand", m.id, "pri") : "") + btn(m.cred ? "変更…" : credCandOf(m.id) ? "ほかを選ぶ…" : "素材サイトを選ぶ…", "credPick", m.id) + (m.cred ? btn("解除", "credOff", m.id) : "") + (m.k !== "台本" && m.k !== "テイク" ? btn("似た素材を探す", "mbFind", m.id) : "") + "</div></div>" + ph("関連") + '<div style="padding:6px 0">' + kv("台本行", h(m.line)) + kv("タイムライン", h(tlText(m))) + "</div></div>";
+      }).join("") + "</select>") + kv("権利者", h(m.ho)) + kv("出典", h(m.src)) + kv("許諾", h(m.pm)) + kv("期限", h(m.ex)) + "</div>" + ph("素材の元", m.cred ? '<span style="font-weight:400" class="mu">' + h(m.cred.name) + "</span>" : "") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + (m.cred ? kv("素材サイト", m.cred.su ? '<a href="' + h(m.cred.su) + '" target="_blank" rel="noopener">' + h(m.cred.name) + "</a>" : h(m.cred.name)) + (m.cred.page ? kv("ページ", '<a href="' + h(m.cred.page) + '" target="_blank" rel="noopener" title="' + h(m.cred.page) + '" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">' + h(m.cred.page) + "</a>") : "") + kv("クレジット", h(m.cred.credit || "—")) + kv("取得", m.cred.at ? h(ymd(m.cred.at)) : "—") + kv("規約の写し", m.cred.tat ? h(ymd(m.cred.tat)) : "—") : "") + (!m.cred && credCandOf(m.id) ? kv("候補", h(credCandOf(m.id).name)) : "") + '<div class="row" style="gap:8px;padding:6px 12px;flex-wrap:wrap">' + (!m.cred && credCandOf(m.id) ? btn("「" + h(credCandOf(m.id).name) + "」にする", "credCand", m.id, "pri") : "") + btn(m.cred ? "変更…" : credCandOf(m.id) ? "ほかを選ぶ…" : "素材サイトを選ぶ…", "credPick", m.id) + (m.cred ? btn("解除", "credOff", m.id) : "") + (m.k !== "台本" && m.k !== "テイク" ? btn("似た素材を探す", "mbFind", m.id) : "") + "</div></div>" + orgBox(m) + ph("関連") + '<div style="padding:6px 0">' + kv("台本行", h(m.line)) + kv("タイムライン", h(tlText(m))) + "</div></div>";
     }
     return '<div class="pn l" style="width:240px">' + ph("ビン") + '<div class="scroll">' + bins$1 + '</div></div><div class="pc" data-drop><div class="row" style="height:50px;flex:none;gap:10px;padding:0 12px;border-bottom:1px solid var(--dv)"><input class="inp" type="search" placeholder="素材を検索" aria-label="素材を検索" value="' + h(S.mq) + '" data-in="mq" style="width:150px"><select class="inp" aria-label="種別で絞り込み" data-in="mtype">' + [["", "すべての種別"], ["映像", "映像"], ["音声", "音声"], ["テイク", "テイク"], ["画像", "画像"], ["台本", "台本"]].map(function(o) {
       return '<option value="' + o[0] + '"' + (S.mtype === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
@@ -26473,7 +26652,7 @@ function init$k() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 18:00"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 18:17"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -26718,38 +26897,6 @@ function init$k() {
     }
   };
   Object.assign(ACT, PKG_ACT);
-}
-const LIB_FILE = ".yahibo-library.json";
-const MEDIA_DIR$1 = "Yahibo Media";
-function cleanMeta(m) {
-  if (!m || typeof m !== "object") return null;
-  const o = m;
-  const r = { t: Number.isFinite(o.t) ? Number(o.t) : 0 };
-  if (o.star === true) r.star = true;
-  if (Array.isArray(o.tags)) {
-    const t2 = o.tags.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().slice(0, 40)).slice(0, 20);
-    if (t2.length) r.tags = t2;
-  }
-  if (typeof o.col === "string" && o.col.trim()) r.col = o.col.trim().slice(0, 40);
-  if (typeof o.exp === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.exp)) r.exp = o.exp;
-  return r;
-}
-function parseLib(text) {
-  let o = {};
-  try {
-    const j = JSON.parse(text || "{}");
-    if (j && typeof j === "object" && !Array.isArray(j)) o = j;
-  } catch {
-    o = {};
-  }
-  const items2 = {};
-  const src = o.items && typeof o.items === "object" ? o.items : {};
-  Object.keys(src).slice(0, 2e4).forEach((k) => {
-    const m = cleanMeta(src[k]);
-    if (m && k && k.length <= 600) items2[k] = m;
-  });
-  const gd = Array.isArray(o.gd) ? o.gd.filter((x) => typeof x === "string" && /^[\w-]{10,120}$/.test(x)).slice(0, 5e3) : [];
-  return Object.assign({}, o, { v: 1, items: items2, gd: Array.from(new Set(gd)) });
 }
 const OD_AUTH = "https://login.microsoftonline.com/common/oauth2/v2.0/";
 const GRAPH$1 = "https://graph.microsoft.com/v1.0";
@@ -28893,7 +29040,7 @@ function webItem(pv2, x, meta2, where2) {
     }
   };
 }
-function pair(files, readMeta, pv2, where2) {
+function pair(files, readMeta2, pv2, where2) {
   var metas = {}, L2 = [];
   files.forEach(function(x) {
     if (/\.ymeta\.json$/i.test(x.name)) metas[x.name.replace(/\.ymeta\.json$/i, "")] = x;
@@ -28901,7 +29048,7 @@ function pair(files, readMeta, pv2, where2) {
   });
   return Promise.all(L2.slice(0, 300).map(function(x) {
     var mf = metas[x.name];
-    return (mf ? readMeta(mf.id).then(function(t2) {
+    return (mf ? readMeta2(mf.id).then(function(t2) {
       try {
         return JSON.parse(t2);
       } catch (e) {
