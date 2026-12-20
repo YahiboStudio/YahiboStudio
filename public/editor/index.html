@@ -1535,6 +1535,13 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .lictm{margin:14px 0 0;font-size:12px;line-height:1.7}
 .pnav button{display:flex;align-items:center;gap:8px}.pnav button svg{width:16px;height:16px;flex:none;opacity:.85}.pnav button[aria-current=true] svg{opacity:1}
 .tsh{font-size:12px;font-weight:600;color:var(--tx2);margin:14px 0 8px}.tsh:first-child{margin-top:0}
+/* テーマ「レトロ」：保存・開く・書き出しのダイアログの見出しも、ほかのダイアログと同じ紺のタイトルバーにする */
+:root[data-skin="win95"] .dlg.fdg{padding:3px}
+:root[data-skin="win95"] .dlg.fdg>.fd-top{margin:0;background:var(--w98title);color:#fff;padding:3px 3px 3px 6px;min-height:22px;border:0}
+:root[data-skin="win95"] .dlg.fdg>.fd-top h2{color:#fff;font-size:12px;font-weight:700;margin:0}
+:root[data-skin="win95"] .dlg.fdg>.fd-top [data-a="fdNo"]{margin-left:auto;width:16px;min-width:16px;height:14px;padding:0;border:0;border-radius:0;background:silver;color:#000;box-shadow:var(--w98raised)}
+:root[data-skin="win95"] .dlg.fdg>.fd-top [data-a="fdNo"] svg{width:8px;height:8px}
+:root[data-skin="win95"] .dlg.fdg *{border-radius:0!important}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -1615,7 +1622,7 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 :root[data-skin="default"] .fg{min-height:26px}
 /* ダイアログ（環境設定・プロジェクト設定・保存と開くなど）も、平らで詰めた見た目にそろえる */
 :root[data-skin="default"] .ov button,:root[data-skin="default"] .ov .sw,:root[data-skin="default"] .ov .sw::after,:root[data-skin="default"] .ov [class^="sk"],:root[data-skin="default"] .ov i{border-radius:0!important}
-:root[data-skin="default"] .ov .b,:root[data-skin="default"] .ov .dlg button:not(.sw):not(.skc){min-height:0;height:24px;padding-top:0;padding-bottom:0}
+:root[data-skin="default"] .ov .b{min-height:0;height:24px;padding-top:0;padding-bottom:0}
 :root[data-skin="default"] .ov .dlg{box-shadow:0 6px 20px rgba(0,0,0,.35)}
 
 </style>
@@ -26402,7 +26409,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 11:01"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 11:07"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
