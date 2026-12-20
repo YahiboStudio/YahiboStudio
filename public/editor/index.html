@@ -1618,8 +1618,8 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .box.mis-b{margin:10px 12px;border-color:var(--wn)}
 .mstar{color:#e0a800;margin-left:4px}
 .mrv-b{gap:6px;flex:none}.mrv .odn{gap:4px}
-.msrc{width:260px;flex:none}.mlib{padding:8px 12px}
 .mlibon [data-in="mq"],.mlibon [data-in="mtype"],.mlibon [data-in="msort"],.mlibon [data-a="mview"]{display:none}
+.mpl svg{flex:none;margin-right:9px;opacity:.85}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -19603,6 +19603,7 @@ function init$z() {
   loadAp();
   Object.assign(ACT, {
     apSrc: function(v) {
+      S.libPv = "";
       if (v === "proj") S.asrc = "proj";
       else {
         S.asrc = "lib";
@@ -19828,6 +19829,7 @@ function orgBox(m) {
 function init$y() {
   R = {};
   R.media = function() {
+    var W2 = where();
     orgLoad();
     termsCheck(false);
     allowCheck(false);
@@ -19835,12 +19837,20 @@ function init$y() {
     var ub = bins(), bins$1 = D$2.bins.map(binRow).join("") + '<div class="row" style="padding:12px 8px 6px 16px"><span class="mu grow">ビン</span><button class="ib" aria-label="ビンを作る" title="ビンを作る"' + A("binAdd") + ">" + ic("plus", 14) + "</button></div>" + ub.map(function(b3) {
       var id = "b:" + b3.id;
       if (S.binEdit === b3.id) return '<div class="bin selr"><input class="inp grow" data-in="binname" data-bid="' + b3.id + '" value="' + h(b3.name) + '" aria-label="ビンの名前" style="height:24px"></div>';
-      return '<div class="bin li' + (S.bin === id ? " selr" : "") + '" role="button" tabindex="0" data-binid="' + b3.id + '"' + A("bin", id) + '><span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(b3.name) + '</span><span class="mu">' + binCount(id) + "</span></div>";
+      return '<div class="bin li' + (S.bin === id && W2 === "proj" ? " selr" : "") + '" role="button" tabindex="0" data-binid="' + b3.id + '"' + A("bin", id) + '><span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(b3.name) + '</span><span class="mu">' + binCount(id) + "</span></div>";
     }).join("") + '<div style="padding:12px 16px 6px" class="mu">スマートビン</div>' + D$2.smart.map(binRow).join("") + (orgTags().length ? '<div style="padding:12px 16px 6px" class="mu">Media Browser のタグ</div>' + orgTags().map(function(t2) {
       return binRow(["t:" + t2[0], t2[0]]);
     }).join("") : "");
+    var PI = { cloud: '<path d="M6 15.5h8.5a3 3 0 0 0 .3-6A4.5 4.5 0 0 0 6.2 8.6 3.5 3.5 0 0 0 6 15.5z"/>', team: '<circle cx="7.5" cy="7" r="2.5"/><circle cx="13.5" cy="8" r="2"/><path d="M3 16c.5-2.8 2.3-4 4.5-4s4 1.2 4.5 4M12 12.2c2 0 3.5 1 4 3.3"/>', down: '<path d="M10 3.5v9M6 9l4 4 4-4M4 16.5h12"/>' };
+    var prow = function(on2, act, v, icon2, name, c) {
+      return '<div class="bin li mpl' + (on2 ? " selr" : "") + '" role="button" tabindex="0"' + A(act, v) + '><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PI[icon2] + '</svg><span class="grow">' + h(name) + '</span><span class="mu">' + c + "</span></div>";
+    };
+    var CP = cloudPlaces(), places2 = '<div style="padding:12px 16px 6px" class="mu">' + (HOST ? "保存先" : "クラウド") + "</div>" + (HOST ? prow(W2 === "dl", "apSrc", "dl", "down", "ダウンロード", "") : "") + (CP.length ? CP.map(function(p) {
+      return prow(W2 === "cloud" && S.libPv === p.id, "libPv", p.tab + "|" + p.id, p.icon, p.name, p.note || p.n || "");
+    }).join("") : prow(W2 === "cloud", "apSrc", "cloud", "cloud", "クラウド", ""));
+    bins$1 += places2;
     function binRow(b3) {
-      return '<div class="bin li' + (S.bin === b3[0] ? " selr" : "") + '" role="button" tabindex="0"' + (b3[0] === "all" ? ' data-binid=""' : "") + A("bin", b3[0]) + '><span class="grow">' + h(b3[1]) + '</span><span class="mu">' + binCount(b3[0]) + "</span></div>";
+      return '<div class="bin li' + (S.bin === b3[0] && W2 === "proj" ? " selr" : "") + '" role="button" tabindex="0"' + (b3[0] === "all" ? ' data-binid=""' : "") + A("bin", b3[0]) + '><span class="grow">' + h(b3[1]) + '</span><span class="mu">' + binCount(b3[0]) + "</span></div>";
     }
     var L2 = mediaList(), m = M(S.media) || L2[0] || P.media[0], body, tag = function(x) {
       return x.sample ? ' <span class="chip c-mu" style="margin-left:6px">サンプル</span>' : "";
@@ -19871,7 +19881,7 @@ function init$y() {
         return '<option value="' + o[0] + '"' + (m.r === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
       }).join("") + "</select>") + kv("権利者", h(m.ho)) + kv("出典", h(m.src)) + kv("許諾", h(m.pm)) + kv("期限", h(m.ex)) + "</div>" + ph("素材の元", m.cred ? '<span style="font-weight:400" class="mu">' + h(m.cred.name) + "</span>" : "") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + (m.cred ? kv("素材サイト", m.cred.su ? '<a href="' + h(m.cred.su) + '" target="_blank" rel="noopener">' + h(m.cred.name) + "</a>" : h(m.cred.name)) + (m.cred.page ? kv("ページ", '<a href="' + h(m.cred.page) + '" target="_blank" rel="noopener" title="' + h(m.cred.page) + '" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">' + h(m.cred.page) + "</a>") : "") + kv("クレジット", h(m.cred.credit || "—")) + kv("取得", m.cred.at ? h(ymd(m.cred.at)) : "—") + kv("規約の写し", m.cred.tat ? h(ymd(m.cred.tat)) : "—") : "") + (!m.cred && credCandOf(m.id) ? kv("候補", h(credCandOf(m.id).name)) : "") + '<div class="row" style="gap:8px;padding:6px 12px;flex-wrap:wrap">' + (!m.cred && credCandOf(m.id) ? btn("「" + h(credCandOf(m.id).name) + "」にする", "credCand", m.id, "pri") : "") + btn(m.cred ? "変更…" : credCandOf(m.id) ? "ほかを選ぶ…" : "素材サイトを選ぶ…", "credPick", m.id) + (m.cred ? btn("解除", "credOff", m.id) : "") + (m.k !== "台本" && m.k !== "テイク" ? btn("似た素材を探す", "mbFind", m.id) : "") + "</div></div>" + orgBox(m) + ph("関連") + '<div style="padding:6px 0">' + kv("台本行", h(m.line)) + kv("タイムライン", h(tlText(m))) + "</div></div>";
     }
-    return '<div class="pn l" style="width:240px">' + ph("ビン") + '<div class="scroll">' + bins$1 + '</div></div><div class="pc' + (where() !== "proj" ? " mlibon" : "") + '" data-drop><div class="row" style="height:50px;flex:none;gap:10px;padding:0 12px;border-bottom:1px solid var(--dv)"><span class="msrc">' + srcSwitch() + '</span><input class="inp" type="search" placeholder="素材を検索" aria-label="素材を検索" value="' + h(S.mq) + '" data-in="mq" style="width:150px"><select class="inp" aria-label="種別で絞り込み" data-in="mtype">' + [["", "すべての種別"], ["映像", "映像"], ["音声", "音声"], ["テイク", "テイク"], ["画像", "画像"], ["台本", "台本"]].map(function(o) {
+    return '<div class="pn l" style="width:240px">' + ph("ビン") + '<div class="scroll">' + bins$1 + '</div></div><div class="pc' + (where() !== "proj" ? " mlibon" : "") + '" data-drop><div class="row" style="height:50px;flex:none;gap:10px;padding:0 12px;border-bottom:1px solid var(--dv)"><input class="inp" type="search" placeholder="素材を検索" aria-label="素材を検索" value="' + h(S.mq) + '" data-in="mq" style="width:150px"><select class="inp" aria-label="種別で絞り込み" data-in="mtype">' + [["", "すべての種別"], ["映像", "映像"], ["音声", "音声"], ["テイク", "テイク"], ["画像", "画像"], ["台本", "台本"]].map(function(o) {
       return '<option value="' + o[0] + '"' + (S.mtype === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
     }).join("") + '</select><select class="inp" aria-label="並び順" data-in="msort">' + [["name", "名前順"], ["len", "長い順"], ["code", "記号順"]].map(function(o) {
       return '<option value="' + o[0] + '"' + (S.msort === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
@@ -23776,7 +23786,7 @@ function fromItem(x, dests) {
     return y.id === x.dest;
   })[0] || {}, m = x.meta && typeof x.meta === "object" ? x.meta : null;
   var c = m ? credFromDownload({ url: m.url, page: m.page, at: m.at, ctx: m.site }) : null;
-  return { key: "f:" + x.path, name: x.name, path: x.path, at: m && m.at || x.mt, size: x.size, src: c ? c.name : "", where: d.name || "", cred: c, kind: kindOfName(x.name) };
+  return { key: "f:" + x.path, name: x.name, path: x.path, at: m && m.at || x.mt, size: x.size, src: c ? c.name : "", where: d.name || "", cred: c, kind: kindOfName(x.name), dest: x.dest };
 }
 function libLoad(force) {
   if (LIB.busy || !force && Date.now() - LIB.at < 4e3) return;
@@ -23823,7 +23833,32 @@ function have() {
   return o;
 }
 function list(tab) {
-  return tab === "cloud" ? LIB.cloud.concat(LIB.web) : tab === "team" ? LIB.team : LIB.dl;
+  var L2 = tab === "cloud" ? LIB.cloud.concat(LIB.web) : tab === "team" ? LIB.team : LIB.dl, pv2 = S.libPv;
+  if (!pv2 || tab === "dl") return L2;
+  return L2.filter(function(x) {
+    return pv2.indexOf("d:") === 0 ? "d:" + x.dest === pv2 : x.key.indexOf(pv2 + ":") === 0;
+  });
+}
+function cloudPlaces() {
+  libLoad(false);
+  if (!HOST) {
+    libAuto(false);
+    var st = libCloudState();
+    return ["od", "gd"].filter(function(pv2) {
+      return st[pv2];
+    }).map(function(pv2) {
+      return { id: pv2, name: pv2 === "gd" ? "Google ドライブ" : "OneDrive", icon: "cloud", tab: "cloud", n: LIB.web.filter(function(x) {
+        return x.key.indexOf(pv2 + ":") === 0;
+      }).length, note: st[pv2] === "login" ? "ログイン" : "" };
+    });
+  }
+  var all = LIB.cloud.concat(LIB.team);
+  return (LIB.dests || []).map(function(d) {
+    var team = d.kind === "team" || d.kind === "folder";
+    return { id: "d:" + d.id, name: d.name, icon: team ? "team" : "cloud", tab: team ? "team" : "cloud", n: all.filter(function(x) {
+      return x.dest === d.id;
+    }).length, note: "" };
+  });
 }
 function libItem(key) {
   var all = LIB.dl.concat(LIB.cloud, LIB.team, LIB.web);
@@ -23836,7 +23871,7 @@ function libPanel(ic2) {
   if (!HOST && (tab === "dl" || tab === "team")) tab = "cloud";
   libLoad(false);
   if (tab === "cloud") libAuto(false);
-  var seg2 = tab === "dl" ? "" : '<div class="apchips" role="tablist" aria-label="クラウド">' + (HOST ? [["cloud", "クラウド"], ["team", "チーム"], ["sites", "素材サイト"]] : [["cloud", "クラウド"], ["sites", "素材サイト"]]).map(function(t2) {
+  var seg2 = tab === "dl" || S.libPv ? "" : '<div class="apchips" role="tablist" aria-label="クラウド">' + (HOST ? [["cloud", "クラウド"], ["team", "チーム"], ["sites", "素材サイト"]] : [["cloud", "クラウド"], ["sites", "素材サイト"]]).map(function(t2) {
     return '<button role="tab" class="apchip' + (tab === t2[0] ? " on" : "") + '" aria-selected="' + (tab === t2[0]) + '" data-a="libTab" data-v="' + t2[0] + '">' + t2[1] + "</button>";
   }).join("") + "</div>";
   var head2 = '<div class="lbh">' + seg2 + '<div class="row" style="gap:6px"><input class="inp grow" type="search" placeholder="素材を検索" aria-label="素材を検索" data-in="libq" value="' + h(S.libq || "") + '" style="height:28px"><button class="b s ico" aria-label="読み込み直す" title="読み込み直す" data-a="libReload">' + ic2("reload", 14) + "</button></div></div>";
@@ -25661,6 +25696,7 @@ function init$k() {
     go,
     bin: function(v) {
       S.bin = v;
+      S.asrc = "proj";
       draw();
     },
     mrow: function(v) {
@@ -26760,6 +26796,14 @@ function init$k() {
     },
     libTab: function(v) {
       S.libTab = v;
+      S.libPv = "";
+      draw();
+    },
+    libPv: function(v) {
+      var p = v.split("|");
+      S.asrc = "lib";
+      S.libTab = p[0];
+      S.libPv = p[1] || "";
       draw();
     },
     libReload: function() {
@@ -26971,7 +27015,7 @@ function init$k() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 20:02"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 20:10"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
