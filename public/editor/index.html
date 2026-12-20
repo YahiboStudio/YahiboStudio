@@ -3888,7 +3888,10 @@ const en = {
   "非表示": "Hide",
   "Media Browser からフォントを追加": "Add fonts from Media Browser",
   "Media Browser で管理": "Manage in Media Browser",
-  "ダウンロード元": "Download source"
+  "ダウンロード元": "Download source",
+  "使用": "Use",
+  "名称": "Name",
+  "発行元": "Publisher"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -7830,7 +7833,7 @@ function plugTab() {
   }).join("") + "</div>" : "";
   return "<h3>プラグイン</h3>" + bl + prefRow("形式", row$3(chk("pdPlugF", pl.vst3, "VST3", "vst3") + chk("pdPlugF", pl.clap, "CLAP", "clap"))) + prefRow("起動したとき", chk("pdPlugScan", pl.scan, "新しいプラグインを探す")) + '<div class="pgrp">探すフォルダー</div><div class="pdlist">' + dirs.map(function(d, i) {
     return '<div class="pdrow"><span class="pdpath" title="' + h(d.path) + '">' + h(d.path) + "</span>" + (d.std ? '<span class="pdtag">標準</span>' : '<button class="ib" aria-label="フォルダーを削除" title="フォルダーを削除"' + A("pdDirDel", i - D$1.dirs.length) + ">" + ic("close", 14) + "</button>") + "</div>";
-  }).join("") + '</div><div class="row" style="gap:10px;margin:10px 0 4px">' + btn("＋ フォルダーを追加", "pdDirAdd", "", "s") + btn("今すぐ探す", "pdScan", "", "s") + '<span class="mu">' + (D$1.scanning ? "探しています…" : pl.list ? list2.length + " 個　前回 " + two2(at.getMonth() + 1) + "/" + two2(at.getDate()) + " " + two2(at.getHours()) + ":" + two2(at.getMinutes()) : "") + "</span></div>" + (list2.length ? '<div class="pgrp">見つかったプラグイン</div><div class="pdtab"><div class="pdtr pdth"><span>使う</span><span>名前</span><span>形式</span><span>作った人</span></div>' + list2.map(function(p) {
+  }).join("") + '</div><div class="row" style="gap:10px;margin:10px 0 4px">' + btn("＋ フォルダーを追加", "pdDirAdd", "", "s") + btn("今すぐ探す", "pdScan", "", "s") + '<span class="mu">' + (D$1.scanning ? "探しています…" : pl.list ? list2.length + " 個　前回 " + two2(at.getMonth() + 1) + "/" + two2(at.getDate()) + " " + two2(at.getHours()) + ":" + two2(at.getMinutes()) : "") + "</span></div>" + (list2.length ? '<div class="pgrp">見つかったプラグイン</div><div class="pdtab"><div class="pdtr pdth"><span>使用</span><span>名称</span><span>形式</span><span>発行元</span></div>' + list2.map(function(p) {
     return '<div class="pdtr"><span><input type="checkbox" data-in="pdPlugOn" data-path="' + h(plugKey(p)) + '" aria-label="' + h(p.n) + 'を使う"' + (pl.off.indexOf(plugKey(p)) < 0 ? " checked" : "") + '></span><span title="' + h(p.path + (p.id ? "\n" + p.id : "")) + '">' + h(p.n) + (p.ver ? ' <span class="mu">' + h(p.ver) + "</span>" : "") + '</span><span class="mu">' + p.f + "</span>" + (p.err ? '<span class="t-wn" title="' + h(p.err) + '">開けません</span>' : '<span class="mu">' + h(p.v || "—") + "</span>") + "</div>";
   }).join("") + "</div>" : "");
 }
@@ -27355,7 +27358,7 @@ function init$k() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.52.0（ブラウザ版）"], ["更新日時", "2026/12/20 22:53"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.52.0（ブラウザ版）"], ["更新日時", "2026/12/20 23:05"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -37195,7 +37198,7 @@ function plugParams(sid, f2) {
   return o;
 }
 function plugInspector(sid, f2) {
-  var o = row("名前", "<span>" + h(f2.n || "—") + "</span>") + row("作った人", "<span>" + h(f2.v || "—") + "</span>") + row("形式", "<span>" + h(String(f2.fmt || "").toUpperCase()) + "</span>");
+  var o = row("名称", "<span>" + h(f2.n || "—") + "</span>") + row("発行元", "<span>" + h(f2.v || "—") + "</span>") + row("形式", "<span>" + h(String(f2.fmt || "").toUpperCase()) + "</span>");
   o += row("場所", '<span class="mu" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0" title="' + h(f2.path || "") + '">' + h(String(f2.path || "").split(/[\\/]/).pop()) + "</span>");
   if (!HOST) return o + '<div class="mxnote t-wn">ブラウザ版では鳴りません</div>';
   if (PLST.blocked.indexOf(f2.path) >= 0) return o + '<div class="mxnote"><span class="t-er">クラッシュしたことがあるため無効にしています</span>' + btn("解除", "plugUnblock", f2.path, "s") + "</div>";
