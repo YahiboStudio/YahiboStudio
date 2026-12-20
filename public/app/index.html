@@ -523,6 +523,12 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 :root[data-skin="win95"] .ysc.on{border-color:#000080}
 :root[data-skin="hc"] .ysc.on{border-color:#ffff00}
 .wl .ysg{grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.wl .ysc{padding:6px}
+/* レトロ：ようこそ画面の上の行を、Windows 98 のようなグラデーションのタイトルバーにする */
+:root[data-skin="win95"] .wl{padding:3px}
+:root[data-skin="win95"] .wl-h{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:3px 3px 3px 6px;min-height:22px;font-weight:700;font-size:12px}
+:root[data-skin="win95"] .wl-h .wl-st{color:#fff}
+:root[data-skin="win95"] .wl-h .wl-x{width:16px;height:14px;min-width:0;padding:0;border:0;border-radius:0;background:silver;color:#000;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px grey,inset 2px 2px #dfdfdf;display:inline-flex;align-items:center;justify-content:center}
+:root[data-skin="win95"] .wl-h .wl-x svg{width:8px;height:8px;stroke-width:3}
 /* Yahibo Studio（ホーム）の標準テーマ：Matsuko Editor の標準テーマ（ui/skinFlat.css）と同じく、平らで角の四角い見た目にする。
    元に戻すときは、look.ts の import './skinFlat.css' の行を削除する */
 :root[data-skin="default"] :is(.lg,.srch,.ni,.ni .n,.na,.app,.st i,.b,.seg,.file .th,.empty,.card,.hero,.chip,.prog,.dlg,.cbadge,.top .srch,
