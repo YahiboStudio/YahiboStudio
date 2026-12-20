@@ -1586,6 +1586,9 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 /* レトロ：タイトルバーには「MatsukoEditor.exe」だけを表示する（ウインドウのボタンは残す） */
 :root[data-skin="win95"] #top>*:not(.mtb-ctl){display:none!important}
 :root[data-skin="win95"] #top::before{content:'MatsukoEditor.exe';flex:1;font-size:12px;font-weight:700;color:#fff;padding-left:2px}
+/* アクセントカラー「カスタムカラー」の丸：中の色を選ぶ欄は見えないように重ねる */
+.sw.acc-c{position:relative;overflow:hidden;cursor:pointer;display:inline-block}
+.sw.acc-c input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -3683,7 +3686,8 @@ const en = {
   "消音": "Mute",
   "再生（Space）": "Play (Space)",
   "一時停止（Space）": "Pause (Space)",
-  "自分好みのデザインを選びましょう": "Choose the design you like."
+  "自分好みのデザインを選びましょう": "Choose the design you like.",
+  "カスタムカラー": "Custom color"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -3936,7 +3940,7 @@ function init$M() {
     return p[0] === S.page;
   })) S.page = "edit";
   if (["light", "dark", "system"].indexOf(S.theme) < 0) S.theme = "system";
-  if (["blue", "green", "orange", "purple"].indexOf(S.accent) < 0) S.accent = "blue";
+  if (["blue", "green", "orange", "purple", "custom"].indexOf(S.accent) < 0) S.accent = "blue";
   if (["default", "adobe", "win95", "mac", "hc"].indexOf(S.skin) < 0) S.skin = "default";
 }
 const COLORS = [
@@ -11864,7 +11868,7 @@ function renderPrefs() {
     return btn(x[1], "pUi", x[0], "s" + (PREF.ui === x[0] ? " on" : ""));
   }).join("") + "</span>") + prefRow("アクセントカラー", '<span class="row" style="gap:8px">' + [["blue", "青", "#378ef0"], ["green", "緑", "#2d9d78"], ["orange", "オレンジ", "#e68619"], ["purple", "紫", "#9256d9"]].map(function(x) {
     return '<button class="sw' + (S.accent === x[0] ? " on" : "") + '" aria-label="' + x[1] + '" aria-pressed="' + (S.accent === x[0]) + '" title="' + x[1] + '"' + A("pAcc", x[0]) + ' style="background:' + x[2] + '"></button>';
-  }).join("") + "</span>") + (window.MatsukoHost && window.MatsukoHost.desktop ? prefRow("更新", '<span class="row" style="gap:10px"><label class="row" style="gap:6px"><input type="checkbox" data-in="pAutoUpd"' + (PREF.autoUpdate ? " checked" : "") + ">起動したときに確認する</label>" + btn("今すぐ確認", "updCheck", "", "s") + "</span>") : "");
+  }).join("") + accCustom(S.accent === "custom") + "</span>") + (window.MatsukoHost && window.MatsukoHost.desktop ? prefRow("更新", '<span class="row" style="gap:10px"><label class="row" style="gap:6px"><input type="checkbox" data-in="pAutoUpd"' + (PREF.autoUpdate ? " checked" : "") + ">起動したときに確認する</label>" + btn("今すぐ確認", "updCheck", "", "s") + "</span>") : "");
   else if (t === "timeline") body = "<h3>タイムライン</h3>" + prefRow("スナップ", '<label class="row" style="gap:6px"><input type="checkbox" data-in="pSnap"' + (PREF.snap ? " checked" : "") + ">起動時にオンにする</label>") + prefRow("再生中の表示", '<label class="row" style="gap:6px"><input type="checkbox" data-in="pFollow"' + (PREF.follow ? " checked" : "") + ">再生ヘッドに合わせてスクロール</label>");
   else if (t === "cloud") body = odPrefs(prefRow);
   else if (t === "ai") body = "<h3>AI 機能</h3>" + aiPrefs();
@@ -11938,6 +11942,18 @@ function init$E() {
   }
   S.snap = PREF.snap;
 }
+function accCustom(on) {
+  var c = "";
+  try {
+    c = localStorage.getItem("maccentc") || "";
+  } catch (e) {
+  }
+  if (!/^#[0-9a-f]{6}$/i.test(c)) c = "#7bb1ba";
+  return '<label class="sw acc-c' + (on ? " on" : "") + '" title="カスタムカラー" aria-label="カスタムカラー" style="background:' + (on ? c : "conic-gradient(red,yellow,lime,cyan,blue,magenta,red)") + '"><input type="color" class="acc-pick" value="' + c + '"></label>';
+}
+window.__accDone = function() {
+  renderPrefs();
+};
 var RES_OPTS = [["1920×1080", "1920 × 1080（フル HD）"], ["3840×2160", "3840 × 2160（4K）"], ["1280×720", "1280 × 720（HD）"], ["1080×1920", "1080 × 1920（縦長・SNS）"], ["720×1280", "720 × 1280（縦長・HD）"], ["2160×3840", "2160 × 3840（縦長・4K）"], ["1080×1080", "1080 × 1080（正方形）"]];
 var FPS_OPTS = ["23.976", "24", "25", "29.97", "30", "50", "59.94", "60"];
 var PQ_OPTS = [["high", "高画質", "1920 × 1080 で表示（重い）"], ["std", "標準", "960 × 540 で表示"], ["light", "軽量", "480 × 270 で表示（性能の低いパソコン向け）"]];
@@ -23095,8 +23111,39 @@ function applyDesign() {
   document.documentElement.dataset.theme = r;
   document.documentElement.dataset.accent = S.accent;
   document.documentElement.dataset.skin = S.skin;
+  applyCustomAccent(document.documentElement, S.accent);
   persist();
 }
+function applyCustomAccent(r, acc) {
+  var c = "";
+  try {
+    c = localStorage.getItem("maccentc") || "";
+  } catch (e) {
+  }
+  if (acc === "custom" && /^#[0-9a-f]{6}$/i.test(c)) {
+    r.style.setProperty("--ac", c);
+    r.style.setProperty("--ach", "color-mix(in srgb," + c + " 82%," + (r.dataset.theme === "light" ? "#000" : "#fff") + ")");
+  } else {
+    r.style.removeProperty("--ac");
+    r.style.removeProperty("--ach");
+  }
+}
+document.addEventListener("input", function(e) {
+  var t = e.target;
+  if (!t || !t.classList || !t.classList.contains("acc-pick")) return;
+  try {
+    localStorage.setItem("maccentc", t.value);
+  } catch (x) {
+  }
+  S.accent = "custom";
+  applyDesign();
+  var sw = t.closest(".sw");
+  if (sw) sw.style.background = t.value;
+});
+document.addEventListener("change", function(e) {
+  var t = e.target;
+  if (t && t.classList && t.classList.contains("acc-pick") && window.__accDone) window.__accDone();
+});
 function toast(m) {
   var t = document.getElementById("toast");
   t.textContent = m;
@@ -26457,7 +26504,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 14:12"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 14:21"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
