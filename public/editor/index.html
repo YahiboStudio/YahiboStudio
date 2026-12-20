@@ -3947,7 +3947,7 @@ const TITLE_PRESETS = [
     ["news-live", "ニュース・中継", { k: "live", c: "#111111", c2: "#e0201b", label: "LIVE" }, "#ffffff"],
     ["news-yellow", "ニュース・黄色帯", { k: "yellow", c: "#ffd400", c2: "#111111" }, "#111111"],
     ["news-wide", "ニュース・横いっぱい", { k: "wide", c: "#080e1c", c2: "#2f8cff" }, "#ffffff"]
-  ].map(([id, name, n, fill]) => ({ id, name, cat: "ニュース風", font: "gothic", st: n && n.k === "live" ? "tl" : "name", look: { fill, news: n } }))
+  ].map(([id, name, n, fill]) => ({ id, name, cat: "ニュース風", font: "gothic", st: "name", look: { fill, news: n } }))
 ];
 function newsOf(n, o) {
   const r = Object.assign({}, n);
@@ -26389,7 +26389,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 10:33"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 10:35"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
