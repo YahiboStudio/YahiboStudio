@@ -1692,7 +1692,7 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 /* ダイアログ（環境設定・プロジェクト設定・保存と開くなど）も、平らで詰めた見た目にそろえる */
 :root[data-skin="default"] .ov button,:root[data-skin="default"] .ov .sw,:root[data-skin="default"] .ov .sw::after,:root[data-skin="default"] .ov [class^="sk"],:root[data-skin="default"] .ov i{border-radius:0!important}
 :root[data-skin="default"] .ov .b{min-height:0;height:24px;padding-top:0;padding-bottom:0}
-:root[data-skin="default"] .ov .dlg{box-shadow:0 6px 20px rgba(0,0,0,.35)}
+:root[data-skin="default"] .ov .dlg,:root[data-skin="default"] .ov .npd,:root[data-skin="default"] .ov .fdg,:root[data-skin="default"] .mpw{box-shadow:none}
 
 </style>
 </head>
@@ -26473,7 +26473,7 @@ function init$k() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 17:58"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 18:00"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
