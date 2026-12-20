@@ -12065,21 +12065,21 @@ function numberIn(s) {
   const m = String(s).match(/[\d.]+/);
   return m ? parseFloat(m[0]) : 0;
 }
-var ON = false, LAST$3 = -1;
+var ON = false, LAST$2 = -1;
 function progressShow(title, text) {
   var d = document.getElementById("dlg");
   d.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pgT" aria-busy="true"><h2 id="pgT">' + h(title) + '</h2><div class="row" style="gap:12px;align-items:center;margin:6px 0 10px"><div class="prog" style="flex:1;height:6px"><i data-pg style="width:0%;height:6px;transition:width .15s"></i></div><span data-pgp class="t2" style="width:44px;text-align:right;font-variant-numeric:tabular-nums">0%</span></div><p data-pgt class="mu" style="margin:0;min-height:1.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(text || "") + "</p></div>";
   d.hidden = false;
   ON = true;
-  LAST$3 = -1;
+  LAST$2 = -1;
 }
 function progressSet(f2, text) {
   if (!ON) return;
   var bar = document.querySelector("[data-pg]"), pc = document.querySelector("[data-pgp]"), t = document.querySelector("[data-pgt]");
   if (f2 != null) {
     var p = Math.max(0, Math.min(100, Math.floor(f2 * 100)));
-    if (p !== LAST$3) {
-      LAST$3 = p;
+    if (p !== LAST$2) {
+      LAST$2 = p;
       if (bar) bar.style.width = p + "%";
       if (pc) pc.textContent = p + "%";
     }
@@ -24481,7 +24481,7 @@ function onColorBtn(e) {
     delete b3._set;
   }
 }
-var LAST$2 = { id: null, t: 0 };
+var LAST$1 = { id: null, t: 0 };
 function dragHandle(c, hd, f2, e) {
   var g2 = GEO, piv = [f2.left + g2.piv[0] * f2.bw, f2.top + g2.piv[1] * f2.bh], s0 = propVal(c, "scale"), r0 = propVal(c, "rot");
   var txt = c.type === "title" && c.st !== "shape", fz0 = txt ? propVal(c, "fsz") : 0;
@@ -24556,10 +24556,10 @@ function onDown$3(e) {
   var c = hitAt(f2.fx, f2.fy, cv.width / cv.height, f2.bw, f2.bh) || (hd === "m" ? sc0 : null);
   if (!c || !editable(c)) return;
   e.preventDefault();
-  var now2 = Date.now(), dbl = LAST$2.id === c.id && now2 - LAST$2.t < 450;
-  LAST$2 = { id: c.id, t: now2 };
+  var now2 = Date.now(), dbl = LAST$1.id === c.id && now2 - LAST$1.t < 450;
+  LAST$1 = { id: c.id, t: now2 };
   if (dbl && c.type === "title" && c.st !== "shape") {
-    LAST$2 = { id: null, t: 0 };
+    LAST$1 = { id: null, t: 0 };
     openEditor(c, document.querySelector("canvas[data-prog]") || cv, e);
     return;
   }
@@ -26438,7 +26438,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 11:22"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 11:29"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -32121,7 +32121,7 @@ function init$d() {
   }).observe(d, { attributes: true, attributeFilter: ["hidden"] });
 })();
 var PW, PW_DEF;
-var DRAG$1 = null, LAST$1 = null;
+var DRAG$1 = null, LAST = null;
 function pw(k) {
   return PW[k] || PW_DEF[k];
 }
@@ -32189,14 +32189,14 @@ function init$c() {
     e.preventDefault();
     e.stopPropagation();
     var pn = h2.parentElement, now2 = Date.now();
-    if (LAST$1 && LAST$1.k === h2.dataset.split && now2 - LAST$1.t < 400) {
-      LAST$1 = null;
+    if (LAST && LAST.k === h2.dataset.split && now2 - LAST.t < 400) {
+      LAST = null;
       delete PW[h2.dataset.split];
       save();
       draw();
       return;
     }
-    LAST$1 = { k: h2.dataset.split, t: now2 };
+    LAST = { k: h2.dataset.split, t: now2 };
     if (h2.classList.contains("v")) {
       var pc = h2.closest(".pc"), rest = pc ? (pc.getBoundingClientRect().bottom - h2.getBoundingClientRect().bottom) / SCALE : 300, d0 = pvd(h2.dataset.split);
       var fx = h2.dataset.split === "fxS", base2 = fx ? +(h2.parentElement.dataset.pvb || 200) : 0;
@@ -32226,7 +32226,7 @@ function init$c() {
     DRAG$1 = null;
     document.body.classList.remove("resizing");
     if (moved) {
-      LAST$1 = null;
+      LAST = null;
       save();
       draw();
     }
@@ -37627,7 +37627,6 @@ function bindPlayerCtl(root, el) {
   });
   upd();
 }
-var LAST = null;
 var W = null;
 function canPreview(m) {
   return !!m && !!m.url && !m.loading && (m.k === "映像" || m.k === "音声" || m.k === "テイク");
@@ -37655,23 +37654,6 @@ function openPlayer(id, key) {
   if (!m) return;
   if (!canPreview(m)) return toast(m.url || m.loading ? "この素材は再生できません" : "ファイルを読み込んでいない素材は再生できません");
   stopAll();
-  if (HOST && HOST.player) {
-    if (key && LAST === id) {
-      HOST.player.toggle().then(function(ok2) {
-        if (!ok2) {
-          LAST = null;
-          openPlayer(id);
-        }
-      });
-      return;
-    }
-    LAST = id;
-    HOST.player.open(m.url, m.n, m.k !== "映像").catch(function(e) {
-      LAST = null;
-      toast(String(e));
-    });
-    return;
-  }
   var pos = W ? { l: W.style.left, t: W.style.top, w: W.style.width, h: W.style.height } : null;
   closePlayer();
   var vid = m.k === "映像";
@@ -37928,10 +37910,10 @@ function init$3() {
   }, { capture: true, passive: true });
   Object.assign(ACT, {
     mPlay: function(v) {
-      openPlayer(v, false);
+      openPlayer(v);
     },
     mKey: function(v) {
-      openPlayer(v, true);
+      openPlayer(v);
     },
     cxSrc: function(v) {
       go("cut");
