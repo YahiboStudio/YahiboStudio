@@ -549,11 +549,15 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 <body>
 <div id="app"></div>
 <script type="module">
+function live(t) {
+  return !!(t && t.dataset && t.dataset.imeLive);
+}
 document.addEventListener("input", function(e) {
-  if (e.isComposing) e.stopImmediatePropagation();
+  if (e.isComposing && !live(e.target)) e.stopImmediatePropagation();
 }, true);
 document.addEventListener("compositionend", function(e) {
   var t = e.target;
+  if (live(t)) return;
   setTimeout(function() {
     if (t && t.isConnected) t.dispatchEvent(new Event("input", { bubbles: true }));
   }, 0);

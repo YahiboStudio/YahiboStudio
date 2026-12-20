@@ -417,11 +417,15 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 <body>
 <div id="app"></div>
 <script type="module">
+function live(t) {
+  return !!(t && t.dataset && t.dataset.imeLive);
+}
 document.addEventListener("input", function(e) {
-  if (e.isComposing) e.stopImmediatePropagation();
+  if (e.isComposing && !live(e.target)) e.stopImmediatePropagation();
 }, true);
 document.addEventListener("compositionend", function(e) {
   var t = e.target;
+  if (live(t)) return;
   setTimeout(function() {
     if (t && t.isConnected) t.dispatchEvent(new Event("input", { bubbles: true }));
   }, 0);
@@ -2952,9 +2956,9 @@ function login(pv) {
   draw();
   ACT.handOpen();
   return new Promise((ok, ng) => {
-    const live = () => st.hand && st.hand.c === c;
+    const live2 = () => st.hand && st.hand.c === c;
     const stop = (e) => {
-      if (live()) {
+      if (live2()) {
         st.hand = null;
         if (st.dlg === "hand") st.dlg = "";
         draw();
@@ -2962,11 +2966,11 @@ function login(pv) {
       ng(e);
     };
     const tick = () => {
-      if (!live()) return ng(new Error("cancel"));
+      if (!live2()) return ng(new Error("cancel"));
       if (Date.now() > end) return stop(new Error("有効期限が切れました。もう一度ログインしてください"));
       fetch(SITE + "api/handoff?c=" + c, { cache: "no-store" }).then(async (r) => {
         const j = await r.json().catch(() => ({}));
-        if (!live()) return ng(new Error("cancel"));
+        if (!live2()) return ng(new Error("cancel"));
         if (r.status === 410) return stop(new Error(j.error || "有効期限が切れました"));
         if (!r.ok || !j.d) {
           setTimeout(tick, 2e3);
@@ -2979,7 +2983,7 @@ function login(pv) {
         draw();
         ok(cloudUser(pv));
       }, () => {
-        if (live()) setTimeout(tick, 4e3);
+        if (live2()) setTimeout(tick, 4e3);
       });
     };
     setTimeout(tick, 2e3);

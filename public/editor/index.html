@@ -1727,11 +1727,15 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+function live$1(t2) {
+  return !!(t2 && t2.dataset && t2.dataset.imeLive);
+}
 document.addEventListener("input", function(e) {
-  if (e.isComposing) e.stopImmediatePropagation();
+  if (e.isComposing && !live$1(e.target)) e.stopImmediatePropagation();
 }, true);
 document.addEventListener("compositionend", function(e) {
   var t2 = e.target;
+  if (live$1(t2)) return;
   setTimeout(function() {
     if (t2 && t2.isConnected) t2.dispatchEvent(new Event("input", { bubbles: true }));
   }, 0);
@@ -25275,6 +25279,7 @@ function openEditor(c, cv, e) {
   ta.setAttribute("aria-label", "テロップの文字");
   ta.spellcheck = false;
   ta.wrap = "off";
+  ta.dataset.imeLive = "1";
   ta.style.cssText = "left:" + left + "px;top:" + top + "px;width:" + W2 + "px;height:" + lh * lines + "px;font:" + titleFont(c.font, c.weight, fs) + ";line-height:" + lh + "px;text-align:" + al + ";letter-spacing:" + (c.ls || 0) * k + "px;" + (+c.bold ? "font-weight:900;" : "") + (+c.italic ? "font-style:italic;" : "") + "transform-origin:" + (px - left) + "px " + (py - top) + "px;transform:rotate(" + rot + "deg);caret-color:" + (c.look && typeof c.look.fill === "string" && c.look.fill.toLowerCase() !== "#ffffff" ? c.look.fill : "#4aa3ff");
   document.body.appendChild(ta);
   ED = { c, ta, old: c.label || "", oldRuns: c.runs ? JSON.parse(JSON.stringify(c.runs)) : null, sel: null };
@@ -27350,7 +27355,7 @@ function init$k() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.52.0（ブラウザ版）"], ["更新日時", "2026/12/20 22:20"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.52.0（ブラウザ版）"], ["更新日時", "2026/12/20 22:53"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
