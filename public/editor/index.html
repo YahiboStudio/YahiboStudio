@@ -3846,7 +3846,12 @@ const en = {
   "Media Browser で素材を選び、「Matsuko Editor に送る」をクリックすると差し替えます": 'Choose media in Media Browser and click "Send to Matsuko Editor" to replace it',
   "「{0}」のクリップ {1} 件を「{2}」に差し替えました": 'Replaced {1} clips of "{0}" with "{2}"',
   "「{0}」のクリップ {1} 件を「{2}」に差し替えました（差し替えた素材のほうが短いため、最後は止まって表示されます）": 'Replaced {1} clips of "{0}" with "{2}" (the new media is shorter, so the end shows a still frame)',
-  "この素材は Media Browser の一覧にありません": "This media is not in the Media Browser list"
+  "この素材は Media Browser の一覧にありません": "This media is not in the Media Browser list",
+  "エンドロールに追加": "Add end credits",
+  "エンドロールを更新": "Update end credits",
+  "エンドロールを更新しました": "End credits updated",
+  "エンドロールをタイムラインの最後に追加しました。文はインスペクタで変更できます": "End credits added at the end of the timeline. You can edit the text in the Inspector",
+  "素材提供": "Media provided by"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -18769,6 +18774,9 @@ function usedMap() {
   });
   return u;
 }
+function rollText() {
+  return "素材提供\n\n" + creditFormat(creditRows(P.media, usedMap()), "roll");
+}
 function creditCount() {
   return creditRows(P.media, usedMap()).length;
 }
@@ -18794,7 +18802,10 @@ function credits() {
   var table2 = rows.length ? '<div class="odl">' + rows.map(function(r) {
     return '<div class="odr"><div class="odn"><b>' + h(r.credit) + '</b><span class="mu">' + h(r.items.join("、")) + '</span></div><span class="mu" style="white-space:nowrap">' + (r.tat ? "規約の写し " + h(ymd(r.tat)) : "規約の写しなし") + "</span></div>";
   }).join("") + "</div>" + seg2 + '<label class="vh" for="crTxt">文</label><textarea id="crTxt" class="inp" readonly style="width:100%;height:150px;resize:vertical;margin-bottom:14px">' + h(txt) + "</textarea>" : '<p class="mu">素材の元が記録された素材を、タイムラインで使っていません</p>';
-  dlg$3("クレジット一覧", table2, (rows.length ? btn("文をコピー", "creditCopy", "", "sec") + btn("CSV を保存", "creditCsv", "", "sec") : "") + btn("閉じる", "dlgNo", "", "pri"), 600);
+  var hasRoll = P.clips.some(function(c) {
+    return c.type === "title" && c.roll;
+  });
+  dlg$3("クレジット一覧", table2, (rows.length ? btn(hasRoll ? "エンドロールを更新" : "エンドロールに追加", "creditRoll", "", "sec") + btn("文をコピー", "creditCopy", "", "sec") + btn("CSV を保存", "creditCsv", "", "sec") : "") + btn("閉じる", "dlgNo", "", "pri"), 640);
 }
 function creditCopy() {
   var t2 = crText(creditRows(P.media, usedMap()));
@@ -18922,6 +18933,7 @@ const mediaLink = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePro
   mbPoll,
   mbShow,
   mbSites,
+  rollText,
   siteGroups,
   termsCheck,
   termsDlg,
@@ -19130,10 +19142,45 @@ function repDlg(id) {
   );
 }
 var REP_FROM = "";
+function rollLen(txt) {
+  return Math.max(8, Math.min(60, Math.round(txt.split("\n").length * 1.5 + 4)));
+}
+function creditRoll() {
+  var txt = rollText(), d = rollLen(txt), c = P.clips.filter(function(x) {
+    return x.type === "title" && x.roll;
+  })[0];
+  close$2();
+  if (c) {
+    mark();
+    c.label = txt;
+    c.out = c.in + d;
+    changed();
+    S.sel = [c.id];
+    go("edit");
+    toast("エンドロールを更新しました");
+    return;
+  }
+  var t2 = Math.max(0, P.clips.reduce(function(m, x) {
+    return Math.max(m, x.start + x.out - x.in);
+  }, 0));
+  addTitle("credit", t2);
+  c = P.clips.filter(function(x) {
+    return x.id === S.sel[0];
+  })[0];
+  if (!c) return;
+  c.label = txt;
+  c.out = c.in + d;
+  c.roll = 1;
+  changed();
+  toast("エンドロールをタイムラインの最後に追加しました。文はインスペクタで変更できます");
+}
 function init$A() {
   Object.assign(ACT, {
     mbShow: function(v) {
       mbShow(v);
+    },
+    creditRoll: function() {
+      creditRoll();
     },
     credPage: function(v) {
       var m = M(v);
@@ -26857,7 +26904,7 @@ function init$k() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 18:51"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 19:21"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
