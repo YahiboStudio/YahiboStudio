@@ -3586,7 +3586,19 @@ const en = {
   "線の長さ": "Line length",
   "線の太さ": "Line thickness",
   "基本図形": "Basic shapes",
-  "矢印": "Arrows"
+  "矢印": "Arrows",
+  "演出": "Effects",
+  "黒い帯（上下）": "Black bars (top and bottom)",
+  "円で暗転": "Iris to black",
+  "扉": "Doors",
+  "波": "Wave",
+  "ブラインド": "Blinds",
+  "色の円": "Color circle",
+  "四角のタイル": "Square tiles",
+  "インク": "Ink",
+  "斜めのストライプ": "Diagonal stripes",
+  "縦の帯": "Vertical bars",
+  "光漏れ": "Light leak"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -4139,7 +4151,18 @@ const TRANSITIONS = [
   { id: "fadegrays", name: "モノクロを挟む", ff: "fadegrays" },
   { id: "squeezeh", name: "上下に縮む", ff: "squeezeh" },
   { id: "hlslice", name: "スライス（左へ）", ff: "hlslice" },
-  { id: "hlwind", name: "風（左へ）", ff: "hlwind" }
+  { id: "hlwind", name: "風（左へ）", ff: "hlwind" },
+  { id: "matte", name: "黒い帯（上下）", ff: "custom" },
+  { id: "iris", name: "円で暗転", ff: "custom" },
+  { id: "curtain", name: "扉", ff: "custom" },
+  { id: "wave", name: "波", ff: "custom" },
+  { id: "blinds", name: "ブラインド", ff: "custom" },
+  { id: "colorcircle", name: "色の円", ff: "custom" },
+  { id: "squares", name: "四角のタイル", ff: "custom" },
+  { id: "ink", name: "インク", ff: "custom" },
+  { id: "stripes", name: "斜めのストライプ", ff: "custom" },
+  { id: "bars", name: "縦の帯", ff: "custom" },
+  { id: "lightleak", name: "光漏れ", ff: "custom" }
 ];
 const TRANSITION_GROUPS = [
   ["基本", ["fade", "fadeblack", "fadewhite", "fadegrays", "dissolve"]],
@@ -4147,7 +4170,8 @@ const TRANSITION_GROUPS = [
   ["スライド", ["slideleft", "slideright", "slideup", "slidedown", "coverleft", "coverright", "coverup", "coverdown", "revealleft", "revealright"]],
   ["開く・閉じる", ["vertopen", "vertclose", "horzopen", "horzclose", "squeezeh"]],
   ["図形", ["circleopen", "circleclose", "circlecrop", "rectcrop", "radial", "diagtl", "diagbr"]],
-  ["効果", ["zoomin", "pixelize", "hblur", "hlslice", "hlwind"]]
+  ["効果", ["zoomin", "pixelize", "hblur", "hlslice", "hlwind"]],
+  ["演出", ["matte", "iris", "curtain", "wave", "blinds", "colorcircle", "squares", "ink", "stripes", "bars", "lightleak"]]
 ];
 const TRANSITION_DEFAULT_D = 1;
 function transitionById(id) {
@@ -4231,7 +4255,136 @@ function hblurred(img, W2, H, size2) {
   bc.drawImage(img, 0, 0, sw, H);
   return blurCanvas;
 }
-function mixTransition(cx, id, a, b3, p, W2, H) {
+const fr = (x) => x - Math.floor(x);
+const sm3 = (q2) => q2 * q2 * (3 - 2 * q2);
+const tri = (p) => p < 0.5 ? 2 * p : 2 - 2 * p;
+const hash = (i) => fr(Math.sin(i * 12.9898) * 43758.5453);
+const FX_COLOR = {
+  matte: [0, 0, 0],
+  iris: [0, 0, 0],
+  curtain: [52, 58, 70],
+  wave: [123, 177, 186],
+  blinds: [0, 0, 0],
+  colorcircle: [232, 226, 212],
+  squares: [31, 36, 51],
+  ink: [43, 58, 85],
+  stripes: [123, 177, 186],
+  bars: [232, 226, 212]
+};
+const FX_IDS = ["matte", "iris", "curtain", "wave", "blinds", "colorcircle", "squares", "ink", "stripes", "bars", "lightleak"];
+function fxState(id, u, v, p, r) {
+  const ab = p < 0.5 ? 0 : 1;
+  const R0 = Math.hypot(0.5 * r, 0.5) * 1.02, D2 = Math.hypot((u - 0.5) * r, v - 0.5) / R0;
+  switch (id) {
+    case "matte":
+      return [Math.abs(v - 0.5) > 0.5 - 0.5 * sm3(tri(p)) ? 2 : ab, 1];
+    case "iris":
+      return [D2 > 1 - sm3(tri(p)) ? 2 : ab, 1];
+    case "curtain":
+      return [Math.abs(u - 0.5) > 0.5 - 0.5 * sm3(tri(p)) ? 2 : ab, 0.8 + 0.4 * Math.abs(u - 0.5)];
+    case "blinds":
+      return [fr(v * 8) < sm3(tri(p)) ? 2 : ab, 1];
+    case "colorcircle":
+      return [p < 0.5 ? D2 < 2 * p ? 2 : 0 : D2 < 2 * p - 1 ? 1 : 2, 1];
+    case "wave": {
+      const lead = 1.05 - 2.2 * p + 0.04 * Math.sin(u * 12.57 + p * 8), tail = 2.15 - 2.2 * p + 0.04 * Math.sin(u * 12.57 - p * 8 + 1.5);
+      return [v >= tail ? 1 : v >= lead ? 2 : 0, 1];
+    }
+    case "squares": {
+      const cu = u * 8 * r, cv = v * 8, t = (Math.floor(cu) / (8 * r) + Math.floor(cv) / 8) / 2, e = Math.max(Math.abs(fr(cu) - 0.5), Math.abs(fr(cv) - 0.5));
+      if (p < 0.5) return [e < Math.max(0, Math.min(1, 3.2 * p - 0.6 * t)) / 2 ? 2 : 0, 1];
+      return [e < (1 - Math.max(0, Math.min(1, 1.6 * (2 * p - 1) - 0.6 * t))) / 2 ? 2 : 1, 1];
+    }
+    case "ink": {
+      const d = (u * r + 1 - v) / (r + 1) + 0.06 * Math.sin(u * 17 + v * 9) + 0.04 * Math.sin(u * 31 - v * 23);
+      return [d < 2.5 * p - 1.4 ? 1 : d < 2.5 * p - 0.15 ? 2 : 0, 1];
+    }
+    case "stripes":
+    case "bars": {
+      const i = id === "bars" ? Math.floor(u * 8) : Math.floor((v - u * 0.6) * 7), dl = hash(i), x = id === "bars" ? v : u;
+      return [x < (p - 0.5 - 0.15 * dl) / 0.35 ? 1 : x < (p - 0.15 * dl) / 0.35 ? 2 : 0, 1];
+    }
+  }
+  return [ab, 1];
+}
+function leakL(u, v, p, r) {
+  const dx = (u - (-0.35 + 1.7 * p)) * r, dy = v - 0.4;
+  return Math.exp(-(dx * dx + dy * dy * 0.6) / 0.12) * Math.sin(p * Math.PI) * 1.2;
+}
+function hexRgb$1(s) {
+  const m = /^#([0-9a-f]{6})$/i.exec(s || "");
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [n >> 16 & 255, n >> 8 & 255, n & 255];
+}
+function fxColorOf(id) {
+  const c = FX_COLOR[id];
+  return c ? "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("") : null;
+}
+let fxB = null, fxC = null;
+function fxMix(cx, id, a, b3, p, W2, H, color) {
+  const mw = Math.max(16, Math.round(Math.min(W2, 640) / 2)), mh = Math.max(9, Math.round(mw * H / W2)), r = W2 / H;
+  if (!fxB) fxB = document.createElement("canvas");
+  if (!fxC) fxC = document.createElement("canvas");
+  for (const c of [fxB, fxC]) if (c.width !== mw || c.height !== mh) {
+    c.width = mw;
+    c.height = mh;
+  }
+  const bc = fxB.getContext("2d"), cc = fxC.getContext("2d"), t = tmp(W2, H), tc2 = t.getContext("2d");
+  if (!bc || !cc || !tc2) return;
+  const ib2 = bc.createImageData(mw, mh), ic2 = cc.createImageData(mw, mh), db = ib2.data, dc = ic2.data;
+  if (id === "lightleak") {
+    const s = sm3(Math.max(0, Math.min(1, (p - 0.35) / 0.3)));
+    cx.drawImage(a, 0, 0, W2, H);
+    if (s > 0) {
+      cx.globalAlpha = s;
+      cx.drawImage(b3, 0, 0, W2, H);
+      cx.globalAlpha = 1;
+    }
+    for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
+      const k = (y * mw + x) * 4, L = Math.min(1, leakL((x + 0.5) / mw, (y + 0.5) / mh, p, r));
+      dc[k] = 255;
+      dc[k + 1] = 228;
+      dc[k + 2] = 190;
+      dc[k + 3] = Math.round(L * 255);
+    }
+    cc.putImageData(ic2, 0, 0);
+    cx.save();
+    cx.globalCompositeOperation = "lighter";
+    cx.imageSmoothingEnabled = true;
+    cx.drawImage(fxC, 0, 0, W2, H);
+    cx.restore();
+    return;
+  }
+  const col = hexRgb$1(color) || FX_COLOR[id] || [0, 0, 0];
+  for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
+    const k = (y * mw + x) * 4, st = fxState(id, (x + 0.5) / mw, (y + 0.5) / mh, p, r);
+    db[k + 3] = st[0] === 1 ? 255 : 0;
+    if (st[0] === 2) {
+      dc[k] = col[0] * st[1];
+      dc[k + 1] = col[1] * st[1];
+      dc[k + 2] = col[2] * st[1];
+      dc[k + 3] = 255;
+    }
+  }
+  bc.putImageData(ib2, 0, 0);
+  cc.putImageData(ic2, 0, 0);
+  cx.drawImage(a, 0, 0, W2, H);
+  tc2.save();
+  tc2.globalCompositeOperation = "source-over";
+  tc2.clearRect(0, 0, W2, H);
+  tc2.drawImage(b3, 0, 0, W2, H);
+  tc2.globalCompositeOperation = "destination-in";
+  tc2.imageSmoothingEnabled = true;
+  tc2.drawImage(fxB, 0, 0, W2, H);
+  tc2.restore();
+  cx.drawImage(t, 0, 0, W2, H);
+  cx.save();
+  cx.imageSmoothingEnabled = true;
+  cx.drawImage(fxC, 0, 0, W2, H);
+  cx.restore();
+}
+function mixTransition(cx, id, a, b3, p, W2, H, color) {
   p = Math.max(0, Math.min(1, p));
   cx.save();
   const full = (img, alpha = 1) => {
@@ -4461,8 +4614,8 @@ function mixTransition(cx, id, a, b3, p, W2, H) {
     case "hlslice": {
       const pr = 1 - p;
       maskMix(cx, a, b3, W2, H, Math.min(W2, 960), 1, (u) => {
-        const sm = smooth$1(-0.5, 0, u - pr * 1.5), fr = 10 * u - Math.floor(10 * u);
-        return sm <= fr ? 0 : 1;
+        const sm = smooth$1(-0.5, 0, u - pr * 1.5), fr2 = 10 * u - Math.floor(10 * u);
+        return sm <= fr2 ? 0 : 1;
       }, false);
       break;
     }
@@ -4472,13 +4625,17 @@ function mixTransition(cx, id, a, b3, p, W2, H) {
       break;
     }
     default:
+      if (FX_IDS.indexOf(id) >= 0) {
+        fxMix(cx, id, a, b3, p, W2, H, color);
+        break;
+      }
       full(a);
       full(b3, p);
   }
   cx.restore();
 }
 const thumbs = {};
-const THUMB_P = { fadeblack: 0.6, fadewhite: 0.6, circleopen: 0.45, circleclose: 0.55, zoomin: 0.3, pixelize: 0.4, fadegrays: 0.5, rectcrop: 0.75, circlecrop: 0.75, dissolve: 0.5, hblur: 0.35, radial: 0.5, diagtl: 0.5, diagbr: 0.5, hlwind: 0.5, hlslice: 0.5 };
+const THUMB_P = { matte: 0.3, iris: 0.3, curtain: 0.3, wave: 0.3, blinds: 0.3, colorcircle: 0.35, squares: 0.25, ink: 0.3, stripes: 0.35, bars: 0.35, lightleak: 0.4, fadeblack: 0.6, fadewhite: 0.6, circleopen: 0.45, circleclose: 0.55, zoomin: 0.3, pixelize: 0.4, fadegrays: 0.5, rectcrop: 0.75, circlecrop: 0.75, dissolve: 0.5, hblur: 0.35, radial: 0.5, diagtl: 0.5, diagbr: 0.5, hlwind: 0.5, hlslice: 0.5 };
 function card$2(label, bg2, fg, W2, H) {
   const c = document.createElement("canvas");
   c.width = W2;
@@ -4540,9 +4697,9 @@ function colorKey(c) {
 const clamp01 = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
 function sampleCube(cube, r, g2, b3) {
   const n = cube.size, m = n - 1, d = cube.data;
-  const fr = clamp01(r) * m, fg = clamp01(g2) * m, fb = clamp01(b3) * m;
-  const r0 = Math.min(m - 1, Math.floor(fr)), g0 = Math.min(m - 1, Math.floor(fg)), b0 = Math.min(m - 1, Math.floor(fb));
-  const tr = fr - r0, tg = fg - g0, tb = fb - b0;
+  const fr2 = clamp01(r) * m, fg = clamp01(g2) * m, fb = clamp01(b3) * m;
+  const r0 = Math.min(m - 1, Math.floor(fr2)), g0 = Math.min(m - 1, Math.floor(fg)), b0 = Math.min(m - 1, Math.floor(fb));
+  const tr = fr2 - r0, tg = fg - g0, tb = fb - b0;
   const out = [0, 0, 0];
   for (let ch = 0; ch < 3; ch++) {
     const at = (ri, gi, bi) => d[((bi * n + gi) * n + ri) * 3 + ch];
@@ -8674,9 +8831,9 @@ function faceMask$1(faces, mw, mh) {
 }
 function faceDocOf(frames2, fps, t0) {
   const r4 = (v) => Math.round(v * 1e4) / 1e4;
-  const list2 = frames2.map((fr) => fr.map(([id, f2]) => [id, r4(f2.x), r4(f2.y), r4(f2.w), r4(f2.h)].concat(f2.kps.map(r4))));
+  const list2 = frames2.map((fr2) => fr2.map(([id, f2]) => [id, r4(f2.x), r4(f2.y), r4(f2.w), r4(f2.h)].concat(f2.kps.map(r4))));
   const sum = /* @__PURE__ */ new Map();
-  frames2.forEach((fr, k) => fr.forEach(([id, f2]) => {
+  frames2.forEach((fr2, k) => fr2.forEach(([id, f2]) => {
     const e = sum.get(id) || [0, k, f2];
     e[0]++;
     if (f2.w * f2.h > e[2].w * e[2].h) e[2] = f2;
@@ -9109,8 +9266,8 @@ function faceStart$1(req2) {
         var doc = { fps, t0: a, n: list2.length, mw: mw[0], mh: mw[1], frames: d.list };
         var v = { f: f2, j, w: mw[0], h: mw[1], fps, t0: a, n: list2.length, faces: d.faces, ai: record("yunet", { fps }) };
         return put("json:" + j, doc).then(function() {
-          return writeMask(f2, list2.map(function(fr) {
-            return fr.map(function(q2) {
+          return writeMask(f2, list2.map(function(fr2) {
+            return fr2.map(function(q2) {
               return q2[1];
             });
           }), mw[0], mw[1]);
@@ -9143,8 +9300,8 @@ function faceMask(req2) {
   return get("json:" + req2.j).then(function(doc) {
     if (!doc || !doc.frames || !doc.frames.length) throw new Error("顔の結果がありません");
     var ids2 = req2.ids, f2 = req2.name + ".gray";
-    var L = doc.frames.map(function(fr) {
-      return fr.filter(function(q2) {
+    var L = doc.frames.map(function(fr2) {
+      return fr2.filter(function(q2) {
         return !ids2 || ids2.indexOf(q2[0]) >= 0;
       }).map(function(q2) {
         return { x: q2[1], y: q2[2], w: q2[3], h: q2[4] };
@@ -11515,8 +11672,8 @@ function renderPrefs() {
   if (sc) sc.addEventListener("scroll", function() {
     renderPrefs.st = sc.scrollTop;
   });
-  var fr = S.kFocus && d.querySelector('[data-krow="' + S.kFocus + '"]');
-  if (fr) fr.scrollIntoView({ block: "nearest" });
+  var fr2 = S.kFocus && d.querySelector('[data-krow="' + S.kFocus + '"]');
+  if (fr2) fr2.scrollIntoView({ block: "nearest" });
 }
 function assignKey(id, c) {
   var au = function(k) {
@@ -15359,10 +15516,10 @@ function faceStamp(c, mid, part) {
   Promise.all([faceDoc(c), imgSize(m)]).then(function(r) {
     var d = r[0], iw = r[1][0], ih = r[1][1], wh = seqWH(), W2 = wh[0], H = wh[1], fps = +d.fps || 30, sd = srcDims(c), ar = sd[0] / sd[1];
     var by = {};
-    (d.frames || []).forEach(function(fr, i) {
+    (d.frames || []).forEach(function(fr2, i) {
       var s = (+d.t0 || 0) + i / fps, t = timeOfMedia(c, s);
       if (t < c.start - 1e-6 || t > cEnd(c) + 1e-6) return;
-      fr.forEach(function(q2) {
+      fr2.forEach(function(q2) {
         if (ids2.indexOf(q2[0]) < 0 || q2.length < 15) return;
         var ps0 = stampPose(q2, part, ar), p = toCanvas$1(c, t, ps0.u, ps0.v, W2, H), sz = ps0.s * p[2];
         (by[q2[0]] = by[q2[0]] || []).push({ t, x: (p[0] - W2 / 2) / W2 * 100, y: (p[1] - H / 2) / H * 100, s: sz / (iw * Math.min(W2 / iw, H / ih)) * 100, r: ps0.r });
@@ -19653,7 +19810,7 @@ function controls(c) {
   })[0];
   if (tq) out += fsec("tin", "開始トランジション", null, tq ? '<div class="fg"><span>種類</span><select class="inp" data-in="trk" aria-label="トランジションの種類">' + TRANSITIONS.map(function(x) {
     return '<option value="' + x.id + '"' + (x.id === tq.k ? " selected" : "") + ">" + h(x.name) + "</option>";
-  }).join("") + "</select></div>" + numRow("長さ", c, "xd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + btn("削除", "trDel", c.id, "s") + "</div>" : '<div class="mu" style="padding:6px 0">なし</div>', 1);
+  }).join("") + "</select></div>" + trColorRow(c, tq.k) + numRow("長さ", c, "xd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + btn("削除", "trDel", c.id, "s") + "</div>" : '<div class="mu" style="padding:6px 0">なし</div>', 1);
   out += insEnd + fxs + insClr;
   return out;
 }
@@ -19721,7 +19878,7 @@ function onDown$4(e) {
   if (!ar) return;
   var tl = ar.closest("[data-fxtl]"), a = +tl.dataset.s, b3 = +tl.dataset.e, r = ar.getBoundingClientRect(), c = fxClip();
   if (!c) return;
-  var fr = frameSec() || 1 / 30, tAt2 = function(x) {
+  var fr2 = frameSec() || 1 / 30, tAt2 = function(x) {
     return a + (b3 - a) * Math.max(0, Math.min(1, (x - r.left) / r.width));
   };
   e.preventDefault();
@@ -19744,15 +19901,15 @@ function onDown$4(e) {
   if (d) {
     var q2 = d.dataset.kfd.split("|"), p = q2[0], j = +q2[1], L = c.kf && c.kf[p], k = L && L[j];
     if (!k) return;
-    if (kfIsSel(c, p, k.t) && S.kfSel.length > 1) return kfGroupDrag(c, e, tAt2, fr);
-    var lo = j > 0 ? L[j - 1].t + fr : -1e9, hi = j < L.length - 1 ? L[j + 1].t - fr : 1e9;
+    if (kfIsSel(c, p, k.t) && S.kfSel.length > 1) return kfGroupDrag(c, e, tAt2, fr2);
+    var lo = j > 0 ? L[j - 1].t + fr2 : -1e9, hi = j < L.length - 1 ? L[j + 1].t - fr2 : 1e9;
     var mv = function(ev) {
       if (!moved && Math.abs(ev.clientX - x0) < 3) return;
       if (!moved) {
         mark();
         moved = true;
       }
-      var T0 = Math.round(tAt2(ev.clientX) / fr) * fr, s0 = Math.max(lo, Math.min(hi, c.in + (T0 - c.start)));
+      var T0 = Math.round(tAt2(ev.clientX) / fr2) * fr2, s0 = Math.max(lo, Math.min(hi, c.in + (T0 - c.start)));
       k.t = +s0.toFixed(4);
       d.style.left = Math.max(0, Math.min(100, (c.start + (k.t - c.in) - a) / Math.max(0.01, b3 - a) * 100)) + "%";
       setProg(c.start + (k.t - c.in));
@@ -19834,7 +19991,7 @@ function kfRefs(c) {
     return k ? { p: x[0], L, k, t0: k.t } : null;
   }).filter(Boolean);
 }
-function kfGroupDrag(c, e, tAt2, fr) {
+function kfGroupDrag(c, e, tAt2, fr2) {
   var refs = kfRefs(c), x0 = e.clientX, moved = false, raf = 0;
   var minT = Math.min.apply(null, refs.map(function(r) {
     return r.t0;
@@ -19845,7 +20002,7 @@ function kfGroupDrag(c, e, tAt2, fr) {
       mark();
       moved = true;
     }
-    var dt = Math.round((tAt2(ev.clientX) - tAt2(x0)) / fr) * fr;
+    var dt = Math.round((tAt2(ev.clientX) - tAt2(x0)) / fr2) * fr2;
     dt = Math.max(-minT, dt);
     refs.forEach(function(r) {
       r.k.t = +(r.t0 + dt).toFixed(4);
@@ -21533,6 +21690,12 @@ function maskForm(c) {
   }).join("") + "</select></div>" + /* パス：プレビューに点を置いて形を描く（エフェクトページのプレビューで） */
   (c.maskS === "path" ? '<div class="fg"><span>パス</span><span class="row" style="gap:6px"><button class="b s' + (S.pDraw && S.pDraw.cid === c.id ? " on" : "") + '" data-a="pathDraw" data-v="' + c.id + '">' + (c.maskP && c.maskP.length >= 3 ? "描き直す" : "パスを描く") + "</button>" + (c.maskP && c.maskP.length >= 3 ? '<span class="mu">点 ' + c.maskP.length + " 個</span>" : "") + "</span></div>" : "") + numRow("幅", c, "maskW") + numRow("高さ", c, "maskH") + numRow("位置 X", c, "x") + numRow("位置 Y", c, "y") + numRow("回転", c, "rot") + numRow("境界のぼかし", c, "maskF") + '<div class="fg"><span>外側に掛ける</span><input type="checkbox" data-in="fxChk" data-cid="' + c.id + '" data-k="maskI"' + (+c.maskI ? " checked" : "") + ' aria-label="範囲外に適用" style="justify-self:start"></div>';
 }
+function trColorRow(c, k) {
+  var d = fxColorOf(k);
+  if (!d) return "";
+  var o = { id: c.id, xc: c.xc || d };
+  return colorRow("色", o, "xc");
+}
 function colorRow(label, c, key) {
   var cv = c[key] != null ? c[key] : dv(c, key) != null ? dv(c, key) : sv$1(c, key);
   return '<div class="fg"><span>' + label + '</span><button class="cpk" data-cpk data-cid="' + c.id + '" data-k="' + key + '" data-v="' + h(cv) + '" aria-label="' + label + '" title="' + label + '" style="background:' + h(cv) + '"></button></div>';
@@ -21619,7 +21782,7 @@ function inspector0() {
   if (isShape(c)) return { name: "図形", html: fsec("shape", "図形", null, shapeForm(c), 1) + fsec("motion", "モーション・不透明度", null, motionForm(c), 1) + fsec("tanim", "アニメーション", null, titleAnimForm(c), 2) + fsec("clip", "クリップ", null, '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px">' + btn("再生ヘッドへ移動", "tToHead", "", "s") + btn("削除", "delSel", "", "s") + "</div>") };
   if (c.type === "trans") return { name: "トランジション", html: fsec("trans", "トランジション", null, '<div class="fg"><span>種類</span><select class="inp" data-in="trk" aria-label="トランジションの種類">' + TRANSITIONS.map(function(x) {
     return '<option value="' + x.id + '"' + (x.id === c.tk ? " selected" : "") + ">" + h(x.name) + "</option>";
-  }).join("") + '</select></div><div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(2) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.1" data-in="tdur" value="' + cLen(c).toFixed(2) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px;padding-top:8px">' + btn("再生ヘッドへ移動", "tToHead", "", "s") + btn("削除", "delSel", "", "s") + "</div>") };
+  }).join("") + "</select></div>" + trColorRow(c, c.tk) + '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(2) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.1" data-in="tdur" value="' + cLen(c).toFixed(2) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px;padding-top:8px">' + btn("再生ヘッドへ移動", "tToHead", "", "s") + btn("削除", "delSel", "", "s") + "</div>") };
   if (c.type === "title") return { name: "テロップ", html: fsec("clip", "テロップ", null, titleForm(c, 0, titleMotion(c)), 1) + (c.st !== "credit" ? fsec("tanim", "アニメーション", null, titleAnimForm(c), 2) : "") };
   var m = c.m ? M(c.m) : null, a = pair2 ? L.filter(function(x) {
     return T$1(x.tr).kind === "a";
@@ -21635,7 +21798,7 @@ function inspector0() {
   })[0];
   if (tq) h2 += fsec("trans", "トランジション", null, '<div class="fg"><span>種類</span><select class="inp" data-in="trk" aria-label="トランジションの種類">' + TRANSITIONS.map(function(x) {
     return '<option value="' + x.id + '"' + (x.id === tq.k ? " selected" : "") + ">" + h(x.name) + "</option>";
-  }).join("") + "</select></div>" + numRow("長さ", v, "xd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + btn("削除", "trDel", v.id, "s") + "</div>");
+  }).join("") + "</select></div>" + trColorRow(v, tq.k) + numRow("長さ", v, "xd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + btn("削除", "trDel", v.id, "s") + "</div>");
   if (a) h2 += fsec("audio", "音量", null, numRow("音量", a, "vol") + numRow("フェードイン", a, "fin") + numRow("フェードアウト", a, "fout"));
   h2 += scriptBox(c);
   return { name: m ? m.n : c.label || "", html: h2 };
@@ -26058,7 +26221,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 08:57"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 09:25"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -30059,7 +30222,7 @@ function drawFrame(cx, W2, H, t, skip2) {
     drawTracks(lb.getContext("2d"), W2, H, t, skip2, below, function(c) {
       return transView(c, s, e, "b");
     });
-    mixTransition(cx, to.c.tk, la, lb, (t - s) / Math.max(1e-6, e - s), W2, H);
+    mixTransition(cx, to.c.tk, la, lb, (t - s) / Math.max(1e-6, e - s), W2, H, to.c.xc);
     L = L.slice(0, to.ti + 1);
   }
   drawTracks(cx, W2, H, t, skip2, L, null);
@@ -30106,12 +30269,12 @@ function mbCount(c) {
 }
 var MBL = {};
 function mbDrawSafe(fn, cx, W2, H, c, t, n) {
-  var fr = frameSec(), acc = mbCanvas("acc", W2, H), ax = acc.getContext("2d"), one = mbCanvas("one", W2, H), ox = one.getContext("2d"), tf = cx.getTransform();
+  var fr2 = frameSec(), acc = mbCanvas("acc", W2, H), ax = acc.getContext("2d"), one = mbCanvas("one", W2, H), ox = one.getContext("2d"), tf = cx.getTransform();
   for (var j = 0; j < n; j++) {
     ox.setTransform(1, 0, 0, 1, 0, 0);
     ox.clearRect(0, 0, W2, H);
     ox.setTransform(tf);
-    fn(ox, W2, H, c, t + (j - (n - 1) / 2) * fr / MB_SUB);
+    fn(ox, W2, H, c, t + (j - (n - 1) / 2) * fr2 / MB_SUB);
     ax.globalCompositeOperation = "lighter";
     ax.globalAlpha = 1 / n;
     ax.drawImage(one, 0, 0);
@@ -30138,13 +30301,13 @@ function mbDraw(fn, cx, W2, H, c, t) {
   var n = mbCount(c);
   if (n < 2) return fn(cx, W2, H, c, t);
   if (c.type === "title" && (c.tin || c.tout || c.st === "credit")) return mbDrawSafe(fn, cx, W2, H, c, t, n);
-  var fr = frameSec(), acc = mbCanvas("acc", W2, H), ax = acc.getContext("2d"), tf = cx.getTransform();
+  var fr2 = frameSec(), acc = mbCanvas("acc", W2, H), ax = acc.getContext("2d"), tf = cx.getTransform();
   for (var j = 0; j < n; j++) {
     ax.save();
     ax.setTransform(tf);
     ax.globalCompositeOperation = "lighter";
     ax.globalAlpha = 1 / n;
-    fn(ax, W2, H, c, t + (j - (n - 1) / 2) * fr / MB_SUB);
+    fn(ax, W2, H, c, t + (j - (n - 1) / 2) * fr2 / MB_SUB);
     ax.restore();
   }
   cx.save();
@@ -30185,7 +30348,7 @@ function drawPair(cx, W2, H, q2, t) {
   var la = layer("a", W2, H), lb = layer("b", W2, H);
   drawClip(la.getContext("2d"), W2, H, q2.a, t);
   drawClip(lb.getContext("2d"), W2, H, q2.b, t);
-  mixTransition(cx, q2.k, la, lb, (t - q2.w0) / q2.d, W2, H);
+  mixTransition(cx, q2.k, la, lb, (t - q2.w0) / q2.d, W2, H, q2.b.xc);
 }
 function adjPath(c) {
   return !!c && c.maskS === "path" && !!c.maskP && c.maskP.length >= 3;
@@ -32393,10 +32556,10 @@ function fmtTime(t, f2, fps = 30, sr = 48e3) {
   if (f2 === "sec") return t.toFixed(3) + " 秒";
   if (f2 === "smp") return String(Math.round(t * sr));
   if (f2 === "tc") {
-    const fr = Math.max(1, Math.round(fps));
-    let n = Math.floor(t * fr + 1e-4);
-    const ff = n % fr;
-    n = Math.floor(n / fr);
+    const fr2 = Math.max(1, Math.round(fps));
+    let n = Math.floor(t * fr2 + 1e-4);
+    const ff = n % fr2;
+    n = Math.floor(n / fr2);
     return p2(Math.floor(n / 3600)) + ":" + p2(Math.floor(n / 60) % 60) + ":" + p2(n % 60) + ":" + p2(ff);
   }
   const cs = Math.floor(t * 100 + 1e-4), s = Math.floor(cs / 100);
