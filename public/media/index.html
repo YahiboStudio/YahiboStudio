@@ -3699,6 +3699,12 @@ const FIND_CAT = { music: "m:music", se: "m:se", image: "m:visual", video: "m:vi
 const FIND_WORD = { music: "フリー BGM", se: "フリー 効果音", image: "フリー素材 画像", video: "フリー素材 動画" };
 function applyFind(q2) {
   if (!q2 || typeof q2 !== "object") return;
+  if (q2.view === "fonts") {
+    st.view = "fonts";
+    st.tab = "home";
+    draw();
+    return;
+  }
   if (DESK && typeof q2.page === "string" && /^https?:\/\//.test(q2.page)) {
     openWeb(q2.page, String(q2.sc || "me"), String(q2.site || ""));
     draw();
