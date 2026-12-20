@@ -1686,7 +1686,7 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 :root[data-skin="default"] .b.s{height:22px;padding:0 8px}
 :root[data-skin="default"] .ib{box-shadow:none}
 :root[data-skin="default"] .inp,:root[data-skin="default"] .spk{height:24px;padding:0 7px;box-shadow:none}
-:root[data-skin="default"] .dlg,:root[data-skin="default"] .spkpop,:root[data-skin="default"] .cpkpop,:root[data-skin="default"] .ctx,:root[data-skin="default"] .menu{box-shadow:0 2px 8px rgba(0,0,0,.35)}
+:root[data-skin="default"] .dlg,:root[data-skin="default"] .spkpop,:root[data-skin="default"] .cpkpop,:root[data-skin="default"] .ctx,:root[data-skin="default"] .menu,:root[data-skin="default"] .dd,:root[data-skin="default"] .atl-pop,:root[data-skin="default"] #tip,:root[data-skin="default"] #toast{box-shadow:none}
 :root[data-skin="default"] .card,:root[data-skin="default"] .npc,:root[data-skin="default"] .tsl,:root[data-skin="default"] .fxb{box-shadow:none}
 :root[data-skin="default"] .fg{min-height:26px}
 /* ダイアログ（環境設定・プロジェクト設定・保存と開くなど）も、平らで詰めた見た目にそろえる */
@@ -26473,7 +26473,7 @@ function init$k() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 17:33"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 17:58"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
