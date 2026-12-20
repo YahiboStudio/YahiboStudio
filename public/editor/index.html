@@ -1535,6 +1535,28 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .lictm{margin:14px 0 0;font-size:12px;line-height:1.7}
 .pnav button{display:flex;align-items:center;gap:8px}.pnav button svg{width:16px;height:16px;flex:none;opacity:.85}.pnav button[aria-current=true] svg{opacity:1}
 .tsh{font-size:12px;font-weight:600;color:var(--tx2);margin:14px 0 8px}.tsh:first-child{margin-top:0}
+
+/* 素材の再生の操作部（playerCtl.ts）。テーマの色・形に合わせる */
+.mpc{flex:none;height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--bg2);border-top:1px solid var(--dv)}
+.mpwb.aud+.mpc{border-top:0}
+.mpc .ib{width:26px;height:26px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--tx)}
+.mpc .ib svg{width:14px;height:14px}
+.mpct{flex:none;font-variant-numeric:tabular-nums;color:var(--tx2);font-size:11px;min-width:34px;text-align:center}
+.mpcs{flex:1;min-width:60px}.mpcv{flex:none;width:70px}
+:root:not([data-skin="win95"]) .mpc input[type=range]{-webkit-appearance:none;appearance:none;height:16px;background:transparent;margin:0;--pcf:0%}
+:root:not([data-skin="win95"]) .mpc input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ac) var(--pcf),var(--bg4) var(--pcf))}
+:root:not([data-skin="win95"]) .mpc input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ac) var(--pcf),var(--bg4) var(--pcf))}
+:root:not([data-skin="win95"]) .mpc input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border-radius:50%;background:var(--wt);border:2px solid var(--ac)}
+:root:not([data-skin="win95"]) .mpc input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--wt);border:2px solid var(--ac)}
+:root[data-skin="default"] .mpc input[type=range]::-webkit-slider-runnable-track{border-radius:0}
+:root[data-skin="default"] .mpc input[type=range]::-webkit-slider-thumb{border-radius:0;width:8px;height:14px;margin-top:-5px;background:var(--ac);border:0}
+:root[data-skin="default"] .mpc input[type=range]::-moz-range-thumb{border-radius:0;width:8px;height:14px;background:var(--ac);border:0}
+:root[data-skin="mac"] .mpc{background:transparent}
+:root[data-skin="mac"] .mpc input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+:root[data-skin="hc"] .mpc input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#ffff00 var(--pcf),#ffffff var(--pcf))}
+:root[data-skin="hc"] .mpc input[type=range]::-webkit-slider-thumb{background:#000;border:2px solid #ffff00}
+:root[data-skin="win95"] .mpc{background:#c0c0c0;border-top:1px solid #808080}
+:root[data-skin="win95"] .mpct{color:#000}
 /* テーマ「レトロ」：保存・開く・書き出しのダイアログの見出しも、ほかのダイアログと同じ紺のタイトルバーにする */
 :root[data-skin="win95"] .dlg.fdg{padding:3px}
 :root[data-skin="win95"] .dlg.fdg>.fd-top{margin:0;background:var(--w98title);color:#fff;padding:3px 3px 3px 6px;min-height:22px;border:0}
@@ -1542,6 +1564,10 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 :root[data-skin="win95"] .dlg.fdg>.fd-top [data-a="fdNo"]{margin-left:auto;width:16px;min-width:16px;height:14px;padding:0;border:0;border-radius:0;background:silver;color:#000;box-shadow:var(--w98raised)}
 :root[data-skin="win95"] .dlg.fdg>.fd-top [data-a="fdNo"] svg{width:8px;height:8px}
 :root[data-skin="win95"] .dlg.fdg *{border-radius:0!important}
+/* テーマ「レトロ」：素材の再生のウィンドウの見出しも、紺のタイトルバーにする */
+:root[data-skin="win95"] .mpw .mpwh{background:var(--w98title);color:#fff;font-weight:700}
+:root[data-skin="win95"] .mpw .mpwh .mpwx{width:16px;min-width:16px;height:14px;padding:0;border-radius:0;background:silver;color:#000;box-shadow:var(--w98raised)}
+:root[data-skin="win95"] .mpw .mpwh .mpwx svg{width:8px;height:8px}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -3635,7 +3661,10 @@ const en = {
   "ニュース・横いっぱい": "News: full width",
   "帯の色": "Band color",
   "アクセントの色": "Accent color",
-  "札の文字": "Label text"
+  "札の文字": "Label text",
+  "消音": "Mute",
+  "再生（Space）": "Play (Space)",
+  "一時停止（Space）": "Pause (Space)"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -7045,8 +7074,8 @@ function audioTrackOf(moov) {
     const stbl = path$1(d, mdia, "minf", "stbl"), stsd = child(d, stbl, "stsd");
     if (!stbl || !stsd) continue;
     const entry = stsd.body + 8;
-    const fmt = String.fromCharCode(d.getUint8(entry + 4), d.getUint8(entry + 5), d.getUint8(entry + 6), d.getUint8(entry + 7));
-    if (fmt !== "mp4a") continue;
+    const fmt2 = String.fromCharCode(d.getUint8(entry + 4), d.getUint8(entry + 5), d.getUint8(entry + 6), d.getUint8(entry + 7));
+    if (fmt2 !== "mp4a") continue;
     const asc = ascOf(d, entry, stsd.end);
     if (!asc || asc[0] < 1 || asc[0] > 4 || asc[1] > 12 || asc[2] < 1 || asc[2] > 7) continue;
     const stsz = child(d, stbl, "stsz"), stsc = child(d, stbl, "stsc"), stco = child(d, stbl, "stco"), co64 = child(d, stbl, "co64");
@@ -18444,12 +18473,12 @@ const CREDIT_FMTS = [
   { id: "roll", name: "エンドロール" },
   { id: "report", name: "社内の報告" }
 ];
-function creditFormat(rows, fmt, title = "") {
-  if (fmt === "roll") {
+function creditFormat(rows, fmt2, title = "") {
+  if (fmt2 === "roll") {
     const seen2 = {};
     return rows.map((r) => r.credit).filter((c) => seen2[c] ? false : seen2[c] = 1).join("\n");
   }
-  if (fmt === "report") {
+  if (fmt2 === "report") {
     const head2 = ["使用素材の報告" + (title ? "：" + title : ""), ""];
     const body = rows.map((r, i) => [
       i + 1 + ". " + r.site,
@@ -26409,7 +26438,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 11:07"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 11:11"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -37532,6 +37561,72 @@ function init$5() {
     });
   }
 }
+const PC_IC = {
+  play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>',
+  vol: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5L8.5 3v10L5 10H2.5z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 010 5M12.2 3.8a6 6 0 010 8.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  mute: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5L8.5 3v10L5 10H2.5z" fill="currentColor"/><path d="M10.5 6l4 4M14.5 6l-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
+};
+function fmt(s) {
+  if (!isFinite(s)) s = 0;
+  s = Math.max(0, Math.floor(s));
+  var m = Math.floor(s / 60), x = s % 60;
+  return m + ":" + (x < 10 ? "0" : "") + x;
+}
+function playerCtlHtml() {
+  return '<div class="mpc"><button class="ib mpcp" aria-label="再生" title="再生（Space）">' + PC_IC.play + '</button><span class="mpct">0:00</span><input class="mpcs" type="range" min="0" max="1000" value="0" step="1" aria-label="再生位置"><span class="mpct mpcd">0:00</span><button class="ib mpcm" aria-label="消音" title="消音">' + PC_IC.vol + '</button><input class="mpcv" type="range" min="0" max="100" value="100" aria-label="音量"></div>';
+}
+function bindPlayerCtl(root, el) {
+  var q2 = function(s) {
+    return root.querySelector(s);
+  }, pb = q2(".mpcp"), sk = q2(".mpcs"), tc2 = q2(".mpct"), td = q2(".mpcd"), mb2 = q2(".mpcm"), vb = q2(".mpcv"), drag = false;
+  var fill = function(r) {
+    r.style.setProperty("--pcf", (r.value - r.min) / (r.max - r.min) * 100 + "%");
+  };
+  var upd = function() {
+    var d = el.duration || 0;
+    pb.innerHTML = el.paused ? PC_IC.play : PC_IC.pause;
+    pb.setAttribute("aria-label", el.paused ? "再生" : "一時停止");
+    pb.title = (el.paused ? "再生" : "一時停止") + "（Space）";
+    tc2.textContent = fmt(el.currentTime);
+    td.textContent = fmt(d);
+    if (!drag) sk.value = d ? Math.round(el.currentTime / d * 1e3) : 0;
+    fill(sk);
+    mb2.innerHTML = el.muted || el.volume === 0 ? PC_IC.mute : PC_IC.vol;
+    vb.value = el.muted ? 0 : Math.round(el.volume * 100);
+    fill(vb);
+  };
+  ["play", "pause", "timeupdate", "durationchange", "loadedmetadata", "volumechange", "ended", "seeked"].forEach(function(ev) {
+    el.addEventListener(ev, upd);
+  });
+  pb.addEventListener("click", function() {
+    if (el.paused) el.play().catch(function() {
+    });
+    else el.pause();
+  });
+  sk.addEventListener("input", function() {
+    drag = true;
+    if (el.duration) el.currentTime = sk.value / 1e3 * el.duration;
+    fill(sk);
+    tc2.textContent = fmt(el.currentTime);
+  });
+  sk.addEventListener("change", function() {
+    drag = false;
+  });
+  mb2.addEventListener("click", function() {
+    el.muted = !el.muted;
+  });
+  vb.addEventListener("input", function() {
+    el.volume = vb.value / 100;
+    el.muted = +vb.value === 0;
+  });
+  if (el.tagName === "VIDEO") el.addEventListener("click", function() {
+    if (el.paused) el.play().catch(function() {
+    });
+    else el.pause();
+  });
+  upd();
+}
 var LAST = null;
 var W = null;
 function canPreview(m) {
@@ -37585,10 +37680,11 @@ function openPlayer(id, key) {
   W.dataset.mid = id;
   W.setAttribute("role", "dialog");
   W.setAttribute("aria-label", m.n + "の再生");
-  W.innerHTML = '<div class="mpwh"><span class="mpwt" title="' + h(m.n) + '">' + h(m.n) + '</span><button class="ib mpwx" aria-label="閉じる" title="閉じる（Esc）"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button></div><div class="mpwb' + (vid ? "" : " aud") + '">' + (vid ? "<video controls autoplay playsinline></video>" : '<div class="mpwn">♪ ' + h(m.n) + "</div><audio controls autoplay></audio>") + "</div>";
+  W.innerHTML = '<div class="mpwh"><span class="mpwt" title="' + h(m.n) + '">' + h(m.n) + '</span><button class="ib mpwx" aria-label="閉じる" title="閉じる（Esc）"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button></div><div class="mpwb' + (vid ? "" : " aud") + '">' + (vid ? "<video autoplay playsinline></video>" : '<div class="mpwn">♪ ' + h(m.n) + "</div><audio autoplay></audio>") + "</div>" + playerCtlHtml();
   document.body.appendChild(W);
   var el = W.querySelector("video,audio");
   el.src = m.url;
+  bindPlayerCtl(W, el);
   el.play().catch(function() {
   });
   if (pos && pos.l) {
@@ -37601,7 +37697,7 @@ function openPlayer(id, key) {
   } else {
     var w = vid ? Math.min(720, innerWidth * 0.6) : 420;
     W.style.width = w + "px";
-    if (vid) W.style.height = w * 9 / 16 + 34 + "px";
+    if (vid) W.style.height = w * 9 / 16 + 34 + 36 + "px";
     W.style.left = (innerWidth - w) / 2 + "px";
     W.style.top = Math.max(40, innerHeight * 0.18) + "px";
   }
