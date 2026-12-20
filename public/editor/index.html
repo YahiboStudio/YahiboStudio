@@ -3947,7 +3947,7 @@ const TITLE_PRESETS = [
     ["news-live", "ニュース・中継", { k: "live", c: "#111111", c2: "#e0201b", label: "LIVE" }, "#ffffff"],
     ["news-yellow", "ニュース・黄色帯", { k: "yellow", c: "#ffd400", c2: "#111111" }, "#111111"],
     ["news-wide", "ニュース・横いっぱい", { k: "wide", c: "#080e1c", c2: "#2f8cff" }, "#ffffff"]
-  ].map(([id, name, n, fill]) => ({ id, name, cat: "ニュース風", font: "gothic", st: n && n.label ? "tl" : "name", look: { fill, news: n } }))
+  ].map(([id, name, n, fill]) => ({ id, name, cat: "ニュース風", font: "gothic", st: n && n.k === "live" ? "tl" : "name", look: { fill, news: n } }))
 ];
 function newsOf(n, o) {
   const r = Object.assign({}, n);
@@ -4058,6 +4058,17 @@ function drawNews(cx, r, fs, n, W2) {
       break;
   }
   cx.restore();
+}
+function applyPreset(c, pr) {
+  c.look = JSON.parse(JSON.stringify(pr.look));
+  c.lookId = pr.id;
+  delete c.nwC;
+  delete c.nwC2;
+  if (pr.st) {
+    c.st = pr.st;
+    if (!(c.kf && c.kf.x && c.kf.x.length)) c.x = 0;
+    if (!(c.kf && c.kf.y && c.kf.y.length)) c.y = 0;
+  }
 }
 function presetById(id) {
   return TITLE_PRESETS.find((p) => p.id === id);
@@ -26378,7 +26389,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 10:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 10:33"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -26416,24 +26427,13 @@ function init$i() {
       var pr = presetById(v);
       if (!pr) return;
       if (styleSelection(pr)) return toast("選んだ文字を「" + pr.name + "」にしました");
-      var lk2 = function() {
-        return JSON.parse(JSON.stringify(pr.look));
-      };
       var L = S.sel.map(C).filter(function(c2) {
         return c2 && c2.type === "title" && !locked(c2);
       });
       if (L.length) {
         mark();
         L.forEach(function(c2) {
-          c2.look = lk2();
-          c2.lookId = pr.id;
-          delete c2.nwC;
-          delete c2.nwC2;
-          if (pr.st) {
-            c2.st = pr.st;
-            if (!(c2.kf && c2.kf.x && c2.kf.x.length)) c2.x = 0;
-            if (!(c2.kf && c2.kf.y && c2.kf.y.length)) c2.y = 0;
-          }
+          applyPreset(c2, pr);
           if (pr.font) {
             c2.font = pr.font;
             delete c2.weight;
@@ -26445,15 +26445,7 @@ function init$i() {
       addTitle("center", S.t.edit);
       var c = C(S.sel[0]);
       if (c && c.type === "title") {
-        c.look = lk2();
-        c.lookId = pr.id;
-        delete c.nwC;
-        delete c.nwC2;
-        if (pr.st) {
-          c.st = pr.st;
-          if (!(c.kf && c.kf.x && c.kf.x.length)) c.x = 0;
-          if (!(c.kf && c.kf.y && c.kf.y.length)) c.y = 0;
-        }
+        applyPreset(c, pr);
         if (pr.font) {
           c.font = pr.font;
           delete c.weight;
@@ -36717,8 +36709,7 @@ function dropTitle(e, id) {
   addTitle("center", S.dropT, i.row.id);
   var c = C(S.sel[0]);
   if (c && c.type === "title") {
-    c.look = JSON.parse(JSON.stringify(pr.look));
-    c.lookId = pr.id;
+    applyPreset(c, pr);
     if (pr.font) {
       c.font = pr.font;
       delete c.weight;
