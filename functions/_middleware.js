@@ -8,8 +8,14 @@ const OLD = 'https://yahibostudio.pages.dev', NEW = 'https://yahibostudio.com';
 // 転送するサイトのページ（/ と、次のフォルダーの中）
 const SITE_PAGES = /^\/(?:$|index\.html$|(?:guide|downloads|privacy|terms|admin)(?:\/|$))/;
 
+// www の付いた URL は、すべて www の付かない URL へ 301 で転送する（検索で同じページが 2 つにならないように）
+const WWW_HOST = 'www.yahibostudio.com';
+
 export async function onRequest(ctx) {
   const url = new URL(ctx.request.url), p = url.pathname;
+  if (url.hostname === WWW_HOST && (ctx.request.method === 'GET' || ctx.request.method === 'HEAD')) {
+    return new Response(null, { status: 301, headers: { Location: NEW + p + url.search, 'Cache-Control': 'public, max-age=86400' } });
+  }
   if (p.startsWith('/api/')) return ctx.next();
   // 手元で確かめるときだけ、環境変数で住所を変えられる（本番では設定しない）
   const e = ctx.env || {}, oldHost = e.MIGRATE_OLD_HOST || OLD_HOST, oldO = e.MIGRATE_OLD || OLD, newO = e.MIGRATE_NEW || NEW;
