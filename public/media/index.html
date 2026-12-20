@@ -45,7 +45,7 @@ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 .nav{width:210px;flex:none;background:var(--bg1);border-right:1px solid var(--dv);padding:10px 8px;overflow:auto;display:flex;flex-direction:column;gap:1px}
 .nv{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border:0;border-radius:6px;background:none;cursor:pointer;text-align:left;width:100%}
 .nv:hover{background:var(--bg2)}
-.nv.on{background:var(--acs);color:var(--ac)}
+.nv.on{background:var(--acs);color:var(--act,var(--ac))}
 .nv .nl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nv .c{color:var(--mu);font-size:11px}
 .nvh{font-size:11px;color:var(--mu);font-weight:500;padding:14px 8px 4px}
@@ -193,7 +193,7 @@ body.desk input,body.desk textarea,body.desk .val,body.desk .dif,body.desk .uni{
 .addr input{width:100%;height:28px;padding:0 10px;border:1px solid var(--bd);border-radius:14px;background:var(--bg1);outline:0;font-size:12px}
 .addr input:focus{border-color:var(--ac);background:var(--bg);box-shadow:0 0 0 3px var(--acs)}
 .wbar .btn{margin:0 4px}
-.ib.on{color:var(--ac)}
+.ib.on{color:var(--act,var(--ac))}
 .wvw{flex:1;display:flex;min-height:0}
 .wv{flex:1;min-width:0;background:var(--bg1);display:flex}
 .wv .empty{flex:1;justify-content:center}
@@ -240,23 +240,23 @@ body.desk #toast.on{transform:translate(-50%,0)}
 .tsr{display:flex;align-items:center;gap:6px;align-self:center;height:28px;width:240px;padding:0 9px;border:1px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--mu);margin-right:6px}
 .tsr input{border:0;outline:0;background:none;flex:1;min-width:0;color:var(--tx);font-size:12px}
 .tsr:focus-within{border-color:var(--ac)}
-.nva{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border:0;background:none;color:var(--ac);cursor:pointer;font-size:12px;border-radius:6px;text-align:left}
+.nva{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border:0;background:none;color:var(--act,var(--ac));cursor:pointer;font-size:12px;border-radius:6px;text-align:left}
 .nva:hover{background:var(--bg2)}
 .nv svg{color:var(--mu)}
-.nv.on svg{color:var(--ac)}
+.nv.on svg{color:var(--act,var(--ac))}
 .nv.wn .c{color:#b56a00;font-weight:600}
 .nv .dot{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ac);color:#fff;font-size:10px;font-weight:600}
 .sec{margin-bottom:26px}
 .sh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .sh h2{margin:0;font-size:14px;font-weight:600}
-.sh .btn{height:24px;padding:0 10px;font-size:12px;border-color:transparent;color:var(--ac)}
+.sh .btn{height:24px;padding:0 10px;font-size:12px;border-color:transparent;color:var(--act,var(--ac))}
 .hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
 .hero:has(> .hcard:only-child){grid-template-columns:1fr}
 .hcard{border:1px solid var(--bd);border-radius:10px;padding:18px 20px;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:96px}
 .hcard:first-child{border-style:dashed;background:var(--bg1)}
 .hct{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .hct b{font-size:16px;font-weight:600;flex:1;min-width:180px}
-.hct b span{color:var(--ac)}
+.hct b span{color:var(--act,var(--ac))}
 .hwn{border-color:#f0c477;background:#fff8ea}
 .hwn b{font-weight:600;color:#8a5200}
 .scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
@@ -276,7 +276,7 @@ body.desk #toast.on{transform:translate(-50%,0)}
 .mt td.c-nm .nmw b{max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .st{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
 .st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-.st-ok{color:#2f7a47}.st-wn{color:#b56a00}.st-up{color:var(--ac)}
+.st-ok{color:#2f7a47}.st-wn{color:#b56a00}.st-up{color:var(--act,var(--ac))}
 .mprev{height:120px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#eef3fb,#dde7f7);color:#2b5aa8;font-weight:700;font-size:12px}
 .mprev svg{width:30px;height:30px;stroke-width:1.3}
 .mprev.k-se{background:linear-gradient(135deg,#faf0f6,#f1dcea);color:#9a3b74}
@@ -286,7 +286,7 @@ body.desk #toast.on{transform:translate(-50%,0)}
 .kvg{display:grid;grid-template-columns:76px minmax(0,1fr);gap:7px 10px;font-size:12px}
 .kvg .k{color:var(--mu)}
 .kvg .v{min-width:0;word-break:break-word}
-.kvg .lnk{color:var(--ac);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kvg .lnk{color:var(--act,var(--ac));display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btn.wide{width:100%;justify-content:center;height:32px}
 @media (prefers-color-scheme:dark){
   .hwn{border-color:#6b4a14;background:#2f2716}.hwn b{color:#f0b55a}
@@ -308,7 +308,7 @@ th.c-nm{display:table-cell}
 .tg{font-size:10.5px;line-height:16px;padding:0 6px;border-radius:8px;background:var(--bg2);color:var(--mu);white-space:nowrap}
 .c-wf{width:110px}
 .wf{display:block;width:96px;height:22px;color:var(--mu)}
-tr.sel .wf,tr:hover .wf{color:var(--ac)}
+tr.sel .wf,tr:hover .wf{color:var(--act,var(--ac))}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .mprev.au{position:relative;padding:0 14px}
 .wf.big{width:100%;height:80px;color:currentColor}
@@ -331,12 +331,97 @@ tr.sel .wf,tr:hover .wf{color:var(--ac)}
 .mprev.cp audio{width:100%}
 .isel{width:100%;height:34px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx);padding:0 8px;font:inherit}
 .hcode{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;margin:8px 0}.hcode b{font-size:20px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+/*! Adobe Spectrum design tokens（@adobe/spectrum-tokens 15.9.1）
+Copyright 2026 Adobe
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License.
+You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0 (the full text is also in licenses/spectrum-tokens-LICENSE.txt).
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+
+Modifications by Yahibo Studio: this file is generated by scripts/skinSpectrum.mjs from dist/json/variables.json of @adobe/spectrum-tokens.
+Only a subset of the tokens is used; their light and dark values are resolved and written as CSS custom properties named --s2-<token>,
+scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box-shadow values. No token values are changed.
+（変更点：@adobe/spectrum-tokens の値の一部を、テーマ「モダン」のときだけ効く CSS の変数に書き換えた。値そのものは変えていない） */
+:root[data-skin="adobe"]{--s2-corner-radius-small-default:4px;--s2-corner-radius-medium-default:8px;--s2-corner-radius-large-default:10px;--s2-corner-radius-extra-large-default:16px;--s2-border-width-100:1px;--s2-border-width-200:2px;--s2-focus-indicator-thickness:2px;--s2-focus-indicator-gap:2px}
+:root[data-skin="adobe"][data-theme="light"]{--s2-gray-25:rgb(255, 255, 255);--s2-gray-50:rgb(248, 248, 248);--s2-gray-75:rgb(243, 243, 243);--s2-gray-100:rgb(233, 233, 233);--s2-gray-200:rgb(225, 225, 225);--s2-gray-300:rgb(218, 218, 218);--s2-gray-400:rgb(198, 198, 198);--s2-gray-500:rgb(143, 143, 143);--s2-gray-600:rgb(113, 113, 113);--s2-gray-700:rgb(80, 80, 80);--s2-gray-800:rgb(41, 41, 41);--s2-gray-900:rgb(19, 19, 19);--s2-accent-background-color-default:rgb(59, 99, 251);--s2-accent-background-color-hover:rgb(39, 77, 234);--s2-accent-background-color-down:rgb(39, 77, 234);--s2-accent-content-color-default:rgb(59, 99, 251);--s2-focus-indicator-color:rgb(75, 117, 255);--s2-negative-background-color-default:rgb(215, 50, 32);--s2-negative-content-color-default:rgb(215, 50, 32);--s2-neutral-background-color-default:rgb(41, 41, 41);--s2-neutral-background-color-hover:rgb(19, 19, 19);--s2-neutral-subtle-background-color-default:rgb(233, 233, 233);--s2-neutral-content-color-default:rgb(41, 41, 41);--s2-neutral-subdued-content-color-default:rgb(80, 80, 80);--s2-disabled-content-color:rgb(198, 198, 198);--s2-disabled-background-color:rgb(233, 233, 233);--s2-drop-shadow-emphasized:0px 2px 8px 0px rgba(0, 0, 0, 0.08),0px 1px 4px 0px rgba(0, 0, 0, 0.04),0px 0px 1px 0px rgba(0, 0, 0, 0.08);--s2-drop-shadow-emphasized-hover:0px 4px 12px 0px rgba(0, 0, 0, 0.08),0px 2px 6px 0px rgba(0, 0, 0, 0.04),0px 0px 2px 0px rgba(0, 0, 0, 0.08);--s2-drop-shadow-elevated:0px 4px 12px 0px rgba(0, 0, 0, 0.08),0px 2px 6px 0px rgba(0, 0, 0, 0.04),0px 0px 2px 0px rgba(0, 0, 0, 0.12);--s2-drop-shadow-dragged:0px 12px 16px 0px rgba(0, 0, 0, 0.08),0px 6px 8px 0px rgba(0, 0, 0, 0.04),0px 0px 6px 0px rgba(0, 0, 0, 0.16)}
+:root[data-skin="adobe"][data-theme="dark"]{--s2-gray-25:rgb(17, 17, 17);--s2-gray-50:rgb(27, 27, 27);--s2-gray-75:rgb(34, 34, 34);--s2-gray-100:rgb(44, 44, 44);--s2-gray-200:rgb(50, 50, 50);--s2-gray-300:rgb(57, 57, 57);--s2-gray-400:rgb(68, 68, 68);--s2-gray-500:rgb(109, 109, 109);--s2-gray-600:rgb(138, 138, 138);--s2-gray-700:rgb(175, 175, 175);--s2-gray-800:rgb(219, 219, 219);--s2-gray-900:rgb(242, 242, 242);--s2-accent-background-color-default:rgb(64, 105, 253);--s2-accent-background-color-hover:rgb(52, 91, 248);--s2-accent-background-color-down:rgb(52, 91, 248);--s2-accent-content-color-default:rgb(86, 129, 255);--s2-focus-indicator-color:rgb(64, 105, 253);--s2-negative-background-color-default:rgb(223, 52, 34);--s2-negative-content-color-default:rgb(252, 67, 46);--s2-neutral-background-color-default:rgb(219, 219, 219);--s2-neutral-background-color-hover:rgb(242, 242, 242);--s2-neutral-subtle-background-color-default:rgb(57, 57, 57);--s2-neutral-content-color-default:rgb(219, 219, 219);--s2-neutral-subdued-content-color-default:rgb(175, 175, 175);--s2-disabled-content-color:rgb(68, 68, 68);--s2-disabled-background-color:rgb(44, 44, 44);--s2-drop-shadow-emphasized:0px 2px 8px 0px rgba(0, 0, 0, 0.24),0px 1px 4px 0px rgba(0, 0, 0, 0.12),0px 0px 1px 0px rgba(0, 0, 0, 0.24);--s2-drop-shadow-emphasized-hover:0px 4px 12px 0px rgba(0, 0, 0, 0.24),0px 2px 6px 0px rgba(0, 0, 0, 0.12),0px 0px 2px 0px rgba(0, 0, 0, 0.24);--s2-drop-shadow-elevated:0px 4px 12px 0px rgba(0, 0, 0, 0.24),0px 2px 6px 0px rgba(0, 0, 0, 0.12),0px 0px 2px 0px rgba(0, 0, 0, 0.36);--s2-drop-shadow-dragged:0px 12px 16px 0px rgba(0, 0, 0, 0.24),0px 6px 8px 0px rgba(0, 0, 0, 0.12),0px 0px 6px 0px rgba(0, 0, 0, 0.48)}
+/* node scripts/portalSkins.mjs が ui/styles.css から作るファイル。手で書き換えない */
+:root[data-theme="light"]{color-scheme:light;--bg0:#ffffff;--bg1:#f5f5f5;--bg2:#eeeeee;--bg3:#e6e6e6;--bg4:#d9d9d9;--ln:#bdbdbd;--dv:#cfcfcf;--bd:#b3b3b3;--bdh:#8e8e8e;--bdb:#c8c8c8;--bdbh:#a8a8a8;--tr:#cfcfcf;--bd2:#9a9a9a;--tx:#2c2c2c;--tx2:#4b4b4b;--mu:#6e6e6e;--wt:#1a1a1a;--inv:#ffffff;--ac:#000000;--ach:#333333;--ok:#1f7f5f;--wn:#b45a08;--er:#c9252d;--chip:#e1e1e1;--page:#dcdcdc;--lane:#e6e6e6;--lkh:rgba(0,0,0,.06);--monbg:#e4e4e4;--shadow:0 4px 16px rgba(0,0,0,.15);--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234b4b4b' stroke-width='1.6'/%3E%3C/svg%3E");--lbm:#000000}
+:root[data-theme="dark"]{color-scheme:dark;--bg0:#141414;--bg1:#1c1c1c;--bg2:#232323;--bg3:#2a2a2a;--bg4:#363636;--ln:#0d0d0d;--dv:#303030;--bd:#5a5a5a;--bdh:#7a7a7a;--bdb:#383838;--bdbh:#505050;--tr:#5c5c5c;--bd2:#787878;--tx:#ebebeb;--tx2:#c8c8c8;--mu:#a2a2a2;--wt:#ffffff;--inv:#141414;--ac:#4f4f4f;--ach:#616161;--ok:#33ab84;--wn:#f29423;--er:#ec5b62;--chip:#333333;--page:#0c0c0c;--lane:#191919;--lkh:rgba(255,255,255,.07);--monbg:#151515;--shadow:0 4px 16px rgba(0,0,0,.5);--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c8c8c8' stroke-width='1.6'/%3E%3C/svg%3E");--lbm:#ffffff}
+:root[data-accent="green"]{--ac:#000fe6;--ach:#2733ff}
+:root[data-accent="orange"]{--ac:#fa0000;--ach:#ff3333}
+:root[data-accent="purple"]{--ac:#b200d6;--ach:#c21fe6}
+:root[data-theme="light"][data-accent="green"]{--ac:#000fe6;--ach:#000cb8}
+:root[data-theme="light"][data-accent="orange"]{--ac:#fa0000;--ach:#d40000}
+:root[data-theme="light"][data-accent="purple"]{--ac:#b200d6;--ach:#9600b4}
+:root[data-skin="adobe"]{--rBtn:999px;--rIn:var(--s2-corner-radius-medium-default)}
+:root[data-skin="adobe"][data-theme="light"]{--bg0:var(--s2-gray-25);--bg1:var(--s2-gray-25);--bg2:var(--s2-gray-100);--bg3:var(--s2-gray-200);--bg4:var(--s2-gray-300);--ln:var(--s2-gray-50);--dv:var(--s2-gray-200);--bd:var(--s2-gray-300);--bdh:var(--s2-gray-400);--bdb:var(--s2-gray-300);--bdbh:var(--s2-gray-400);--tr:var(--s2-gray-300);--bd2:var(--s2-gray-500);--tx:var(--s2-gray-800);--tx2:var(--s2-gray-700);--mu:var(--s2-gray-600);--wt:var(--s2-gray-900);--chip:var(--s2-gray-100);--monbg:var(--s2-gray-100);--shadow:var(--s2-drop-shadow-elevated);--s2-elev:var(--s2-gray-25);--s2-elev-bd:transparent}
+:root[data-skin="adobe"][data-theme="dark"]{--bg0:var(--s2-gray-75);--bg1:var(--s2-gray-75);--bg2:var(--s2-gray-100);--bg3:var(--s2-gray-200);--bg4:var(--s2-gray-300);--ln:var(--s2-gray-50);--dv:var(--s2-gray-200);--bd:var(--s2-gray-300);--bdh:var(--s2-gray-400);--bdb:var(--s2-gray-300);--bdbh:var(--s2-gray-400);--tr:var(--s2-gray-300);--bd2:var(--s2-gray-500);--tx:var(--s2-gray-800);--tx2:var(--s2-gray-700);--mu:var(--s2-gray-600);--wt:var(--s2-gray-900);--chip:var(--s2-gray-100);--monbg:var(--s2-gray-25);--shadow:var(--s2-drop-shadow-elevated);--s2-elev:var(--s2-gray-75);--s2-elev-bd:var(--s2-gray-300)}
+:root[data-skin="adobe"][data-accent="blue"]{--ac:var(--s2-accent-background-color-default);--ach:var(--s2-accent-background-color-hover)}
+:root[data-skin="win95"]{color-scheme:light;--rBtn:0;--rIn:0;--bg0:#ffffff;--bg1:#c0c0c0;--bg2:#c0c0c0;--bg3:#d4d0c8;--bg4:#dfdfdf;--ln:#808080;--dv:#808080;--bd:#808080;--bdh:#404040;--bdb:#808080;--bdbh:#404040;--tr:#a0a0a0;--bd2:#404040;--tx:#222;--tx2:#222;--mu:#404040;--wt:#000;--inv:#fff;--chip:#c0c0c0;--page:#008080;--lane:#b4b4b4;--monbg:#808080;--shadow:none;--lkh:rgba(0,0,128,.12);--w98raised:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px grey,inset 2px 2px #dfdfdf;--w98sunken:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px grey;--w98window:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf,inset -2px -2px grey,inset 2px 2px #fff;--w98field:inset -1px -1px #fff,inset 1px 1px grey,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a;--w98title:linear-gradient(90deg,navy,#1084d0)}
+:root[data-skin="win95"][data-accent="blue"]{--ac:#000080;--ach:#0000a8}
+:root[data-skin="mac"]{--rBtn:999px;--rIn:10px;--spring:cubic-bezier(.2,.9,.3,1.12)}
+:root[data-skin="mac"][data-theme="light"]{--bg0:#ffffff;--bg1:rgba(250,250,252,.62);--bg2:rgba(120,120,128,.12);--bg3:rgba(120,120,128,.18);--bg4:rgba(120,120,128,.24);--ln:transparent;--dv:rgba(0,0,0,.08);--bd:rgba(0,0,0,.1);--bdh:rgba(0,0,0,.18);--bdb:rgba(0,0,0,.06);--bdbh:rgba(0,0,0,.14);--tr:rgba(0,0,0,.1);--bd2:rgba(0,0,0,.28);--lane:rgba(0,0,0,.025);--chip:rgba(120,120,128,.12);--shadow:0 18px 50px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.06);--wall:#eceef3;--content:#ffffff;--gl:rgba(255,255,255,.58);--glSheet:rgba(248,248,250,.86);--glSel:rgba(255,255,255,.95);--glSolid:#f4f4f6;--glEdge:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25),inset 0 0 0 .5px rgba(255,255,255,.6),0 0 0 .5px rgba(0,0,0,.08),0 8px 30px rgba(0,0,0,.1);--glShine:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 45%)}
+:root[data-skin="mac"][data-theme="dark"]{--bg0:#1e1e20;--bg1:rgba(44,44,48,.58);--bg2:rgba(255,255,255,.08);--bg3:rgba(255,255,255,.13);--bg4:rgba(255,255,255,.19);--ln:transparent;--dv:rgba(255,255,255,.08);--bd:rgba(255,255,255,.12);--bdh:rgba(255,255,255,.22);--bdb:rgba(255,255,255,.08);--bdbh:rgba(255,255,255,.18);--tr:rgba(255,255,255,.1);--bd2:rgba(255,255,255,.3);--lane:rgba(255,255,255,.03);--chip:rgba(255,255,255,.08);--shadow:0 20px 56px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.3);--wall:#222429;--content:#1b1b1d;--gl:rgba(50,50,56,.55);--glSheet:rgba(40,40,44,.9);--glSel:rgba(255,255,255,.2);--glSolid:#2a2a2e;--glEdge:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 .5px rgba(255,255,255,.12),0 0 0 .5px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);--glShine:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%)}
+:root[data-skin="mac"][data-theme="dark"][data-accent="blue"]{--ac:#0a84ff;--ach:#409cff}
+:root[data-skin="mac"][data-theme="light"][data-accent="blue"]{--ac:#007aff;--ach:#0a6fe0}
+:root[data-skin="hc"]{color-scheme:dark;--rBtn:0;--rIn:0;--bg0:#000;--bg1:#000;--bg2:#000;--bg3:#1a1a1a;--bg4:#333;--ln:#fff;--dv:#fff;--bd:#fff;--bdh:#ffff00;--bdb:#fff;--bdbh:#ffff00;--tr:#fff;--bd2:#fff;--tx:#fff;--tx2:#fff;--mu:#e6e6e6;--wt:#fff;--inv:#000;--chip:#000;--page:#000;--lane:#000;--monbg:#000;--shadow:none;--lkh:rgba(255,255,0,.2)}
+:root[data-skin="hc"][data-accent="blue"]{--ac:#ffff00;--ach:#ffff66}
+/* Media Browser のテーマ。色は portal/skinVars.css（Matsuko Editor と同じ）を使い、Media Browser の名前に合わせる */
+:root[data-theme]{--bg:var(--bg0);--acs:color-mix(in srgb,var(--ac) 16%,var(--bg0));--dn:var(--er)}
+:root[data-skin="default"][data-accent="blue"],:root[data-skin="hc"]{--act:var(--tx)}
+:root[data-skin="default"][data-accent="blue"] .nv.on{background:var(--bg3)}
+/* 標準・レトロ・ハイコントラスト：角を四角にする（丸いもの（アイコン・印）はそのまま） */
+:root[data-skin="default"] :not(.acct):not(.pl),:root[data-skin="win95"] :not(.acct):not(.pl),:root[data-skin="hc"] :not(.acct):not(.pl){border-radius:0!important}
+/* レトロ：98 風の立体のボタン */
+:root[data-skin="win95"] body{font-family:"Pixelated MS Sans Serif","MS UI Gothic","Noto Sans JP",sans-serif}
+:root[data-skin="win95"] .btn{background:#c0c0c0;border:0!important;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;color:#000}
+:root[data-skin="win95"] .tabs{background:linear-gradient(90deg,#000080,#1084d0);color:#fff}
+:root[data-skin="win95"] input,:root[data-skin="win95"] textarea{box-shadow:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a;border:0!important;background:#fff}
+/* ハイコントラスト：黄色の選択 */
+:root[data-skin="hc"] .nv.on{background:#ffff00;color:#000}
+/* ガラス：パネルをすりガラスにする */
+:root[data-skin="mac"] .nav,:root[data-skin="mac"] .tabs{backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6)}
+:root[data-skin="hc"] .btn.pri,:root[data-skin="hc"] .acct,:root[data-skin="hc"] .nv .dot,:root[data-skin="hc"] .mprev .pl{color:#000}
 
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script type="module">
+const SKINS = ["default", "adobe", "win95", "mac", "hc"];
+const mq = window.matchMedia("(prefers-color-scheme: light)");
+function get(k, d) {
+  try {
+    return localStorage.getItem(k) || d;
+  } catch {
+    return d;
+  }
+}
+function applyLook() {
+  const th = get("mtheme", "system"), skin = get("mskin", "default");
+  const r = document.documentElement;
+  r.dataset.theme = th === "light" || th === "dark" ? th : mq.matches ? "light" : "dark";
+  r.dataset.accent = get("maccent", "blue");
+  r.dataset.skin = SKINS.indexOf(skin) < 0 ? "default" : skin;
+  const c = get("maccentc", "");
+  if (r.dataset.accent === "custom" && /^#[0-9a-f]{6}$/i.test(c)) {
+    r.style.setProperty("--ac", c);
+    r.style.setProperty("--ach", "color-mix(in srgb," + c + " 82%," + (r.dataset.theme === "light" ? "#000" : "#fff") + ")");
+  } else {
+    r.style.removeProperty("--ac");
+    r.style.removeProperty("--ach");
+  }
+}
+function watchLook() {
+  applyLook();
+  mq.addEventListener("change", applyLook);
+  window.addEventListener("storage", (e) => {
+    if (!e.key || /^m(theme|accent|accentc|skin)$/.test(e.key)) applyLook();
+  });
+  window.addEventListener("focus", applyLook);
+}
+watchLook();
 const SITE$1 = "https://yahibostudio.com";
 const KINDS = [
   { id: "music", label: "音楽" },
