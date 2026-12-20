@@ -516,6 +516,14 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 .ysnote{margin-top:28px;font-size:12px}
 :root[data-skin="win95"] .ysc.on{border-color:#000080}
 :root[data-skin="hc"] .ysc.on{border-color:#ffff00}
+/* Yahibo Studio（ホーム）の標準テーマ：Matsuko Editor の標準テーマ（ui/skinFlat.css）と同じく、平らで角の四角い見た目にする。
+   元に戻すときは、look.ts の import './skinFlat.css' の行を削除する */
+:root[data-skin="default"] :is(.lg,.srch,.ni,.ni .n,.na,.app,.st i,.b,.seg,.file .th,.empty,.card,.hero,.chip,.prog,.dlg,.cbadge,.top .srch,
+  .file .th .mem,.fl input,.wl-help,.wl,.wl-x,.wl-gd,.wl-ms,.wl-ok,.wl-ins,.fbtn,.acard,.amsg,.lgn,.lgn-x,.lgn-who,.lgn-code,.lgn-fl input,.lgn-go,.hib,.um,.um button[role=menuitem],.pmenu,.pmenu button,.pnote,
+  .ysc,.ysk,.ysc *,.pind,.pgind){border-radius:0!important}
+:root[data-skin="default"] .lg.web::after,:root[data-skin="default"] .cont{border-radius:0}
+:root[data-skin="default"] :is(.app,.card,.hero,.acard,.file .th){box-shadow:none!important}
+:root[data-skin="default"] :is(.dlg,.wl,.lgn,.um,.pmenu){box-shadow:0 6px 20px rgba(0,0,0,.35)!important}
 
 </style>
 </head>
