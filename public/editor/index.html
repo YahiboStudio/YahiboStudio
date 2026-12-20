@@ -1620,6 +1620,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .mrv-b{gap:6px;flex:none}.mrv .odn{gap:4px}
 .mlibon [data-in="mq"],.mlibon [data-in="mtype"],.mlibon [data-in="msort"],.mlibon [data-a="mview"]{display:none}
 .mpl svg{flex:none;margin-right:9px;opacity:.85}
+#tip .tiph{cursor:move;touch-action:none;user-select:none}#tip.drag{opacity:.92;transition:none}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -3865,7 +3866,9 @@ const en = {
   "素材提供": "Media provided by",
   "文も保存する": "Also save the text",
   "クレジットの文を保存できませんでした：{0}": "Could not save the credit text: {0}",
-  "使ったプロジェクト": "Used in projects"
+  "使ったプロジェクト": "Used in projects",
+  "位置を元に戻す": "Reset position",
+  "ヒントの位置を元に戻しました": "Tip position reset"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -12925,7 +12928,7 @@ function renderPrefs() {
     return btn(x[1], "pUi", x[0], "s" + (PREF.ui === x[0] ? " on" : ""));
   }).join("") + "</span>") + prefRow("アクセントカラー", '<span class="row" style="gap:8px">' + [["blue", "黒", "#000000"], ["green", "青", "#000fe6"], ["orange", "赤", "#fa0000"], ["purple", "紫", "#b200d6"]].map(function(x) {
     return '<button class="sw' + (S.accent === x[0] ? " on" : "") + '" aria-label="' + x[1] + '" aria-pressed="' + (S.accent === x[0]) + '" title="' + x[1] + '"' + A("pAcc", x[0]) + ' style="background:' + x[2] + '"></button>';
-  }).join("") + accCustom(S.accent === "custom") + "</span>") + prefRow("ヒント", '<label class="row" style="gap:6px"><input type="checkbox" data-in="pTips"' + (tipsOn() ? " checked" : "") + ">ヒントを表示する</label>") + (window.MatsukoHost && window.MatsukoHost.desktop ? prefRow("更新", '<span class="row" style="gap:10px"><label class="row" style="gap:6px"><input type="checkbox" data-in="pAutoUpd"' + (PREF.autoUpdate ? " checked" : "") + ">起動したときに確認する</label>" + btn("今すぐ確認", "updCheck", "", "s") + "</span>") : "");
+  }).join("") + accCustom(S.accent === "custom") + "</span>") + prefRow("ヒント", '<div class="row" style="gap:12px;flex-wrap:wrap"><label class="row" style="gap:6px"><input type="checkbox" data-in="pTips"' + (tipsOn() ? " checked" : "") + ">ヒントを表示する</label>" + btn("位置を元に戻す", "tipReset") + "</div>") + (window.MatsukoHost && window.MatsukoHost.desktop ? prefRow("更新", '<span class="row" style="gap:10px"><label class="row" style="gap:6px"><input type="checkbox" data-in="pAutoUpd"' + (PREF.autoUpdate ? " checked" : "") + ">起動したときに確認する</label>" + btn("今すぐ確認", "updCheck", "", "s") + "</span>") : "");
   else if (t2 === "timeline") body = "<h3>タイムライン</h3>" + prefRow("スナップ", '<label class="row" style="gap:6px"><input type="checkbox" data-in="pSnap"' + (PREF.snap ? " checked" : "") + ">起動時にオンにする</label>") + prefRow("再生中の表示", '<label class="row" style="gap:6px"><input type="checkbox" data-in="pFollow"' + (PREF.follow ? " checked" : "") + ">再生ヘッドに合わせてスクロール</label>");
   else if (t2 === "cloud") body = odPrefs(prefRow);
   else if (t2 === "ai") body = "<h3>AI 機能</h3>" + aiPrefs();
@@ -20678,16 +20681,16 @@ function selForm(c) {
     return '<button class="' + (sh === q2[0] && !(S.selDraw && S.selDraw.id === c.id) || drawing ? "on" : "") + '" aria-pressed="' + (sh === q2[0]) + '"' + (q2[0] === "path" ? A("selPath", c.id) : A("fxSet", c.id + "|slS|" + q2[0])) + '><svg viewBox="0 0 20 16" aria-hidden="true">' + q2[2] + "</svg>" + q2[1] + "</button>";
   }).join("") + "</div></div>" + (S.selDraw && S.selDraw.id === c.id ? '<div class="seldrop" style="padding-left:12px">プレビュー上で頂点を配置し、最初の点をクリックすると閉じます（Esc でやめる）</div>' : sh === "path" ? '<div class="fg"><span></span><button class="b s"' + A("selRedraw", c.id) + '>パスを描き直す</button></div><div class="seldrop" style="padding-left:12px">点をドラッグで移動・辺をダブルクリックで点を追加・Alt＋クリックで点を削除</div>' : "") + (sh === "auto" ? selAutoRows(c) : numRow("位置 X", c, "slX") + numRow("位置 Y", c, "slY") + numRow("幅", c, "slW") + numRow("高さ", c, "slH") + numRow("回転", c, "slR") + selTrackRows(c)) + numRow("境界のぼかし", c, "slF") + numRow("広げる・狭める", c, "slE") + '<div class="fg"><span>反転</span><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" data-in="fxChk" data-cid="' + c.id + '" data-k="slInv"' + (+dv(c, "slInv") ? " checked" : "") + ' aria-label="範囲の外にかける">範囲の外にかける</label></div>';
 }
-function unitList(c, keys, drag) {
+function unitList(c, keys, drag2) {
   var out = "", open2 = false;
   keys.forEach(function(u) {
     if (baseOf(u) === "sel") {
       if (open2) out += selEnd();
-      out += unitSec(c, u, drag) + '<div class="selin" data-selin="' + u + '">';
+      out += unitSec(c, u, drag2) + '<div class="selin" data-selin="' + u + '">';
       open2 = true;
       return;
     }
-    out += unitSec(c, u, drag);
+    out += unitSec(c, u, drag2);
   });
   if (open2) out += selEnd();
   return out;
@@ -20695,11 +20698,11 @@ function unitList(c, keys, drag) {
 function selEnd() {
   return '<div class="seldrop">この枠の中のエフェクトが、選択範囲にかかります（見出しをドラッグして出し入れ）</div></div>';
 }
-function unitSec(c, key, drag) {
+function unitSec(c, key, drag2) {
   var u = baseOf(key), n = key.split("~")[1], host = n ? Object.assign({ id: c.id + "::" + key, type: c.type }, c.fxx[key]) : c, title = UNIT_TITLE[u] + (n ? " " + n : u === "sel" ? " 1" : "");
   var html = fsec(n ? "fx_" + key : u === "vig" ? "fxvig" : u, title, null, unitBody(host, u), 2);
   html = html.replace("</button>", '</button><button class="ib fxx" aria-label="' + title + 'を削除" title="削除"' + A("fxOff", n ? host.id + "|" : c.id + "|" + UNIT_KEYS[u].join(",")) + ">" + ic("close", 12) + "</button>");
-  return html.replace('<div class="fs">', '<div class="fs" data-fxu="' + key + '"' + (drag ? " data-fxdrag" : "") + ">");
+  return html.replace('<div class="fs">', '<div class="fs" data-fxu="' + key + '"' + (drag2 ? " data-fxdrag" : "") + ">");
 }
 function addedFx(c) {
   if (!c || c.type === "adj" || c.type === "trans") return "";
@@ -21819,11 +21822,11 @@ function onJob$1(e) {
     closeAsr();
     return;
   }
-  var n = place(c, e.data && e.data.lines || [], j.title, j.script, j.style, e.data && e.data.ai);
+  var n = place$1(c, e.data && e.data.lines || [], j.title, j.script, j.style, e.data && e.data.ai);
   closeAsr();
   toast((e.data && e.data.cached ? "前回の結果を使用しました：" : "") + (n ? n + " 行を文字起こししました" : "文字起こしできる音声がありませんでした"));
 }
-function place(c, lines, title, script, style, ai) {
+function place$1(c, lines, title, script, style, ai) {
   var L2 = [];
   lines.forEach(function(q2) {
     var a = timeOfMedia(c, q2[0]), b3 = timeOfMedia(c, q2[1]), txt = String(q2[2] || "").trim();
@@ -24572,7 +24575,7 @@ function openPicker(btn2) {
     }
     paint();
   }
-  function drag(target2, handle, fn) {
+  function drag2(target2, handle, fn) {
     target2.addEventListener("pointerdown", function(e) {
       if (e.button !== 0) return;
       e.preventDefault();
@@ -24606,12 +24609,12 @@ function openPicker(btn2) {
       target2.addEventListener("lostpointercapture", up);
     });
   }
-  drag(area, ah, function(x, y) {
+  drag2(area, ah, function(x, y) {
     hsv[1] = x;
     hsv[2] = 1 - y;
     apply2(hsvToHex(hsv[0], hsv[1], hsv[2]), true);
   });
-  drag(slider2, sh, function(x) {
+  drag2(slider2, sh, function(x) {
     hsv[0] = x * 359.9;
     apply2(hsvToHex(hsv[0], hsv[1], hsv[2]), true);
   });
@@ -26924,6 +26927,10 @@ function init$k() {
     tipShow: function() {
       show(true);
     },
+    tipReset: function() {
+      resetTipPos();
+      toast("ヒントの位置を元に戻しました");
+    },
     /* プロジェクトを開く：デスクトップ版はプロジェクトファイル（.matsuko）とプロジェクトフォルダー（project.json）のどちらでも。ブラウザ版はプロジェクトファイル */
     open: function() {
       fileDlg("open");
@@ -27015,7 +27022,7 @@ function init$k() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 20:10"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 20:19"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -32875,6 +32882,7 @@ function ensure() {
     else if (a === "off") setTipsOn(false);
     else if (a === "next") show(true);
   });
+  drag(box);
   box.addEventListener("mouseenter", function() {
     clearTimeout(hideT);
   });
@@ -32884,6 +32892,71 @@ function ensure() {
   });
   return box;
 }
+var PK = "matsuko.tipPos";
+function getPos() {
+  try {
+    var p = JSON.parse(localStorage.getItem(PK) || "null");
+    return p && typeof p.x === "number" && typeof p.y === "number" ? p : null;
+  } catch (e) {
+    return null;
+  }
+}
+function place() {
+  if (!box) return;
+  var p = getPos(), st = box.style;
+  st.left = st.right = st.top = st.bottom = "";
+  if (!p) return;
+  var w = box.offsetWidth || 300, hh = box.offsetHeight || 120, W2 = innerWidth, H = innerHeight;
+  var x = Math.max(0, Math.min(p.x, W2 - w)), y = Math.max(0, Math.min(p.y, H - hh));
+  st.left = p.h === "l" ? x + "px" : "auto";
+  st.right = p.h === "l" ? "auto" : x + "px";
+  st.top = p.v === "t" ? y + "px" : "auto";
+  st.bottom = p.v === "t" ? "auto" : y + "px";
+}
+function drag(b3) {
+  var hd = b3.querySelector(".tiph");
+  hd.addEventListener("pointerdown", function(e) {
+    if (e.button !== 0 || e.target.closest("button")) return;
+    e.preventDefault();
+    var r = b3.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    hd.setPointerCapture(e.pointerId);
+    b3.classList.add("drag");
+    clearTimeout(hideT);
+    function mv(ev) {
+      var W2 = innerWidth, H = innerHeight, w = r.width, hh = r.height;
+      var l = Math.max(0, Math.min(ev.clientX - dx, W2 - w)), tp = Math.max(0, Math.min(ev.clientY - dy, H - hh));
+      b3.style.right = b3.style.bottom = "auto";
+      b3.style.left = l + "px";
+      b3.style.top = tp + "px";
+    }
+    function up() {
+      hd.removeEventListener("pointermove", mv);
+      hd.removeEventListener("pointerup", up);
+      hd.removeEventListener("pointercancel", up);
+      b3.classList.remove("drag");
+      var q2 = b3.getBoundingClientRect(), W2 = innerWidth, H = innerHeight;
+      var p = { h: q2.left + q2.width / 2 < W2 / 2 ? "l" : "r", v: q2.top + q2.height / 2 < H / 2 ? "t" : "b" };
+      p.x = Math.round(p.h === "l" ? q2.left : W2 - q2.right);
+      p.y = Math.round(p.v === "t" ? q2.top : H - q2.bottom);
+      try {
+        localStorage.setItem(PK, JSON.stringify(p));
+      } catch (e2) {
+      }
+      place();
+    }
+    hd.addEventListener("pointermove", mv);
+    hd.addEventListener("pointerup", up);
+    hd.addEventListener("pointercancel", up);
+  });
+  addEventListener("resize", place);
+}
+function resetTipPos() {
+  try {
+    localStorage.removeItem(PK);
+  } catch (e) {
+  }
+  place();
+}
 function show(force) {
   if (!force && !on()) return;
   var s = pick(S.page);
@@ -32891,6 +32964,7 @@ function show(force) {
   var b3 = ensure();
   b3.querySelector(".tipb").innerHTML = s;
   b3.hidden = false;
+  place();
   b3.classList.remove("in");
   void b3.offsetWidth;
   b3.classList.add("in");
@@ -38529,7 +38603,7 @@ function playerCtlHtml() {
 function bindPlayerCtl(root, el) {
   var q2 = function(s) {
     return root.querySelector(s);
-  }, pb = q2(".mpcp"), sk = q2(".mpcs"), tc2 = q2(".mpct"), td = q2(".mpcd"), mb2 = q2(".mpcm"), vb = q2(".mpcv"), drag = false;
+  }, pb = q2(".mpcp"), sk = q2(".mpcs"), tc2 = q2(".mpct"), td = q2(".mpcd"), mb2 = q2(".mpcm"), vb = q2(".mpcv"), drag2 = false;
   var fill2 = function(r) {
     r.style.setProperty("--pcf", (r.value - r.min) / (r.max - r.min) * 100 + "%");
   };
@@ -38540,7 +38614,7 @@ function bindPlayerCtl(root, el) {
     pb.title = (el.paused ? "再生" : "一時停止") + "（Space）";
     tc2.textContent = fmt(el.currentTime);
     td.textContent = fmt(d);
-    if (!drag) sk.value = d ? Math.round(el.currentTime / d * 1e3) : 0;
+    if (!drag2) sk.value = d ? Math.round(el.currentTime / d * 1e3) : 0;
     fill2(sk);
     mb2.innerHTML = el.muted || el.volume === 0 ? PC_IC.mute : PC_IC.vol;
     vb.value = el.muted ? 0 : Math.round(el.volume * 100);
@@ -38555,13 +38629,13 @@ function bindPlayerCtl(root, el) {
     else el.pause();
   });
   sk.addEventListener("input", function() {
-    drag = true;
+    drag2 = true;
     if (el.duration) el.currentTime = sk.value / 1e3 * el.duration;
     fill2(sk);
     tc2.textContent = fmt(el.currentTime);
   });
   sk.addEventListener("change", function() {
-    drag = false;
+    drag2 = false;
   });
   mb2.addEventListener("click", function() {
     el.muted = !el.muted;
