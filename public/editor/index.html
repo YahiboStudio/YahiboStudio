@@ -3598,7 +3598,21 @@ const en = {
   "インク": "Ink",
   "斜めのストライプ": "Diagonal stripes",
   "縦の帯": "Vertical bars",
-  "光漏れ": "Light leak"
+  "光漏れ": "Light leak",
+  "ニュース風": "News style",
+  "ニュース・赤帯": "News: red band",
+  "ニュース・紺帯": "News: navy band",
+  "ニュース・速報": "News: breaking",
+  "ニュース・白帯": "News: white band",
+  "ニュース・グラデーション帯": "News: gradient band",
+  "ニュース・見出し付き": "News: with header",
+  "ニュース・斜め帯": "News: slanted band",
+  "ニュース・中継": "News: live",
+  "ニュース・黄色帯": "News: yellow band",
+  "ニュース・横いっぱい": "News: full width",
+  "帯の色": "Band color",
+  "アクセントの色": "Accent color",
+  "札の文字": "Label text"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -3920,8 +3934,131 @@ const TITLE_PRESETS = [
   ...SERIF.map(([n, c]) => ({ id: "serifg-" + n, name: n + "・明朝グラデーション", font: "mincho", look: serifLook(c, true) })),
   /* メタリック：光って見える何色ものグラデーション、黒い細ふちと白い太ふち、斜体 */
   ...METAL.map(([n, c]) => ({ id: "metal-" + n, name: n + "・メタリック", look: { fill: c, metal: true, slant: -0.18, strokes: [["#ffffff", 0.24], ["#1a1a1a", 0.12]], shadow: ["rgba(0,0,0,.45)", 0.06, 0.03, 0.05] } })),
-  ...pick(ROW).map(([n, c]) => ({ id: "shadow-" + n, name: n + "・影", look: { fill: c, strokes: [["#000000", 0.12]], shadow: ["rgba(0,0,0,.85)", 0.18, 0.07, 0.09] } }))
+  ...pick(ROW).map(([n, c]) => ({ id: "shadow-" + n, name: n + "・影", look: { fill: c, strokes: [["#000000", 0.12]], shadow: ["rgba(0,0,0,.85)", 0.18, 0.07, 0.09] } })),
+  /* ニュース風：文字の後ろに帯を敷く（drawNews） */
+  ...[
+    ["news-red", "ニュース・赤帯", { k: "red", c: "#c8102e", c2: "#ffffff" }, "#ffffff"],
+    ["news-navy", "ニュース・紺帯", { k: "navy", c: "#0d2147", c2: "#d4a72c" }, "#ffffff"],
+    ["news-flash", "ニュース・速報", { k: "flash", c: "#101c33", c2: "#e0201b", label: "速報" }, "#ffffff"],
+    ["news-white", "ニュース・白帯", { k: "white", c: "#ffffff", c2: "#d81e2c" }, "#10203a"],
+    ["news-grad", "ニュース・グラデーション帯", { k: "grad", c: "#1554c0" }, "#ffffff"],
+    ["news-two", "ニュース・見出し付き", { k: "two", c: "#202833", c2: "#e23b3b" }, "#ffffff"],
+    ["news-slant", "ニュース・斜め帯", { k: "slant", c: "#ff7a00", c2: "#141414" }, "#ffffff"],
+    ["news-live", "ニュース・中継", { k: "live", c: "#111111", c2: "#e0201b", label: "LIVE" }, "#ffffff"],
+    ["news-yellow", "ニュース・黄色帯", { k: "yellow", c: "#ffd400", c2: "#111111" }, "#111111"],
+    ["news-wide", "ニュース・横いっぱい", { k: "wide", c: "#080e1c", c2: "#2f8cff" }, "#ffffff"]
+  ].map(([id, name, n, fill]) => ({ id, name, cat: "ニュース風", font: "gothic", look: { fill, news: n } }))
 ];
+function newsOf(n, o) {
+  const r = Object.assign({}, n);
+  if (o.nwC) r.c = o.nwC;
+  if (o.nwC2) r.c2 = o.nwC2;
+  if (o.nwL != null && n.label != null) r.label = o.nwL;
+  return r;
+}
+function drawNews(cx, r, fs, n, W2) {
+  const p = fs * 0.5, x = r[0] - p * 1.5, y = r[1] - p * 0.75, w = r[2] + p * 3, h2 = r[3] + p * 1.5, c2 = n.c2 || "#ffffff";
+  const label = (txt, lx, ly, lh, bg2, right) => {
+    cx.save();
+    cx.font = "800 " + Math.round(lh * 0.62) + 'px "Noto Sans JP","Noto Sans JP Variable",sans-serif';
+    const lw = cx.measureText(txt).width + lh * 0.7, x0 = lx;
+    cx.fillStyle = bg2;
+    cx.fillRect(x0, ly, lw, lh);
+    cx.fillStyle = "#ffffff";
+    cx.textAlign = "center";
+    cx.textBaseline = "middle";
+    cx.fillText(txt, x0 + lw / 2, ly + lh / 2 + lh * 0.03);
+    cx.restore();
+  };
+  cx.save();
+  switch (n.k) {
+    case "red":
+      cx.fillStyle = n.c;
+      cx.fillRect(x, y, w, h2);
+      cx.fillStyle = c2;
+      cx.fillRect(x, y - fs * 0.07, w, fs * 0.04);
+      cx.fillRect(x, y + h2 + fs * 0.03, w, fs * 0.04);
+      break;
+    case "navy":
+      cx.fillStyle = n.c;
+      cx.fillRect(x, y, w, h2);
+      cx.fillStyle = c2;
+      cx.fillRect(x, y, fs * 0.22, h2);
+      break;
+    case "flash":
+      cx.fillStyle = n.c;
+      cx.fillRect(x, y, w, h2);
+      cx.fillStyle = c2;
+      cx.fillRect(x, y + h2 - fs * 0.06, w, fs * 0.06);
+      label(n.label || "", x, y - h2 * 0.68, h2 * 0.68, c2);
+      break;
+    case "white":
+      cx.fillStyle = n.c;
+      cx.fillRect(x, y, w, h2);
+      cx.fillStyle = c2;
+      cx.fillRect(x - fs * 0.45, y, fs * 0.45, h2);
+      break;
+    case "grad": {
+      const g2 = cx.createLinearGradient(x, 0, x + w * 1.3, 0);
+      g2.addColorStop(0, n.c);
+      g2.addColorStop(0.7, n.c);
+      g2.addColorStop(1, "rgba(0,0,0,0)");
+      cx.fillStyle = g2;
+      cx.fillRect(x, y, w * 1.3, h2);
+      break;
+    }
+    case "two":
+      cx.fillStyle = n.c;
+      cx.fillRect(x, y, w, h2);
+      cx.fillStyle = c2;
+      cx.fillRect(x, y - fs * 0.22, Math.max(w * 0.4, fs * 2), fs * 0.22);
+      break;
+    case "slant": {
+      const k = h2 * 0.35;
+      cx.fillStyle = c2;
+      cx.beginPath();
+      cx.moveTo(x + k + fs * 0.12, y + fs * 0.12);
+      cx.lineTo(x + w + k + fs * 0.12, y + fs * 0.12);
+      cx.lineTo(x + w + fs * 0.12, y + h2 + fs * 0.12);
+      cx.lineTo(x + fs * 0.12, y + h2 + fs * 0.12);
+      cx.closePath();
+      cx.fill();
+      cx.fillStyle = n.c;
+      cx.beginPath();
+      cx.moveTo(x + k, y);
+      cx.lineTo(x + w + k, y);
+      cx.lineTo(x + w, y + h2);
+      cx.lineTo(x, y + h2);
+      cx.closePath();
+      cx.fill();
+      break;
+    }
+    case "live":
+      cx.save();
+      cx.globalAlpha *= 0.68;
+      cx.fillStyle = n.c;
+      cx.fillRect(x, y, w, h2);
+      cx.restore();
+      label(n.label || "", x, y - h2 * 0.5, h2 * 0.5, c2);
+      break;
+    case "yellow":
+      cx.fillStyle = n.c;
+      cx.fillRect(x, y, w, h2);
+      cx.fillStyle = c2;
+      cx.fillRect(x, y + h2 - fs * 0.06, w, fs * 0.06);
+      break;
+    case "wide":
+      cx.save();
+      cx.globalAlpha *= 0.72;
+      cx.fillStyle = n.c;
+      cx.fillRect(0, y, W2, h2);
+      cx.restore();
+      cx.fillStyle = c2;
+      cx.fillRect(0, y, W2, fs * 0.05);
+      break;
+  }
+  cx.restore();
+}
 function presetById(id) {
   return TITLE_PRESETS.find((p) => p.id === id);
 }
@@ -4017,7 +4154,12 @@ function presetThumb(p, font, weight) {
   cx.font = titleFont(fid, fw, fs);
   cx.textAlign = "center";
   cx.textBaseline = "middle";
-  drawLookText(cx, "あア", 128, 82, fs, p.look);
+  const ty = p.look.news && p.look.news.label ? 98 : 82;
+  if (p.look.news) {
+    const m = cx.measureText("あア").width;
+    drawNews(cx, [128 - m / 2, ty - fs * 0.5, m, fs], fs * 0.7, p.look.news, 256);
+  }
+  drawLookText(cx, "あア", 128, ty, fs, p.look);
   const url = c.toDataURL("image/png");
   if (fontReady[fk]) thumbs$1[key] = url;
   return url;
@@ -21629,7 +21771,13 @@ function titleForm(c, multi, motion) {
   '<div class="fg"><span>スタイル</span><select class="inp" data-in="tlook" aria-label="スタイル" style="height:28px;min-width:0;width:100%"><option value="">なし</option>' + (c.look && !presetById(c.lookId) ? '<option value="custom" selected>カスタム</option>' : "") + TITLE_PRESETS.map(function(p) {
     return '<option value="' + p.id + '"' + (c.look && c.lookId === p.id ? " selected" : "") + ">" + h(p.name) + "</option>";
   }).join("") + "</select></div>" + ringRows(c) + /* 背景（文字の後ろの四角）も、スタイルの下に入れる */
-  (c.st !== "credit" && c.st !== "shape" ? titleBgForm(c) : "") + (multi ? "" : '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div>') + '<div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px;flex-wrap:wrap">' + (multi ? "" : btn("再生ヘッドへ移動", "tToHead", "", "s")) + btn("削除", "delSel", "", "s") + "</div></div>";
+  newsForm(c) + (c.st !== "credit" && c.st !== "shape" ? titleBgForm(c) : "") + (multi ? "" : '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div>') + '<div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px;flex-wrap:wrap">' + (multi ? "" : btn("再生ヘッドへ移動", "tToHead", "", "s")) + btn("削除", "delSel", "", "s") + "</div></div>";
+}
+function newsForm(c) {
+  var n = c.look && c.look.news;
+  if (!n) return "";
+  var o = { id: c.id, nwC: c.nwC || n.c, nwC2: c.nwC2 || n.c2 || "#ffffff" };
+  return colorRow("帯の色", o, "nwC") + (n.c2 ? colorRow("アクセントの色", o, "nwC2") : "") + (n.label != null ? '<div class="fg"><span>札の文字</span><input class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="nwL" aria-label="札の文字" value="' + h(c.nwL != null ? c.nwL : n.label) + '"></div>' : "");
 }
 function titleBgForm(c) {
   var on = !!+c.bgOn, col = c.bgC || "#000000";
@@ -21653,9 +21801,11 @@ function fontRow(c) {
   if (!desk && (st === "error" || !canQueryLocalFonts())) r += '<div class="fg"><span>名前で指定</span><input class="inp" data-in="tfontname" aria-label="PC のフォント名" value="' + (isSystemFont(cur2) ? h(cur2.slice(SYS_PREFIX.length)) : "") + '"></div>';
   return r;
 }
-function styleGallery() {
+function styleGallery(cat2) {
   var t = selTitle(), cur2 = t && t.lookId;
-  return '<div class="tsg" role="list">' + TITLE_PRESETS.map(function(p) {
+  return '<div class="tsg" role="list">' + TITLE_PRESETS.filter(function(p) {
+    return (p.cat || "") === (cat2 || "");
+  }).map(function(p) {
     return '<button class="tsl' + (cur2 === p.id ? " on" : "") + '" role="listitem" title="' + h(p.name) + '" aria-label="' + h(p.name) + '"' + (cur2 === p.id ? ' aria-pressed="true"' : "") + A("tLook", p.id) + '><span class="tsb"><img src="' + presetThumb(p, t && t.font, t && t.weight) + '" alt=""></span><span class="tsn">' + h(p.name) + "</span></button>";
   }).join("") + "</div>";
 }
@@ -21975,7 +22125,7 @@ function init$q() {
         var closed = !!(S.tcatClosed || {})[id];
         return "<button" + A("tcat", id) + ' aria-expanded="' + !closed + '" style="width:100%;height:30px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;border:0;border-top:1px solid var(--dv);border-bottom:1px solid var(--dv);background:var(--bg2);color:var(--tx2)">' + (closed ? TRI.rr : TRI.d) + "<span>" + h(name) + "</span></button>" + (closed ? "" : '<div style="padding:14px">' + body + "</div>");
       };
-      left = '<div class="scroll">' + cat2("std", "標準テキストスタイル", styleGallery()) + cat2("mine", "マイテンプレート", myGallery()) + "</div>";
+      left = '<div class="scroll">' + cat2("std", "標準テキストスタイル", styleGallery()) + cat2("news", "ニュース風", styleGallery("ニュース風")) + cat2("mine", "マイテンプレート", myGallery()) + "</div>";
     }
     var ins = inspector$1();
     return '<div class="pn l" style="width:' + (PW.editL || insWidth()) + 'px">' + splitter("editL", "l") + assetTabs(S.etab === "text" || S.etab === "trans" || S.etab === "shape" ? S.etab : "assets") + left + '</div><div class="pc" style="background:var(--bg0)"><div ' + (S.pvMax ? 'class="pvmax" ' : "") + pvh("editP", 280) + ';flex:none;display:flex;flex-direction:column;background:var(--bg1)">' + ph("プレビュー", '<span class="x">全長 ' + mmss(progDur()) + "</span>") + '<div class="mon" style="flex:1;min-height:0"><canvas data-prog ' + canvasAttrs() + " " + pvh("editP", 203) + ';width:auto;aspect-ratio:var(--ar,16/9);max-width:100%;object-fit:contain;display:block"></canvas>' + vsplitter("editP") + '</div><div class="tp" style="height:34px;border-bottom:0;padding:0 12px"><span class="row tpl"><span class="tc" data-time="edit">' + tc(S.t.edit) + '</span><button class="ib tlib' + (S.snap ? " on" : "") + '" aria-pressed="' + S.snap + '"' + A("snapT") + ' title="スナップ（N キー）" aria-label="スナップ">' + ic("magnet", 16) + '</button><button class="ib tlib" aria-label="トラックを追加" title="トラックを追加"' + A("addTrk") + ">" + ic("addTrk", 16) + '</button></span><span class="mid">' + ibtn("inPt", "イン点を設定（I キー）", "pin") + ibtn("outPt", "アウト点を設定（O キー）", "pout") + '<span class="vsep"></span>' + ibtn("prevCut", "前の編集点へ（↑）", "prev") + ibtn("back", "1フレーム戻る（←）", "fb") + playBtn(E.playing) + ibtn("fwd", "1フレーム進む（→）", "ff") + ibtn("nextCut", "次の編集点へ（↓）", "next") + '<span class="vsep"></span>' + ibtn("split", "再生ヘッドで分割（S キー）", "split") + '</span><span class="end row" style="justify-content:flex-end;gap:6px"><button class="b s" style="height:24px;padding:0 8px;border:0;background:none;color:var(--mu)" title="プレビューの画質"' + A("psOpen") + ">" + pqLabel() + "</button>" + ibtn(S.pvMax ? "shrink" : "full", S.pvMax ? "プレビューを元に戻す（" + (keyOf$2("pvMax") || "Esc") + " キー）" : "プレビューを最大化（" + keyOf$2("pvMax") + " キー）", "pvMax", S.pvMax ? "on" : "") + "</span></div></div>" + tlPanel() + "</div>" + /* インスペクタ：幅は固定（前にドラッグで広げられた最大の幅の 85%）。見出しの右のボタンで閉じて、細い帯にできる */
@@ -26221,7 +26371,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 09:25"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 10:17"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -26270,6 +26420,8 @@ function init$i() {
         L.forEach(function(c2) {
           c2.look = lk2();
           c2.lookId = pr.id;
+          delete c2.nwC;
+          delete c2.nwC2;
           if (pr.font) {
             c2.font = pr.font;
             delete c2.weight;
@@ -26283,6 +26435,8 @@ function init$i() {
       if (c && c.type === "title") {
         c.look = lk2();
         c.lookId = pr.id;
+        delete c.nwC;
+        delete c.nwC2;
         if (pr.font) {
           c.font = pr.font;
           delete c.weight;
@@ -30566,7 +30720,7 @@ function thumbFor(m) {
 }
 var TST;
 function titleInfo(c) {
-  return { clip: c, label: c.label, st: c.st, sz: c.sz, fsz: c.fsz, look: c.look, font: c.font, weight: c.weight, lh: c.lh, ls: c.ls, bold: c.bold, italic: c.italic, align: c.align, runs: c.runs, bgOn: c.bgOn, bgC: c.bgC, bgO: c.bgO, bgP: c.bgP, bgR: c.bgR, t: c.start - c.in, d: Math.max(0.1, c.out) };
+  return { clip: c, label: c.label, st: c.st, sz: c.sz, fsz: c.fsz, look: c.look, font: c.font, weight: c.weight, lh: c.lh, ls: c.ls, bold: c.bold, italic: c.italic, align: c.align, runs: c.runs, bgOn: c.bgOn, bgC: c.bgC, nwC: c.nwC, nwC2: c.nwC2, nwL: c.nwL, bgO: c.bgO, bgP: c.bgP, bgR: c.bgR, t: c.start - c.in, d: Math.max(0.1, c.out) };
 }
 function drawTitleClip(cx, W2, H, c, t) {
   c = fxEval(c, t == null ? S.t.edit : t);
@@ -30836,6 +30990,12 @@ function drawTitle(cx, W2, H, ti, t) {
   }
   var BG = !!+ti.bgOn;
   function bgBox(r) {
+    if (lk2 && lk2.news) {
+      cx.save();
+      cx.globalAlpha *= boxAlpha(an);
+      drawNews(cx, r, fs, newsOf(lk2.news, ti), W2);
+      cx.restore();
+    }
     if (!BG) return;
     var k2 = H / 1080, p = (ti.bgP != null ? +ti.bgP : 24) * k2, x = r[0] - p, y2 = r[1] - p, w = r[2] + p * 2, hh = r[3] + p * 2, rr = Math.max(0, Math.min((ti.bgR != null ? +ti.bgR : 8) * k2, w / 2, hh / 2));
     cx.save();
