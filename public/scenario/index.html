@@ -295,6 +295,7 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 :root[data-skin="mac"] #mb,:root[data-skin="mac"] .card,:root[data-skin="mac"] .wrap{backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6)}
 /*SKINS-END*/
 </style>
+<script>/* 日本語入力（IME）の変換中は input を止め、確定したときに 1 回送り直す（apps/editor/src/ui/imeGuard.ts と同じ） */document.addEventListener('input',function(e){if(e.isComposing)e.stopImmediatePropagation();},true);document.addEventListener('compositionend',function(e){var t=e.target;setTimeout(function(){if(t&&t.isConnected)t.dispatchEvent(new Event('input',{bubbles:true}));},0);},true);</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>

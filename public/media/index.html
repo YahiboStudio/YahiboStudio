@@ -389,6 +389,15 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 <body>
 <div id="app"></div>
 <script type="module">
+document.addEventListener("input", function(e) {
+  if (e.isComposing) e.stopImmediatePropagation();
+}, true);
+document.addEventListener("compositionend", function(e) {
+  var t = e.target;
+  setTimeout(function() {
+    if (t && t.isConnected) t.dispatchEvent(new Event("input", { bubbles: true }));
+  }, 0);
+}, true);
 const SKINS = ["default", "adobe", "win95", "mac", "hc"];
 const mq = window.matchMedia("(prefers-color-scheme: light)");
 function get(k, d) {
