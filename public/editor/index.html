@@ -3947,7 +3947,7 @@ const TITLE_PRESETS = [
     ["news-live", "ニュース・中継", { k: "live", c: "#111111", c2: "#e0201b", label: "LIVE" }, "#ffffff"],
     ["news-yellow", "ニュース・黄色帯", { k: "yellow", c: "#ffd400", c2: "#111111" }, "#111111"],
     ["news-wide", "ニュース・横いっぱい", { k: "wide", c: "#080e1c", c2: "#2f8cff" }, "#ffffff"]
-  ].map(([id, name, n, fill]) => ({ id, name, cat: "ニュース風", font: "gothic", look: { fill, news: n } }))
+  ].map(([id, name, n, fill]) => ({ id, name, cat: "ニュース風", font: "gothic", st: n && n.label ? "tl" : "name", look: { fill, news: n } }))
 ];
 function newsOf(n, o) {
   const r = Object.assign({}, n);
@@ -4154,12 +4154,19 @@ function presetThumb(p, font, weight) {
   cx.font = titleFont(fid, fw, fs);
   cx.textAlign = "center";
   cx.textBaseline = "middle";
-  const ty = p.look.news && p.look.news.label ? 98 : 82;
   if (p.look.news) {
-    const m = cx.measureText("あア").width;
-    drawNews(cx, [128 - m / 2, ty - fs * 0.5, m, fs], fs * 0.7, p.look.news, 256);
-  }
-  drawLookText(cx, "あア", 128, ty, fs, p.look);
+    const g2 = cx.createLinearGradient(0, 0, 256, 160);
+    g2.addColorStop(0, "#5d7183");
+    g2.addColorStop(1, "#a89a80");
+    cx.fillStyle = g2;
+    cx.fillRect(0, 0, 256, 160);
+    const f2 = 26, tx = 26, ty = p.st === "tl" ? 46 : 128;
+    cx.font = titleFont(fid, fw, f2);
+    cx.textAlign = "left";
+    const m = cx.measureText("あアテロップ").width;
+    drawNews(cx, [tx, ty - f2 * 0.5, m, f2], f2, p.look.news, 256);
+    drawLookText(cx, "あアテロップ", tx, ty, f2, p.look);
+  } else drawLookText(cx, "あア", 128, 82, fs, p.look);
   const url = c.toDataURL("image/png");
   if (fontReady[fk]) thumbs$1[key] = url;
   return url;
@@ -26371,7 +26378,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 10:17"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 10:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -26422,6 +26429,11 @@ function init$i() {
           c2.lookId = pr.id;
           delete c2.nwC;
           delete c2.nwC2;
+          if (pr.st) {
+            c2.st = pr.st;
+            if (!(c2.kf && c2.kf.x && c2.kf.x.length)) c2.x = 0;
+            if (!(c2.kf && c2.kf.y && c2.kf.y.length)) c2.y = 0;
+          }
           if (pr.font) {
             c2.font = pr.font;
             delete c2.weight;
@@ -26437,6 +26449,11 @@ function init$i() {
         c.lookId = pr.id;
         delete c.nwC;
         delete c.nwC2;
+        if (pr.st) {
+          c.st = pr.st;
+          if (!(c.kf && c.kf.x && c.kf.x.length)) c.x = 0;
+          if (!(c.kf && c.kf.y && c.kf.y.length)) c.y = 0;
+        }
         if (pr.font) {
           c.font = pr.font;
           delete c.weight;
@@ -31058,6 +31075,14 @@ function drawTitle(cx, W2, H, ti, t) {
     lines.forEach(function(l, i) {
       drawLine(i, ax(W2 / 2), yc + lh * (i + 0.5), "outl");
     });
+  } else if (ti.st === "tl") {
+    var alt = al || "left", yt = H * 0.12;
+    blockAnim(cx, an, blk(ax(W2 * 0.06), alt, yt), W2, H);
+    bgBox(blk(ax(W2 * 0.06), alt, yt));
+    cx.textAlign = alt;
+    lines.forEach(function(l, i) {
+      drawLine(i, ax(W2 * 0.06), yt + lh * (i + 0.5), "outl");
+    });
   } else {
     var aln = al || "left", yb = H * 0.9 - bh;
     blockAnim(cx, an, blk(ax(W2 * 0.06), aln, yb), W2, H);
@@ -31448,7 +31473,7 @@ function init$f() {
     clearFxCache();
     redrawProg();
   });
-  TST = { center: "テロップ", name: "店名テロップ", q: "質問テロップ", sub: "字幕", credit: "クレジット" };
+  TST = { center: "テロップ", tl: "テロップ", name: "店名テロップ", q: "質問テロップ", sub: "字幕", credit: "クレジット" };
 }
 function h(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) {
