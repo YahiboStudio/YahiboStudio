@@ -25836,6 +25836,55 @@ function rotGesture(phase, deg) {
   RG = null;
   return true;
 }
+function overSel(mon, x, y) {
+  if (!onPage$1() || ED || E.playing || S.trSel || S.selDraw || !GEO) return false;
+  var c = selClip$1();
+  if (!c || c.id !== GEO.id) return false;
+  var cv = mon && mon.querySelector("canvas[data-prog]");
+  if (!cv) return false;
+  var f2 = fracOf(cv, { clientX: x, clientY: y });
+  return inPoly(f2.fx, f2.fy, [0, 2, 4, 6].map(function(k) {
+    return GEO.pts[k];
+  }), GEO.ar);
+}
+var SG = null;
+function scaleGesture(phase, k) {
+  if (phase === "start") {
+    if (!onPage$1() || ED) return false;
+    var c = selClip$1();
+    if (!c) return false;
+    var txt = c.type === "title" && c.st !== "shape";
+    SG = { c, txt, v0: propVal(c, txt ? "fsz" : "scale"), moved: false };
+    return true;
+  }
+  if (!SG) return false;
+  if (phase === "move") {
+    if (!SG.moved) {
+      SG.moved = true;
+      mark();
+    }
+    if (SG.txt) setProp(SG.c.id, "fsz", Math.max(1, Math.round(SG.v0 * k)));
+    else setProp(SG.c.id, "scale", +Math.max(1, SG.v0 * k).toFixed(1));
+    return true;
+  }
+  if (SG.moved) changed();
+  SG = null;
+  return true;
+}
+var WS = null;
+function wheelScale(f2) {
+  if (!WS) {
+    if (!scaleGesture("start")) return;
+    WS = { k: 1, tm: 0 };
+  }
+  WS.k *= f2;
+  scaleGesture("move", WS.k);
+  clearTimeout(WS.tm);
+  WS.tm = setTimeout(function() {
+    WS = null;
+    scaleGesture("end");
+  }, 400);
+}
 var RAW = /* @__PURE__ */ Object.assign({ "../../../../LICENSE": () => __vitePreload(() => Promise.resolve().then(() => LICENSE_raw$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/98.css-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => _98_cssLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/deepfilternet-LICENSE-MIT.txt": () => __vitePreload(() => Promise.resolve().then(() => deepfilternetLICENSEMIT$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/ffmpeg-COPYING.LGPLv2.1.txt": () => __vitePreload(() => Promise.resolve().then(() => ffmpegCOPYING_LGPLv2_1$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/biz-udpgothic-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => bizUdpgothicOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/dela-gothic-one-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => delaGothicOneOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/dotgothic16-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => dotgothic16OFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/hachi-maru-pop-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => hachiMaruPopOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/kaisei-decol-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => kaiseiDecolOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/kiwi-maru-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => kiwiMaruOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/klee-one-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => kleeOneOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/m-plus-rounded-1c-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => mPlusRounded1cOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/mochiy-pop-one-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => mochiyPopOneOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/murecho-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => murechoOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/noto-sans-jp-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => notoSansJpOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/noto-serif-jp-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => notoSerifJpOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/rampart-one-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => rampartOneOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/reggae-one-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => reggaeOneOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/rocknroll-one-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => rocknrollOneOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/shippori-mincho-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => shipporiMinchoOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/yomogi-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => yomogiOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/yusei-magic-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => yuseiMagicOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/zen-antique-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => zenAntiqueOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/zen-kaku-gothic-new-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => zenKakuGothicNewOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/zen-maru-gothic-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => zenMaruGothicOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/zen-old-mincho-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => zenOldMinchoOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/libraries.md": () => __vitePreload(() => Promise.resolve().then(() => libraries$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/onnxruntime-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => onnxruntimeLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/opencv-COPYRIGHT.txt": () => __vitePreload(() => Promise.resolve().then(() => opencvCOPYRIGHT$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/rnnoise-COPYING.txt": () => __vitePreload(() => Promise.resolve().then(() => rnnoiseCOPYING$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/spectrum-tokens-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => spectrumTokensLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/whisper.cpp-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => whisper_cppLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/yunet-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => yunetLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]) });
 function load$2(name) {
   var k = Object.keys(RAW).filter(function(p) {
@@ -27629,7 +27678,7 @@ function init$k() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.52.0（ブラウザ版）"], ["更新日時", "2026/12/21 07:48"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.52.0（ブラウザ版）"], ["更新日時", "2026/12/21 07:55"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -39970,6 +40019,15 @@ function panPv(mon, dx, dy) {
 function onWheel(e) {
   var mon = e.target.closest && e.target.closest(".mon");
   if (mon && mon.querySelector("canvas[data-prog]")) {
+    if (!e.shiftKey && overSel(mon, e.clientX, e.clientY)) {
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) wheelScale(wheelZoom(e));
+      else {
+        var dy0 = wheelPx(e, e.deltaY);
+        if (dy0) wheelScale(Math.exp(-dy0 / 600));
+      }
+      return;
+    }
     if (e.ctrlKey || e.metaKey) {
       e.preventDefault();
       zoomPv(mon, wheelZoom(e), e.clientX, e.clientY);
@@ -40018,6 +40076,7 @@ function onGStart(e) {
     return;
   }
   G = { s: 1, mode: null, t: pinchTarget(e.target), x: e.clientX, y: e.clientY };
+  if (G.t && G.t.k === "mon" && overSel(G.t.el, e.clientX, e.clientY)) G.obj = true;
 }
 function onGChange(e) {
   e.preventDefault();
@@ -40026,11 +40085,15 @@ function onGChange(e) {
   G.s = e.scale;
   if (!G.mode) {
     if (G.t && G.t.k === "mon" && Math.abs(e.rotation) > 8 && rotGesture("start")) G.mode = "rot";
-    else if (Math.abs(Math.log(e.scale)) > 0.04) G.mode = "zoom";
+    else if (Math.abs(Math.log(e.scale)) > 0.04) G.mode = G.obj && scaleGesture("start") ? "scale" : "zoom";
     else return;
   }
   if (G.mode === "rot") {
     rotGesture("move", e.rotation);
+    return;
+  }
+  if (G.mode === "scale") {
+    scaleGesture("move", e.scale);
     return;
   }
   pinchZoom(G.t, f2, G.x, G.y);
@@ -40038,6 +40101,7 @@ function onGChange(e) {
 function onGEnd(e) {
   e.preventDefault();
   if (G && G.mode === "rot") rotGesture("end");
+  if (G && G.mode === "scale") scaleGesture("end");
   G = null;
 }
 function init$1() {
@@ -40193,6 +40257,7 @@ function onTStart(e) {
   endDrags({ pointerId: -1, pointerType: "touch", isPrimary: true, clientX: a.clientX, clientY: a.clientY });
   var q2 = two(e);
   PZ = { g: g2, q: q2, a0: q2.a, mode: null, s: 1 };
+  if (g2.k === "mon" && overSel(g2.el, q2.x, q2.y)) PZ.obj = true;
 }
 function onTMove(e) {
   if (!PZ || e.touches.length !== 2) return;
@@ -40201,9 +40266,11 @@ function onTMove(e) {
   PZ.s *= f2;
   if (!PZ.mode) {
     if (PZ.g.k === "mon" && Math.abs(da) > 10 && rotGesture("start")) PZ.mode = "rot";
-    else if (Math.abs(Math.log(PZ.s)) > 0.05 || Math.hypot(q2.x - PZ.q.x, q2.y - PZ.q.y) > 8) PZ.mode = "zoom";
+    else if (PZ.obj && Math.abs(Math.log(PZ.s)) > 0.05 && scaleGesture("start")) PZ.mode = "scale";
+    else if (!PZ.obj && (Math.abs(Math.log(PZ.s)) > 0.05 || Math.hypot(q2.x - PZ.q.x, q2.y - PZ.q.y) > 8)) PZ.mode = "zoom";
   }
   if (PZ.mode === "rot") rotGesture("move", da);
+  else if (PZ.mode === "scale") scaleGesture("move", PZ.s);
   else if (PZ.mode === "zoom") {
     if (Math.abs(f2 - 1) > 1e-4) pinchZoom(PZ.g, f2, q2.x, q2.y);
     var dx = q2.x - PZ.q.x, dy = q2.y - PZ.q.y;
@@ -40221,6 +40288,7 @@ function onTMove(e) {
 }
 function endPinch() {
   if (PZ && PZ.mode === "rot") rotGesture("end");
+  if (PZ && PZ.mode === "scale") scaleGesture("end");
   PZ = null;
 }
 function onTEnd(e) {
