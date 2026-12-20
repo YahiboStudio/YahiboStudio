@@ -294,6 +294,12 @@ button.uav:hover{filter:brightness(1.1)}
 .pnote{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#222;color:#fff;font-size:13px;padding:9px 16px;border-radius:9px;transition:.2s;z-index:70;max-width:calc(100vw - 32px)}
 .pnote.on{opacity:1;transform:translate(-50%,0)}
 .lg.wl-brand{background:transparent}.lg.wl-brand img{width:28px;height:28px;display:block}
+/* ようこそ画面：横長（3:2）にする。中身が多いときは中だけをスクロールする。スマホでは下から出る形のまま */
+@media (min-width:700px){
+  .wl{width:780px;height:520px;max-height:calc(100dvh - 32px)}
+  .wl-b{flex:1;min-height:0;overflow:auto}
+  .wl .ysg{grid-template-columns:repeat(5,1fr)}
+}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
