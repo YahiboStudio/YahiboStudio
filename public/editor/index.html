@@ -4166,10 +4166,7 @@ function presetThumb(p, font, weight) {
   cx.textAlign = "center";
   cx.textBaseline = "middle";
   if (p.look.news) {
-    const g2 = cx.createLinearGradient(0, 0, 256, 160);
-    g2.addColorStop(0, "#5d7183");
-    g2.addColorStop(1, "#a89a80");
-    cx.fillStyle = g2;
+    cx.fillStyle = "#000000";
     cx.fillRect(0, 0, 256, 160);
     const f2 = 26, tx = 26, ty = p.st === "tl" ? 46 : 128;
     cx.font = titleFont(fid, fw, f2);
@@ -26389,7 +26386,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 10:35"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.50.1（ブラウザ版）"], ["更新日時", "2026/12/20 10:43"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
