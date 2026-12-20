@@ -1568,6 +1568,15 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 :root[data-skin="win95"] .mpw .mpwh{background:var(--w98title);color:#fff;font-weight:700}
 :root[data-skin="win95"] .mpw .mpwh .mpwx{width:16px;min-width:16px;height:14px;padding:0;border-radius:0;background:silver;color:#000;box-shadow:var(--w98raised)}
 :root[data-skin="win95"] .mpw .mpwh .mpwx svg{width:8px;height:8px}
+/* テーマ「レトロ」：タイトルバー（紺・低め）とメニューバー（灰色）を分ける。メニューバーは render.ts で帯のすぐ下に置く */
+:root[data-skin="win95"] #top{height:24px;padding:0 3px 0 4px;gap:8px;font-size:12px}
+:root[data-skin="win95"] #top .logo{font-size:12px}
+:root[data-skin="win95"] #top .pthome{width:18px;height:18px;padding:0}
+:root[data-skin="win95"] #top .pthome svg{width:14px;height:14px}
+:root[data-skin="win95"] #top .pjn{font-size:12px;padding:0 6px;height:18px}
+:root[data-skin="win95"] #top~#mb,:root[data-skin="win95"] body>#mb{height:22px;background:silver;border:0;border-bottom:1px solid grey;box-shadow:0 1px 0 #fff;padding:0 2px;margin:0}
+:root[data-skin="win95"] #top~#mb>button,:root[data-skin="win95"] body>#mb>button{color:#000;height:18px;padding:0 7px;font-size:12px}
+:root[data-skin="win95"] #top~#mb>button:hover,:root[data-skin="win95"] #top~#mb>button[aria-expanded=true]{background:navy;color:#fff;box-shadow:none}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -26439,7 +26448,7 @@ function init$i() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 12:04"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 12:15"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -31992,7 +32001,10 @@ function head() {
   top.innerHTML = (HOST ? '<button class="pthome"' + A("openPortal") + ' title="Yahibo Studio" aria-label="Yahibo Studio">' : '<a class="pthome" href="' + PORTAL_URL + '" title="Yahibo Studio" aria-label="Yahibo Studio">') + '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l7-6 7 6v8H12v-5H8v5H3z"/></svg>' + (HOST ? "</button>" : "</a>") + '<span class="logo">Matsuko Editor</span><span class="grow"></span>' + (m.bare ? "" : '<button class="pjn"' + A("projRename") + "><span data-unsaved>" + unsavedMark() + "</span>" + h(projName() || (P.sample ? D$2.title : "新規プロジェクト")) + "</button>") + '<span class="grow"></span>' + (m.bare ? "" : (P.sample ? '<span class="mu">' + m.role + "</span>" : "") + cloudBadge() + (S.pkgRo ? '<span class="t-wn" title="' + h((S.pkgRo.user || "") + (S.pkgRo.host ? "（" + S.pkgRo.host + "）" : "") + " が編集中") + '">読み取り専用</span>' : "") + (m.people && P.sample ? '<span class="av" aria-label="作業中のメンバー">' + D$2.people.map(function(p) {
     return '<span style="background:' + p[1] + ";color:" + p[2] + '">' + p[0] + "</span>";
   }).join("") + "</span>" : ""));
-  if (mb2) top.insertBefore(mb2, top.querySelector(".logo").nextSibling);
+  if (mb2) {
+    if (document.documentElement.dataset.skin === "win95") top.parentNode.insertBefore(mb2, top.nextSibling);
+    else top.insertBefore(mb2, top.querySelector(".logo").nextSibling);
+  }
   if (HOST && window.MTB) {
     top.hidden = false;
     window.MTB.init(top);
