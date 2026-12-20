@@ -14798,16 +14798,18 @@ function gdText(id) {
     return b3.text();
   });
 }
+var DESK$1 = !!window.__TAURI_INTERNALS__;
 var GAPI$1 = "https://www.googleapis.com";
 function who$3() {
   var t2 = null;
   try {
-    t2 = JSON.parse(localStorage.getItem("ysw.team") || "null");
+    t2 = JSON.parse(localStorage.getItem(DESK$1 ? "yahibo.acct" : "ysw.team") || "null");
   } catch (e) {
   }
   return t2 && t2.pid && t2.tok ? t2 : null;
 }
 function base$2() {
+  if (DESK$1) return SITE$1.replace(/\/$/, "");
   return /^https?:$/.test(location.protocol) && /\/editor\//.test(location.pathname) ? location.origin : "";
 }
 function tmOn() {
@@ -15137,7 +15139,7 @@ function places() {
   if (odOn()) L2.push({ g: "場所", id: "od", name: "OneDrive", icon: IC.od, pv: "od" });
   if (gdOn()) L2.push({ g: "場所", id: "gd", name: "Google ドライブ", icon: IC.gd, pv: "gd" });
   if (FD.mode === "open" && shareOk()) L2.push({ g: "チーム", id: "team", name: "チームで共有", icon: IC.team });
-  if (!HOST && tmOn()) tmCached().filter(function(t2) {
+  if (tmOn()) tmCached().filter(function(t2) {
     return !ex || cloudBack("tm:" + t2.id).canWrite();
   }).forEach(function(t2) {
     L2.push({ g: "チームの保存先", id: "tm:" + t2.id, name: t2.name, icon: IC.team, pv: "tm:" + t2.id });
@@ -15192,6 +15194,8 @@ function fileDlg(mode, place2) {
     return [];
   }), HOST.sys.cloudFolders().catch(function() {
     return [];
+  }), tmList().catch(function() {
+    return [];
   })]) : tmList().catch(function() {
     return [];
   }).then(function() {
@@ -15211,6 +15215,8 @@ function exportDlg(o) {
   (HOST ? Promise.all([HOST.sys.fsPlaces().catch(function() {
     return [];
   }), HOST.sys.cloudFolders().catch(function() {
+    return [];
+  }), tmList().catch(function() {
     return [];
   })]) : tmList().catch(function() {
     return [];
@@ -25637,7 +25643,7 @@ function openNewProject(cat2) {
     if (NP) render();
   };
   all();
-  if (!HOST && tmOn()) tmList().then(all).catch(function() {
+  if (tmOn()) tmList().then(all).catch(function() {
   });
   var i = document.getElementById("npName");
   if (i) i.focus();
@@ -25675,7 +25681,7 @@ function openPlaces() {
   if (odOn()) L2.push({ id: "od", n: "OneDrive" });
   if (gdOn()) L2.push({ id: "gd", n: "Google ドライブ" });
   if (shareOk()) L2.push({ id: "team", n: "チームで共有" });
-  if (!HOST && tmOn()) tmCached().forEach(function(t2) {
+  if (tmOn()) tmCached().forEach(function(t2) {
     L2.push({ id: "tm:" + t2.id, n: t2.name });
   });
   return L2;
@@ -25684,7 +25690,7 @@ function destPlaces() {
   var L2 = [HOST ? { id: "pc", n: "この PC" } : { id: "web", n: "このブラウザ" }];
   if (odOn()) L2.push({ id: "od", n: "OneDrive" });
   if (gdOn()) L2.push({ id: "gd", n: "Google ドライブ" });
-  if (!HOST && tmOn()) tmCached().forEach(function(t2) {
+  if (tmOn()) tmCached().forEach(function(t2) {
     L2.push({ id: "tm:" + t2.id, n: "チームの保存先：" + t2.name });
   });
   return L2;
@@ -27344,7 +27350,7 @@ function init$k() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.52.0（ブラウザ版）"], ["更新日時", "2026/12/20 21:04"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.52.0（ブラウザ版）"], ["更新日時", "2026/12/20 22:20"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -27353,8 +27359,16 @@ function init$k() {
     licShow: function(v) {
       showLicense(v);
     },
+    /* 使い方：サイトの Matsuko Editor のガイドを開く（デスクトップ版はいつものブラウザで） */
     help: function() {
-      toast("メディアで読み込み → カットでイン・アウトを決めて追加 → 編集で並べ替え・分割 → 出力で書き出し");
+      var u = "https://yahibostudio.com/guide/editor/", T22 = window.__TAURI_INTERNALS__;
+      if (T22 && T22.invoke) {
+        T22.invoke("app_open_web", { url: u }).catch(function() {
+          window.open(u, "_blank", "noopener");
+        });
+        return;
+      }
+      window.open(u, "_blank", "noopener");
     },
     dlgOk: function() {
       document.getElementById("dlg").hidden = true;
@@ -28640,7 +28654,7 @@ function fromPortal() {
   else openById(pv2, id);
 }
 function openTeamFile(pj, id) {
-  if (HOST || !/^[a-z0-9]{1,40}$/.test(pj) || !/^[A-Za-z0-9_-]{1,200}$/.test(id)) return;
+  if (!/^[a-z0-9]{1,40}$/.test(pj) || !/^[A-Za-z0-9_-]{1,200}$/.test(id)) return;
   if (!tmOn()) {
     toast("Yahibo Studio にログインしてください");
     return;
@@ -30561,7 +30575,8 @@ function openPending() {
     }
     return HOST.project.takeGd().then(function(g2) {
       if (g2) {
-        if (/^share:[A-Za-z0-9_-]{1,40}$/.test(g2[1] || "")) openShare(g2[1].slice(6), "gd", g2[0]);
+        if (g2[0].indexOf("tm:") === 0 && /^tm:[a-z0-9]{1,40}$/.test(g2[1] || "")) openTeamFile(g2[1].slice(3), g2[0].slice(3));
+        else if (/^share:[A-Za-z0-9_-]{1,40}$/.test(g2[1] || "")) openShare(g2[1].slice(6), "gd", g2[0]);
         else if (g2[0].indexOf("od:") === 0) openById("od", g2[0].slice(3));
         else openById("gd", g2[0]);
         return true;
