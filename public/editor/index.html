@@ -47,7 +47,7 @@
   --bg0:#ffffff;--bg1:#f5f5f5;--bg2:#eeeeee;--bg3:#e6e6e6;--bg4:#d9d9d9;--ln:#bdbdbd;--dv:#cfcfcf;
   --bd:#b3b3b3;--bdh:#8e8e8e;--bdb:#c8c8c8;--bdbh:#a8a8a8;--tr:#cfcfcf;--bd2:#9a9a9a;
   --tx:#2c2c2c;--tx2:#4b4b4b;--mu:#6e6e6e;--wt:#1a1a1a;--inv:#ffffff;
-  --ac:#000000;--ach:#333333;--ok:#1f7f5f;--wn:#b45a08;--er:#c9252d;
+  --ac:#595959;--ach:#474747;--ok:#1f7f5f;--wn:#b45a08;--er:#c9252d;
   --chip:#e1e1e1;--page:#dcdcdc;--lane:#e6e6e6;--lkh:rgba(0,0,0,.06);--monbg:#e4e4e4;--shadow:0 4px 16px rgba(0,0,0,.15);
   --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234b4b4b' stroke-width='1.6'/%3E%3C/svg%3E");
   --lbm:#000000}}
@@ -55,7 +55,7 @@
   --bg0:#ffffff;--bg1:#f5f5f5;--bg2:#eeeeee;--bg3:#e6e6e6;--bg4:#d9d9d9;--ln:#bdbdbd;--dv:#cfcfcf;
   --bd:#b3b3b3;--bdh:#8e8e8e;--bdb:#c8c8c8;--bdbh:#a8a8a8;--tr:#cfcfcf;--bd2:#9a9a9a;
   --tx:#2c2c2c;--tx2:#4b4b4b;--mu:#6e6e6e;--wt:#1a1a1a;--inv:#ffffff;
-  --ac:#000000;--ach:#333333;--ok:#1f7f5f;--wn:#b45a08;--er:#c9252d;
+  --ac:#595959;--ach:#474747;--ok:#1f7f5f;--wn:#b45a08;--er:#c9252d;
   --chip:#e1e1e1;--page:#dcdcdc;--lane:#e6e6e6;--lkh:rgba(0,0,0,.06);--monbg:#e4e4e4;--shadow:0 4px 16px rgba(0,0,0,.15);
   --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234b4b4b' stroke-width='1.6'/%3E%3C/svg%3E");
   --lbm:#000000}
@@ -1517,11 +1517,11 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 :root[data-skin="mac"] #top .pthome svg{transform:translateY(-1px)} /* 家の形は下が重いので、目で見て中央になるよう少し上げる */
 /* テーマ「ガラス」：ダイアログの閉じるボタンを、macOS のウインドウと同じく左の信号にする（閉じるは赤。最小化・最大化は使えないので灰色）。
    乗せると × が出る。読み上げの名前は「閉じる」のまま */
-:root[data-skin="mac"] .fd-top [data-a="fdNo"],:root[data-skin="mac"] .dlg>.ph2 [data-a="dlgNo"],:root[data-skin="mac"] .dlg>.ph2 [data-a="impNo"]{order:-1;position:relative;flex:none;width:14px;height:14px;min-width:0;min-height:0;padding:0;margin:0 66px 0 0;border:0;border-radius:50%!important;background:#ff5f57 no-repeat center/12px 12px;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.14);font-size:0;color:transparent;transition:filter .12s}
+:root[data-skin="mac"] .fd-top [data-a="fdNo"],:root[data-skin="mac"] .dlg>.ph2 [data-a="dlgNo"],:root[data-skin="mac"] .dlg>.ph2 [data-a="impNo"]{order:-1;position:relative;flex:none;width:14px;height:14px;min-width:0;min-height:0;padding:0;margin:0 66px 0 0;border:0;border-radius:50%!important;background:var(--ac) no-repeat center/12px 12px;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.14);font-size:0;color:transparent;transition:filter .12s}
 :root[data-skin="mac"] .fd-top [data-a="fdNo"] svg{display:none}
 :root[data-skin="mac"] .fd-top [data-a="fdNo"]::after,:root[data-skin="mac"] .dlg>.ph2 [data-a="dlgNo"]::after,:root[data-skin="mac"] .dlg>.ph2 [data-a="impNo"]::after{content:'';position:absolute;left:23px;top:0;width:14px;height:14px;border-radius:50%;background:rgba(128,128,128,.32);box-shadow:23px 0 0 rgba(128,128,128,.32);pointer-events:none}
 :root[data-skin="mac"] .fd-top [data-a="fdNo"]:hover,:root[data-skin="mac"] .dlg>.ph2 [data-a="dlgNo"]:hover,:root[data-skin="mac"] .dlg>.ph2 [data-a="impNo"]:hover,
-:root[data-skin="mac"] .fd-top [data-a="fdNo"]:focus-visible,:root[data-skin="mac"] .dlg>.ph2 [data-a="dlgNo"]:focus-visible,:root[data-skin="mac"] .dlg>.ph2 [data-a="impNo"]:focus-visible{background-color:#ff5f57;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.4 3.4l5.2 5.2M8.6 3.4l-5.2 5.2' stroke='%238c1a10' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E")}
+:root[data-skin="mac"] .fd-top [data-a="fdNo"]:focus-visible,:root[data-skin="mac"] .dlg>.ph2 [data-a="dlgNo"]:focus-visible,:root[data-skin="mac"] .dlg>.ph2 [data-a="impNo"]:focus-visible{background-color:var(--ac);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.4 3.4l5.2 5.2M8.6 3.4l-5.2 5.2' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E")}
 :root[data-skin="mac"] .fd-top [data-a="fdNo"]:active,:root[data-skin="mac"] .dlg>.ph2 [data-a="dlgNo"]:active,:root[data-skin="mac"] .dlg>.ph2 [data-a="impNo"]:active{filter:brightness(.82)}
 :root[data-skin="mac"] .fd-top{padding-left:20px}
 /* ページの切り替えの下地（render.ts の nav）。テーマ「ガラス」だけ表示し、ばねのように滑らせる */
@@ -3844,7 +3844,7 @@ const en = {
   "確認が必要な素材はありません": "No media need review",
   "一覧を見る": "View list",
   "確認が必要な素材": "Media that need review",
-  "素材の元を設定": "Set source",
+  "ダウンロード元を設定": "Set download source",
   "メディアで表示": "Show in Media",
   "Media Browser で確認": "Check in Media Browser",
   "タイムラインで表示": "Show in timeline",
@@ -3882,7 +3882,9 @@ const en = {
   "PC のフォントを読み込む": "Load PC fonts",
   "星をクリックするとお気に入りになり、テロップのフォントの選ぶ欄の一番上に表示されます。": "Click a star to add a font to favorites. Favorites appear at the top of the caption font list.",
   "非表示": "Hide",
-  "Media Browser からフォントを追加": "Add fonts from Media Browser"
+  "Media Browser からフォントを追加": "Add fonts from Media Browser",
+  "Media Browser で管理": "Manage in Media Browser",
+  "ダウンロード元": "Download source"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -8057,7 +8059,7 @@ function openPrefs(tab) {
   renderPrefs();
 }
 var SKINS = [
-  ["default", "標準", { dark: ["#1c1c1c", "#232323", "#0d0d0d", "#5a5a5a", "#ebebeb", "#4f4f4f", 0], light: ["#f5f5f5", "#eeeeee", "#9dc5cc", "#9dc5cc", "#2c2c2c", "#000000", 0] }],
+  ["default", "標準", { dark: ["#1c1c1c", "#232323", "#0d0d0d", "#5a5a5a", "#ebebeb", "#4f4f4f", 0], light: ["#f5f5f5", "#eeeeee", "#9dc5cc", "#9dc5cc", "#2c2c2c", "#595959", 0] }],
   ["adobe", "モダン", { dark: ["#222222", "#2c2c2c", "#1b1b1b", "#393939", "#dbdbdb", "#4069fd", 10], light: ["#ffffff", "#e9e9e9", "#f8f8f8", "#dadada", "#292929", "#3b63fb", 10] }],
   ["win95", "レトロ", { dark: ["#c0c0c0", "#c0c0c0", "#808080", "#808080", "#000000", "#000080", 0, 1], light: ["#c0c0c0", "#c0c0c0", "#808080", "#808080", "#000000", "#000080", 0, 1] }],
   ["mac", "ガラス", { dark: ["rgba(36,38,48,.6)", "rgba(60,62,76,.55)", "linear-gradient(160deg,#20242c,#262229 55%,#28241f)", "rgba(255,255,255,.2)", "#ebebeb", "#0a84ff", 10, 0, 1], light: ["rgba(255,255,255,.55)", "rgba(255,255,255,.45)", "linear-gradient(160deg,#e6ecf5,#efeaf3 55%,#f3ece6)", "rgba(255,255,255,.8)", "#2c2c2c", "#007aff", 10, 0, 1] }],
@@ -8477,7 +8479,7 @@ function menuKey(a) {
   if (a === "go:export") a = "toExport";
   return KEYMAP[a] ? keyOf(a) : "";
 }
-var mbOpen;
+var mbOpen$1;
 function buildMb() {
   document.getElementById("mb").innerHTML = MENUS.map(function(m, i) {
     return '<button data-menu="' + i + '" aria-haspopup="true" aria-expanded="false">' + m.n + "</button>";
@@ -8490,7 +8492,7 @@ function closeMenu() {
   dd.style.right = "";
   dd.style.maxHeight = "";
   document.getElementById("cx").hidden = true;
-  mbOpen = null;
+  mbOpen$1 = null;
   [].forEach.call(document.querySelectorAll("[data-menu]"), function(b3) {
     b3.setAttribute("aria-expanded", "false");
   });
@@ -8503,7 +8505,7 @@ function openMenu(b3) {
   d.style.top = r.bottom / SCALE + "px";
   d.style.position = "fixed";
   d.hidden = false;
-  mbOpen = b3.dataset.menu;
+  mbOpen$1 = b3.dataset.menu;
   b3.setAttribute("aria-expanded", "true");
   var f2 = d.querySelector(".it");
   if (f2) f2.focus();
@@ -8755,7 +8757,7 @@ function init$I() {
     { n: "プロジェクト", i: [["プロジェクト名を変更…", "projRename"], ["プロジェクト設定…", "psOpen"], ["メンバーと権限…"], ["変更履歴・復元…", "hist"], "-", ["台本アプリと紐づけ…", "go:script"]] },
     { n: "ヘルプ", i: [["使い方", "help"], ["キーボードショートカット…", "keys"], ["ヒントを表示", "tipShow"], ["バージョン情報", "about"]].concat(window.MatsukoHost && window.MatsukoHost.desktop ? ["-", ["更新を確認…", "updCheck"], "-", ["ログのフォルダーを開く", "logOpen"], ["ログを保存…", "logSave"]] : []) }
   ];
-  mbOpen = null;
+  mbOpen$1 = null;
   nativeLast = "";
   NATIVE = !!(HOST && HOST.menu && /Mac/.test(navigator.platform || navigator.userAgent || ""));
   if (NATIVE) {
@@ -12951,6 +12953,11 @@ function cleanMeta(m) {
   }
   if (typeof o.col === "string" && o.col.trim()) r.col = o.col.trim().slice(0, 40);
   if (typeof o.exp === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.exp)) r.exp = o.exp;
+  if (o.cred && typeof o.cred === "object") {
+    const c = o.cred, s = (v, n) => typeof v === "string" ? v.trim().slice(0, n) : "";
+    const cr = { site: s(c.site, 80), name: s(c.name, 80), credit: s(c.credit, 300), page: /^https?:\/\//.test(s(c.page, 600)) ? s(c.page, 600) : "" };
+    if (cr.name || cr.credit) r.cred = Object.fromEntries(Object.entries(cr).filter(([, v]) => v));
+  }
   return r;
 }
 function parseLib$1(text) {
@@ -13081,7 +13088,7 @@ function reviewDlg() {
     var is = issuesOf(m, D2), cred = is.some(function(x) {
       return x[0] === "cred";
     });
-    return '<div class="odr mrv"><div class="odn"><b>' + h(m.n) + '</b><span class="mis-r">' + chipsOf(is) + '</span></div><span class="row mrv-b">' + btn(cred ? "素材の元を設定" : "メディアで表示", "mrvMedia", m.id, "sec s") + btn("Media Browser で確認", "mrvMb", m.id, "sec s") + btn("タイムラインで表示", "mrvTl", m.id, "sec s") + btn("確認済み", "mrvAck", m.id, "s") + "</span></div>";
+    return '<div class="odr mrv"><div class="odn"><b>' + h(m.n) + '</b><span class="mis-r">' + chipsOf(is) + '</span></div><span class="row mrv-b">' + btn(cred ? "ダウンロード元を設定" : "メディアで表示", "mrvMedia", m.id, "sec s") + btn("Media Browser で確認", "mrvMb", m.id, "sec s") + btn("タイムラインで表示", "mrvTl", m.id, "sec s") + btn("確認済み", "mrvAck", m.id, "s") + "</span></div>";
   }).join("");
   dlg$3("確認が必要な素材", rows ? '<p class="mu" style="margin:0 0 10px">書き出しはできます。内容を確かめたら「確認済み」をクリックしてください。</p><div class="odl">' + rows + "</div>" : '<p class="mu">ありません</p>', btn("閉じる", "dlgNo", "", "pri"), 760);
 }
@@ -13199,6 +13206,9 @@ function init$E() {
   Object.assign(ACT, {
     mbShow: function(v) {
       mbShow(v);
+    },
+    mbOpen: function(v) {
+      mbOpen(v);
     },
     creditRoll: function() {
       creditRoll();
@@ -19872,7 +19882,7 @@ function libPanel$1(ic2) {
   });
   var body = L2.length ? order.map(function(d) {
     return '<div class="lbd">' + h(d) + "</div>" + g2[d].map(function(x) {
-      var inP = hv[x.path], tags = (inP ? '<span class="chip c-mu">読み込み済み</span>' : now2 - (x.at || 0) < 864e5 ? '<span class="chip c-in">新しい</span>' : "") + (x.cred ? "" : '<span class="chip c-wn">素材の元なし</span>');
+      var inP = hv[x.path], tags = (inP ? '<span class="chip c-mu">読み込み済み</span>' : now2 - (x.at || 0) < 864e5 ? '<span class="chip c-in">新しい</span>' : "") + (x.cred ? "" : '<span class="chip c-wn">ダウンロード元なし</span>');
       return '<div class="lbr" data-lib="' + h(x.key) + '" title="' + h(x.path || x.name) + '">' + (x.thumb ? '<span class="lbi lbim"><img src="' + h(x.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></span>' : '<span class="lbi k-' + (KI[x.kind] || "file") + '">' + ic2(KI[x.kind] || "file", 16) + "</span>") + '<span class="lbn"><b>' + h(x.name) + '</b><span class="mu">' + h([x.src, x.where].filter(Boolean).join("・")) + '</span><span class="lbt">' + tags + "</span></span>" + (inP ? "" : '<button class="b s ico" aria-label="「' + h(x.name) + '」をメディアに読み込む" title="メディアに読み込む" data-a="libAdd" data-v="' + h(x.key) + '">' + ic2("plus", 14) + "</button>") + "</div>";
     }).join("");
   }).join("") : '<div class="lbe mu">' + (LIB.busy && !LIB.at || tab === "cloud" && libAutoBusy() ? "読み込んでいます…" : S.libq ? "該当する素材はありません" : tab === "dl" ? "ダウンロードした素材はありません" : tab === "cloud" ? "クラウドの素材はありません" : "チームの素材はありません") + "</div>";
@@ -20421,7 +20431,7 @@ function init$w() {
         return '<option value="' + b3.id + '"' + (m.bin === b3.id ? " selected" : "") + ">" + h(b3.name) + "</option>";
       }).join("") + "</select>") + (m.size ? kv("サイズ", mb(m.size)) : "") + (m.px !== -1 || m.file ? kv("プロキシ", px) : "") + "</div>" + ph("権利情報", r ? '<span style="font-weight:400">' + stl(r[0], r[1]) + "</span>" : "") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + kv("状態", '<select class="inp" aria-label="権利の状態" data-in="rights" style="height:26px;width:100%">' + [["ok", "許可済み"], ["wn", "要確認"], ["free", "フリー素材"], ["own", "自社収録"]].map(function(o) {
         return '<option value="' + o[0] + '"' + (m.r === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
-      }).join("") + "</select>") + kv("権利者", h(m.ho)) + kv("出典", h(m.src)) + kv("許諾", h(m.pm)) + kv("期限", h(m.ex)) + "</div>" + ph("素材の元", m.cred ? '<span style="font-weight:400" class="mu">' + h(m.cred.name) + "</span>" : "") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + (m.cred ? kv("素材サイト", m.cred.su ? '<a href="' + h(m.cred.su) + '" target="_blank" rel="noopener">' + h(m.cred.name) + "</a>" : h(m.cred.name)) + (m.cred.page ? kv("ページ", '<a href="' + h(m.cred.page) + '" target="_blank" rel="noopener" title="' + h(m.cred.page) + '" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">' + h(m.cred.page) + "</a>") : "") + kv("クレジット", h(m.cred.credit || "—")) + kv("取得", m.cred.at ? h(ymd(m.cred.at)) : "—") + kv("規約の写し", m.cred.tat ? h(ymd(m.cred.tat)) : "—") : "") + (!m.cred && credCandOf(m.id) ? kv("候補", h(credCandOf(m.id).name)) : "") + '<div class="row" style="gap:8px;padding:6px 12px;flex-wrap:wrap">' + (!m.cred && credCandOf(m.id) ? btn("「" + h(credCandOf(m.id).name) + "」にする", "credCand", m.id, "pri") : "") + btn(m.cred ? "変更…" : credCandOf(m.id) ? "ほかを選ぶ…" : "素材サイトを選ぶ…", "credPick", m.id) + (m.cred ? btn("解除", "credOff", m.id) : "") + (m.k !== "台本" && m.k !== "テイク" ? btn("似た素材を探す", "mbFind", m.id) : "") + "</div></div>" + orgBox(m) + ph("関連") + '<div style="padding:6px 0">' + kv("台本行", h(m.line)) + kv("タイムライン", h(tlText(m))) + "</div></div>";
+      }).join("") + "</select>") + kv("権利者", h(m.ho)) + kv("出典", h(m.src)) + kv("許諾", h(m.pm)) + kv("期限", h(m.ex)) + (m.k !== "台本" ? '<div class="row" style="padding:6px 12px">' + btn("Media Browser で管理", "mbOpen", m.id, "on", "", "width:100%") + "</div>" : "") + "</div>" + ph("ダウンロード元", m.cred ? '<span style="font-weight:400" class="mu">' + h(m.cred.name) + "</span>" : "") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + (m.cred ? kv("素材サイト", m.cred.su ? '<a href="' + h(m.cred.su) + '" target="_blank" rel="noopener">' + h(m.cred.name) + "</a>" : h(m.cred.name)) + (m.cred.page ? kv("ページ", '<a href="' + h(m.cred.page) + '" target="_blank" rel="noopener" title="' + h(m.cred.page) + '" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">' + h(m.cred.page) + "</a>") : "") + kv("クレジット", h(m.cred.credit || "—")) + kv("取得", m.cred.at ? h(ymd(m.cred.at)) : "—") + kv("規約の写し", m.cred.tat ? h(ymd(m.cred.tat)) : "—") : "") + (!m.cred && credCandOf(m.id) ? kv("候補", h(credCandOf(m.id).name)) : "") + '<div class="row" style="gap:8px;padding:6px 12px;flex-wrap:wrap">' + (!m.cred && credCandOf(m.id) ? btn("「" + h(credCandOf(m.id).name) + "」にする", "credCand", m.id, "pri") : "") + btn(m.cred ? "変更…" : credCandOf(m.id) ? "ほかを選ぶ…" : "素材サイトを選ぶ…", "credPick", m.id) + (m.cred ? btn("解除", "credOff", m.id) : "") + (m.k !== "台本" && m.k !== "テイク" ? btn("似た素材を探す", "mbFind", m.id) : "") + "</div></div>" + orgBox(m) + ph("関連") + '<div style="padding:6px 0">' + kv("台本行", h(m.line)) + kv("タイムライン", h(tlText(m))) + "</div></div>";
     }
     return '<div class="pn l" style="width:240px">' + ph("ビン") + '<div class="scroll">' + bins$1 + '</div></div><div class="pc' + (where() !== "proj" ? " mlibon" : "") + '" data-drop><div class="row" style="height:50px;flex:none;gap:10px;padding:0 12px;border-bottom:1px solid var(--dv)"><input class="inp" type="search" placeholder="素材を検索" aria-label="素材を検索" value="' + h(S.mq) + '" data-in="mq" style="width:150px"><select class="inp" aria-label="種別で絞り込み" data-in="mtype">' + [["", "すべての種別"], ["映像", "映像"], ["音声", "音声"], ["テイク", "テイク"], ["画像", "画像"], ["台本", "台本"]].map(function(o) {
       return '<option value="' + o[0] + '"' + (S.mtype === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
@@ -23977,7 +23987,7 @@ function autoCred(added) {
     });
     if (n) {
       saveP();
-      toast(n + "件の素材に素材の元を付けました");
+      toast(n + "件の素材にダウンロード元を付けました");
     }
     draw();
   });
@@ -23991,7 +24001,7 @@ function credCand(mid) {
   if (m.r === "wn") m.r = "free";
   delete CAND[mid];
   changed();
-  toast("素材の元を「" + c.name + "」にしました");
+  toast("ダウンロード元を「" + c.name + "」にしました");
 }
 function initMediaLink() {
   if (!HOST || !HOST.mbDownloads) return;
@@ -24005,7 +24015,7 @@ var PICK$1 = null;
 function credPick(mid) {
   if (!M(mid)) return;
   PICK$1 = { mid, flat: [] };
-  dlg$3("素材の元を選ぶ", '<p class="mu">読み込んでいます…</p>', btn("閉じる", "dlgNo", "", "sec"));
+  dlg$3("ダウンロード元を選ぶ", '<p class="mu">読み込んでいます…</p>', btn("閉じる", "dlgNo", "", "sec"));
   loadGroups().then(function(g2) {
     var flat = [];
     var body = g2.map(function(x) {
@@ -24015,9 +24025,9 @@ function credPick(mid) {
       }).join("") + "</div>" : '<p class="mu">素材サイトがありません</p>');
     }).join("");
     PICK$1.flat = flat;
-    dlg$3("素材の元を選ぶ", body, '<a class="b sec" href="' + h(mediaUrl$1()) + '" target="_blank" rel="noopener">Media Browser を開く</a>' + btn("閉じる", "dlgNo", "", "pri"));
+    dlg$3("ダウンロード元を選ぶ", body, '<a class="b sec" href="' + h(mediaUrl$1()) + '" target="_blank" rel="noopener">Media Browser を開く</a>' + btn("閉じる", "dlgNo", "", "pri"));
   }).catch(function(e) {
-    dlg$3("素材の元を選ぶ", '<p class="t-er">' + h(e.message) + "</p>", btn("閉じる", "dlgNo", "", "pri"));
+    dlg$3("ダウンロード元を選ぶ", '<p class="t-er">' + h(e.message) + "</p>", btn("閉じる", "dlgNo", "", "pri"));
   });
 }
 function credSet(i) {
@@ -24030,7 +24040,7 @@ function credSet(i) {
   m.src = x.s.name;
   if (m.r === "wn") m.r = "free";
   changed();
-  toast("素材の元を「" + x.s.name + "」にしました");
+  toast("ダウンロード元を「" + x.s.name + "」にしました");
 }
 function credOff(mid) {
   var m = M(mid);
@@ -24077,7 +24087,7 @@ function credits() {
   }).join("") + "</div>";
   var table2 = rows.length ? '<div class="odl">' + rows.map(function(r) {
     return '<div class="odr"><div class="odn"><b>' + h(r.credit) + '</b><span class="mu">' + h(r.items.join("、")) + '</span></div><span class="mu" style="white-space:nowrap">' + (r.tat ? "規約の写し " + h(ymd(r.tat)) : "規約の写しなし") + "</span></div>";
-  }).join("") + "</div>" + seg2 + '<label class="vh" for="crTxt">文</label><textarea id="crTxt" class="inp" readonly style="width:100%;height:150px;resize:vertical;margin-bottom:14px">' + h(txt) + "</textarea>" : '<p class="mu">素材の元が記録された素材を、タイムラインで使っていません</p>';
+  }).join("") + "</div>" + seg2 + '<label class="vh" for="crTxt">文</label><textarea id="crTxt" class="inp" readonly style="width:100%;height:150px;resize:vertical;margin-bottom:14px">' + h(txt) + "</textarea>" : '<p class="mu">ダウンロード元が記録された素材を、タイムラインで使っていません</p>';
   var hasRoll = P.clips.some(function(c) {
     return c.type === "title" && c.roll;
   });
@@ -24138,6 +24148,17 @@ function mbFonts() {
     return;
   }
   window.open(mediaUrl$1() + "?find=" + encodeURIComponent(JSON.stringify(q2)), "_blank", "noopener");
+}
+function mbOpen(id) {
+  var m = M(id);
+  if (HOST) {
+    if (m && m.path) mbShow(id);
+    else HOST.openApp("media").catch(function(e) {
+      toast(String(e));
+    });
+    return;
+  }
+  window.open(mediaUrl$1(), "_blank", "noopener");
 }
 function mbFind(id) {
   var m = M(id);
@@ -24222,9 +24243,11 @@ const mediaLink = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePro
   mbFind,
   mbFonts,
   mbImp,
+  mbOpen,
   mbPoll,
   mbShow,
   mbSites,
+  mediaUrl: mediaUrl$1,
   rollText,
   siteGroups,
   termsCheck,
@@ -27321,7 +27344,7 @@ function init$k() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 20:51"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.51.0（ブラウザ版）"], ["更新日時", "2026/12/20 21:01"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -38351,7 +38374,7 @@ function init$6() {
   document.addEventListener("click", function(e) {
     var m = e.target.closest("[data-menu]");
     if (m) {
-      mbOpen === m.dataset.menu ? closeMenu() : openMenu(m);
+      mbOpen$1 === m.dataset.menu ? closeMenu() : openMenu(m);
       return;
     }
     var it = e.target.closest(".it");
@@ -38428,7 +38451,7 @@ function init$6() {
   });
   document.addEventListener("mouseover", function(e) {
     var m = e.target.closest && e.target.closest("[data-menu]");
-    if (m && mbOpen !== null && mbOpen !== m.dataset.menu) openMenu(m);
+    if (m && mbOpen$1 !== null && mbOpen$1 !== m.dataset.menu) openMenu(m);
   });
   document.addEventListener("contextmenu", function(e) {
     var bn = e.target.closest("[data-binid]");
