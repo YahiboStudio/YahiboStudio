@@ -57,6 +57,7 @@ const SHAPE = [
     { id: 'desktop' },
     { id: 'editor' },
     { id: 'library' },
+    { id: 'projects' },
     { id: 'cloud' },
     { id: 'phone', phone: ['mb-phone'] },
   ] },
