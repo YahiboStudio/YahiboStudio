@@ -6054,7 +6054,7 @@ var store$3 = {
     });
   }
 };
-function ready$3() {
+function ready$4() {
   return HOST ? !!HOST.project.current : !!(IDB && IDB.db);
 }
 function historyReset() {
@@ -6063,7 +6063,7 @@ function historyReset() {
 }
 function historyTick(kind) {
   kind = kind || "auto";
-  if (!ready$3()) return Promise.resolve(null);
+  if (!ready$4()) return Promise.resolve(null);
   var now2 = Date.now();
   if (kind === "auto" && !dueForSnapshot(lastAt, now2)) return Promise.resolve(null);
   var s = slimForSnapshot(P);
@@ -6081,7 +6081,7 @@ function historyTick(kind) {
   });
 }
 function openHistory() {
-  if (!ready$3()) return toast(HOST ? "プロジェクトを開くと、変更履歴が記録されるようになります" : "このブラウザでは変更履歴を使えません");
+  if (!ready$4()) return toast(HOST ? "プロジェクトを開くと、変更履歴が記録されるようになります" : "このブラウザでは変更履歴を使えません");
   var d = document.getElementById("dlg");
   d.innerHTML = '<div class="dlg hist" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">変更履歴・復元</h2><div class="hlist" data-hlist><div class="mu" style="padding:16px">読み込んでいます…</div></div><div class="row" style="justify-content:flex-end;margin-top:16px">' + btn("閉じる", "dlgNo", "", "pri") + "</div></div>";
   d.hidden = false;
@@ -15109,7 +15109,7 @@ function gdInit(id, code2, redir2) {
 function user() {
   return gaUser();
 }
-function ready$2() {
+function ready$3() {
   return gaReady();
 }
 function token$2() {
@@ -15422,7 +15422,7 @@ function share(id, emails) {
   }));
 }
 function gdPickId(id, name) {
-  var go2 = ready$2() ? Promise.resolve() : login();
+  var go2 = ready$3() ? Promise.resolve() : login();
   return go2.then(token$2).then(function(at) {
     return loadPicker().then(function() {
       var Pk = window.google.picker;
@@ -15448,7 +15448,7 @@ var GD = {
   name: "Google ドライブ",
   hint: null,
   user,
-  ready: ready$2,
+  ready: ready$3,
   login,
   clear: function() {
     gaClear();
@@ -15490,7 +15490,7 @@ function loadPicker() {
   return gapiP;
 }
 function gdPick() {
-  var go2 = ready$2() ? Promise.resolve() : login();
+  var go2 = ready$3() ? Promise.resolve() : login();
   return go2.then(token$2).then(function(at) {
     return loadPicker().then(function() {
       var Pk = window.google.picker;
@@ -19307,7 +19307,9 @@ function deskStart(j) {
       o.clip = c.id;
       return o;
     });
-    return HOST.export.start(req2);
+    return deskPrep(proj).then(function() {
+      return HOST.export.start(req2);
+    });
   }).catch(function(e) {
     j.st = "err";
     j.msg = String(e);
@@ -26297,7 +26299,7 @@ var READY = null, RAF = 0;
 function onViewReady(fn) {
   READY = fn;
 }
-function ready$1() {
+function ready$2() {
   if (RAF || !READY) return;
   RAF = requestAnimationFrame(function() {
     RAF = 0;
@@ -26330,7 +26332,7 @@ function fineCols(m, a, b3, n) {
     HOST.audio.peaks(m.path, a, b3, n).then(function(buf) {
       INFL--;
       keep(FINE, k, peaksFromF32(new Float32Array(buf), n), 120);
-      ready$1();
+      ready$2();
     }, function() {
       INFL--;
       FINE.delete(k);
@@ -26383,7 +26385,7 @@ function pump() {
     RUN$1 = false;
     if (u8) {
       keep(SPEC, job.k, toCanvas(u8), 160);
-      ready$1();
+      ready$2();
     } else SPEC.delete(job.k);
     setTimeout(pump, 0);
   };
@@ -33491,6 +33493,65 @@ function mem(m) {
   });
   return x;
 }
+function ready$1(m) {
+  var x = mem(m);
+  return new Promise(function(res, rej) {
+    var tick2 = function() {
+      if (x.st === "ok") res(x);
+      else if (x.st === "err") rej(new Error("立ち絵「" + m.n + "」を読み込めませんでした"));
+      else setTimeout(tick2, 50);
+    };
+    tick2();
+  });
+}
+var PATHS = {};
+function deskPrep(proj) {
+  var L2 = (proj.clips || []).filter(function(c) {
+    var m = c.type === "media" && M(c.m);
+    return m && m.psd;
+  });
+  if (!L2.length || !HOST) return Promise.resolve();
+  var made = {};
+  return L2.reduce(function(pr, c) {
+    var m = M(c.m);
+    return pr.then(function() {
+      return ready$1(m);
+    }).then(function() {
+      var cv = tachieFor(m, c), key = m.id + "|" + Object.keys(c.psdVis || {}).sort().map(function(k) {
+        return k + (c.psdVis[k] ? "+" : "-");
+      }).join("");
+      var id = made[key];
+      if (id) {
+        c.m = id;
+        return;
+      }
+      var have2 = PATHS[key];
+      return (have2 ? Promise.resolve(have2) : new Promise(function(res, rej) {
+        cv.toBlob(function(b3) {
+          b3 ? res(b3) : rej(new Error("PNG にできませんでした"));
+        }, "image/png");
+      }).then(function(b3) {
+        return HOST.media.psdPut(m.n + "_立ち絵", b3);
+      }).then(function(p) {
+        PATHS[key] = p;
+        return p;
+      })).then(function(path2) {
+        var o = JSON.parse(JSON.stringify(proj.media.filter(function(x) {
+          return x.id === m.id;
+        })[0] || {}));
+        o.id = m.id + "~" + Object.keys(made).length;
+        o.path = path2;
+        o.pl = 1;
+        o.np = 0;
+        delete o.proxyPath;
+        delete o.psd;
+        proj.media.push(o);
+        made[key] = o.id;
+        c.m = o.id;
+      });
+    });
+  }, Promise.resolve());
+}
 function remember$2(m, ly) {
   MEM[m.id] = { st: "ok", ly, cache: {}, keys: [] };
 }
@@ -38986,7 +39047,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.53.0（ブラウザ版）"], ["更新日時", "2026/12/21 23:21"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.53.0（ブラウザ版）"], ["更新日時", "2026/12/21 23:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
