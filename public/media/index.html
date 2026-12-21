@@ -359,6 +359,36 @@ tr.sel .wf,tr:hover .wf{color:var(--act,var(--ac))}
 .mpc input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border-radius:50%;background:#fff;border:2px solid var(--ac)}
 .mpc input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--ac)}
 .lnkb{border:0;background:none;padding:0 0 0 6px;color:var(--ac);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
+/* プロジェクトの素材の管理（projects.ts） */
+.pjg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
+.pjc{display:flex;flex-direction:column;padding:0;border:1px solid var(--dv);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit;overflow:hidden;cursor:pointer;text-align:left;min-width:0}
+.pjc:hover{border-color:var(--ac)}
+.pjt,.pjh{display:block;object-fit:cover;background:var(--bg2);flex:none}
+.pjt{width:100%;aspect-ratio:16/9;height:auto}
+.pjh{width:128px;height:72px;border-radius:7px}
+.pjt.none,.pjh.none{display:grid;place-items:center;color:var(--mu)}
+.pjt.none svg,.pjh.none svg{width:28px;height:28px;opacity:.5}
+.pjc .in{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.pjc b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pjc .st,.phd .st{align-self:flex-start;margin-top:5px}
+.phd{display:flex;gap:16px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.phd h1{font-size:18px;font-weight:600;margin:0;overflow-wrap:anywhere}
+.phd .t{flex:1 1 200px;min-width:0;display:flex;flex-direction:column}
+.ptb{display:flex;gap:18px;border-bottom:1px solid var(--bd);margin-bottom:12px}
+.ptb button{border:0;background:none;padding:7px 0 8px;cursor:pointer;color:var(--mu);border-bottom:2px solid transparent;margin-bottom:-1px}
+.ptb button.on{color:var(--tx);font-weight:600;border-color:var(--ac)}
+.bulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;margin-bottom:8px;border-radius:8px;background:var(--acs)}
+.crt{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--dv);border-radius:8px;padding:14px 16px;background:var(--bg1);margin:0 0 12px;font:inherit;line-height:1.9;user-select:text}
+.st-no{color:var(--mu)}
+.pth{width:44px;height:26px;border-radius:4px;object-fit:cover;background:#000}
+td.ckc,th.ckc{width:30px;padding-right:0}
+.ckc input,.pjl input{accent-color:var(--ac);width:15px;height:15px;flex:none}
+.pjl{max-height:46vh;overflow-y:auto}
+.pjl .rrow{flex:none}
+.pjl .rrow b{overflow-wrap:anywhere}
+.srch.pjq{width:100%;margin:0 0 8px}
+.mt .c-n,.mt .c-t2{white-space:nowrap}
+@media (max-width:760px){.pjh{width:96px;height:54px}.phd .row{width:100%}}
 /*! Adobe Spectrum design tokens（@adobe/spectrum-tokens 15.9.1）
 Copyright 2026 Adobe
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License.
@@ -417,6 +447,9 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 <body>
 <div id="app"></div>
 <script type="module">
+var __defProp = Object.defineProperty;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 function live(t) {
   return !!(t && t.dataset && t.dataset.imeLive);
 }
@@ -498,7 +531,7 @@ function normUrl(s) {
     return null;
   }
 }
-function hostOf(url) {
+function hostOf$1(url) {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
   } catch {
@@ -514,7 +547,7 @@ function cleanSite(o, id) {
   if (!o || typeof o !== "object") return null;
   const x = o;
   const url = normUrl(x.url);
-  const name = str(x.name, 80).trim() || (url ? hostOf(url) : "");
+  const name = str(x.name, 80).trim() || (url ? hostOf$1(url) : "");
   if (!url || !name) return null;
   const kinds = Array.isArray(x.kinds) ? x.kinds.filter((k, i, a) => KIND_IDS.includes(k) && a.indexOf(k) === i) : [];
   const s = { id: String(id || x.id || ""), name, url, kinds, created: typeof x.created === "number" ? x.created : 0 };
@@ -537,8 +570,8 @@ function filterSites(list2, kind, q2 = "") {
   return list2.filter((s) => kind === "all" || s.kinds.includes(kind)).filter((s) => !w || s.name.toLowerCase().includes(w) || s.url.toLowerCase().includes(w)).slice().sort((a, b) => a.created - b.created || a.name.localeCompare(b.name, "ja"));
 }
 function hasSite(list2, url) {
-  const h2 = hostOf(url);
-  return !!h2 && list2.some((s) => hostOf(s.url) === h2);
+  const h2 = hostOf$1(url);
+  return !!h2 && list2.some((s) => hostOf$1(s.url) === h2);
 }
 function newSiteId(rnd2 = Math.random) {
   const c = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -715,7 +748,7 @@ function cleanMeta(m) {
   }
   return r;
 }
-function parseLib(text) {
+function parseLib$1(text) {
   let o = {};
   try {
     const j = JSON.parse(text || "{}");
@@ -1037,7 +1070,7 @@ function popup(name) {
   if (!w) throw new Error("ポップアップを許可してください");
   return w;
 }
-function wait(w, st2) {
+function wait$1(w, st2) {
   return new Promise((ok, ng) => {
     const t = setInterval(() => {
       if (w.closed) {
@@ -1071,7 +1104,7 @@ async function cloudLogin(pv) {
     const dg = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ver));
     const p = new URLSearchParams({ client_id: CL.cfg.od, response_type: "code", redirect_uri: redir(), response_mode: "fragment", scope: odScope(), state: st2, code_challenge: b64u(dg), code_challenge_method: "S256", prompt: "select_account" });
     w.location.href = OD_AUTH + "authorize?" + p.toString();
-    const hs = await wait(w, st2);
+    const hs = await wait$1(w, st2);
     await odToken({ grant_type: "authorization_code", code: hs.get("code"), redirect_uri: redir(), code_verifier: ver });
     return cloudUser("od");
   }
@@ -1336,7 +1369,7 @@ function pair(files, metas) {
   });
   return files.filter((x) => !/\.ymeta\.json$/i.test(x.name) && x.name[0] !== "." && x.name.indexOf("~$") !== 0 && !/\.part$/i.test(x.name)).map((x) => Object.assign(x, { metaFile: M[x.rel] || null, meta: metas[x.rel] || null }));
 }
-async function cloudList(pv) {
+async function cloudList$1(pv) {
   const lib = await cloudLib(pv);
   const files = pv === "od" ? await odList() : await gList(lib);
   const L = pair(files, {});
@@ -1355,13 +1388,13 @@ function cloudBlob(pv, id) {
   return pv === "od" ? odBlob(id) : gBlob(id);
 }
 async function cloudLib(pv) {
-  if (pv === "od") return parseLib(await odText(LIB_FILE));
+  if (pv === "od") return parseLib$1(await odText(LIB_FILE));
   const f = await gLibFile();
-  return parseLib(f ? await (await gBlob(f.id)).text() : "");
+  return parseLib$1(f ? await (await gBlob(f.id)).text() : "");
 }
 async function cloudLibSave(pv, lib) {
-  const cur = await cloudLib(pv);
-  const m = mergeLib(cur, lib), text = JSON.stringify(m);
+  const cur2 = await cloudLib(pv);
+  const m = mergeLib(cur2, lib), text = JSON.stringify(m);
   if (pv === "od") await odSetText(LIB_FILE, text);
   else {
     const f = await gLibFile();
@@ -1388,6 +1421,51 @@ async function cloudDelete(pv, x) {
   await del(x.id);
   if (x.metaFile) await del(x.metaFile.id).catch(() => {
   });
+}
+const ED_DIR = "Matsuko Editor";
+async function cloudProjects(pv) {
+  let L = [];
+  if (pv === "od") {
+    const r = await req("od", GRAPH + "/me/drive/root:/" + encodeURIComponent(ED_DIR) + ":/children?$select=id,name,size,lastModifiedDateTime,file&$top=500");
+    if (r.status === 404) return [];
+    L = ((await okJson(r)).value || []).filter((x) => x.file).map((x) => ({ id: x.id, name: x.name, size: x.size || 0, mt: Date.parse(x.lastModifiedDateTime) || 0 }));
+  } else {
+    const q2 = (s) => "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
+    const find = async (qs, f) => (await okJson(await req("gd", GAPI + "/files?q=" + encodeURIComponent(qs + " and trashed=false") + "&fields=" + encodeURIComponent("files(" + f + ")") + "&pageSize=1000&spaces=drive"))).files || [];
+    const d = await find("name=" + q2(ED_DIR) + " and mimeType='application/vnd.google-apps.folder' and 'root' in parents", "id");
+    if (!d.length) return [];
+    L = (await find(q2(d[0].id) + " in parents", "id,name,size,modifiedTime")).map((x) => ({ id: x.id, name: x.name, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0 }));
+  }
+  return L.filter((x) => /\.matsuko$/i.test(x.name) && x.name.indexOf("~$") !== 0).map((x) => Object.assign(x, { pv })).sort((a, b) => b.mt - a.mt);
+}
+async function cloudRange(pv, id) {
+  let size, get2;
+  if (pv === "od") {
+    const m = await okJson(await req("od", GRAPH + "/me/drive/items/" + encodeURIComponent(id)));
+    const url = m["@microsoft.graph.downloadUrl"];
+    if (!url) throw new Error("読み込めませんでした");
+    size = +m.size || 0;
+    get2 = (h2) => fetch(url, { headers: h2 });
+  } else {
+    const u = GAPI + "/files/" + encodeURIComponent(id);
+    size = +(await okJson(await req("gd", u + "?fields=size"))).size || 0;
+    get2 = (h2) => req("gd", u + "?alt=media", { headers: h2 });
+  }
+  return {
+    size,
+    range: async (a, b) => {
+      const r = await get2({ Range: "bytes=" + a + "-" + (b - 1) });
+      if (!r.ok) await okJson(r);
+      if (r.status !== 206 && !(a === 0 && b >= size)) {
+        try {
+          r.body.cancel();
+        } catch (e) {
+        }
+        throw new Error("読み込めませんでした");
+      }
+      return r.arrayBuffer();
+    }
+  };
 }
 typeof SuppressedError === "function" ? SuppressedError : function(error, suppressed, message) {
   var e = new Error(message);
@@ -1468,6 +1546,1331 @@ function bindPlayerCtl(root, el) {
   });
   upd();
 }
+const MIME = {
+  mp4: "video/mp4",
+  m4v: "video/mp4",
+  mov: "video/mp4",
+  webm: "video/webm",
+  mkv: "video/x-matroska",
+  "3gp": "video/3gpp",
+  mp3: "audio/mpeg",
+  wav: "audio/wav",
+  m4a: "audio/mp4",
+  m4b: "audio/mp4",
+  aac: "audio/aac",
+  ogg: "audio/ogg",
+  oga: "audio/ogg",
+  opus: "audio/ogg",
+  flac: "audio/flac",
+  aif: "audio/aiff",
+  aiff: "audio/aiff",
+  caf: "audio/x-caf",
+  weba: "audio/webm",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp"
+};
+function mimeFor(name) {
+  const m = /\.([a-z0-9]+)$/i.exec(name || "");
+  return m && MIME[m[1].toLowerCase()] || "";
+}
+function typed(b, name) {
+  const t = b.type || "";
+  if (/^(video|audio|image)\//.test(t) && t !== "video/quicktime") return b;
+  const g = mimeFor(name);
+  if (!g) return b;
+  return new File([b], name || "media", { type: g });
+}
+function cleanCred(x) {
+  if (!x || typeof x !== "object") return null;
+  const o = x;
+  const s = (k, n = 2e3) => typeof o[k] === "string" ? o[k].slice(0, n) : void 0;
+  const num = (k) => typeof o[k] === "number" && isFinite(o[k]) ? o[k] : void 0;
+  const name = s("name", 200);
+  if (!name) return null;
+  const c = { name };
+  const set = (k, v) => {
+    if (v !== void 0 && v !== "") c[k] = v;
+  };
+  set("site", s("site", 80));
+  set("sc", s("sc", 80));
+  set("su", s("su"));
+  set("credit", s("credit", 500));
+  set("page", s("page"));
+  set("dl", s("dl"));
+  set("at", num("at"));
+  set("tid", s("tid", 80));
+  set("tat", num("tat"));
+  return c;
+}
+function credFromDownload(rec) {
+  const ctx = rec.ctx && typeof rec.ctx === "object" ? rec.ctx : {};
+  let name = typeof ctx.name === "string" ? ctx.name : "";
+  if (!name) name = hostOf(rec.page || rec.url || "");
+  return cleanCred({
+    site: ctx.site,
+    sc: ctx.scope,
+    name,
+    su: ctx.url,
+    credit: ctx.credit,
+    page: rec.page,
+    dl: rec.url,
+    at: rec.at,
+    tid: ctx.tid,
+    tat: ctx.tat
+  });
+}
+function hostOf(u) {
+  try {
+    return new URL(u).hostname.replace(/^www\./, "");
+  } catch (e) {
+    return "";
+  }
+}
+function ymd(ms) {
+  if (!ms) return "";
+  const d = new Date(ms), p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function creditRows(media, used) {
+  const rows = [], by = {};
+  media.forEach((m) => {
+    if (!used[m.id]) return;
+    const c = cleanCred(m.cred);
+    if (!c) return;
+    const credit = (c.credit || c.name).trim();
+    const k = (c.site || c.name) + "\n" + credit;
+    let r = by[k];
+    if (!r) {
+      r = by[k] = { credit, site: c.name, su: c.su || "", items: [], tat: 0 };
+      rows.push(r);
+    }
+    if (r.items.indexOf(m.n) < 0) r.items.push(m.n);
+    if (c.tat && c.tat > r.tat) r.tat = c.tat;
+  });
+  return rows;
+}
+function creditText(rows) {
+  return rows.map((r) => r.credit + (r.su && r.credit.indexOf(r.su) < 0 ? "\n" + r.su : "")).join("\n");
+}
+function useCounts(p) {
+  const n = {};
+  (p.media || []).forEach((m) => {
+    n[m.id] = 0;
+  });
+  const own = (id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(n, id);
+  const seen = (v, hit, depth) => {
+    if (own(v)) {
+      hit[v] = 1;
+      return;
+    }
+    if (!v || typeof v !== "object" || depth > 8) return;
+    Object.values(v).forEach((x) => seen(x, hit, depth + 1));
+  };
+  const links = {};
+  (p.clips || []).forEach((c) => {
+    const hit = {};
+    Object.keys(c).forEach((k) => {
+      if (k !== "id" && k !== "tr" && k !== "link" && k !== "label" && k !== "m") seen(c[k], hit, 0);
+    });
+    if (own(c.m)) {
+      const lk = c.link ? c.m + "\n" + c.link : "";
+      if (!lk || !links[lk]) hit[c.m] = 1;
+      if (lk) links[lk] = 1;
+    }
+    Object.keys(hit).forEach((id) => {
+      n[id]++;
+    });
+  });
+  (p.tracks || []).forEach((t) => {
+    const hit = {};
+    seen(t.fx, hit, 0);
+    Object.keys(hit).forEach((id) => {
+      n[id]++;
+    });
+  });
+  return n;
+}
+const noSource = (m) => !!m.file && !m.sample && !m.cred && m.r !== "own" && m.k !== "テイク" && m.k !== "台本";
+function stateOf(m, uses) {
+  return m.missing ? "missing" : noSource(m) ? "nocred" : uses ? "used" : "unused";
+}
+const shown = (p) => (p.media || []).filter((m) => m.k !== "台本");
+const VIS = ["映像", "画像"], AUD = ["音声", "テイク"];
+function sameGroup(a, b) {
+  return VIS.includes(a) && VIS.includes(b) || AUD.includes(a) && AUD.includes(b);
+}
+function swapClips(clips, from, to) {
+  let n = 0;
+  clips.forEach((c) => {
+    if (c.m !== from) return;
+    const len = c.out - c.in;
+    c.m = to.id;
+    if (to.k === "画像") {
+      c.in = 0;
+      c.out = len;
+    } else if (to.d && c.out > to.d) {
+      c.in = Math.max(0, to.d - len);
+      c.out = c.in + len;
+    }
+    n++;
+  });
+  return n;
+}
+function nextCode(media, k) {
+  const pre = { 映像: "V-", 画像: "G-" };
+  const n = media.filter((m) => m.k === k).length + 1;
+  return pre[k] ? pre[k] + (n < 10 ? "0" : "") + n : ["ア", "イ", "ウ", "エ", "オ"][(n - 1) % 5] + "-" + String.fromCharCode(66 + Math.floor((n - 1) / 5));
+}
+function makeMedia(x) {
+  const cred = cleanCred(x.cred);
+  const m = {
+    id: x.id,
+    n: x.f.replace(/\.[^.]+$/, ""),
+    k: x.k,
+    d: x.k === "画像" ? 0 : x.d,
+    r: cred ? "free" : "wn",
+    sr: "—",
+    f: x.f,
+    size: x.size,
+    res: x.res || "",
+    px: x.np ? 0 : -1,
+    ho: "—",
+    src: cred ? cred.name : "読み込んだファイル",
+    pm: "未入力",
+    ex: "—",
+    line: "—",
+    rate: "未確認",
+    file: 1,
+    col: x.col || ["#3a4a5a", "#2a3644"],
+    added: x.added || ""
+  };
+  if (x.path) {
+    m.path = x.path;
+    m.np = x.np ? 1 : 0;
+    m.pl = x.pl ? 1 : 0;
+  }
+  if (cred) m.cred = cred;
+  if (x.thumb) m.thumb = x.thumb;
+  if (x.k === "映像") {
+    m.inP = 0;
+    m.outP = x.d;
+    if (x.noAudio) m.noAudio = 1;
+  }
+  return m;
+}
+function copyMedia(m, id) {
+  const o = JSON.parse(JSON.stringify(m));
+  ["c", "cSet", "bin", "url", "loading", "missing", "proxyPath", "rel", "cm", "ack", "take", "adopt", "sample"].forEach((k) => {
+    delete o[k];
+  });
+  o.id = id;
+  if (o.path) o.px = o.np ? 0 : -1;
+  return o;
+}
+function already(p, x) {
+  const k = x.f && x.size ? dupKey(x.f, x.size) : "";
+  return (p.media || []).find((m) => !!x.path && m.path === x.path || !!k && !!m.f && !!m.size && dupKey(m.f, m.size) === k) || null;
+}
+function applyOps(p, ops) {
+  const r = { added: [], removed: [], linked: [], clips: 0 };
+  const by = (id) => p.media.find((m) => m.id === id);
+  ops.forEach((o) => {
+    if (o.t === "add") {
+      o.media.forEach((m) => {
+        if (!m || !m.id || by(m.id)) return;
+        const x = { ...m };
+        if (!x.c) x.c = nextCode(p.media, x.k);
+        p.media.push(x);
+        r.added.push(x.id);
+      });
+    } else if (o.t === "rm") {
+      const del = o.ids.filter((id) => by(id));
+      p.media = p.media.filter((m) => !del.includes(m.id));
+      const n = p.clips.length;
+      p.clips = p.clips.filter((c) => !c.m || !del.includes(c.m));
+      r.clips += n - p.clips.length;
+      r.removed.push(...del);
+    } else if (o.t === "cred") {
+      const c = o.cred ? cleanCred(o.cred) : null;
+      o.ids.forEach((id) => {
+        const m = by(id);
+        if (!m) return;
+        if (c) {
+          m.cred = { ...c };
+          m.src = c.name;
+          if (m.r === "wn" || m.r === "own") m.r = "free";
+        } else {
+          delete m.cred;
+          m.src = "読み込んだファイル";
+          if (m.r === "free" || m.r === "own") m.r = "wn";
+        }
+      });
+    } else if (o.t === "own") {
+      o.ids.forEach((id) => {
+        const m = by(id);
+        if (m) {
+          delete m.cred;
+          m.r = "own";
+          m.src = "読み込んだファイル";
+        }
+      });
+    } else if (o.t === "link") {
+      const m = by(o.id);
+      if (!m) return;
+      if (o.path) m.path = o.path;
+      m.f = o.f;
+      m.size = o.size;
+      delete m.missing;
+      delete m.rel;
+      delete m.cm;
+      r.linked.push(m.id);
+    } else if (o.t === "swap") {
+      const to = by(o.to);
+      if (to && by(o.from) && o.to !== o.from) r.clips += swapClips(p.clips, o.from, to);
+    }
+  });
+  return r;
+}
+function pkgJsonAt(head) {
+  const v = new DataView(head);
+  if (head.byteLength < 30 || v.getUint32(0, true) !== 67324752) return null;
+  const flags = v.getUint16(6, true), method = v.getUint16(8, true), size = v.getUint32(22, true), n = v.getUint16(26, true), x = v.getUint16(28, true);
+  if (method !== 0 || flags & 8 || size === 4294967295 || head.byteLength < 30 + n) return null;
+  if (new TextDecoder().decode(new Uint8Array(head, 30, n)) !== "project.json") return null;
+  return { from: 30 + n + x, size };
+}
+const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const WAVE_MAX_RATE = 100;
+const WAVE_MIN_RATE = 10;
+const WAVE_MAX_BUCKETS = 15e4;
+function waveRate(duration) {
+  if (!(duration > 0)) return WAVE_MAX_RATE;
+  return Math.max(WAVE_MIN_RATE, Math.min(WAVE_MAX_RATE, Math.floor(WAVE_MAX_BUCKETS / duration)));
+}
+function q8(v) {
+  const x = Math.round(Math.max(-1, Math.min(1, v)) * 127);
+  return x + 128;
+}
+class WaveformBuilder {
+  constructor(duration, sampleRate, channels) {
+    __publicField(this, "rate");
+    __publicField(this, "ch");
+    __publicField(this, "n");
+    __publicField(this, "perBucket");
+    __publicField(this, "seen", 0);
+    __publicField(this, "mx");
+    __publicField(this, "mn");
+    __publicField(this, "sq");
+    __publicField(this, "cnt");
+    this.rate = waveRate(duration);
+    this.ch = Math.max(1, Math.min(2, channels));
+    this.n = Math.max(1, Math.ceil(Math.max(0, duration) * this.rate));
+    this.perBucket = Math.max(1, sampleRate / this.rate);
+    this.mx = new Float32Array(this.n * this.ch);
+    this.mn = new Float32Array(this.n * this.ch);
+    this.sq = new Float64Array(this.n * this.ch);
+    this.cnt = new Float64Array(this.n);
+  }
+  push(chans) {
+    const len = chans[0] ? chans[0].length : 0;
+    for (let i = 0; i < len; i++) {
+      const b = Math.min(this.n - 1, Math.floor(this.seen / this.perBucket));
+      for (let c = 0; c < this.ch; c++) {
+        const s = (chans[c] || chans[0])[i];
+        if (!Number.isFinite(s)) continue;
+        const k = b * this.ch + c;
+        if (s > this.mx[k]) this.mx[k] = s;
+        if (s < this.mn[k]) this.mn[k] = s;
+        this.sq[k] += s * s;
+      }
+      this.cnt[b]++;
+      this.seen++;
+    }
+  }
+  /** 受け取ったサンプル数（1 チャンネルあたり） */
+  samples() {
+    return this.seen;
+  }
+  bytes() {
+    const out = new Uint8Array(this.n * this.ch * 3);
+    for (let b = 0; b < this.n; b++) {
+      for (let c = 0; c < this.ch; c++) {
+        const k = b * this.ch + c, o = k * 3;
+        out[o] = q8(this.mx[k]);
+        out[o + 1] = q8(this.mn[k]);
+        out[o + 2] = Math.round(Math.min(1, this.cnt[b] ? Math.sqrt(this.sq[k] / this.cnt[b]) : 0) * 255);
+      }
+    }
+    return out;
+  }
+  finish() {
+    return { v: 1, r: this.rate, ch: this.ch, n: this.n, d: toBase64(this.bytes()) };
+  }
+}
+function toBase64(b) {
+  let s = "";
+  for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, Array.from(b.subarray(i, i + 32768)));
+  return btoa(s);
+}
+function thumbOf(src, w, hh) {
+  try {
+    const c = document.createElement("canvas");
+    c.width = 160;
+    c.height = 90;
+    const x = c.getContext("2d"), s = Math.min(160 / w, 90 / hh);
+    x.fillStyle = "#000";
+    x.fillRect(0, 0, 160, 90);
+    x.drawImage(src, (160 - w * s) / 2, (90 - hh * s) / 2, w * s, hh * s);
+    return c.toDataURL("image/jpeg", 0.72);
+  } catch (e) {
+    return "";
+  }
+}
+function decode(blob) {
+  const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!AC || blob.size > 15e7) return Promise.reject(new Error("skip"));
+  return blob.arrayBuffer().then((buf) => {
+    const ac = new AC(1, 22050, 22050);
+    return new Promise((ok, no) => {
+      const p = ac.decodeAudioData(buf, ok, no);
+      if (p && p.then) p.then(ok, no);
+    });
+  });
+}
+function waves(ab) {
+  const nc = Math.min(2, ab.numberOfChannels), chs = [];
+  for (let c = 0; c < nc; c++) chs.push(ab.getChannelData(c));
+  const wb = new WaveformBuilder(ab.duration, ab.sampleRate, nc);
+  wb.push(chs);
+  const N = Math.min(12e3, Math.max(50, Math.round(ab.duration * 10))), step = Math.floor(chs[0].length / N), pk = [];
+  let mx = 0;
+  for (let i = 0; i < N; i++) {
+    let v = 0;
+    for (let j = i * step; j < (i + 1) * step; j += 4) for (let c = 0; c < nc; c++) {
+      const a = Math.abs(chs[c][j]);
+      if (a > v) v = a;
+    }
+    pk.push(v);
+    if (v > mx) mx = v;
+  }
+  return { wf: wb.finish(), peaks: pk.map((v) => Math.round(v / (mx || 1) * 1e3) / 1e3) };
+}
+function wait(el, ev, ms) {
+  return new Promise((ok, no) => {
+    const t = setTimeout(() => no(new Error("読み込めませんでした")), ms);
+    el.addEventListener(ev, () => {
+      clearTimeout(t);
+      ok();
+    }, { once: true });
+    el.addEventListener("error", () => {
+      clearTimeout(t);
+      no(new Error("このブラウザで再生できない形式です"));
+    }, { once: true });
+  });
+}
+async function probeWeb(blob, kind) {
+  const url = URL.createObjectURL(blob);
+  try {
+    if (kind === "画像") {
+      const im = new Image(), p2 = wait(im, "load", 2e4);
+      im.src = url;
+      await p2;
+      return { d: 0, res: im.naturalWidth + "×" + im.naturalHeight, thumb: thumbOf(im, im.naturalWidth, im.naturalHeight) };
+    }
+    if (kind === "音声") {
+      try {
+        const ab = await decode(blob);
+        return Object.assign({ d: ab.duration, res: "音声" }, waves(ab));
+      } catch (e) {
+      }
+      const a = document.createElement("audio");
+      a.preload = "metadata";
+      const p2 = wait(a, "loadedmetadata", 2e4);
+      a.src = url;
+      a.load();
+      await p2;
+      if (!(isFinite(a.duration) && a.duration > 0)) throw new Error("長さを読めませんでした");
+      return { d: a.duration, res: "音声" };
+    }
+    const v = document.createElement("video");
+    v.preload = "auto";
+    v.muted = true;
+    v.playsInline = true;
+    const p = wait(v, "loadedmetadata", 2e4);
+    v.src = url;
+    v.load();
+    await p;
+    if (!v.videoWidth) throw new Error("このブラウザで再生できない形式です");
+    const o = { d: isFinite(v.duration) ? v.duration : 0, res: v.videoWidth + "×" + v.videoHeight, thumb: "" };
+    try {
+      const s = wait(v, "seeked", 1e4);
+      v.currentTime = Math.min(1, o.d / 3);
+      await s;
+      o.thumb = thumbOf(v, v.videoWidth, v.videoHeight);
+    } catch (e) {
+    }
+    const tracks = v.audioTracks ? v.audioTracks.length : null, dec = v.webkitAudioDecodedByteCount;
+    try {
+      Object.assign(o, waves(await decode(blob)));
+    } catch (e) {
+      if (e.message !== "skip" && (tracks === 0 || tracks == null && !dec)) o.noAudio = true;
+    }
+    v.removeAttribute("src");
+    v.load();
+    return o;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+const LEGACY_DB = "matsuko-editor";
+const FIRST_ID = "p0";
+function parseLib(s) {
+  let o = null;
+  try {
+    o = s ? JSON.parse(s) : null;
+  } catch {
+    o = null;
+  }
+  const L = o;
+  const list2 = L && Array.isArray(L.list) ? L.list.filter((e) => e && typeof e.id === "string" && typeof e.db === "string").map((e) => ({ id: e.id, db: e.db, name: typeof e.name === "string" ? e.name : "", at: +e.at || 0, ...typeof e.thumb === "string" ? { thumb: e.thumb } : {}, ...typeof e.src === "string" ? { src: e.src } : {} })) : [];
+  if (!list2.length) list2.push({ id: FIRST_ID, db: LEGACY_DB, name: "", at: 0 });
+  const cur2 = L && list2.some((e) => e.id === L.cur) ? L.cur : list2[0].id;
+  return { cur: cur2, list: list2 };
+}
+const cLen = (c) => Math.max(0, c.out - c.in);
+const cEnd = (c) => c.start + cLen(c);
+const SNAP_MEDIA_KEYS = ["id", "n", "k", "d", "c", "r", "f", "inP", "outP", "marks", "rate", "sample", "file"];
+function slimForSnapshot(p) {
+  const media = p.media.map((m) => {
+    const o = {};
+    for (const k of SNAP_MEDIA_KEYS) if (m[k] !== void 0) o[k] = m[k];
+    return o;
+  });
+  return JSON.parse(JSON.stringify({ v: 2, sample: p.sample, media, tracks: p.tracks, clips: p.clips, pin: p.pin, pout: p.pout }));
+}
+const mmss = (s) => {
+  s = Math.round(s || 0);
+  return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
+};
+function summarize(p) {
+  const len = p.clips.reduce((a, c) => Math.max(a, cEnd(c)), 0);
+  return `クリップ ${p.clips.length}・長さ ${mmss(len)}・素材 ${p.media.filter((m) => !m.sample).length}`;
+}
+const T$1 = window.__TAURI_INTERNALS__, DESK$2 = !!T$1;
+const call$2 = (c, a) => T$1.invoke(c, a || {});
+const WEB_KEY = "matsuko.web.projects", PM_CH = "matsuko.projmedia";
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+async function localProjects() {
+  if (DESK$2) {
+    const L = await call$2("pm_projects");
+    const th = await call$2("thumb_get", { keys: L.map((x) => "dir:" + x.dir) }).catch(() => ({}));
+    return L.map((x) => ({ key: "d:" + x.dir, dir: x.dir, pkg: x.pkg, name: x.name, at: x.mt || 0, thumb: th["dir:" + x.dir] || "", place: "この PC", project: norm(x.project) }));
+  }
+  let s = null;
+  try {
+    s = localStorage.getItem(WEB_KEY);
+  } catch (e) {
+  }
+  const out = [];
+  for (const e of parseLib(s).list) {
+    const p = await readWeb(e.db).catch(() => null);
+    if (p) out.push({ key: "w:" + e.id, id: e.id, db: e.db, src: e.src || "", name: e.name || p.name || "無題のプロジェクト", at: e.at, thumb: e.thumb || "", place: "このブラウザ", project: norm(p) });
+  }
+  return out.sort((a, b) => b.at - a.at);
+}
+const norm = (p) => {
+  ["media", "clips", "tracks"].forEach((k) => {
+    if (!Array.isArray(p[k])) p[k] = [];
+  });
+  return p;
+};
+async function cloudList() {
+  const out = [], errs = [];
+  await Promise.all(["od", "gd"].filter((pv) => CL.cfg && cloudOn(pv) && cloudUser(pv) && !cloudExpired(pv)).map(async (pv) => {
+    try {
+      (await cloudProjects(pv)).forEach((x) => out.push({ key: "c:" + pv + ":" + x.id, cloud: pv, id: x.id, file: x.name, name: x.name.replace(/\.matsuko$/i, ""), at: x.mt, bytes: x.size, thumb: "", place: pv === "od" ? "OneDrive" : "Google ドライブ", project: null }));
+    } catch (e) {
+      errs.push([pv, e]);
+    }
+  }));
+  const keys = out.map((x) => x.cloud + ":" + x.id);
+  let th = {};
+  if (DESK$2) th = await call$2("thumb_get", { keys }).catch(() => ({}));
+  else {
+    try {
+      th = JSON.parse(localStorage.getItem("matsuko.thumbs") || "{}") || {};
+    } catch (e) {
+    }
+  }
+  out.forEach((x) => {
+    const v = th[x.cloud + ":" + x.id], u = v && typeof v === "object" ? v.t : v;
+    if (typeof u === "string" && u.startsWith("data:image/")) x.thumb = u;
+  });
+  return { list: out.sort((a, b) => b.at - a.at), errs };
+}
+async function readCloud(e) {
+  const R = await cloudRange(e.cloud, e.id), n = Math.min(R.size, 262144);
+  const head = await R.range(0, n), at = pkgJsonAt(head);
+  if (!at) throw new Error("このプロジェクトは一覧を読めません。Matsuko Editor で開いてください");
+  const b = at.from + at.size <= n ? head.slice(at.from, at.from + at.size) : await R.range(at.from, at.from + at.size);
+  const j = JSON.parse(new TextDecoder().decode(b));
+  if (!j || !j.project || !j.meta || j.meta.app !== "Matsuko Editor") throw new Error("Matsuko Editor のプロジェクトファイルではありません");
+  const p = norm(j.project), files = j.meta.files || {};
+  p.media.forEach((m) => {
+    delete m.missing;
+    if (m.file && !files[m.id] && !(m.cm && m.cm.id)) m.missing = 1;
+  });
+  return p;
+}
+function openDb(name) {
+  return new Promise((ok, no) => {
+    const q2 = indexedDB.open(name);
+    let gone = false;
+    q2.onupgradeneeded = () => {
+      gone = true;
+      q2.transaction.abort();
+    };
+    q2.onerror = () => gone ? ok(null) : no(q2.error);
+    q2.onsuccess = () => {
+      q2.result.onversionchange = () => q2.result.close();
+      ok(q2.result);
+    };
+  });
+}
+const rq = (r) => new Promise((ok, no) => {
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => no(r.error);
+});
+async function withDb(name, fn) {
+  const d = await openDb(name);
+  if (!d) return null;
+  try {
+    return await fn(d);
+  } finally {
+    d.close();
+  }
+}
+function readWeb(name) {
+  return withDb(name, async (d) => {
+    const t = d.transaction(["kv", "files"]), a = rq(t.objectStore("kv").get("project")), b = rq(t.objectStore("files").getAllKeys());
+    const p = await a, keys = new Set(await b);
+    if (!p || !Array.isArray(p.media)) return null;
+    p.media.forEach((m) => {
+      delete m.missing;
+      if (m.file && !keys.has(m.id)) m.missing = 1;
+    });
+    return p;
+  });
+}
+function webFile(e, id) {
+  return withDb(e.db, (d) => rq(d.transaction("files").objectStore("files").get(id)));
+}
+function writeWeb(e, ops, files) {
+  return withDb(e.db, (d) => new Promise((ok, no) => {
+    const hs = d.objectStoreNames.contains("history");
+    const t = d.transaction(["kv", "files"].concat(hs ? ["history"] : []), "readwrite"), kv = t.objectStore("kv"), fs = t.objectStore("files");
+    let err = null;
+    t.oncomplete = () => ok(true);
+    t.onerror = t.onabort = () => no(err || t.error || new Error("保存できませんでした"));
+    const g = kv.get("project");
+    g.onsuccess = () => {
+      try {
+        const p = norm(g.result);
+        if (hs) try {
+          t.objectStore("history").add({ at: Date.now(), kind: "media", summary: summarize(p), data: slimForSnapshot(p) }).onerror = (x) => {
+            x.preventDefault();
+            x.stopPropagation();
+          };
+        } catch (x) {
+        }
+        const r = applyOps(p, ops);
+        Object.keys(files).forEach((id) => fs.put(files[id], id));
+        r.removed.forEach((id) => fs.delete(id));
+        kv.put(p, "project");
+      } catch (x) {
+        err = x;
+        t.abort();
+      }
+    };
+  })).then((r) => {
+    if (!r) throw new Error("プロジェクトが見つかりません");
+  });
+}
+function putFiles(e, files, del) {
+  const ids = Object.keys(files);
+  if (!ids.length) return Promise.resolve();
+  return withDb(e.db, (d) => new Promise((ok, no) => {
+    const t = d.transaction("files", "readwrite"), s = t.objectStore("files");
+    ids.forEach((id) => {
+      if (del) s.delete(id);
+      else s.put(files[id], id);
+    });
+    t.oncomplete = () => ok(true);
+    t.onerror = t.onabort = () => no(t.error || new Error("保存できませんでした"));
+  }));
+}
+function askTab(e, ops, first) {
+  return new Promise((ok, no) => {
+    const ch = new BroadcastChannel(PM_CH), id = rid();
+    let t = setTimeout(() => end(() => ok("NONE")), first);
+    const end = (f) => {
+      clearTimeout(t);
+      ch.close();
+      f();
+    };
+    ch.onmessage = (m) => {
+      const d = m.data || {};
+      if (d.got === id) {
+        clearTimeout(t);
+        t = setTimeout(() => end(() => no(new Error("Matsuko Editor が応答しませんでした"))), 6e4);
+      }
+      if (d.re === id) end(() => d.err ? no(new Error(d.err)) : ok(""));
+    };
+    ch.postMessage({ id, proj: e.id, ops, exp: Date.now() + first - 500 });
+  });
+}
+async function viaTab(e, ops, files, first) {
+  await putFiles(e, files);
+  const r = await askTab(e, ops, first);
+  if (r === "NONE") await putFiles(e, files, true);
+  return r;
+}
+async function saveWeb(e, ops, files) {
+  const direct = async () => {
+    await writeWeb(e, ops, files);
+    touchWeb(e.id);
+  };
+  if (navigator.locks) {
+    const got = await navigator.locks.request("matsuko.proj." + e.id, { ifAvailable: true }, async (lk) => {
+      if (!lk) return false;
+      await direct();
+      return true;
+    });
+    if (got) return;
+    if (await viaTab(e, ops, files, 6e3) === "NONE") throw new Error("Matsuko Editor で開いています。閉じてからもう一度操作してください");
+    return;
+  }
+  if (typeof BroadcastChannel !== "undefined" && await viaTab(e, ops, files, 1500) !== "NONE") return;
+  await direct();
+}
+function touchWeb(id) {
+  try {
+    const o = JSON.parse(localStorage.getItem(WEB_KEY) || "null"), x = o && Array.isArray(o.list) && o.list.find((y) => y.id === id);
+    if (x) {
+      x.at = Date.now();
+      localStorage.setItem(WEB_KEY, JSON.stringify(o));
+    }
+  } catch (e) {
+  }
+}
+async function saveDesk(e, ops) {
+  for (let i = 0; i < 4; i++) {
+    const r = await call$2("pm_read", { dir: e.dir });
+    try {
+      if (r.open) {
+        await call$2("pm_send", { id: rid(), dir: e.dir, ops });
+        return;
+      }
+      const p = norm(r.project);
+      applyOps(p, ops);
+      if (e.pkg) p.mbEdit = 1;
+      await call$2("pm_write", { dir: e.dir, project: p, rev: r.rev });
+      return;
+    } catch (x) {
+      if (!/^(OPEN|CLOSED|CHANGED)$/.test(String(x && x.message || x))) throw x;
+    }
+  }
+  throw new Error("プロジェクトがほかで変更されています。もう一度操作してください");
+}
+function saveOps(e, ops, files) {
+  return DESK$2 ? saveDesk(e, ops) : saveWeb(e, ops, files || {});
+}
+const DESK$1 = !!window.__TAURI_INTERNALS__;
+const call$1 = (c, a) => window.__TAURI_INTERNALS__.invoke(c, a || {});
+const V = { loc: [], cl: [], ready: false, busy: false, work: "", tab: "m", flt: "all", sel: "", ck: /* @__PURE__ */ new Set(), dlg: null, err: "", req: 0, urls: {} };
+let X$1 = null;
+function projInit(ctx) {
+  X$1 = ctx;
+}
+const isPj = (v) => v === "pj" || v.startsWith("pj:");
+const all = () => V.loc.concat(V.cl);
+const cur = () => {
+  const v = X$1.view();
+  return v.startsWith("pj:") ? all().find((p) => p.key === v.slice(3)) || null : null;
+};
+const msg = (e) => String(e && e.message || e);
+let loading = null;
+function projLoad(cloud) {
+  if (loading) return loading;
+  V.busy = true;
+  loading = (async () => {
+    try {
+      V.loc = await localProjects();
+      V.err = "";
+    } catch (e) {
+      V.err = msg(e);
+    }
+    V.ready = true;
+    X$1.draw();
+    if (cloud) {
+      const r = await cloudList();
+      r.list.forEach((x) => {
+        const o = V.cl.find((y) => y.key === x.key);
+        if (o && o.at === x.at && o.project) x.project = o.project;
+      });
+      V.cl = r.list.concat(V.cl.filter((x) => r.errs.some((y) => y[0] === x.cloud)));
+      r.errs.forEach((y) => {
+        const m = X$1.cloudErr(y[1], y[0]);
+        if (m !== "cancel") X$1.toast(m);
+      });
+    }
+  })().finally(() => {
+    loading = null;
+    V.busy = false;
+    X$1.draw();
+  });
+  return loading;
+}
+function projEnter() {
+  V.tab = "m";
+  V.flt = "all";
+  V.sel = "";
+  V.ck.clear();
+  V.dlg = null;
+  Object.values(V.urls).forEach((u) => {
+    if (u && u.startsWith("blob:")) URL.revokeObjectURL(u);
+  });
+  V.urls = {};
+  const e = cur();
+  if (e && e.cloud) loadOne(e);
+  else projLoad(true);
+}
+async function loadOne(e) {
+  if (e.project) return;
+  e.err = "";
+  try {
+    e.project = await readCloud(e);
+  } catch (x) {
+    const m = X$1.cloudErr(x, e.cloud);
+    e.err = m === "cancel" ? "ログインが切れました" : m;
+  }
+  X$1.draw();
+}
+function info(e) {
+  const p = e.project;
+  if (!p) return null;
+  if (e.inf && e.inf.p === p) return e.inf;
+  const L = shown(p), n = useCounts(p), s = {};
+  L.forEach((m) => {
+    s[m.id] = stateOf(m, n[m.id]);
+  });
+  const bad = L.filter((m) => s[m.id] === "missing" || s[m.id] === "nocred").length;
+  return e.inf = { p, L, n, s, bad, size: L.reduce((a, m) => a + (+m.size || 0), 0) };
+}
+const big = (n) => n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : X$1.fmtSize(n);
+const ST$1 = { missing: ["er", "見つかりません"], nocred: ["wn", "ダウンロード元 未設定"], unused: ["no", "未使用"], used: ["ok", "使用中"] };
+const FL = { all: ["すべて", () => true], unused: ["未使用", (m, i) => !i.n[m.id]], missing: ["見つかりません", (m, i) => i.s[m.id] === "missing"], nocred: ["ダウンロード元 未設定", (m, i) => i.s[m.id] === "nocred"] };
+const badge = (i) => i.bad ? '<span class="st st-wn">要確認 ' + i.bad + "</span>" : '<span class="st st-ok">問題なし</span>';
+const fname = (m) => m.f || m.n || "";
+const srcName = (m) => m.cred ? m.cred.name : m.sample || m.r === "own" || m.k === "テイク" ? "自分の素材" : "—";
+function projUsing(path) {
+  return path ? V.loc.filter((e) => e.project.media.some((m) => m.path === path)).map((e) => e.name) : [];
+}
+function projNav(n, hd) {
+  const row = (e2) => {
+    const i = info(e2);
+    return n("pj:" + e2.key, e2.cloud ? "cloud" : "film", e2.name, i ? i.bad || i.L.length || "" : "", i && i.bad ? "wn" : "");
+  };
+  const L = V.loc.slice(0, 6).concat(V.cl.slice(0, 4)), e = cur();
+  if (e && !L.includes(e)) L.push(e);
+  return hd("プロジェクト") + n("pj", "grid", "すべてのプロジェクト", all().length || "") + L.map(row).join("");
+}
+const art = (e, cls) => e.thumb ? '<img class="' + cls + '" src="' + X$1.h(e.thumb) + '" alt="">' : '<span class="' + cls + ' none">' + X$1.svg("film") + "</span>";
+function listView() {
+  const h2 = X$1.h, q2 = X$1.q().trim().toLowerCase(), L = all().filter((e) => !q2 || e.name.toLowerCase().includes(q2));
+  const cards = L.map((e) => {
+    const i = info(e);
+    return '<button class="pjc" data-a="view" data-v="' + h2("pj:" + e.key) + '">' + art(e, "pjt") + '<span class="in"><b>' + h2(e.name) + '</b><span class="mu">' + h2(e.place + (e.at ? "・" + X$1.whenOf(e.at) : "")) + '</span><span class="mu">' + h2(i ? "素材 " + i.L.length + (i.size ? "・" + big(i.size) : "") : e.bytes ? big(e.bytes) : "") + "</span>" + (i ? badge(i) : "") + "</span></button>";
+  }).join("");
+  return '<main class="main"><div class="hd"><h1>すべてのプロジェクト</h1><span class="mu">' + L.length + ' 件</span><span class="grow"></span>' + X$1.ib("pjReload", null, "reload", "読み込み直す") + "</div>" + (V.err ? '<p class="er">' + h2(V.err) + "</p>" : "") + (cards ? '<div class="pjg">' + cards + "</div>" : '<div class="empty">' + (V.busy || !V.ready ? "読み込んでいます…" : q2 ? "該当するプロジェクトはありません" : "プロジェクトはありません") + "</div>") + "</main>";
+}
+function thOf(m) {
+  if (m.thumb && String(m.thumb).startsWith("data:image/")) return '<img class="pth" src="' + X$1.h(m.thumb) + '" alt="" loading="lazy">';
+  const k = m.k === "映像" || m.k === "画像" ? "visual" : "music";
+  return '<span class="ext k-' + k + '">' + X$1.h(((/\.([a-z0-9]+)$/i.exec(fname(m)) || [])[1] || m.k).toUpperCase().slice(0, 4)) + "</span>";
+}
+function matsTab(e, i) {
+  const h2 = X$1.h, ed = !e.cloud, q2 = X$1.q().trim().toLowerCase();
+  const L = i.L.filter((m) => FL[V.flt][1](m, i) && (!q2 || (fname(m) + " " + (m.n || "") + " " + srcName(m)).toLowerCase().includes(q2)));
+  const on = L.length > 0 && L.every((m) => V.ck.has(m.id));
+  const flt = '<div class="flt" role="group" aria-label="絞り込み">' + Object.keys(FL).map((k) => '<button class="fl' + (V.flt === k ? " on" : "") + '" aria-pressed="' + (V.flt === k) + '" data-a="pjFlt" data-v="' + k + '">' + FL[k][0] + " " + i.L.filter((m) => FL[k][1](m, i)).length + "</button>").join("") + "</div>";
+  const bulk = V.ck.size ? '<div class="bulk"><b>' + V.ck.size + ' 件を選択</b><span class="grow"></span>' + X$1.btn("pjLib", null, "すべての素材に追加", "sm") + X$1.btn("pjCopy", null, "別のプロジェクトにコピー…", "sm") + X$1.btn("pjCred", null, "ダウンロード元を設定…", "sm") + X$1.btn("pjDel", null, "プロジェクトから削除", "sm dng") + "</div>" : "";
+  if (!L.length) return flt + '<div class="empty">' + (i.L.length ? "該当する素材はありません" : "素材はありません") + "</div>";
+  return flt + bulk + '<table class="tbl mt"><thead><tr>' + (ed ? '<th class="ckc"><input type="checkbox" data-a="pjAll" aria-label="すべて選択"' + (on ? " checked" : "") + "></th>" : "") + '<th class="c-nm">名前</th><th class="c-by hide-s">ダウンロード元</th><th class="c-n hide-s">使用</th><th class="c-t2">状態</th><th class="c-sz hide-s">サイズ</th></tr></thead><tbody>' + L.map((m) => {
+    const s = ST$1[i.s[m.id]], n = i.n[m.id];
+    return '<tr class="' + (V.sel === m.id ? "sel" : "") + '" data-a="pjSel" data-v="' + h2(m.id) + '">' + (ed ? '<td class="ckc"><input type="checkbox" data-a="pjCk" data-v="' + h2(m.id) + '" aria-label="' + h2(fname(m)) + ' を選択"' + (V.ck.has(m.id) ? " checked" : "") + "></td>" : "") + '<td class="c-nm">' + thOf(m) + '<span class="nmw"><b>' + h2(fname(m)) + '</b><span class="mu">' + h2(m.k) + '</span></span></td><td class="c-by hide-s">' + h2(srcName(m)) + '</td><td class="c-n hide-s">' + (n ? n + " か所" : "—") + '</td><td class="c-t2"><span class="st st-' + s[0] + '">' + s[1] + '</span></td><td class="c-sz hide-s">' + h2(big(+m.size || 0)) + "</td></tr>";
+  }).join("") + "</tbody></table>";
+}
+const credits = (e, i) => creditText(creditRows(e.project.media, Object.fromEntries(i.L.filter((m) => i.n[m.id]).map((m) => [m.id, 1]))));
+function credTab(e, i) {
+  const t = credits(e, i);
+  return t ? '<pre class="crt">' + X$1.h(t) + '</pre><div class="row">' + X$1.btn("pjCopyCred", null, "コピー", "pri") + "</div>" : '<div class="empty">クレジットはありません</div>';
+}
+function siteTab(i) {
+  const h2 = X$1.h, by = {};
+  i.L.forEach((m) => {
+    const c = cleanCred(m.cred);
+    if (!c) return;
+    const k = (c.sc || "me") + "|" + (c.site || c.name);
+    (by[k] = by[k] || { c, n: 0, tat: 0, tids: {} }).n++;
+    if (c.tid) by[k].tids[c.tid] = 1;
+    if ((c.tat || 0) > by[k].tat) by[k].tat = c.tat;
+  });
+  const L = Object.values(by);
+  if (!L.length) return '<div class="empty">素材サイトはありません</div>';
+  return '<table class="tbl"><thead><tr><th class="c-nm">サイト</th><th class="c-n">素材</th><th class="c-t">規約の写し</th><th class="c-op"></th></tr></thead><tbody>' + L.map((x) => {
+    const c = x.c, last = c.site ? X$1.latest(c.sc || "me", c.site) : null, chg = c.site && X$1.changed(c.sc || "me", c.site) || last && Object.keys(x.tids).some((t) => t !== last.id);
+    return '<tr><td class="c-nm">' + X$1.fv(c) + '<span class="nmw"><b>' + h2(c.name) + '</b></span></td><td class="c-n">' + x.n + '</td><td class="c-t">' + (chg ? '<span class="tag warn">規約が変わりました</span>' : '<span class="mu">' + h2(x.tat ? ymd(x.tat).replace(/-/g, "/") : "—") + "</span>") + '</td><td class="c-op">' + (/^https?:/.test(c.su || "") ? X$1.openLink(c.su, "開く", "", c.site) : "") + "</td></tr>";
+  }).join("") + "</tbody></table>";
+}
+function oneView(e) {
+  const h2 = X$1.h, i = info(e);
+  const head = '<div class="phd">' + art(e, "pjh") + '<div class="t"><h1>' + h2(e.name) + '</h1><span class="mu">' + h2([e.place, e.at ? X$1.whenOf(e.at) : "", i ? "素材 " + i.L.length : "", i && i.size ? big(i.size) : ""].filter(Boolean).join("・")) + "</span>" + (i ? badge(i) : "") + '</div><div class="row">' + X$1.btn("pjOpen", null, "Matsuko Editor で開く") + (e.cloud ? "" : X$1.btn("pjAdd", null, X$1.svg("plus") + "素材を追加", "pri")) + X$1.ib("pjReload", null, "reload", "読み込み直す") + "</div></div>";
+  if (!i) return '<main class="main">' + head + '<div class="empty">' + (e.err ? h2(e.err) + '<div class="row">' + X$1.btn("pjReload", null, "読み込み直す") + "</div>" : "読み込んでいます…") + "</div></main>";
+  const tabs2 = '<div class="ptb" role="tablist">' + [["m", "素材"], ["c", "クレジット"], ["s", "素材サイト"]].map((t) => '<button role="tab" aria-selected="' + (V.tab === t[0]) + '" class="' + (V.tab === t[0] ? "on" : "") + '" data-a="pjTab" data-v="' + t[0] + '">' + t[1] + "</button>").join("") + "</div>";
+  return '<main class="main">' + head + (V.work ? '<div class="bulk" role="status">' + h2(V.work) + "</div>" : "") + tabs2 + (V.tab === "m" ? matsTab(e, i) : V.tab === "c" ? credTab(e, i) : siteTab(i)) + "</main>";
+}
+function projView() {
+  if (X$1.view() === "pj") return listView();
+  const e = cur();
+  if (e) return oneView(e);
+  return '<main class="main"><div class="empty">' + (V.busy || !V.ready ? "読み込んでいます…" : 'プロジェクトが見つかりません<div class="row">' + X$1.btn("view", "pj", "すべてのプロジェクト") + "</div>") + "</div></main>";
+}
+const selM = () => {
+  const e = cur(), i = e && info(e);
+  return i && V.tab === "m" ? i.L.find((m) => m.id === V.sel) || null : null;
+};
+const projHasSel = () => !!selM();
+function projPanel() {
+  const e = cur(), m = selM();
+  if (!m) return "";
+  const h2 = X$1.h, i = info(e), s = ST$1[i.s[m.id]], n = i.n[m.id], ed = !e.cloud;
+  const kv = (k, v) => v ? '<span class="k">' + k + '</span><span class="v">' + v + "</span>" : "";
+  const can = ed && !m.missing && m.file && /^(映像|画像|音声|テイク)$/.test(m.k);
+  const prev = can ? '<div class="mpv" data-mpv="' + h2("p:" + m.id) + '"></div>' : m.thumb && String(m.thumb).startsWith("data:image/") ? '<div class="mprev cp"><img src="' + h2(m.thumb) + '" alt=""></div>' : '<div class="mprev k-' + (sameGroup(m.k, "画像") ? "visual" : "music") + '">' + X$1.svg(sameGroup(m.k, "画像") ? "image" : "note") + "</div>";
+  const swap = ed && n && (sameGroup(m.k, "画像") || sameGroup(m.k, "音声"));
+  return '<aside class="rp" aria-label="素材の情報"><div class="rph">' + X$1.ib("pjSel", "", "back", "戻る", "only-s") + '<b>素材の情報</b><span class="grow"></span>' + X$1.ib("pjSel", "", "x", "閉じる", "hide-s") + '</div><div class="rpb">' + prev + '<div><div class="mnm">' + h2(fname(m)) + '</div><div class="mu">' + h2([m.k, big(+m.size || 0)].filter(Boolean).join("・")) + '</div></div><div class="kvg">' + kv("状態", '<span class="st st-' + s[0] + '">' + s[1] + "</span>") + kv("使用", n ? n + " か所" : "なし") + kv("ダウンロード元", m.cred ? h2(m.cred.name) : srcName(m) === "—" ? '<span class="t-wn">未設定</span>' : h2(srcName(m))) + kv("クレジット", m.cred ? h2(m.cred.credit || "") : "") + kv("場所", DESK$1 && m.path ? '<span title="' + h2(m.path) + '">' + h2(m.path) + "</span>" : "") + "</div>" + (ed ? (m.missing ? X$1.btn("pjLink", m.id, "ファイルを探す…", "pri wide") : "") + '<div class="row">' + (m.sample ? "" : X$1.btn("pjCred", m.id, "ダウンロード元を設定…")) + (swap ? X$1.btn("pjSwap", m.id, "素材を差し替え…") : "") + X$1.btn("pjDel", m.id, "プロジェクトから削除", "dng") + "</div>" : "") + "</div></aside>";
+}
+function projPrev(key) {
+  if (!key.startsWith("p:")) return null;
+  const e = cur(), m = selM();
+  if (!m || "p:" + m.id !== key) return null;
+  return { key, kind: m.k === "テイク" ? "音声" : m.k, name: fname(m), ctx: {}, src: async () => {
+    if (DESK$1) return convertFileSrc(m.path);
+    if (!V.urls[m.id]) {
+      const b = await webFile(e, m.id);
+      if (!b) return "";
+      V.urls[m.id] = URL.createObjectURL(b);
+    }
+    return V.urls[m.id];
+  } };
+}
+const act = (a, label, off, cls) => '<button class="btn ' + (cls || "pri") + '" data-a="' + a + '"' + (off ? " disabled" : "") + ">" + label + "</button>";
+function libRows(L, type) {
+  const h2 = X$1.h, d = V.dlg;
+  return L.map((x) => '<label class="rrow"><input type="' + type + '" name="pjl" data-a="pjPick" data-v="' + h2(x.key) + '"' + (d.pick.has(x.key) ? " checked" : "") + ">" + (x.thumb ? '<img class="thm" src="' + h2(x.thumb) + '" alt="" referrerpolicy="no-referrer">' : '<span class="fv">' + h2(((/\.([a-z0-9]+)$/i.exec(x.name) || [])[1] || "").toUpperCase().slice(0, 4)) + "</span>") + '<span class="grow"><b>' + h2(x.name) + '</b><span class="mu">' + h2(x.sub || "") + "</span></span></label>").join("");
+}
+const libOf = (e, ok) => X$1.mats().filter((x) => ok(x) && !already(e.project, { path: DESK$1 ? x.path : "", f: x.name, size: x.size })).map((x) => ({ key: "l:" + x.key, name: x.name, thumb: x.thumb, sub: x.ctx.name || "", x }));
+function pickList(e) {
+  const d = V.dlg, w = (d.q || "").trim().toLowerCase(), hit = (x) => !w || (x.name + " " + x.sub).toLowerCase().includes(w);
+  if (d.t === "add") return libOf(e, (x) => /^(映像|音声|画像)$/.test(x.kind)).filter(hit);
+  const m = e.project.media.find((y) => y.id === d.id);
+  if (!m) return [];
+  return info(e).L.filter((y) => y.id !== m.id && !y.missing && y.file && sameGroup(m.k, y.k)).map((y) => ({ key: "m:" + y.id, name: fname(y), thumb: y.thumb, sub: "このプロジェクト" })).concat(libOf(e, (x) => sameGroup(m.k, x.kind))).filter(hit);
+}
+function projDlg() {
+  const d = V.dlg, e = cur();
+  if (!d || !e || !e.project) return "";
+  const h2 = X$1.h, no = X$1.btn("pjNo", null, "キャンセル"), er = d.err ? '<p class="er" role="alert">' + h2(d.err) + "</p>" : "", off = !!V.work;
+  const busy = V.work ? '<span class="grow mu" role="status">' + h2(V.work) + "</span>" : "";
+  if (d.t === "add" || d.t === "swap") {
+    const L = pickList(e).slice(0, 200), add = d.t === "add", m = add ? null : e.project.media.find((y) => y.id === d.id);
+    return X$1.sheet(
+      add ? "「" + h2(e.name) + "」に素材を追加" : "「" + h2(m ? fname(m) : "") + "」を差し替え",
+      '<label class="srch pjq">' + X$1.svg("srch") + '<input data-in="pjq" type="search" placeholder="検索" aria-label="検索" value="' + h2(d.q || "") + '"></label>' + (L.length ? '<div class="recl pjl">' + libRows(L, add ? "checkbox" : "radio") + "</div>" : '<div class="empty">該当する素材はありません</div>') + er,
+      (busy || X$1.btn("pjFile", null, "ファイルを選ぶ…") + '<span class="grow"></span>') + no + act(add ? "pjAddOk" : "pjSwapOk", add ? "追加" : "差し替える", off || !d.pick.size)
+    );
+  }
+  if (d.t === "link") return X$1.sheet("ファイルを探す", er, busy + no + act("pjFile", "ファイルを選ぶ…", off));
+  if (d.t === "del") {
+    const u = d.ids.filter((id) => info(e).n[id]).length;
+    return X$1.sheet("プロジェクトから削除", "<p>" + d.ids.length + " 件の素材を「" + h2(e.name) + "」から削除します。元のファイルは" + (DESK$1 ? "残ります。" : "パソコンに残りますが、このブラウザに保存した写しは削除されます。") + "</p>" + (u ? '<p class="er">使用中の素材が ' + u + " 件あります。タイムラインのクリップも削除されます。</p>" : "") + er, busy + no + act("pjDelOk", "削除", off, "dngp"));
+  }
+  if (d.t === "copy") {
+    const L = V.loc.filter((x) => x !== e);
+    return X$1.sheet("別のプロジェクトにコピー", (L.length ? '<div class="recl pjl">' + L.map((x) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(x.key) + '"' + (d.pick.has(x.key) ? " checked" : "") + '><span class="grow"><b>' + h2(x.name) + '</b><span class="mu">' + h2(x.place + (x.at ? "・" + X$1.whenOf(x.at) : "")) + "</span></span></label>").join("") + "</div>" : '<div class="empty">ほかのプロジェクトはありません</div>') + er, busy + no + act("pjCopyOk", "コピー", off || !d.pick.size));
+  }
+  if (d.t === "cred") {
+    const row = (k, name, sub) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(k) + '"' + (d.pick.has(k) ? " checked" : "") + '><span class="grow"><b>' + h2(name) + "</b>" + (sub ? '<span class="mu">' + h2(sub) + "</span>" : "") + "</span></label>";
+    return X$1.sheet("ダウンロード元を設定", '<div class="recl pjl">' + row("own", "自分の素材") + X$1.sites().map((x, k) => row("s:" + k, x.s.name, [x.label, x.s.credit].filter(Boolean).join("・"))).join("") + row("none", "未設定にする") + "</div>" + er, busy + no + act("pjCredOk", "設定", off || !d.pick.size));
+  }
+  return "";
+}
+const projDlgOpen = () => !!V.dlg;
+function projClose() {
+  if (V.work) return;
+  V.dlg = null;
+  V.err = "";
+  X$1.draw();
+}
+function projInput(k, el) {
+  if (k !== "pjq" || !V.dlg) return false;
+  V.dlg.q = el.value;
+  X$1.draw();
+  return true;
+}
+function projChange(k, el) {
+  if (k !== "pjf") return false;
+  const L = Array.from(el.files || []);
+  el.value = "";
+  if (L.length) useFiles(L);
+  return true;
+}
+function fileIn() {
+  let f = document.getElementById("pjf");
+  if (!f) {
+    f = document.createElement("input");
+    f.type = "file";
+    f.id = "pjf";
+    f.dataset.ch = "pjf";
+    f.hidden = true;
+    document.body.appendChild(f);
+  }
+  return f;
+}
+async function run$1(text, fn) {
+  if (V.work) return;
+  V.work = text;
+  if (V.dlg) V.dlg.err = "";
+  X$1.draw();
+  try {
+    await fn((t) => {
+      V.work = t;
+      X$1.draw();
+    });
+    V.dlg = null;
+  } catch (e) {
+    const m = X$1.cloudErr(e, X$1.pv());
+    if (m !== "cancel") {
+      if (V.dlg) V.dlg.err = m;
+      else X$1.toast(m);
+    }
+  }
+  V.work = "";
+  X$1.draw();
+}
+async function commit(e, ops, files) {
+  await saveOps(e, ops, files);
+  await (loading || Promise.resolve());
+  await projLoad(false);
+  if (e.pkg || e.src) X$1.toast("変更しました。クラウドや .matsuko ファイルには、Matsuko Editor で保存すると反映されます");
+}
+const hm = () => {
+  const d = /* @__PURE__ */ new Date(), z = (n) => ("0" + n).slice(-2);
+  return z(d.getHours()) + ":" + z(d.getMinutes());
+};
+async function toMedia(L, tell, files) {
+  const out = [];
+  if (DESK$1) {
+    const R = await call$1("media_probe", { paths: L.map((x) => x.path) });
+    R.forEach((r, k) => {
+      const i = r.info;
+      if (!i) throw new Error("「" + r.file + "」を読み込めませんでした" + (r.error ? "：" + r.error : ""));
+      out.push(makeMedia({ id: uid("m"), f: r.file, k: i.kind, d: i.duration, size: r.size, res: i.res, path: r.path, np: !!i.needsProxy, pl: !!i.playable, noAudio: !i.hasAudio, cred: L[k].cred, added: hm() }));
+    });
+    return out;
+  }
+  for (const [k, x] of L.entries()) {
+    tell("読み込んでいます " + (k + 1) + "／" + L.length);
+    const b = x.blob || await X$1.cloudBlob(x.cloud.pv, x.cloud.id), kind = kindOfName(x.name);
+    if (kind === "その他") throw new Error("「" + x.name + "」は対応していない形式です");
+    let i;
+    try {
+      i = await probeWeb(X$1.typed(b, x.name), kind);
+    } catch (e) {
+      throw new Error("「" + x.name + "」：" + msg(e));
+    }
+    const m = makeMedia({ id: uid("m"), f: x.name, k: kind, d: i.d, size: b.size, res: i.res, thumb: i.thumb, noAudio: i.noAudio, cred: x.cred, added: hm() });
+    if (i.wf) {
+      m.wf = i.wf;
+      m.peaks = i.peaks;
+    }
+    files[m.id] = b;
+    out.push(m);
+  }
+  return out;
+}
+const fromLib = (x) => ({ name: x.name, path: x.path, cloud: x.cloud, cred: credFromDownload({ url: x.url, page: x.page, at: x.at, ctx: x.ctx }) });
+const picked = (e) => {
+  const d = V.dlg;
+  return pickList(Object.assign({}, e)).concat(d.q ? (() => {
+    const q2 = d.q;
+    d.q = "";
+    const L = pickList(e);
+    d.q = q2;
+    return L;
+  })() : []).filter((x, i, A) => d.pick.has(x.key) && A.findIndex((y) => y.key === x.key) === i);
+};
+async function addThese(e, L, tell) {
+  const files = {}, M = await toMedia(L, tell, files);
+  tell("保存しています…");
+  await commit(e, [{ t: "add", media: M }], files);
+  X$1.toast(M.length + " 件を追加しました");
+}
+async function swapTo(e, id, to, tell) {
+  const m = e.project.media.find((y) => y.id === id);
+  if (!m) throw new Error("素材が見つかりません");
+  const files = {}, ops = [];
+  let tid = to.mid;
+  if (!tid) {
+    const N = (await toMedia([to], tell, files))[0];
+    if (!sameGroup(m.k, N.k)) throw new Error(m.k + "の素材を選んでください");
+    ops.push({ t: "add", media: [N] });
+    tid = N.id;
+  }
+  ops.push({ t: "swap", from: id, to: tid });
+  tell("保存しています…");
+  await commit(e, ops, files);
+  V.sel = tid;
+  X$1.toast("差し替えました");
+}
+function useFiles(L) {
+  const e = cur(), d = V.dlg;
+  if (!e || !d) return;
+  const S = L.map((f) => typeof f === "string" ? { name: f.split(/[\\/]/).pop(), path: f } : { name: f.name, blob: f, size: f.size });
+  if (d.t === "swap") {
+    run$1("読み込んでいます…", (t) => swapTo(e, d.id, S[0], t));
+    return;
+  }
+  if (d.t === "link") {
+    run$1("読み込んでいます…", async (tell) => {
+      const m = e.project.media.find((y) => y.id === d.id), files = {};
+      if (!m) throw new Error("素材が見つかりません");
+      const N = (await toMedia([S[0]], tell, files))[0];
+      if (!sameGroup(m.k, N.k)) throw new Error(m.k + "のファイルを選んでください");
+      const len = Math.max(0, ...e.project.clips.filter((c) => c.m === m.id).map((c) => c.out));
+      if (N.k !== "画像" && N.d + 0.1 < len) throw new Error("選んだファイルは、使っている範囲より短いため、つなぎ直せません");
+      await commit(e, [{ t: "link", id: m.id, path: N.path, f: N.f, size: N.size }], S[0].blob ? { [m.id]: S[0].blob } : {});
+      X$1.toast("ファイルをつなぎ直しました");
+    });
+    return;
+  }
+  const F2 = S.filter((x) => !already(e.project, { path: x.path, f: x.name, size: x.size }));
+  if (!F2.length) {
+    d.err = "すでにプロジェクトにある素材です";
+    X$1.draw();
+    return;
+  }
+  run$1("読み込んでいます…", (t) => addThese(e, F2, t));
+}
+const chosen = (v) => (v ? [v] : Array.from(V.ck)).filter((id) => cur().project.media.some((m) => m.id === id));
+const PROJ_ACT = {
+  pjReload: () => {
+    const e = cur();
+    if (e && e.cloud) {
+      e.project = null;
+      e.inf = null;
+      X$1.draw();
+      loadOne(e);
+    } else projLoad(true);
+  },
+  pjTab: (v) => {
+    V.tab = v;
+    X$1.draw();
+  },
+  pjFlt: (v) => {
+    V.flt = v;
+    V.ck.clear();
+    X$1.draw();
+  },
+  pjSel: (v) => {
+    V.sel = v || "";
+    X$1.draw();
+  },
+  pjCk: (v) => {
+    if (V.ck.has(v)) V.ck.delete(v);
+    else V.ck.add(v);
+    X$1.draw();
+  },
+  pjAll: (v, ev) => {
+    const e = cur(), i = info(e), on = ev.target.checked;
+    document.querySelectorAll('[data-a="pjCk"]').forEach((x) => {
+      if (on) V.ck.add(x.dataset.v);
+      else V.ck.delete(x.dataset.v);
+    });
+    if (!i) V.ck.clear();
+    X$1.draw();
+  },
+  pjNo: () => projClose(),
+  pjPick: (v, ev) => {
+    const d = V.dlg;
+    if (!d) return;
+    if (ev.target.type === "radio") d.pick = /* @__PURE__ */ new Set([v]);
+    else if (d.pick.has(v)) d.pick.delete(v);
+    else d.pick.add(v);
+    X$1.draw();
+  },
+  pjAdd: () => {
+    V.dlg = { t: "add", pick: /* @__PURE__ */ new Set(), q: "" };
+    X$1.draw();
+  },
+  pjSwap: (v) => {
+    V.dlg = { t: "swap", id: v, pick: /* @__PURE__ */ new Set(), q: "" };
+    X$1.draw();
+  },
+  pjLink: (v) => {
+    V.dlg = { t: "link", id: v };
+    X$1.draw();
+    PROJ_ACT.pjFile();
+  },
+  pjDel: (v) => {
+    V.dlg = { t: "del", ids: chosen(v) };
+    X$1.draw();
+  },
+  pjCopy: () => {
+    V.dlg = { t: "copy", ids: chosen(), pick: /* @__PURE__ */ new Set() };
+    X$1.draw();
+  },
+  pjCred: (v) => {
+    V.dlg = { t: "cred", ids: chosen(v), pick: /* @__PURE__ */ new Set() };
+    X$1.draw();
+  },
+  pjFile: async () => {
+    if (!DESK$1) {
+      const f = fileIn();
+      f.multiple = V.dlg.t === "add";
+      f.click();
+      return;
+    }
+    try {
+      const L = await call$1("media_pick", { multiple: V.dlg.t === "add" });
+      if (L && L.length && V.dlg) useFiles(L);
+    } catch (e) {
+      X$1.toast(msg(e));
+    }
+  },
+  pjAddOk: () => {
+    const e = cur(), L = picked(e).map((y) => fromLib(y.x));
+    if (L.length) run$1("読み込んでいます…", (t) => addThese(e, L, t));
+  },
+  pjSwapOk: () => {
+    const e = cur(), id = V.dlg.id, y = picked(e)[0];
+    if (y) run$1("読み込んでいます…", (t) => swapTo(e, id, y.x ? fromLib(y.x) : { mid: y.key.slice(2) }, t));
+  },
+  pjDelOk: () => {
+    const e = cur(), ids = V.dlg.ids;
+    run$1("削除しています…", async () => {
+      await commit(e, [{ t: "rm", ids }]);
+      V.ck.clear();
+      if (ids.includes(V.sel)) V.sel = "";
+      X$1.toast(ids.length + " 件を削除しました");
+    });
+  },
+  pjCredOk: () => {
+    const e = cur(), ids = V.dlg.ids, k = Array.from(V.dlg.pick)[0], x = k.startsWith("s:") ? X$1.sites()[+k.slice(2)] : null;
+    let op;
+    if (k === "own") op = { t: "own", ids };
+    else if (!x) op = { t: "cred", ids, cred: null };
+    else {
+      const l = X$1.latest(x.sc, x.s.id);
+      op = { t: "cred", ids, cred: cleanCred({ site: x.s.id, sc: x.sc, name: x.s.name, su: x.s.url, credit: x.s.credit, at: Date.now(), tid: l ? l.id : "", tat: l ? l.at : void 0 }) };
+    }
+    run$1("保存しています…", async () => {
+      await commit(e, [op]);
+      V.ck.clear();
+      X$1.toast("ダウンロード元を設定しました");
+    });
+  },
+  pjCopyOk: () => {
+    const e = cur(), to = V.loc.find((x) => V.dlg.pick.has(x.key)), ids = V.dlg.ids;
+    if (!to) return;
+    run$1("コピーしています…", async (tell) => {
+      const files = {}, M = [];
+      let had = 0, lost = 0;
+      for (const id of ids) {
+        const m = e.project.media.find((y) => y.id === id);
+        if (!m || !m.file || m.missing) {
+          lost++;
+          continue;
+        }
+        if (already(to.project, { path: m.path, f: m.f, size: m.size })) {
+          had++;
+          continue;
+        }
+        const c = copyMedia(m, uid("m"));
+        if (!DESK$1) {
+          const b = await webFile(e, id);
+          if (!b) {
+            lost++;
+            continue;
+          }
+          files[c.id] = b;
+          tell("コピーしています " + (M.length + 1) + "／" + ids.length);
+        }
+        M.push(c);
+      }
+      if (!M.length) throw new Error(had ? "「" + to.name + "」にすでにある素材です" : "コピーできる素材がありません");
+      await commit(to, [{ t: "add", media: M }], files);
+      V.ck.clear();
+      X$1.toast("「" + to.name + "」に " + M.length + " 件をコピーしました" + (had ? "（" + had + " 件はすでにあります）" : "") + (lost ? "（" + lost + " 件はファイルがありません）" : ""));
+    });
+  },
+  pjLib: () => {
+    const e = cur(), L = chosen().map((id) => e.project.media.find((m) => m.id === id)).filter((m) => m.file && !m.missing);
+    if (!L.length) {
+      X$1.toast("追加できる素材がありません");
+      return;
+    }
+    if (!DESK$1 && !X$1.pv()) {
+      X$1.toast("クラウドにログインしてください");
+      return;
+    }
+    run$1("追加しています…", async (tell) => {
+      const ctx = (c) => c ? { site: c.site || "", scope: c.sc || "me", name: c.name, credit: c.credit || "", url: c.su || "", tid: c.tid || "", tat: c.tat || 0 } : null;
+      let n = 0;
+      if (DESK$1) n = await call$1("mb_library_add", { items: L.map((m) => {
+        const c = m.cred || {};
+        return { id: uid("p"), at: Date.now(), name: String(m.path).split(/[\\/]/).pop(), path: m.path, url: c.dl || "", page: c.page || "", ctx: ctx(m.cred) || {}, state: "done", size: +m.size || 0 };
+      }) });
+      else {
+        const have = new Set(X$1.mats().map((x) => dupKey(x.name, x.size)));
+        for (const m of L) {
+          const b = await webFile(e, m.id);
+          if (!b || have.has(dupKey(m.f, b.size))) continue;
+          tell("アップロードしています " + (n + 1) + "／" + L.length);
+          await X$1.upload(m.f, b, m.cred ? { url: m.cred.dl || "", page: m.cred.page || m.cred.su || "", site: ctx(m.cred) } : null);
+          n++;
+        }
+      }
+      V.ck.clear();
+      if (n) await X$1.reloadMats();
+      X$1.toast(n ? "すべての素材に " + n + " 件を追加しました" : "すでに追加されています");
+    });
+  },
+  pjCopyCred: () => {
+    const e = cur();
+    X$1.copyText(credits(e, info(e))).then(() => X$1.toast("コピーしました"), () => X$1.toast("コピーできませんでした"));
+  },
+  pjOpen: () => {
+    const e = cur();
+    if (!e) return;
+    if (DESK$1) (e.cloud ? call$1("app_open_gd", { id: (e.cloud === "od" ? "od:" : "") + e.id, name: e.file }) : call$1("app_open_project", { dir: e.dir })).catch((x) => X$1.toast(msg(x)));
+    else location.href = new URL("../editor/", location.href).href + (e.cloud ? "?cloud=" + e.cloud + "&id=" : "?open=") + encodeURIComponent(e.id);
+  }
+};
 var DB = "yahibo-fonts", ST = "fonts", CH = "yahibo-fonts";
 var dbp = null;
 function db() {
@@ -1813,8 +3216,8 @@ var FONT_ACT = {
     if (!x || F.prog[id]) return;
     F.prog[id] = "読み込んでいます…";
     X.draw();
-    fsAdd(x, wOf(x), function(n, all) {
-      F.prog[id] = n + " / " + all;
+    fsAdd(x, wOf(x), function(n, all2) {
+      F.prog[id] = n + " / " + all2;
       var el = document.querySelector('[data-fsp="' + id + '"]');
       if (el) {
         var o = el.parentNode.querySelector(".fops .mu");
@@ -2206,6 +3609,7 @@ const I = {
   back: '<path d="M12.5 4.5 7 10l5.5 5.5"/>',
   fwd: '<path d="M7.5 4.5 13 10l-5.5 5.5"/>',
   reload: '<path d="M15.5 10a5.5 5.5 0 1 1-1.6-3.9M16 3.5v3.5h-3.5"/>',
+  film: '<path d="M3 4h14v12H3zM6.5 4v12M13.5 4v12M3 10h14"/>',
   down: '<path d="M10 3.5v9M6 9l4 4 4-4M4 16.5h12"/>',
   folder: '<path d="M3 5.5h5l1.5 2H17v8H3z"/>',
   play: '<path d="M7 5v10l8-5z"/>',
@@ -2234,7 +3638,7 @@ function tabs() {
   const acct = logged() ? '<button class="acct" data-a="menu" title="' + h(name || "アカウント") + '" aria-label="' + h(name || "アカウント") + '">' + h(mark(name || "Y")) + "</button>" : loginBtn("btn sm");
   const tb = (id, label, x) => '<span class="tab' + (st.tab === id ? " on" : "") + '"><button class="tl" data-a="tab" data-v="' + h(id) + '">' + h(label) + "</button>" + (x ? '<button class="tx" data-a="tabClose" data-v="' + h(id) + '" title="閉じる" aria-label="閉じる">' + svg("x") + "</button>" : "") + "</span>";
   const more = st.tabsList.map((t2) => {
-    if (t2.web) return tb(t2.id, (t2.loading ? "… " : "") + (t2.title || hostOf(t2.url) || "新しいタブ"), true);
+    if (t2.web) return tb(t2.id, (t2.loading ? "… " : "") + (t2.title || hostOf$1(t2.url) || "新しいタブ"), true);
     const s = siteIn(t2.scope, t2.site);
     return tb(t2.id, (s ? s.name : "規約") + (t2.a ? "：規約の比較" : "：規約の写し"), true);
   }).join("");
@@ -2252,17 +3656,17 @@ function termsCell(s) {
 }
 function nav() {
   const n = (v, icon, label, c, cls) => '<button class="nv' + (st.view === v ? " on" : "") + (cls ? " " + cls : "") + '" data-a="view" data-v="' + h(v) + '">' + svg(icon) + '<span class="nl">' + h(label) + "</span>" + (c ? '<span class="c">' + c + "</span>" : "") + "</button>";
-  const hd = (t, extra) => '<div class="nvh"><span>' + h(t) + "</span></div>";
+  const hd = (t, extra) => '<div class="nvh"><span>' + h(t) + "</span>" + (extra || "") + "</div>";
   const M = HASMAT() ? mats() : [], cnt = (c) => M.filter((x) => matIn(x, c)).length || "";
   let s = n("home", "clock", "最近") + (HASMAT() ? n("star", "star", "スター付き", M.filter((x) => x.meta.star).length || "") : "");
   if (HASMAT()) {
     if (DESK) s += n("dl", "down", "ダウンロード", st.dls.filter((r) => r.state === "doing").length ? '<b class="dot">' + st.dls.filter((r) => r.state === "doing").length + "</b>" : "");
-    s += hd("素材") + n("m:all", "grid", "すべての素材", M.length || "") + n("m:music", "note", "音楽", cnt("music")) + n("m:se", "bell", "効果音", cnt("se")) + n("m:visual", "image", "画像・動画", cnt("visual")) + n("m:nc", "warn", "要確認", cnt("nc"), cnt("nc") ? "wn" : "") + (cols().length ? hd("コレクション") + cols().map((c) => n("col:" + c[0], "folder", c[0], c[1])).join("") : "");
+    s += hd("素材") + n("m:all", "grid", "すべての素材", M.length || "") + n("m:music", "note", "音楽", cnt("music")) + n("m:se", "bell", "効果音", cnt("se")) + n("m:visual", "image", "画像・動画", cnt("visual")) + n("m:nc", "warn", "要確認", cnt("nc"), cnt("nc") ? "wn" : "") + n("fonts", "font", "フォント", fontsCount() || "") + (cols().length ? hd("コレクション") + cols().map((c) => n("col:" + c[0], "folder", c[0], c[1])).join("") : "");
     if (!DESK) s += hd("クラウド") + ["od", "gd"].filter(cloudOn).map((pv) => n("cloud:" + pv, "cloud", NAMES[pv], st.cloud[pv] ? st.cloud[pv].length || "" : cloudUser(pv) ? "" : '<span class="mu">ログイン</span>')).join("");
     else s += hd("保存先") + n("dest:pc", "pc", "この PC") + (st.conf.dests || []).map((d) => n("dest:" + d.id, d.kind === "team" || d.kind === "folder" ? "team" : "cloud", d.name, d.on ? "" : '<span class="mu">オフ</span>')).join("") + '<button class="nva" data-a="view" data-v="dl">' + svg("plus") + "保存先を追加</button>";
   }
-  if (logged()) s += hd("チームのプロジェクト") + (st.projects.length ? st.projects.map((p) => n(p.id, "team", p.name || "無題のプロジェクト", st.team[p.id] ? st.team[p.id].length : "")).join("") : '<div class="nve">なし</div>');
-  s += n("fonts", "font", "フォント", fontsCount() || "");
+  if (!HASMAT()) s += n("fonts", "font", "フォント", fontsCount() || "");
+  s += projNav(n, hd) + (logged() ? st.projects.map((p) => n(p.id, "team", p.name || "無題のプロジェクト", st.team[p.id] ? st.team[p.id].length : "")).join("") : "");
   s += hd("素材サイト") + n("mine", "star", "登録したサイト", st.mine.length || "") + (logged() ? n("terms", "doc", "規約の写し") : "");
   return '<nav class="nav" aria-label="一覧">' + s + "</nav>";
 }
@@ -2285,7 +3689,7 @@ function setMetaX(x, patch) {
     setMeta(x.path, patch);
     return;
   }
-  const lib = CLIB[k.lib] || parseLib("");
+  const lib = CLIB[k.lib] || parseLib$1("");
   const base = lib.items[k.rel] ? {} : META[x.path] || {};
   CLIB[k.lib] = setLibMeta(lib, k.rel, Object.assign({}, base, patch), Date.now());
   if (META[x.path]) {
@@ -2298,8 +3702,8 @@ function setMetaX(x, patch) {
 async function saveLib(key) {
   try {
     if (DESK) {
-      const cur = parseLib(await call("mb_cloud_lib", { root: key }));
-      const m = mergeLib(cur, CLIB[key]);
+      const cur2 = parseLib$1(await call("mb_cloud_lib", { root: key }));
+      const m = mergeLib(cur2, CLIB[key]);
       await call("mb_cloud_lib_set", { root: key, text: JSON.stringify(m) });
       CLIB[key] = m;
     } else CLIB[key] = await cloudLibSave(key, CLIB[key]);
@@ -2312,7 +3716,7 @@ async function loadLibs() {
   if (!DESK) return;
   await Promise.all((st.conf.found || []).map(async (f) => {
     try {
-      CLIB[f.path] = parseLib(await call("mb_cloud_lib", { root: f.path }));
+      CLIB[f.path] = parseLib$1(await call("mb_cloud_lib", { root: f.path }));
     } catch (e) {
     }
   }));
@@ -2500,7 +3904,7 @@ function homeView() {
 }
 function termsView() {
   const L = st.mine.filter((x) => x.terms);
-  return '<main class="main"><div class="hd"><h1>規約の写し</h1></div>' + (L.length ? '<table class="tbl"><thead><tr><th class="c-nm">素材サイト</th><th class="c-t">最後の写し</th><th class="c-op"></th></tr></thead><tbody>' + L.map((x) => '<tr data-a="termsGo" data-v="' + h(x.id) + '"><td class="c-nm">' + fv(x) + '<span class="nmw"><b>' + h(x.name) + '</b><span class="mu">' + h(hostOf(x.terms)) + '</span></span></td><td class="c-t">' + termsCellOf("me", x) + '</td><td class="c-op">' + btn("termsGo", x.id, "開く", "sm") + "</td></tr>").join("") + "</tbody></table>" : '<div class="empty">規約のページを登録したサイトはありません</div>') + "</main>";
+  return '<main class="main"><div class="hd"><h1>規約の写し</h1></div>' + (L.length ? '<table class="tbl"><thead><tr><th class="c-nm">素材サイト</th><th class="c-t">最後の写し</th><th class="c-op"></th></tr></thead><tbody>' + L.map((x) => '<tr data-a="termsGo" data-v="' + h(x.id) + '"><td class="c-nm">' + fv(x) + '<span class="nmw"><b>' + h(x.name) + '</b><span class="mu">' + h(hostOf$1(x.terms)) + '</span></span></td><td class="c-t">' + termsCellOf("me", x) + '</td><td class="c-op">' + btn("termsGo", x.id, "開く", "sm") + "</td></tr>").join("") + "</tbody></table>" : '<div class="empty">規約のページを登録したサイトはありません</div>') + "</main>";
 }
 function kvRow(k, v) {
   return '<div class="kvg"><span class="k">' + k + '</span><span class="v">' + v + "</span></div>";
@@ -2528,8 +3932,8 @@ function usedIn(x) {
   } catch (e) {
     U = {};
   }
-  const L = U[x.path] || [];
-  return L.length ? h(L.map((u) => u.n + "（" + fmtDay(u.at) + "）").join("、")) : "";
+  const L = U[x.path] || [], now2 = projUsing(x.path).filter((n) => !L.some((u) => u.n === n));
+  return h(now2.concat(L.map((u) => u.n + "（" + fmtDay(u.at) + "）")).join("、"));
 }
 function cloudPrev(x) {
   const u = st.cprev[x.key], c = catOf(x);
@@ -2566,7 +3970,7 @@ async function loadCloud(pv) {
   st.cbusy[pv] = true;
   draw();
   try {
-    const j = await cloudList(pv);
+    const j = await cloudList$1(pv);
     st.cloud[pv] = j.items;
     CLIB[pv] = CLIB[pv] ? mergeLib(j.lib, CLIB[pv]) : j.lib;
   } catch (e) {
@@ -2580,7 +3984,7 @@ function table() {
   const L = filterSites(list(), st.kind, st.q), team = isProj(st.view), ed = canEdit();
   if (!list().length) return '<div class="empty"><b>素材サイトがありません</b>' + (ed ? '<div class="row">' + btn("rec", null, "おすすめから追加") + btn("add", null, svg("plus") + "サイトを追加", "pri") + "</div>" : "") + "</div>";
   if (!L.length) return '<div class="empty">該当するサイトはありません</div>';
-  return '<table class="tbl"><thead><tr><th class="c-nm">名前</th><th class="c-k">種類</th>' + (logged() ? '<th class="c-t">規約の写し</th>' : "") + (team ? '<th class="c-by">追加した人</th>' : "") + '<th class="c-op"></th></tr></thead><tbody>' + L.map((s) => '<tr class="' + (st.sel === s.id ? "sel" : "") + '" data-a="sel" data-v="' + h(s.id) + '"><td class="c-nm">' + fv(s) + '<span class="nmw"><b>' + h(s.name) + '</b><span class="mu">' + h(hostOf(s.url)) + '</span></span></td><td class="c-k">' + s.kinds.map((k) => '<span class="tag">' + kindLabel(k) + "</span>").join("") + "</td>" + (logged() ? '<td class="c-t">' + termsCell(s) + "</td>" : "") + (team ? '<td class="c-by">' + h(s.byName || "") + "</td>" : "") + '<td class="c-op">' + openLink(s.url, "開く", "", s.id) + "</td></tr>").join("") + "</tbody></table>";
+  return '<table class="tbl"><thead><tr><th class="c-nm">名前</th><th class="c-k">種類</th>' + (logged() ? '<th class="c-t">規約の写し</th>' : "") + (team ? '<th class="c-by">追加した人</th>' : "") + '<th class="c-op"></th></tr></thead><tbody>' + L.map((s) => '<tr class="' + (st.sel === s.id ? "sel" : "") + '" data-a="sel" data-v="' + h(s.id) + '"><td class="c-nm">' + fv(s) + '<span class="nmw"><b>' + h(s.name) + '</b><span class="mu">' + h(hostOf$1(s.url)) + '</span></span></td><td class="c-k">' + s.kinds.map((k) => '<span class="tag">' + kindLabel(k) + "</span>").join("") + "</td>" + (logged() ? '<td class="c-t">' + termsCell(s) + "</td>" : "") + (team ? '<td class="c-by">' + h(s.byName || "") + "</td>" : "") + '<td class="c-op">' + openLink(s.url, "開く", "", s.id) + "</td></tr>").join("") + "</tbody></table>";
 }
 function main() {
   const p = proj(), ed = canEdit();
@@ -2668,7 +4072,7 @@ function dlg() {
       "おすすめの素材サイト",
       '<div class="recl">' + RECOMMENDED.map((r, i) => {
         const had = hasSite(L, r.url);
-        return '<label class="rrow' + (had ? " had" : "") + '"><input type="checkbox" data-in="rec" value="' + i + '"' + (had ? " disabled checked" : st.rec[i] ? " checked" : "") + '><span class="fv" aria-hidden="true">' + h(mark(r.name)) + '</span><span class="grow"><b>' + h(r.name) + '</b><span class="mu">' + h(hostOf(r.url)) + "</span></span>" + r.kinds.map((k) => '<span class="tag">' + kindLabel(k) + "</span>").join("") + (had ? '<span class="mu">追加済み</span>' : "") + "</label>";
+        return '<label class="rrow' + (had ? " had" : "") + '"><input type="checkbox" data-in="rec" value="' + i + '"' + (had ? " disabled checked" : st.rec[i] ? " checked" : "") + '><span class="fv" aria-hidden="true">' + h(mark(r.name)) + '</span><span class="grow"><b>' + h(r.name) + '</b><span class="mu">' + h(hostOf$1(r.url)) + "</span></span>" + r.kinds.map((k) => '<span class="tag">' + kindLabel(k) + "</span>").join("") + (had ? '<span class="mu">追加済み</span>' : "") + "</label>";
       }).join("") + "</div>" + (st.err ? '<p class="er">' + h(st.err) + "</p>" : ""),
       '<span class="grow mu">' + (n ? n + " 件を選択" : "") + "</span>" + btn("close", null, "キャンセル") + '<button class="btn pri" data-a="recOk"' + (!n || st.busy ? " disabled" : "") + ">追加</button>"
     );
@@ -2727,7 +4131,7 @@ async function mountPrev() {
   const key = ph.dataset.mpv;
   if (PV.key !== key || !PV.node) {
     if (PV.el) PV.el.pause();
-    const x = mats().find((m) => m.key === key);
+    const x = projPrev(key) || mats().find((m) => m.key === key);
     if (!x) return;
     PV.key = key;
     PV.node = null;
@@ -2735,7 +4139,7 @@ async function mountPrev() {
     PV.was = false;
     let u = "";
     try {
-      u = x.cloud ? st.cprev[key] : await srcOf(x.path);
+      u = x.src ? await x.src() : x.cloud ? st.cprev[key] : await srcOf(x.path);
     } catch (e) {
       u = "";
     }
@@ -2755,23 +4159,38 @@ async function mountPrev() {
     }
     PV.node = n;
   }
-  const cur = document.querySelector('[data-mpv="' + CSS.escape(key) + '"]');
-  if (cur && PV.node && PV.node.parentNode !== cur) {
-    cur.appendChild(PV.node);
+  const cur2 = document.querySelector('[data-mpv="' + CSS.escape(key) + '"]');
+  if (cur2 && PV.node && PV.node.parentNode !== cur2) {
+    cur2.appendChild(PV.node);
     if (PV.was && PV.el) PV.el.play().catch(() => {
     });
   }
 }
+let DRAWN = "";
 function draw() {
   PV.was = !!(PV.el && !PV.el.paused);
-  const a = document.activeElement, kin = a && a.dataset && a.dataset.in, keep = kin === "q" || kin === "tq" ? a.selectionStart : null;
+  const a = document.activeElement, kin = a && a.dataset && a.dataset.in, keep = kin === "q" || kin === "tq" || kin === "pjq" ? a.selectionStart : null;
+  const pjf = a && a.dataset && /^pj/.test(a.dataset.a || "") ? '[data-a="' + a.dataset.a + '"]' + (a.dataset.v != null ? '[data-v="' + CSS.escape(a.dataset.v) + '"]' : "") : "";
+  const scr = isPj(st.view) && DRAWN === st.view ? [".main", ".pjl", ".sheet", ".rp", ".nav"].map((q2) => {
+    const el = document.querySelector(q2);
+    return [q2, el ? el.scrollTop : 0];
+  }) : [];
+  DRAWN = st.view;
   const t = st.tabsList.find((x) => x.id === st.tab);
   if (!t) st.tab = "home";
   const v = st.view, isMat = v.startsWith("m:") || v.startsWith("dest:") || v.startsWith("cloud:") || v === "star" || v.startsWith("col:");
-  const center = v === "dl" ? dlView() : v === "home" ? homeView() + matPanel() : isMat ? matView() + matPanel() : v === "terms" ? termsView() : v === "fonts" ? fontsView() : main() + panel();
-  const has = (v === "home" || isMat) && st.msel || st.sel && (v === "mine" || isProj(v));
+  const center = v === "dl" ? dlView() : v === "home" ? homeView() + matPanel() : isMat ? matView() + matPanel() : v === "terms" ? termsView() : v === "fonts" ? fontsView() : isPj(v) ? projView() + projPanel() : main() + panel();
+  const has = (v === "home" || isMat) && st.msel || st.sel && (v === "mine" || isProj(v)) || isPj(v) && projHasSel();
   const home = () => '<div class="body' + (has ? " has-sel" : "") + '">' + nav() + center + "</div>";
-  document.getElementById("app").innerHTML = tabs() + (t ? '<div class="body">' + (t.web ? webView(t) : compareView(t)) + "</div>" : home()) + dlg() + fontsDlg();
+  document.getElementById("app").innerHTML = tabs() + (t ? '<div class="body">' + (t.web ? webView(t) : compareView(t)) + "</div>" : home()) + projDlg() + dlg() + fontsDlg();
+  scr.forEach((x) => {
+    const el = document.querySelector(x[0]);
+    if (el && x[1]) el.scrollTop = x[1];
+  });
+  if (pjf) {
+    const el = document.querySelector(pjf);
+    if (el) el.focus({ preventScroll: true });
+  }
   if (DESK) {
     if (window.MTB) window.MTB.init(document.getElementById("bar"));
     place();
@@ -3046,21 +4465,21 @@ function dlRow(r, short) {
   const c = r.ctx || {}, stt = r.state === "doing" ? '<span class="mu">ダウンロード中…</span>' : r.state === "fail" ? '<span class="tag warn">失敗</span>' : '<span class="mu">' + fmtSize(r.size) + "</span>";
   const ops = (r.state === "done" ? ib("dlOpen", r.id, "play", "開く") : "") + ib("dlShow", r.id, "folder", "フォルダーで表示") + (short ? "" : ib("dlForget", r.id, "x", "記録を削除"));
   if (short) return '<li><span class="grow"><b>' + h(r.name) + "</b>" + stt + (r.copies && r.copies.length ? '<span class="cpt">' + copyTags(r) + "</span>" : "") + "</span>" + ops + "</li>";
-  return '<tr><td class="c-nm"><span class="nmw"><b>' + h(r.name) + '</b><span class="mu">' + h(hostOf(r.page || r.url)) + '</span></span></td><td class="c-by">' + h(c.name || "") + '</td><td class="c-by">' + fmtAt(r.at) + '</td><td class="c-t">' + stt + '</td><td class="c-cp"><span class="cpt">' + copyTags(r) + '</span></td><td class="c-op"><span class="ops">' + ops + "</span></td></tr>";
+  return '<tr><td class="c-nm"><span class="nmw"><b>' + h(r.name) + '</b><span class="mu">' + h(hostOf$1(r.page || r.url)) + '</span></span></td><td class="c-by">' + h(c.name || "") + '</td><td class="c-by">' + fmtAt(r.at) + '</td><td class="c-t">' + stt + '</td><td class="c-cp"><span class="cpt">' + copyTags(r) + '</span></td><td class="c-op"><span class="ops">' + ops + "</span></td></tr>";
 }
 function webPane(t, s) {
   const L = st.dls.filter((r) => r.ctx && s ? r.ctx.site === s.id && r.ctx.scope === t.scope : false).slice(0, 12);
-  return '<aside class="rp wp" aria-label="サイトの情報"><div class="rpb">' + (s ? '<div class="fld"><label>素材サイト</label><div class="val"><b>' + h(s.name) + "</b></div></div>" + (s.credit ? '<div class="fld"><label>クレジットの書き方</label><div class="val">' + h(s.credit) + "</div></div>" : "") + (s.terms ? '<div class="fld"><label>利用規約</label><div class="row">' + btn("webGo", s.terms, "規約のページ", "sm") + "</div></div>" : "") : '<div class="mu">' + h(hostOf(t.url)) + "</div>") + '<div class="fld"><label>ダウンロード</label>' + (L.length ? '<ul class="cps dls">' + L.map((r) => dlRow(r, true)).join("") + "</ul>" : '<div class="mu">なし</div>') + '</div><div class="fld"><label>保存の場所</label><div class="val mu">' + h(st.conf.dir) + '</div></div><div class="fld"><label>ほかの保存先にも保存</label>' + destList(true) + "</div></div></aside>";
+  return '<aside class="rp wp" aria-label="サイトの情報"><div class="rpb">' + (s ? '<div class="fld"><label>素材サイト</label><div class="val"><b>' + h(s.name) + "</b></div></div>" + (s.credit ? '<div class="fld"><label>クレジットの書き方</label><div class="val">' + h(s.credit) + "</div></div>" : "") + (s.terms ? '<div class="fld"><label>利用規約</label><div class="row">' + btn("webGo", s.terms, "規約のページ", "sm") + "</div></div>" : "") : '<div class="mu">' + h(hostOf$1(t.url)) + "</div>") + '<div class="fld"><label>ダウンロード</label>' + (L.length ? '<ul class="cps dls">' + L.map((r) => dlRow(r, true)).join("") + "</ul>" : '<div class="mu">なし</div>') + '</div><div class="fld"><label>保存の場所</label><div class="val mu">' + h(st.conf.dir) + '</div></div><div class="fld"><label>ほかの保存先にも保存</label>' + destList(true) + "</div></div></aside>";
 }
 function dirList() {
-  const sep = (p) => p.includes("\\") ? "\\" : "/", cur = st.conf.dir;
+  const sep = (p) => p.includes("\\") ? "\\" : "/", cur2 = st.conf.dir;
   const O = [{ v: "", path: st.conf.def, name: "この PC" }].concat((st.conf.found || []).map((f) => ({ v: f.path + sep(f.path) + "Yahibo Media", name: f.name || CLOUD_NAMES[f.service] || f.service, cloud: true })));
   O.forEach((o) => {
     if (o.v) o.path = o.v;
   });
   const same = (a, b) => (a || "").replace(/[\\/]+$/, "").toLowerCase() === (b || "").replace(/[\\/]+$/, "").toLowerCase();
-  if (!O.some((o) => same(o.path, cur))) O.push({ v: cur, path: cur, name: "ほかのフォルダー" });
-  return '<ul class="cps dests">' + O.map((o) => '<li><label class="dck"><input type="radio" name="dirSel" data-ch="dirSel" value="' + h(o.v) + '"' + (same(o.path, cur) ? " checked" : "") + '><span class="dnm"><b>' + h(o.name) + '</b><span class="mu">' + h(o.path) + "</span></span></label>" + (o.cloud ? '<span class="tag">同期</span>' : "") + "</li>").join("") + "</ul>";
+  if (!O.some((o) => same(o.path, cur2))) O.push({ v: cur2, path: cur2, name: "ほかのフォルダー" });
+  return '<ul class="cps dests">' + O.map((o) => '<li><label class="dck"><input type="radio" name="dirSel" data-ch="dirSel" value="' + h(o.v) + '"' + (same(o.path, cur2) ? " checked" : "") + '><span class="dnm"><b>' + h(o.name) + '</b><span class="mu">' + h(o.path) + "</span></span></label>" + (o.cloud ? '<span class="tag">同期</span>' : "") + "</li>").join("") + "</ul>";
 }
 function dlView() {
   const dir = '<div class="dsec"><h2>保存の場所</h2>' + dirList() + '<div class="row">' + btn("dirOpen", null, "フォルダーを開く", "sm") + btn("dirPick", null, "ほかのフォルダーを選ぶ…", "sm") + '</div></div><div class="flt"><label class="ck"><input type="checkbox" data-ch="rename"' + (st.conf.rename ? " checked" : "") + "> 名前をそろえる（サイト名_素材名_日付）</label></div>";
@@ -3095,7 +4514,7 @@ async function capture(t) {
 }
 function DESK_ACT() {
   if (!DESK) return {};
-  const cur = () => st.tabsList.find((x) => x.id === st.tab);
+  const cur2 = () => st.tabsList.find((x) => x.id === st.tab);
   return {
     portal: () => {
       st.dlg = "";
@@ -3112,12 +4531,12 @@ function DESK_ACT() {
       if (a) a.focus();
     },
     go: (v) => {
-      const t = cur();
+      const t = cur2();
       if (t && t.made) call("mb_tab_go", { id: t.id, act: v }).catch(() => {
       });
     },
     webGo: (v) => {
-      const t = cur();
+      const t = cur2();
       if (!t) return;
       t.url = v;
       if (t.made) call("mb_tab_open", { id: t.id, url: v, ctx: ctxOf(t), x: 0, y: 0, w: 1, h: 1 }).then(place, (e) => toast(String(e)));
@@ -3227,7 +4646,7 @@ function DESK_ACT() {
       toast("読み込み直しました");
     },
     tileGo: (v, e) => {
-      const el = e && e.target.closest("[data-a]"), sc = el && el.dataset.scope || "me", s = siteIn(sc, v), t = cur();
+      const el = e && e.target.closest("[data-a]"), sc = el && el.dataset.scope || "me", s = siteIn(sc, v), t = cur2();
       if (!s || !t) return;
       t.scope = sc;
       t.site = s.id;
@@ -3312,6 +4731,7 @@ async function run(fn) {
 }
 const ACT = {
   ...FONT_ACT,
+  ...PROJ_ACT,
   credOpen: (v) => {
     const x = mats().find((m) => m.key === v);
     if (!x) return;
@@ -3363,6 +4783,11 @@ const ACT = {
       return;
     }
     if (v === "terms" || v === "mine") {
+      draw();
+      return;
+    }
+    if (isPj(v)) {
+      projEnter();
       draw();
       return;
     }
@@ -3449,7 +4874,7 @@ const ACT = {
       if (root) gdUseRoot(root.id);
       const ids = L.filter((x) => x !== root).map((x) => x.id);
       if (ids.length) {
-        const lib = CLIB.gd || parseLib("");
+        const lib = CLIB.gd || parseLib$1("");
         CLIB.gd = Object.assign({}, lib, { gd: Array.from(new Set(lib.gd.concat(ids))) });
         CLIB.gd = await cloudLibSave("gd", CLIB.gd);
       }
@@ -3648,7 +5073,40 @@ async function submit() {
   if (!st.err) ACT.sel(s.id);
 }
 fontsInit({ h, btn: (a, v, label, cls) => btn(a, v, label, cls), draw: () => draw(), toast, web: (url, label) => openLink(url, label, "sm"), isView: () => st.view === "fonts" });
+projInit({
+  h,
+  btn,
+  ib,
+  svg,
+  fv,
+  sheet,
+  toast,
+  openLink,
+  whenOf,
+  fmtSize,
+  cloudErr,
+  cloudBlob,
+  typed,
+  mats,
+  draw: () => draw(),
+  view: () => st.view,
+  q: () => st.q,
+  latest: (sc, id) => (st.latest[sc] || {})[id] || null,
+  changed: (sc, id) => !!st.chg[tkey(sc, id)],
+  sites: () => st.mine.map((s) => ({ sc: "me", s, label: "" })).concat(st.projects.reduce((L, p) => L.concat((st.team[p.id] || []).map((s) => ({ sc: p.id, s, label: p.name || "" }))), [])),
+  pv: () => ["od", "gd"].find((pv) => cloudOn(pv) && cloudUser(pv)) || "",
+  upload: (name, blob, m) => {
+    const pv = ["od", "gd"].find((x) => cloudOn(x) && cloudUser(x));
+    return cloudUpload(pv, folderName(m && m.site && m.site.name || ""), new File([blob], name, { type: blob.type }), m ? { v: 1, app: "Yahibo Media Browser", name, url: m.url, page: m.page, at: Date.now(), size: blob.size, site: m.site } : null, null);
+  },
+  reloadMats: () => DESK ? loadDls() : Promise.all(["od", "gd"].filter((pv) => cloudOn(pv) && cloudUser(pv)).map(loadCloud)),
+  copyText: (t) => navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject(new Error("clipboard"))
+});
 document.addEventListener("click", (e) => {
+  if (projDlgOpen() && e.target.dataset && e.target.dataset.a === "shade") {
+    projClose();
+    return;
+  }
   const el = e.target.closest("[data-a]");
   if (!el || el.disabled) return;
   if (el.tagName === "TR" && e.target.closest("a,button")) return;
@@ -3661,11 +5119,12 @@ document.addEventListener("click", (e) => {
 document.addEventListener("input", (e) => {
   const el = e.target, k = el.dataset && el.dataset.in;
   if (k && fontsInput(k, el)) return;
+  if (k && projInput(k, el)) return;
   if (k === "q" || k === "tq") {
     st.q = el.value;
     if (k === "tq" && DESK && st.tab !== "home") st.tab = "home";
     if (k === "tq" && !DESK && st.view === "home") st.view = "mine";
-    else if (k === "tq" && st.view !== "home" && !st.view.startsWith("m:") && !st.view.startsWith("dest:") && st.view !== "star" && !st.view.startsWith("col:") && st.view !== "mine" && !isProj(st.view)) st.view = DESK ? "m:all" : "mine";
+    else if (k === "tq" && st.view !== "home" && !st.view.startsWith("m:") && !st.view.startsWith("dest:") && st.view !== "star" && !st.view.startsWith("col:") && st.view !== "mine" && !isPj(st.view) && !isProj(st.view)) st.view = DESK ? "m:all" : "mine";
     draw();
   } else if (k === "f") st.form[el.name] = el.value;
   else if (k === "fk") {
@@ -3694,6 +5153,7 @@ document.addEventListener("change", (e) => {
   const el = e.target, k = el.dataset && el.dataset.ch;
   if (!k) return;
   if (fontsChange(k, el)) return;
+  if (projChange(k, el)) return;
   if (k === "credSite") {
     const s = st.mine.find((y) => y.id === el.value);
     st.form.site = el.value;
@@ -3967,7 +5427,12 @@ document.addEventListener("submit", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && st.dlg) ACT.close();
+  if (e.key !== "Escape") return;
+  if (st.dlg) ACT.close();
+  else if (projDlgOpen()) projClose();
+});
+window.addEventListener("focus", () => {
+  if (isPj(st.view) && !projDlgOpen()) projLoad(false);
 });
 (async function start() {
   deskStart();
@@ -3978,6 +5443,7 @@ document.addEventListener("keydown", (e) => {
   } catch (e) {
     st.err = e.message;
   }
+  projLoad(false);
   await loadLibs();
   if (!DESK) ["od", "gd"].forEach((pv) => {
     if (cloudOn(pv) && cloudUser(pv)) loadCloud(pv);
