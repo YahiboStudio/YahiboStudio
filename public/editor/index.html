@@ -861,6 +861,10 @@ button.mxslot{border:0;color:var(--tx);font:inherit;font-size:10px;text-align:le
 .atl-vc span{position:absolute;left:5px;top:5px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
 .atl-trs{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .atl-trs::-webkit-scrollbar{display:none}
+.atl-add{display:flex;gap:6px;padding:6px 8px;width:176px;box-sizing:border-box;border-right:1px solid var(--ln);background:var(--bg1)}
+.atl-add .b{flex:1;min-width:0}
+.atl-dropln{position:fixed;height:3px;background:var(--ac);pointer-events:none;z-index:50}
+body.atl-drag,body.atl-drag *{cursor:grabbing!important}
 .atl-hs{flex:none;height:12px;margin-left:176px;overflow-x:auto;overflow-y:hidden}
 .atl-hs i{display:block;height:1px}
 .atl-ph{position:absolute;top:0;bottom:12px;width:1px;background:var(--er);pointer-events:none;z-index:8}
@@ -5895,7 +5899,7 @@ function copyClips(list2) {
 }
 function pasteClips(x, t2, src, dest) {
   const re = {}, made = [];
-  const move = {};
+  const move2 = {};
   const dt = dest ? trackOf(x.p, dest) : null;
   if (dt) {
     const same2 = x.p.tracks.filter((tr) => tr.kind === dt.kind);
@@ -5905,12 +5909,12 @@ function pasteClips(x, t2, src, dest) {
       const off = idx(dt.id) - Math.min(...used);
       for (const o of src.clips) {
         const i = idx(o.tr);
-        if (i >= 0) move[o.tr] = same2[i + off]?.id ?? null;
+        if (i >= 0) move2[o.tr] = same2[i + off]?.id ?? null;
       }
     }
   }
   for (const o of src.clips) {
-    const tid = o.tr in move ? move[o.tr] : o.tr;
+    const tid = o.tr in move2 ? move2[o.tr] : o.tr;
     const tr = tid ? trackOf(x.p, tid) : null;
     if (!tr || tr.lock) continue;
     const c = clone(o, { id: x.id("c"), tr: tr.id, start: t2 + (o.start - src.base) });
@@ -8057,7 +8061,7 @@ async function videoCodec(b3) {
   return "";
 }
 var IMP;
-function kindOf$2(f2) {
+function kindOf$3(f2) {
   var t2 = f2.type || "", n = f2.name.toLowerCase();
   if (/^video\//.test(t2) || /\.(mp4|mov|m4v|webm|mkv|3gp)$/.test(n)) return "映像";
   if (/^audio\//.test(t2) || /\.(mp3|wav|m4a|m4b|aac|ogg|oga|opus|flac|aif|aiff|caf|weba)$/.test(n)) return "音声";
@@ -8073,7 +8077,7 @@ function nextCode(k) {
 function importFiles(list2, each, done2) {
   var files = [].slice.call(list2 || []), bad = 0, added = [];
   files.forEach(function(f2) {
-    var k = kindOf$2(f2);
+    var k = kindOf$3(f2);
     if (!k) {
       bad++;
       return;
@@ -9783,7 +9787,7 @@ function get(k) {
 function put(k, v) {
   return IDB.put("ai", k, v);
 }
-function del(k) {
+function del$1(k) {
   return IDB.del("ai", k);
 }
 var INST = null;
@@ -9898,7 +9902,7 @@ function remove(id) {
     delete L2[id];
     return put("installed", L2);
   }).then(function() {
-    return del("part:" + id);
+    return del$1("part:" + id);
   }).then(function() {
     if (W$1 && (id === "ort" || W$1.models[id])) {
       W$1.w.terminate();
@@ -10105,7 +10109,7 @@ function segStart$1(req2) {
           MB.delete(name);
           return put("cache:" + key, v);
         }).then(function() {
-          return del("resume:" + key);
+          return del$1("resume:" + key);
         }).then(function() {
           emit("done", 1, v);
         });
@@ -10185,7 +10189,7 @@ function faceStart$1(req2) {
         }).then(function() {
           return put("cache:" + key, v);
         }).then(function() {
-          return del("resume:" + key);
+          return del$1("resume:" + key);
         }).then(function() {
           emit("done", 1, v);
         });
@@ -14126,6 +14130,230 @@ document.addEventListener("dblclick", function(e) {
   e.preventDefault();
   ACT.renTrk(h2.dataset.trh);
 });
+function buses$1() {
+  return P.buses || [];
+}
+function busById(id) {
+  return buses$1().filter(function(b3) {
+    return b3.id === id;
+  })[0] || null;
+}
+function aList() {
+  return P.tracks.filter(function(t2) {
+    return t2.kind === "a";
+  });
+}
+function kindOf$2(id) {
+  return busById(id) ? "b" : T$1(id) && T$1(id).kind === "a" ? "a" : null;
+}
+function objOf(id) {
+  return kindOf$2(id) === "b" ? busById(id) : T$1(id);
+}
+function addAudioTrack() {
+  mark();
+  var t2 = addTrack("a");
+  S.mxSel = t2.id;
+  S.fxSel = null;
+  S.audRt = "tr";
+  changed();
+  toast(t2.id + " を追加しました");
+}
+function addBus() {
+  ACT.busAdd();
+  var b3 = buses$1()[buses$1().length - 1];
+  if (b3) toast(b3.id + " を追加しました");
+}
+function moveTo(id, n) {
+  var k = kindOf$2(id);
+  if (!k) return;
+  if (k === "b") {
+    var L2 = buses$1().slice(), i = L2.findIndex(function(b3) {
+      return b3.id === id;
+    });
+    n = Math.max(0, Math.min(L2.length - 1, n));
+    if (i < 0 || i === n) return;
+    mark();
+    var x = L2.splice(i, 1)[0];
+    L2.splice(n, 0, x);
+    P.buses = L2;
+    changed();
+    return;
+  }
+  var A2 = aList(), j = A2.indexOf(T$1(id));
+  n = Math.max(0, Math.min(A2.length - 1, n));
+  if (j < 0 || j === n) return;
+  mark();
+  var slots = P.tracks.map(function(t22, q2) {
+    return t22.kind === "a" ? q2 : -1;
+  }).filter(function(q2) {
+    return q2 >= 0;
+  });
+  var t2 = A2.splice(j, 1)[0];
+  A2.splice(n, 0, t2);
+  slots.forEach(function(q2, m) {
+    P.tracks[q2] = A2[m];
+  });
+  changed();
+}
+function move(id, d) {
+  var k = kindOf$2(id);
+  if (!k) return;
+  var L2 = k === "b" ? buses$1() : aList(), i = L2.indexOf(objOf(id));
+  if (i + d < 0 || i + d >= L2.length) return;
+  moveTo(id, i + d);
+}
+function del(id) {
+  var k = kindOf$2(id);
+  if (!k) return;
+  if (k === "b") {
+    ACT.busDel(id);
+    toast(id + " を削除しました");
+    return;
+  }
+  var n = P.tracks.length;
+  delTrack(id);
+  if (P.tracks.length < n) {
+    if (S.mxSel === id) S.mxSel = null;
+    toast(id + " を削除しました");
+    draw();
+  }
+}
+function rename(id) {
+  var o = objOf(id);
+  if (!o) return;
+  var d = document.getElementById("dlg");
+  d.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">' + h(id) + ' の名前</h2><input class="inp" data-in="atRenName" value="' + h(o.name || "") + '" aria-label="名前" style="width:100%;margin:8px 0 14px"><div class="row" style="gap:8px;justify-content:flex-end">' + btn("キャンセル", "dlgNo", "", "sec") + btn("変更", "atRenGo", id, "pri") + "</div></div>";
+  d.hidden = false;
+  var el2 = d.querySelector("input");
+  el2.focus();
+  el2.select();
+  el2.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      e.stopPropagation();
+      ACT.atRenGo(id);
+    }
+  });
+}
+function renameGo(id) {
+  var o = objOf(id), el2 = document.querySelector('[data-in="atRenName"]'), d = document.getElementById("dlg");
+  if (d) d.hidden = true;
+  if (!o || !el2) return;
+  var v = el2.value.trim();
+  if (v === (o.name || "")) return;
+  mark();
+  if (v) o.name = v;
+  else delete o.name;
+  changed();
+}
+function menu(x, y, id) {
+  var k = kindOf$2(id), L2 = k === "b" ? buses$1() : aList(), i = L2.indexOf(objOf(id));
+  var items2 = [["音声トラックを追加", "atAddTrack"], ["バスを追加", "atAddBus"]];
+  if (k) items2.push("-", ["名前を変更…", "atRen@" + id], ["上へ移動", "atUp@" + id, "", false, i <= 0], ["下へ移動", "atDn@" + id, "", false, i >= L2.length - 1], "-", [id + " を削除", "atDel@" + id]);
+  openCx(x, y, items2);
+}
+function onCx$1(e) {
+  if (S.page !== "audio" || !e.target.closest) return;
+  var hd = e.target.closest(".atl-hd");
+  if (!hd || hd.classList.contains("atl-c0")) {
+    if (!e.target.closest(".atl-add")) return;
+  }
+  var row2 = e.target.closest("[data-atlrow],[data-atlbusrow]"), id = row2 ? row2.dataset.atlrow || row2.dataset.atlbusrow : null;
+  e.preventDefault();
+  e.stopPropagation();
+  menu(e.clientX, e.clientY, id === "master" ? null : id);
+}
+var DR = null;
+function rowsOf(k) {
+  return [].slice.call(document.querySelectorAll(k === "b" ? "[data-atlbusrow]" : "[data-atlrow]")).filter(function(r) {
+    return r.dataset.atlbusrow !== "master";
+  });
+}
+function onDown$7(e) {
+  if (S.page !== "audio" || e.button !== 0 || !e.target.closest) return;
+  var nm = e.target.closest(".atl-nm"), row2 = nm && nm.closest("[data-atlrow],[data-atlbusrow]");
+  if (!row2) return;
+  var id = row2.dataset.atlrow || row2.dataset.atlbusrow, k = kindOf$2(id);
+  if (!k) return;
+  DR = { id, k, y0: e.clientY, on: false, n: -1, line: null };
+}
+function onMove$6(e) {
+  if (!DR) return;
+  if (!DR.on) {
+    if (Math.abs(e.clientY - DR.y0) < 5) return;
+    DR.on = true;
+    document.body.classList.add("atl-drag");
+  }
+  var R2 = rowsOf(DR.k);
+  if (!R2.length) return;
+  var n = R2.length, y = e.clientY;
+  for (var i = 0; i < R2.length; i++) {
+    var r = R2[i].getBoundingClientRect();
+    if (y < r.top + r.height / 2) {
+      n = i;
+      break;
+    }
+  }
+  DR.n = n;
+  var ref = n < R2.length ? R2[n].getBoundingClientRect() : R2[R2.length - 1].getBoundingClientRect(), top = n < R2.length ? ref.top : ref.bottom;
+  if (!DR.line) {
+    DR.line = document.createElement("div");
+    DR.line.className = "atl-dropln";
+    document.body.appendChild(DR.line);
+  }
+  DR.line.style.top = top - 2 + "px";
+  DR.line.style.left = ref.left + "px";
+  DR.line.style.width = ref.width + "px";
+}
+function onUp$4() {
+  if (!DR) return;
+  var d = DR;
+  DR = null;
+  if (d.line) d.line.remove();
+  document.body.classList.remove("atl-drag");
+  if (!d.on || d.n < 0) return;
+  var stop2 = function(ev) {
+    ev.stopPropagation();
+    ev.preventDefault();
+  };
+  document.addEventListener("click", stop2, true);
+  setTimeout(function() {
+    document.removeEventListener("click", stop2, true);
+  }, 0);
+  var L2 = d.k === "b" ? buses$1() : aList(), i = L2.indexOf(objOf(d.id)), n = d.n > i ? d.n - 1 : d.n;
+  moveTo(d.id, n);
+}
+function atActs() {
+  return {
+    atAddTrack: addAudioTrack,
+    atAddBus: addBus,
+    atRen: function(v) {
+      rename(v);
+    },
+    atRenGo: function(v) {
+      renameGo(v);
+    },
+    atUp: function(v) {
+      move(v, -1);
+    },
+    atDn: function(v) {
+      move(v, 1);
+    },
+    atDel: function(v) {
+      del(v);
+    }
+  };
+}
+function addRow() {
+  return '<div class="atl-add"><button class="b s" data-a="atAddTrack" title="音声トラックを追加">＋ トラック</button><button class="b s" data-a="atAddBus" title="バスを追加">＋ バス</button></div>';
+}
+function initTracks() {
+  document.addEventListener("contextmenu", onCx$1, true);
+  document.addEventListener("pointerdown", onDown$7, true);
+  document.addEventListener("pointermove", onMove$6);
+  document.addEventListener("pointerup", onUp$4);
+  document.addEventListener("pointercancel", onUp$4);
+}
 var NA = { failed: false, sig: "", busy: false, ema: null, from: 0 };
 function naOn() {
   return !!(HOST && HOST.audio && !NA.failed);
@@ -16949,6 +17177,7 @@ function initAtl() {
   document.addEventListener("keydown", onKeyIn);
   document.addEventListener("contextmenu", onCx, true);
   initClip();
+  initTracks();
   initOps();
   window.addEventListener("resize", function() {
     if (S.page === "audio") paintAtl();
@@ -18564,7 +18793,7 @@ function init$D() {
   initClip$1();
   initAuto();
   initAtl();
-  Object.assign(ACT, clipActs(), autoActs(), atlActs(), opsActs(), {
+  Object.assign(ACT, clipActs(), autoActs(), atlActs(), opsActs(), atActs(), {
     mxSel: function(v) {
       if (S.mxSel === v && !S.fxSel && S.audRt !== "tk") return;
       S.mxSel = v;
@@ -19128,14 +19357,11 @@ function mixerPart() {
 }
 function busRows() {
   var p = S.auto, q2 = p && plugAutoOf(p), L2 = P.buses || [];
-  if (p === "vol" || p === "pan") {
-    if (p === "vol") P.master = P.master || {};
-    return L2.concat(p === "vol" ? [P.master] : []);
+  if (p === "vol") {
+    P.master = P.master || {};
+    return L2.concat([P.master]);
   }
-  if (!q2) return [];
-  return q2.track === "master" ? P.master ? [P.master] : [] : L2.filter(function(b3) {
-    return b3.id === q2.track;
-  });
+  return L2.concat(q2 && q2.track === "master" && P.master ? [P.master] : []);
 }
 function sid(s) {
   return s === P.master ? "master" : s.id;
@@ -19160,7 +19386,7 @@ function audioTl() {
   var rows = aTracks().map(function(tr) {
     return '<div class="atl-row" data-atlrow="' + h(tr.id) + '" style="height:' + (trH(tr) + 1) + 'px">' + header(tr) + '<div class="atl-ln' + (tr.lock ? " lk" : "") + (audible(tr) ? "" : " off") + '" data-atlln="' + h(tr.id) + '"></div></div>';
   }).join("");
-  return '<div class="atl" data-atl data-tool="' + (atl().tool || "sel") + '">' + toolbar() + '<div class="atl-v" data-atlv><div class="atl-row atl-rul"><div class="atl-hd atl-c0"></div><div class="atl-ln" data-atlrul></div></div><div class="atl-row atl-vid"><div class="atl-hd atl-c0"><b>V</b><span>映像</span></div><div class="atl-ln" data-atlvid></div></div><div class="atl-trs" data-atltrs>' + (rows || '<div class="mu" style="padding:16px">音声トラックがありません</div>') + busRows().map(busRow).join("") + '</div><div class="atl-hs" data-atlhs><i></i></div><div class="atl-ph" data-atlph></div></div>' + mixerPart() + selBar() + "</div>";
+  return '<div class="atl" data-atl data-tool="' + (atl().tool || "sel") + '">' + toolbar() + '<div class="atl-v" data-atlv><div class="atl-row atl-rul"><div class="atl-hd atl-c0"></div><div class="atl-ln" data-atlrul></div></div><div class="atl-row atl-vid"><div class="atl-hd atl-c0"><b>V</b><span>映像</span></div><div class="atl-ln" data-atlvid></div></div><div class="atl-trs" data-atltrs>' + (rows || '<div class="mu" style="padding:16px">音声トラックがありません</div>') + busRows().map(busRow).join("") + addRow() + '</div><div class="atl-hs" data-atlhs><i></i></div><div class="atl-ph" data-atlph></div></div>' + mixerPart() + selBar() + "</div>";
 }
 var G$2 = { W: 0, raf: 0, quiet: false };
 function laneW() {
@@ -38146,7 +38372,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.52.0（ブラウザ版）"], ["更新日時", "2026/12/21 21:15"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.52.0（ブラウザ版）"], ["更新日時", "2026/12/21 21:16"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
