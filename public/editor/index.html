@@ -1664,6 +1664,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 /* ベジェのつまみと線：ほかの線と見分けやすい青 */
 [data-fxtl]{--kfh:#2f7cf6}
 [data-fxtl] .kfh{position:absolute;z-index:6;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;border:2.5px solid var(--kfh);cursor:grab;touch-action:none}[data-fxtl] .kfh:hover{background:var(--kfh)}
+[data-fxtl] .kfrs{position:absolute;left:0;width:150px;height:6px;z-index:4;cursor:ns-resize;touch-action:none}html.touch [data-fxtl] .kfrs{height:14px}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -26631,16 +26632,15 @@ function kfTimeline(c) {
   };
   var oy = S.fxvy || 0, y = 36 - oy, hd = '<div class="hd tch" data-time="fx">' + tc(S.t.edit) + "</div>", ar = "", ru = '<div class="ru"></div>', props = kfPropsOf(c), cur2 = curProp(c);
   for (var i = 0; i <= 4; i++) ru += '<div class="rl" style="left:' + i * 25 + '%">' + tc(a + len * i / 4) + "</div>";
-  var laneH = 44;
   props.forEach(function(p) {
-    var on2 = p === cur2, hgt = laneH, L2 = kfList(c, p) || [];
-    hd += '<div class="hd" style="top:' + y + "px;height:" + hgt + "px;box-sizing:border-box" + (on2 ? ";color:var(--ac)" : "") + '" role="button" tabindex="0"' + A("kfProp", p) + "><span>" + h(KF_LABEL[p]) + "</span></div>";
+    var on2 = p === cur2, hgt = S.kfH && S.kfH[p] || 44, L2 = kfList(c, p) || [];
+    hd += '<div class="hd" style="top:' + y + "px;height:" + hgt + "px;box-sizing:border-box" + (on2 ? ";color:var(--ac)" : "") + '" role="button" tabindex="0"' + A("kfProp", p) + "><span>" + h(KF_LABEL[p]) + '</span></div><div class="kfrs" data-kfrs="' + p + '" style="top:' + (y + hgt - 3) + 'px" title="ドラッグで高さを変える"></div>';
     ar += '<div class="lane" data-kfarea="' + p + '" style="top:' + y + "px;height:" + hgt + 'px;box-shadow:inset 0 -1px 0 var(--ln)"></div>';
     if (L2.length) {
       var lo = Infinity, hi = -Infinity, pts = [];
-      for (var k = 0; k <= 240; k++) {
-        var t2 = Math.max(ca, Math.min(cb, a + len * k / 240)), v = valueAt(c, p, t2);
-        pts.push([k / 240 * 100, v]);
+      for (var k = 0; k <= 1200; k++) {
+        var t2 = Math.max(ca, Math.min(cb, a + len * k / 1200)), v = valueAt(c, p, t2);
+        pts.push([k / 1200 * 100, v]);
         lo = Math.min(lo, v);
         hi = Math.max(hi, v);
       }
@@ -26648,8 +26648,8 @@ function kfTimeline(c) {
         hi += 1;
         lo -= 1;
       }
-      ar += '<svg style="position:absolute;left:0;top:' + (y + 6) + "px;width:100%;height:" + (hgt - 12) + 'px;pointer-events:none" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="' + (on2 ? "var(--ac)" : "var(--tx2)") + '" stroke-opacity="' + (on2 ? 1 : 0.7) + '" stroke-width="' + (on2 ? 1.5 : 1.2) + '" vector-effect="non-scaling-stroke" points="' + pts.map(function(q2) {
-        return q2[0].toFixed(2) + "," + (100 - (q2[1] - lo) / (hi - lo) * 100).toFixed(2);
+      ar += '<svg style="position:absolute;left:0;top:' + (y + 6) + "px;width:100%;height:" + (hgt - 12) + 'px;pointer-events:none" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" shape-rendering="geometricPrecision" stroke="' + (on2 ? "var(--ac)" : "var(--tx2)") + '" stroke-opacity="' + (on2 ? 1 : 0.7) + '" stroke-width="' + (on2 ? 1.5 : 1.2) + '" vector-effect="non-scaling-stroke" points="' + pts.map(function(q2) {
+        return q2[0].toFixed(3) + "," + (100 - (q2[1] - lo) / (hi - lo) * 100).toFixed(3);
       }).join(" ") + '"/></svg>';
     }
     if (on2 && L2.length > 1) L2.forEach(function(k2, j) {
@@ -27482,7 +27482,28 @@ function onSecDown(e) {
   addEventListener("pointermove", mv);
   addEventListener("pointerup", up);
 }
+function onKfResize(e) {
+  var g2 = e.target.closest && e.target.closest("[data-kfrs]");
+  if (!g2) return;
+  e.preventDefault();
+  e.stopPropagation();
+  var p = g2.dataset.kfrs, y0 = e.clientY, H = S.kfH || (S.kfH = {}), h0 = H[p] || 44, z = g2.getBoundingClientRect().height / 6 || 1;
+  var mv = function(ev) {
+    H[p] = Math.max(28, Math.min(240, Math.round(h0 + (ev.clientY - y0) / z)));
+    var el2 = document.querySelector("[data-fxtl]");
+    if (el2) el2.outerHTML = kfTimeline(fxClip());
+  };
+  var up = function() {
+    removeEventListener("pointermove", mv);
+    removeEventListener("pointerup", up);
+    noSel(false);
+  };
+  noSel(true);
+  addEventListener("pointermove", mv);
+  addEventListener("pointerup", up);
+}
 function init$s() {
+  document.addEventListener("pointerdown", onKfResize, true);
   document.addEventListener("pointerdown", onFocusDown, true);
   document.addEventListener("pointerdown", onBarDown, true);
   document.addEventListener("pointerdown", onDown$2);
@@ -38441,7 +38462,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.52.0（ブラウザ版）"], ["更新日時", "2026/12/21 22:05"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.52.0（ブラウザ版）"], ["更新日時", "2026/12/21 22:10"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
