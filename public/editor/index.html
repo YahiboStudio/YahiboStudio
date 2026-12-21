@@ -1660,6 +1660,10 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .ezp .ezpre.on,.ezp .ezpre.on:hover{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--bg2));color:var(--tx)}
 .ezp .ezfrom{display:flex;align-items:center;gap:8px;margin-top:4px}.ezp .ezfrom select{flex:1;min-width:0}
 .kfez{position:absolute;transform:translateX(-50%);padding:0 5px;font-size:10px;line-height:15px;white-space:nowrap;background:var(--bg1);border:1px solid var(--ln);color:var(--tx2);pointer-events:none;z-index:1}
+.ezp .ezk2{width:auto;margin-left:14px}
+/* ベジェのつまみと線：ほかの線と見分けやすい青 */
+[data-fxtl]{--kfh:#2f7cf6}
+[data-fxtl] .kfh{position:absolute;z-index:6;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;border:2.5px solid var(--kfh);cursor:grab;touch-action:none}[data-fxtl] .kfh:hover{background:var(--kfh)}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -26627,10 +26631,11 @@ function kfTimeline(c) {
   };
   var oy = S.fxvy || 0, y = 36 - oy, hd = '<div class="hd tch" data-time="fx">' + tc(S.t.edit) + "</div>", ar = "", ru = '<div class="ru"></div>', props = kfPropsOf(c), cur2 = curProp(c);
   for (var i = 0; i <= 4; i++) ru += '<div class="rl" style="left:' + i * 25 + '%">' + tc(a + len * i / 4) + "</div>";
+  var laneH = 44;
   props.forEach(function(p) {
-    var on2 = p === cur2, hgt = on2 ? 64 : 28, L2 = kfList(c, p) || [];
-    hd += '<div class="hd" style="top:' + y + "px;height:" + hgt + "px" + (on2 ? ";color:var(--ac)" : "") + '" role="button" tabindex="0"' + A("kfProp", p) + "><span>" + h(KF_LABEL[p]) + "</span></div>";
-    ar += '<div class="lane" data-kfarea="' + p + '" style="top:' + y + "px;height:" + hgt + 'px"></div>';
+    var on2 = p === cur2, hgt = laneH, L2 = kfList(c, p) || [];
+    hd += '<div class="hd" style="top:' + y + "px;height:" + hgt + "px;box-sizing:border-box" + (on2 ? ";color:var(--ac)" : "") + '" role="button" tabindex="0"' + A("kfProp", p) + "><span>" + h(KF_LABEL[p]) + "</span></div>";
+    ar += '<div class="lane" data-kfarea="' + p + '" style="top:' + y + "px;height:" + hgt + 'px;box-shadow:inset 0 -1px 0 var(--ln)"></div>';
     if (L2.length) {
       var lo = Infinity, hi = -Infinity, pts = [];
       for (var k = 0; k <= 240; k++) {
@@ -26643,10 +26648,24 @@ function kfTimeline(c) {
         hi += 1;
         lo -= 1;
       }
-      ar += '<svg style="position:absolute;left:0;top:' + (y + (on2 ? 6 : 4)) + "px;width:100%;height:" + (hgt - (on2 ? 12 : 8)) + 'px;pointer-events:none" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="' + (on2 ? "var(--ac)" : "var(--tx2)") + '" stroke-opacity="' + (on2 ? 1 : 0.7) + '" stroke-width="' + (on2 ? 1.5 : 1.2) + '" vector-effect="non-scaling-stroke" points="' + pts.map(function(q2) {
+      ar += '<svg style="position:absolute;left:0;top:' + (y + 6) + "px;width:100%;height:" + (hgt - 12) + 'px;pointer-events:none" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="' + (on2 ? "var(--ac)" : "var(--tx2)") + '" stroke-opacity="' + (on2 ? 1 : 0.7) + '" stroke-width="' + (on2 ? 1.5 : 1.2) + '" vector-effect="non-scaling-stroke" points="' + pts.map(function(q2) {
         return q2[0].toFixed(2) + "," + (100 - (q2[1] - lo) / (hi - lo) * 100).toFixed(2);
       }).join(" ") + '"/></svg>';
     }
+    if (on2 && L2.length > 1) L2.forEach(function(k2, j) {
+      var nx = L2[j + 1];
+      if (!nx) return;
+      var Ta = ca + (k2.t - c.in), Tb = ca + (nx.t - c.in), dv2 = nx.v - k2.v, q2 = bzOf(k2.e);
+      if (!q2 || Math.abs(dv2) < 1e-9 || !(kfIsSel(c, p, k2.t) || !(S.kfSelC === c.id && (S.kfSel || []).length) && Math.abs(Ta - S.t.edit) < 0.02)) return;
+      var gy2 = function(v2) {
+        return 6 + (1 - (v2 - lo) / (hi - lo)) * (hgt - 12);
+      }, span2 = Tb - Ta;
+      var P1 = [pct(Ta + q2[0] * span2), gy2(k2.v + q2[1] * dv2)], P2 = [pct(Ta + q2[2] * span2), gy2(k2.v + q2[3] * dv2)], A0 = [pct(Ta), gy2(k2.v)], B0 = [pct(Tb), gy2(nx.v)];
+      ar += '<svg style="position:absolute;left:0;top:' + y + "px;width:100%;height:" + hgt + 'px;pointer-events:none;overflow:visible;z-index:5" viewBox="0 0 100 ' + hgt + '" preserveAspectRatio="none" aria-hidden="true"><g stroke="var(--kfh)" stroke-width="1.5" vector-effect="non-scaling-stroke"><line vector-effect="non-scaling-stroke" x1="' + A0[0] + '" y1="' + A0[1] + '" x2="' + P1[0] + '" y2="' + P1[1] + '"/><line vector-effect="non-scaling-stroke" x1="' + B0[0] + '" y1="' + B0[1] + '" x2="' + P2[0] + '" y2="' + P2[1] + '"/></g></svg>';
+      var dat = ' data-lo="' + lo + '" data-hi="' + hi + '" data-y0="' + (y + 6) + '" data-hh="' + (hgt - 12) + '"';
+      ar += '<div class="kfh" data-kfh="' + p + "|" + j + '|1"' + dat + ' title="つまみ 1（ドラッグでイージングを変える）" style="left:' + P1[0] + "%;top:" + (y + P1[1]) + 'px"></div>';
+      ar += '<div class="kfh" data-kfh="' + p + "|" + j + '|2"' + dat + ' title="つまみ 2（ドラッグでイージングを変える）" style="left:' + P2[0] + "%;top:" + (y + P2[1]) + 'px"></div>';
+    });
     if (on2) L2.forEach(function(k2, j) {
       var nx = L2[j + 1], nm = k2.e && /^n\d+$/.test(k2.e) ? k2.e.slice(1) + " " + easeNumName(+k2.e.slice(1)) : k2.e && k2.e.indexOf("bz:") === 0 ? "ベジェ" : "";
       if (!nm || !nx) return;
@@ -26656,9 +26675,9 @@ function kfTimeline(c) {
     });
     L2.forEach(function(k2, j) {
       var T0 = ca + (k2.t - c.in), at = Math.abs(T0 - S.t.edit) < 0.02;
-      ar += '<div class="kd' + (kfIsSel(c, p, k2.t) ? " sel" : "") + '" data-kfd="' + p + "|" + j + '" title="' + h(KF_LABEL[p]) + "　" + tc(T0) + "　" + +k2.v.toFixed(2) + '" style="left:' + pct(T0) + "%;top:" + (y + hgt / 2 - 6) + 'px;cursor:ew-resize">' + diamond(at) + "</div>";
+      ar += '<div class="kd' + (kfIsSel(c, p, k2.t) ? " sel" : "") + '" data-kfd="' + p + "|" + j + '" title="' + h(KF_LABEL[p]) + "　" + tc(T0) + "　" + +k2.v.toFixed(2) + '" style="left:' + pct(T0) + "%;top:" + (y + (on2 && L2.length > 1 && hi > lo ? 6 + (1 - (k2.v - lo) / (hi - lo)) * (hgt - 12) : hgt / 2) - 6) + 'px;cursor:ew-resize">' + diamond(at) + "</div>";
     });
-    y += hgt + 4;
+    y += hgt;
   });
   var tot = y + oy - 36;
   if (!props.length) ar += '<div class="mu" style="position:absolute;left:16px;top:48px">このクリップにはキーフレームを付けられません</div>';
@@ -26668,15 +26687,22 @@ function kfTimeline(c) {
   var sb = vw.z > 1.0001 ? '<div class="fxsb" data-fxsb><i style="left:' + vw.o * 100 + "%;width:" + 100 / vw.z + '%"></i></div>' : "";
   return '<div class="tl" data-fxtl data-h="' + tot + '" data-s="' + a + '" data-e="' + b3 + '">' + hd + '<div class="ar" data-fxar style="overflow:hidden' + (SW2 ? ";right:auto;width:" + SW2 + "px" : "") + '">' + ru + ar + "</div>" + sb + "</div>";
 }
+var EZ_ICON = '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor"><path d="M3 2v15h15" stroke-width="1.3"/><path d="M3 17C9 17 9 5 16 5" stroke-width="1.6"/><circle cx="3.6" cy="16.4" r="1.8" fill="var(--bg1)" stroke-width="1.3"/><circle cx="16" cy="5" r="1.8" fill="var(--bg1)" stroke-width="1.3"/></svg>';
+function bzOf(e) {
+  if (!e || e === "linear") return [1 / 3, 1 / 3, 2 / 3, 2 / 3];
+  if (e === "hold") return null;
+  if (e === "ease") return [0.42, 0, 0.58, 1];
+  if (e.indexOf("bz:") === 0) return parseBz(e);
+  var n = e === "in" ? 2 : e === "out" ? 3 : /^n\d+$/.test(e) ? +e.slice(1) : 0;
+  return n ? fitBz(n) : null;
+}
 function kfRail(c) {
   var ok2 = canKf(c), p = curProp(c), i = ok2 ? kfIndex(c, p, srcTime(c, S.t.edit)) : -1, k = i >= 0 ? kfList(c, p)[i] : null, e = k ? k.e || "linear" : null;
   var b3 = function(act, v, icon2, label, on2, dis) {
     return '<button class="kfr' + (on2 ? " on" : "") + '" aria-label="' + label + '" title="' + label + '"' + (on2 != null ? ' aria-pressed="' + !!on2 + '"' : "") + A(act, v) + (dis ? " disabled" : "") + ">" + icon2 + "</button>";
   };
-  var mode = function(v, icon2, label) {
-    return b3("kfEase", v, ic(icon2, 16), label, e === v, !k);
-  };
-  return '<div class="kfrail">' + b3("kfPrev", "", TRI.l, "前のキーフレーム", null, !ok2) + b3("kfToggle", "", diamond(!!k), "キーフレームを追加／削除", null, !ok2).replace('class="kfr"', 'class="kfr' + (k ? " key" : "") + '"') + b3("kfNext", "", TRI.r, "次のキーフレーム", null, !ok2) + '<span class="hs"></span>' + mode("linear", "ezLin", "リニア：一定の速度で変化") + mode("ease", "ezBez", "ベジェ：開始と終了を滑らかに") + mode("hold", "ezHold", "ホールド：次のキーフレームまで変えない") + mode("in", "ezIn", "イン：徐々に加速") + mode("out", "ezOut", "アウト：徐々に減速") + '<span class="hs"></span>' + b3("ezOpen", "", easeIcon(e || void 0), "イージング：番号（1〜41）・ベジェから選ぶ", !!e && (/^n\d+$/.test(e) || e.startsWith("bz:")), !ok2) + "</div>";
+  var eic = EZ_ICON;
+  return '<div class="kfrail">' + b3("kfPrev", "", TRI.l, "前のキーフレーム", null, !ok2) + b3("kfToggle", "", diamond(!!k), "キーフレームを追加／削除", null, !ok2).replace('class="kfr"', 'class="kfr' + (k ? " key" : "") + '"') + b3("kfNext", "", TRI.r, "次のキーフレーム", null, !ok2) + '<span class="hs"></span>' + b3("ezOpen", "", eic, "イージング：リニア・停止・番号（1〜41）・ベジェから選ぶ", !!e && e !== "linear", !ok2) + "</div>";
 }
 function kfTitleTools(c) {
   var ok2 = canKf(c), p = curProp(c), dis = ok2 ? "" : " disabled";
@@ -27073,6 +27099,39 @@ function onDown$2(e) {
     noSel(true);
     addEventListener("pointermove", mvh);
     addEventListener("pointerup", uph);
+    return;
+  }
+  var hk = e.target.closest("[data-kfh]");
+  if (hk) {
+    var hq = hk.dataset.kfh.split("|"), hp = hq[0], hj = +hq[1], hw = +hq[2], HL = c.kf && c.kf[hp], ka = HL && HL[hj], kb = HL && HL[hj + 1];
+    if (!ka || !kb) return;
+    var lo0 = +hk.dataset.lo, hi0 = +hk.dataset.hi, y0 = +hk.dataset.y0, hh = +hk.dataset.hh, q0 = bzOf(ka.e) || [1 / 3, 1 / 3, 2 / 3, 2 / 3];
+    var Ta0 = c.start + (ka.t - c.in), Tb0 = c.start + (kb.t - c.in), dv0 = kb.v - ka.v;
+    mark();
+    speedKfPrep(c, hp);
+    noSel(true);
+    var hmv = function(ev) {
+      var xr = Math.max(0, Math.min(1, (tAt2(ev.clientX) - Ta0) / (Tb0 - Ta0))), v = lo0 + (1 - (ev.clientY - r.top - y0) / hh) * (hi0 - lo0), yr = Math.max(-2, Math.min(3, (v - ka.v) / dv0));
+      if (hw === 1) {
+        q0[0] = xr;
+        q0[1] = yr;
+      } else {
+        q0[2] = xr;
+        q0[3] = yr;
+      }
+      ka.e = bzEase(q0[0], q0[1], q0[2], q0[3]);
+      var el2 = document.querySelector("[data-fxtl]");
+      if (el2) el2.outerHTML = kfTimeline(c);
+      redrawProg();
+    };
+    var hup = function() {
+      removeEventListener("pointermove", hmv);
+      removeEventListener("pointerup", hup);
+      noSel(false);
+      changed();
+    };
+    addEventListener("pointermove", hmv);
+    addEventListener("pointerup", hup);
     return;
   }
   var d = e.target.closest("[data-kfd]"), moved = false, x0 = e.clientX;
@@ -38372,7 +38431,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.52.0（ブラウザ版）"], ["更新日時", "2026/12/21 21:16"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.52.0（ブラウザ版）"], ["更新日時", "2026/12/21 21:40"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -38640,7 +38699,8 @@ function easeDesc(n) {
 }
 function numOf(e) {
   const m = /^n(\d+)$/.exec(e || "");
-  return m ? +m[1] : e == null || e === "linear" ? 1 : 0;
+  if (m) return +m[1];
+  return e == null || e === "linear" ? 1 : e === "in" ? 2 : e === "out" ? 3 : e === "hold" ? -1 : 0;
 }
 function curvePts(fn, w, hh, pad) {
   const v = [];
@@ -38652,10 +38712,6 @@ function curvePts(fn, w, hh, pad) {
     hi = Math.max(hi, y);
   }
   return v.map((y, i) => (pad + i / 48 * (w - 2 * pad)).toFixed(1) + "," + (hh - pad - (y - lo) / (hi - lo) * (hh - 2 * pad)).toFixed(1)).join(" ");
-}
-function easeIcon(e, size2 = 16) {
-  const k = e && (/^n\d+$/.test(e) || e.startsWith("bz:")) ? e : "n31";
-  return '<svg width="' + size2 + '" height="' + size2 + '" viewBox="0 0 18 18" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" points="' + curvePts((u) => ease(k, u), 18, 18, 2) + '"/></svg>';
 }
 function targets() {
   const c = fxClip();
@@ -38688,6 +38744,9 @@ function remember(e) {
 }
 function easeNow() {
   return curEase(targets());
+}
+function easeOfNum(n) {
+  return n === 1 ? "linear" : n === -1 ? "hold" : "n" + n;
 }
 function apply(e) {
   const g2 = targets();
@@ -38747,7 +38806,15 @@ function fitBz(n) {
     }
   return q2.map((v) => +v.toFixed(3));
 }
+function numVal(n, u) {
+  return n === -1 ? u < 1 ? 0 : 1 : easeNum(n, u);
+}
+function numText(n) {
+  return n === -1 ? "停止（次のキーフレームまで値を変えない）" : easeNumName(n) + "（" + easeDesc(n) + "）";
+}
 function cell(n, sel3) {
+  if (n === -1)
+    return '<button class="ezc' + (sel3 ? " on" : "") + '" data-ezn="-1" aria-pressed="' + sel3 + '" title="' + h(numText(-1)) + '"><svg width="50" height="24" viewBox="0 0 50 24" aria-hidden="true"><polyline points="3,21 47,21 47,3"/></svg></button>';
   return '<button class="ezc' + (sel3 ? " on" : "") + '" data-ezn="' + n + '" aria-pressed="' + sel3 + '" title="' + h(n + "　" + easeNumName(n) + "：" + easeDesc(n)) + '"><b>' + n + '</b><svg width="50" height="24" viewBox="0 0 50 24" aria-hidden="true"><polyline points="' + curvePts((u) => easeNum(n, u), 50, 24, 3) + '"/></svg></button>';
 }
 function body() {
@@ -38766,7 +38833,7 @@ function body() {
   const head2 = '<div class="ezhd"><b>イージング</b><span class="mu">' + h(what) + '</span><span class="sp"></span>' + tb("num", "番号") + tb("bez", "ベジェ") + '<button class="ezx" data-ezx aria-label="閉じる" title="閉じる（Esc）">×</button></div>';
   const appl = '<span class="mu">' + (cnt > 1 ? "選んだキーフレーム " + cnt + " 個に適用" : cnt ? "キーフレーム 1 個に適用" : "") + "</span>";
   if (tab === "bez") return head2 + bezBody() + '<div class="ezft"><span class="ezd mu">つまみをドラッグして形を変えます（枠の外で行き過ぎる動き）</span><span class="ezpv" aria-hidden="true"><i data-ezdot></i></span>' + appl + "</div>";
-  return head2 + '<div class="ezlin"><span class="ezk">リニア</span>' + cell(1, cur2 === 1) + '<span class="mu">番号は 1〜41。マウスを重ねると、下で動きを確認できます</span></div><div class="ezgs">' + half(0) + half(5) + '</div><div class="ezft"><span>番号</span><input class="inp" data-ezin type="number" min="1" max="41" step="1" value="' + (cur2 || "") + '" aria-label="イージングの番号（1〜41）"><span class="ezd">' + (show2 ? h(easeNumName(show2) + "（" + easeDesc(show2) + "）") : '<span class="mu">番号のイージングではありません</span>') + '</span><span class="ezpv" aria-hidden="true"><i data-ezdot></i></span>' + appl + "</div>";
+  return head2 + '<div class="ezlin"><span class="ezk">リニア</span>' + cell(1, cur2 === 1) + '<span class="ezk ezk2">停止</span>' + cell(-1, cur2 === -1) + '<span class="mu">番号は 1〜41。マウスを重ねると、下で動きを確認できます</span></div><div class="ezgs">' + half(0) + half(5) + '</div><div class="ezft"><span>番号</span><input class="inp" data-ezin type="number" min="1" max="41" step="1" value="' + (cur2 || "") + '" aria-label="イージングの番号（1〜41）"><span class="ezd">' + (show2 ? h(numText(show2)) : '<span class="mu">番号のイージングではありません</span>') + '</span><span class="ezpv" aria-hidden="true"><i data-ezdot></i></span>' + appl + "</div>";
 }
 const GW = 230, GP = 30, Y0 = -0.6, Y1 = 1.6;
 const gx = (x) => GP + x * (GW - 2 * GP), gy = (y) => GW - GP - (y - Y0) / (Y1 - Y0) * (GW - 2 * GP);
@@ -38818,7 +38885,7 @@ function tick(t2) {
   if (!el) return;
   const d = el.querySelector("[data-ezdot]");
   if (d) {
-    const n = hover || numOf(curEase(targets())) || 1, ph2 = t2 % 1600 / 1600, u = ph2 < 0.75 ? ph2 / 0.75 : 1, v = tab === "bez" ? easeBz(bz, u) : easeNum(n, u);
+    const n = hover || numOf(curEase(targets())) || 1, ph2 = t2 % 1600 / 1600, u = ph2 < 0.75 ? ph2 / 0.75 : 1, v = tab === "bez" ? easeBz(bz, u) : numVal(n, u);
     d.style.left = "calc(" + (Math.max(-0.3, Math.min(1.3, v)) * 100).toFixed(2) + "% - 4px)";
   }
   raf = requestAnimationFrame(tick);
@@ -38838,7 +38905,7 @@ function easeOpen() {
       hover = n;
       const d = el && el.querySelector(".ezd");
       const show2 = hover || numOf(curEase(targets()));
-      if (d) d.innerHTML = show2 ? h(easeNumName(show2) + "（" + easeDesc(show2) + "）") : '<span class="mu">番号のイージングではありません</span>';
+      if (d) d.innerHTML = show2 ? h(numText(show2)) : '<span class="mu">番号のイージングではありません</span>';
     }
   });
   el.addEventListener("click", (e) => {
@@ -38855,7 +38922,7 @@ function easeOpen() {
       return applyBz();
     }
     const b3 = t2.closest("[data-ezn]");
-    if (b3) apply("n" + b3.dataset.ezn);
+    if (b3) apply(easeOfNum(+b3.dataset.ezn));
   });
   el.addEventListener("change", (e) => {
     const t2 = e.target;
@@ -38889,7 +38956,7 @@ function easeOpen() {
       e.stopPropagation();
       const n = Math.round(+t2.value);
       if (!(n >= 1 && n <= EASE_MAX)) return toast("番号は 1〜41 で入力してください");
-      apply(n === 1 ? "linear" : "n" + n);
+      apply(easeOfNum(n));
     }
   });
   raf = requestAnimationFrame(tick);
@@ -38907,7 +38974,7 @@ function easeRefresh() {
   render();
 }
 function init$c() {
-  Object.assign(ACT, { ezOpen: easeOpen, ezNum: (v) => apply("n" + v) });
+  Object.assign(ACT, { ezOpen: easeOpen, ezNum: (v) => apply(easeOfNum(+v)), ezSet: (v) => apply(v) });
   document.addEventListener(
     "mousedown",
     (e) => {
@@ -40658,7 +40725,7 @@ function fxList() {
 }
 function kfItems() {
   var c = fxClip(), dis = !c, e = easeNow(), mode = function(l, v) {
-    return [l, "kfEase@" + v, "", e === v, dis];
+    return [l, "ezSet@" + v, "", e === v || v === "linear" && e == null, dis];
   };
   return [
     ["キーフレームを追加／削除", "kfToggle", "", "", dis],
@@ -40666,12 +40733,8 @@ function kfItems() {
     ["次のキーフレームへ", "kfNext", "", "", dis],
     "-",
     mode("リニア", "linear"),
-    mode("ベジェ", "ease"),
     mode("停止", "hold"),
-    mode("イン", "in"),
-    mode("アウト", "out"),
-    "-",
-    ["イージング…", "ezOpen", "", !!e && (/^n\d+$/.test(e) || e.indexOf("bz:") === 0), dis],
+    ["イージング…", "ezOpen", "", !!e && !/^(linear|hold)$/.test(e), dis],
     { h: "よく使う番号" }
   ].concat(easeRecent().map(function(n) {
     return [n + "　" + easeNumName(n), "ezNum@" + n, "", e === "n" + n, dis];
