@@ -1667,6 +1667,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 [data-fxtl] .kfrs{position:absolute;left:0;width:150px;height:6px;z-index:4;cursor:ns-resize;touch-action:none}html.touch [data-fxtl] .kfrs{height:14px}
 .tcl{display:flex;flex-direction:column;gap:1px;max-height:320px;overflow:auto;padding:2px 0}.tcr{display:flex;align-items:center;gap:4px;min-height:24px;font-size:12px}.tcr label{display:flex;align-items:center;gap:6px;cursor:pointer;flex:1;min-width:0}.tcr label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tcr .g{font-weight:600}.tcr.off label span{color:var(--tx3)}.tct{width:16px;flex:none;border:0;background:none;color:var(--tx2);cursor:pointer;padding:0;font-size:11px}.tcm{color:var(--ac);font-size:9px;flex:none}
 .tca{display:flex;align-items:center;gap:6px;font-size:12px;padding:2px 0 6px;cursor:pointer}.tck{display:flex;flex-direction:column;gap:2px;margin-top:8px;border-top:1px solid var(--ln);padding-top:6px}.tckr{display:flex;align-items:center;gap:6px;font-size:12px;padding:2px 4px}.tckr span:first-child{flex:1;font-variant-numeric:tabular-nums}.tckr.on{background:var(--bg3)}
+.tcfl{display:flex;flex-wrap:wrap;gap:4px}.tcfi{display:inline-flex;align-items:center}.tcfi .ib{width:20px;height:22px;font-size:12px}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -14787,7 +14788,7 @@ function canPick() {
     return false;
   }
 }
-function target() {
+function target$1() {
   if (TARGET && TARGET.id === P.saveId) return Promise.resolve(TARGET.h);
   return IDB.get("kv", "saveTarget").then(function(r) {
     if (r && r.id && r.id === P.saveId && r.h) {
@@ -14821,7 +14822,7 @@ function saveProjectFile(asNew) {
     }).catch(fail);
   }
   var name = safe(projName() || (P.sample ? D$3.title : "無題のプロジェクト")) || "project";
-  (asNew ? Promise.resolve(null) : target()).then(function(h2) {
+  (asNew ? Promise.resolve(null) : target$1()).then(function(h2) {
     if (h2) return (h2.requestPermission ? h2.requestPermission({ mode: "readwrite" }) : Promise.resolve("granted")).then(function(st) {
       return st === "granted" ? h2 : null;
     });
@@ -33815,6 +33816,11 @@ function tachieForm(c) {
   ext += '<label class="tca" style="margin-top:10px"><input type="checkbox"' + (bl ? " checked" : "") + ' data-a="tcBlink" data-v="' + h(c.id) + '"> 目パチ（まばたき）</label>';
   if (bl) ext += grpSel("blink", bl) + layerSel("blink", 0, bl, "開き") + layerSel("blink", 1, bl, "半目") + layerSel("blink", 2, bl, "閉じ") + '<div class="fg"><span>間隔（秒）</span><input class="inp" type="number" min="0.5" max="30" step="0.5" value="' + (bl.iv || 4) + '" data-tcf="' + h(c.id + "|blink|iv") + '" aria-label="間隔（秒）"></div>';
   keys += ext;
+  var pre = presets(m);
+  var face = '<div class="tcf"><div class="mu" style="font-size:11px;margin:10px 0 4px">表情</div><div class="tcfl">' + (pre.length ? pre.map(function(x) {
+    return '<span class="tcfi"><button class="b s" data-a="tcFace" data-v="' + h(c.id + "|" + x.id) + '">' + h(x.name) + '</button><button class="ib" aria-label="表情「' + h(x.name) + '」を削除" title="削除" data-a="tcFaceDel" data-v="' + h(m.id + "|" + x.id) + '">×</button></span>';
+  }).join("") : '<span class="mu" style="font-size:11px">まだありません</span>') + '</div><div class="row" style="gap:6px;margin-top:6px"><input class="inp" style="flex:1" data-tcname="' + h(c.id) + '" placeholder="表情の名前" aria-label="表情の名前"><button class="b s" data-a="tcFaceSave" data-v="' + h(c.id) + '">表情として保存</button></div><div class="row" style="gap:6px;margin-top:6px;justify-content:flex-end"><button class="b s" data-a="tcCopy" data-v="' + h(c.id) + '">設定をコピー</button><button class="b s" data-a="tcPaste" data-v="' + h(c.id) + '"' + (CLIP ? "" : " disabled") + ">設定を貼り付け</button></div></div>";
+  keys += face;
   return '<label class="tca"><input type="checkbox"' + (anim2 ? " checked" : "") + ' data-a="tcAnim" data-v="' + h(c.id) + '"> 時間で表情を変える</label><div class="tcl" role="group" aria-label="表示するレイヤー">' + (rows || '<div class="mu">切り替えられるレイヤーはありません</div>') + "</div>" + keys + '<div class="row" style="justify-content:flex-end;padding-top:8px"><button class="b s" data-a="tcReset" data-v="' + h(c.id) + '"' + (any ? "" : " disabled") + ">PSD の状態に戻す</button></div>";
 }
 function setVis(v) {
@@ -33867,6 +33873,109 @@ function anim(id) {
   clearFxCache();
   changed();
   redrawProg();
+}
+var CLIP = null;
+function presets(m) {
+  var o = P.psdPresets || {};
+  return o[m.id] || [];
+}
+function target(c) {
+  if (c.psdKf && c.psdKf.length) {
+    var r = Math.max(0, Math.min(cEnd(c) - c.start, S.t.edit - c.start)), K = c.psdKf, k = K.filter(function(x) {
+      return Math.abs(x.t - r) < 1e-3;
+    })[0];
+    if (!k) {
+      k = { t: +r.toFixed(3), vis: {} };
+      K.push(k);
+      K.sort(function(a, b3) {
+        return a.t - b3.t;
+      });
+    }
+    return { set: function(v) {
+      k.vis = v;
+    } };
+  }
+  return { set: function(v) {
+    if (Object.keys(v).length) c.psdVis = v;
+    else delete c.psdVis;
+  } };
+}
+function faceSave(id) {
+  var c = C(id), m = c && M(c.m);
+  if (!m || !m.psd) return;
+  var el2 = document.querySelector('[data-tcname="' + id + '"]'), name = String(el2 && el2.value || "").trim();
+  var list2 = presets(m);
+  if (!name) {
+    var n = list2.length + 1;
+    name = "表情 " + n;
+    while (list2.some(function(x) {
+      return x.name === name;
+    })) name = "表情 " + ++n;
+  }
+  mark();
+  var o = P.psdPresets || (P.psdPresets = {}), L2 = o[m.id] || (o[m.id] = []);
+  var same2 = L2.filter(function(x) {
+    return x.name === name;
+  })[0], v = JSON.parse(JSON.stringify(visAt(c)));
+  if (same2) same2.vis = v;
+  else L2.push({ id: "f" + Date.now().toString(36), name, vis: v });
+  changed();
+  toast("表情「" + name + "」を保存しました");
+}
+function faceUse(v) {
+  var q2 = v.split("|"), c = C(q2[0]), m = c && M(c.m), x = m && presets(m).filter(function(f2) {
+    return f2.id === q2[1];
+  })[0];
+  if (!x) return;
+  mark();
+  target(c).set(JSON.parse(JSON.stringify(x.vis || {})));
+  clearFxCache();
+  changed();
+  redrawProg();
+}
+function faceDel(v) {
+  var q2 = v.split("|"), o = P.psdPresets || {}, L2 = o[q2[0]];
+  if (!L2) return;
+  mark();
+  o[q2[0]] = L2.filter(function(f2) {
+    return f2.id !== q2[1];
+  });
+  if (!o[q2[0]].length) delete o[q2[0]];
+  changed();
+}
+function copyCfg(id) {
+  var c = C(id);
+  if (!c) return;
+  CLIP = JSON.parse(JSON.stringify({ m: c.m, psdVis: c.psdVis, psdKf: c.psdKf, lip: c.lip, blink: c.blink }));
+  draw();
+  toast("立ち絵の設定をコピーしました");
+}
+function pasteCfg(id) {
+  if (!CLIP) return;
+  var src = M(CLIP.m), L2 = S.sel.map(C).filter(function(c) {
+    var m = c && c.type === "media" && M(c.m);
+    return m && m.psd;
+  });
+  if (!L2.length) {
+    var one = C(id);
+    if (one) L2 = [one];
+  }
+  var ok2 = L2.filter(function(c) {
+    var m = M(c.m);
+    return src && m.psd.L.length === src.psd.L.length;
+  });
+  if (!ok2.length) return toast("同じ立ち絵（同じレイヤーの PSD）のクリップに貼り付けてください");
+  mark();
+  ok2.forEach(function(c) {
+    ["psdVis", "psdKf", "lip", "blink"].forEach(function(k) {
+      if (CLIP[k] != null) c[k] = JSON.parse(JSON.stringify(CLIP[k]));
+      else delete c[k];
+    });
+  });
+  clearFxCache();
+  changed();
+  redrawProg();
+  toast(ok2.length + " 個のクリップに貼り付けました" + (ok2.length < L2.length ? "（レイヤーが違うクリップは飛ばしました）" : ""));
 }
 function toggleFx(id, kind) {
   var c = C(id), m = c && M(c.m);
@@ -33932,6 +34041,11 @@ function init$k() {
       redrawProg();
     },
     tcAnim: anim,
+    tcFace: faceUse,
+    tcFaceSave: faceSave,
+    tcFaceDel: faceDel,
+    tcCopy: copyCfg,
+    tcPaste: pasteCfg,
     tcLip: function(id) {
       toggleFx(id, "lip");
     },
@@ -39336,7 +39450,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.53.0（ブラウザ版）"], ["更新日時", "2026/12/21 23:39"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.53.0（ブラウザ版）"], ["更新日時", "2026/12/21 23:47"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
