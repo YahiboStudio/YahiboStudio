@@ -1666,6 +1666,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 [data-fxtl] .kfh{position:absolute;z-index:6;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;border:2.5px solid var(--kfh);cursor:grab;touch-action:none}[data-fxtl] .kfh:hover{background:var(--kfh)}
 [data-fxtl] .kfrs{position:absolute;left:0;width:150px;height:6px;z-index:4;cursor:ns-resize;touch-action:none}html.touch [data-fxtl] .kfrs{height:14px}
 .tcl{display:flex;flex-direction:column;gap:1px;max-height:320px;overflow:auto;padding:2px 0}.tcr{display:flex;align-items:center;gap:4px;min-height:24px;font-size:12px}.tcr label{display:flex;align-items:center;gap:6px;cursor:pointer;flex:1;min-width:0}.tcr label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tcr .g{font-weight:600}.tcr.off label span{color:var(--tx3)}.tct{width:16px;flex:none;border:0;background:none;color:var(--tx2);cursor:pointer;padding:0;font-size:11px}.tcm{color:var(--ac);font-size:9px;flex:none}
+.tca{display:flex;align-items:center;gap:6px;font-size:12px;padding:2px 0 6px;cursor:pointer}.tck{display:flex;flex-direction:column;gap:2px;margin-top:8px;border-top:1px solid var(--ln);padding-top:6px}.tckr{display:flex;align-items:center;gap:6px;font-size:12px;padding:2px 4px}.tckr span:first-child{flex:1;font-variant-numeric:tabular-nums}.tckr.on{background:var(--bg3)}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -33506,7 +33507,35 @@ function ready$1(m) {
 }
 var PATHS = {};
 function deskPrep(proj) {
-  var L2 = (proj.clips || []).filter(function(c) {
+  var out = [];
+  (proj.clips || []).forEach(function(c) {
+    var m = c.type === "media" && M(c.m), K = c.psdKf;
+    if (!m || !m.psd || !K || K.length < 2) {
+      out.push(c);
+      return;
+    }
+    var len = cEnd(c) - c.start, rate = c.ms || 1;
+    K.forEach(function(k, j) {
+      var a = Math.max(0, k.t), b3 = j < K.length - 1 ? Math.min(len, K[j + 1].t) : len;
+      if (b3 - a < 1e-4) return;
+      var o = JSON.parse(JSON.stringify(c));
+      o.id = c.id + "~e" + j;
+      o.start = c.start + a;
+      o.in = c.in + a * rate;
+      o.out = c.in + b3 * rate;
+      o.psdVis = k.vis || {};
+      delete o.psdKf;
+      if (j) {
+        delete o.fin;
+        delete o.xin;
+        delete o.xa;
+      }
+      if (j < K.length - 1) delete o.fout;
+      out.push(o);
+    });
+  });
+  proj.clips = out;
+  var L2 = proj.clips.filter(function(c) {
     var m = c.type === "media" && M(c.m);
     return m && m.psd;
   });
@@ -33555,18 +33584,28 @@ function deskPrep(proj) {
 function remember$2(m, ly) {
   MEM[m.id] = { st: "ok", ly, cache: {}, keys: [] };
 }
-function shown(m, c, i) {
+function visAt(c, T3) {
+  var K = c && c.psdKf;
+  if (K && K.length) {
+    var r = (T3 == null ? S.t.edit : T3) - c.start, v = K[0].vis;
+    for (var i = 0; i < K.length; i++) if (K[i].t <= r + 1e-6) v = K[i].vis;
+    return v || {};
+  }
+  return c && c.psdVis || {};
+}
+function shown(m, c, i, T3) {
   var L2 = m.psd.L, l = L2[i];
   if (!l) return false;
-  var v = isForce(l) ? true : c && c.psdVis && c.psdVis[i] != null ? !!c.psdVis[i] : !!l.v;
-  return v && (l.p < 0 || shown(m, c, l.p));
+  var V = visAt(c, T3);
+  var v = isForce(l) ? true : V[i] != null ? !!V[i] : !!l.v;
+  return v && (l.p < 0 || shown(m, c, l.p, T3));
 }
-function tachieFor(m, c) {
+function tachieFor(m, c, T3) {
   var x = mem(m);
   if (x.st !== "ok") return null;
   var on2 = [];
   m.psd.L.forEach(function(l, i) {
-    if (!l.g && x.ly[i] && x.ly[i].cv && shown(m, c, i)) on2.push(i);
+    if (!l.g && x.ly[i] && x.ly[i].cv && shown(m, c, i, T3)) on2.push(i);
   });
   var key = on2.join(",");
   var cv = x.cache[key];
@@ -33588,7 +33627,7 @@ function tachieFor(m, c) {
 function tachieForm(c) {
   var m = M(c.m);
   if (!m || !m.psd) return "";
-  var L2 = m.psd.L, open2 = S.psdOpen || (S.psdOpen = {});
+  var L2 = m.psd.L, open2 = S.psdOpen || (S.psdOpen = {}), V = visAt(c);
   var depth = function(i) {
     var d = 0;
     while (L2[i].p >= 0) {
@@ -33621,18 +33660,42 @@ function tachieForm(c) {
   order.forEach(function(i) {
     var l = L2[i];
     if (isForce(l) || hidden(i)) return;
-    var own = c.psdVis && c.psdVis[i] != null ? !!c.psdVis[i] : !!l.v, changedMark = c.psdVis && c.psdVis[i] != null && !!c.psdVis[i] !== !!l.v;
+    var own = V[i] != null ? !!V[i] : !!l.v, changedMark = V[i] != null && !!V[i] !== !!l.v;
     var radio = isRadio(l), k = m.id + ":" + i;
     rows += '<div class="tcr' + (shown(m, c, i) ? "" : " off") + '" style="padding-left:' + (8 + depth(i) * 16) + 'px">' + (l.g ? '<button class="tct" aria-expanded="' + (open2[k] !== 0) + '" aria-label="' + h(label(l)) + "を" + (open2[k] !== 0 ? "閉じる" : "開く") + '" data-a="tcOpen" data-v="' + h(k) + '">' + (open2[k] !== 0 ? "▾" : "▸") + "</button>" : '<span class="tct"></span>') + '<label><input type="' + (radio ? "radio" : "checkbox") + '"' + (own ? " checked" : "") + ' data-a="tcVis" data-v="' + h(c.id + "|" + i) + '"> <span' + (l.g ? ' class="g"' : "") + ">" + h(label(l)) + "</span></label>" + (changedMark ? '<span class="tcm" title="PSD の状態から変更しています">●</span>' : "") + "</div>";
   });
-  return '<div class="tcl" role="group" aria-label="表示するレイヤー">' + (rows || '<div class="mu">切り替えられるレイヤーはありません</div>') + '</div><div class="row" style="justify-content:flex-end;padding-top:8px"><button class="b s" data-a="tcReset" data-v="' + h(c.id) + '"' + (c.psdVis && Object.keys(c.psdVis).length ? "" : " disabled") + ">PSD の状態に戻す</button></div>";
+  var anim2 = !!(c.psdKf && c.psdKf.length), keys = "";
+  if (anim2) {
+    var r = S.t.edit - c.start;
+    keys = '<div class="tck" role="list" aria-label="表情の切り替え">' + c.psdKf.map(function(k, j) {
+      var cur2 = r >= k.t - 1e-6 && (j === c.psdKf.length - 1 || r < c.psdKf[j + 1].t - 1e-6);
+      return '<div class="tckr' + (cur2 ? " on" : "") + '" role="listitem"><span>' + h(tc(c.start + k.t)) + '</span><button class="b s" data-a="tcGo" data-v="' + h(c.id + "|" + j) + '">移動</button>' + (j ? '<button class="b s" data-a="tcDel" data-v="' + h(c.id + "|" + j) + '">削除</button>' : '<span class="mu" style="font-size:11px">最初</span>') + "</div>";
+    }).join("") + '</div><p class="mu" style="font-size:11px;margin:6px 0 0">表示を変えると、再生ヘッドの位置に表情の切り替えを追加します。</p>';
+  }
+  var any = anim2 ? c.psdKf.some(function(k) {
+    return Object.keys(k.vis || {}).length;
+  }) : !!(c.psdVis && Object.keys(c.psdVis).length);
+  return '<label class="tca"><input type="checkbox"' + (anim2 ? " checked" : "") + ' data-a="tcAnim" data-v="' + h(c.id) + '"> 時間で表情を変える</label><div class="tcl" role="group" aria-label="表示するレイヤー">' + (rows || '<div class="mu">切り替えられるレイヤーはありません</div>') + "</div>" + keys + '<div class="row" style="justify-content:flex-end;padding-top:8px"><button class="b s" data-a="tcReset" data-v="' + h(c.id) + '"' + (any ? "" : " disabled") + ">PSD の状態に戻す</button></div>";
 }
 function setVis(v) {
   var q2 = String(v).split("|"), c = C(q2[0]), m = c && M(c.m), i = +q2[1];
   if (!m || !m.psd || !m.psd.L[i]) return;
   var L2 = m.psd.L, l = L2[i];
   mark();
-  var vis = c.psdVis || (c.psdVis = {});
+  var vis;
+  if (c.psdKf && c.psdKf.length) {
+    var r = Math.max(0, Math.min(cEnd(c) - c.start, S.t.edit - c.start)), K = c.psdKf, k = K.filter(function(x) {
+      return Math.abs(x.t - r) < 1e-3;
+    })[0];
+    if (!k) {
+      k = { t: +r.toFixed(3), vis: JSON.parse(JSON.stringify(visAt(c))) };
+      K.push(k);
+      K.sort(function(a, b3) {
+        return a.t - b3.t;
+      });
+    }
+    vis = k.vis || (k.vis = {});
+  } else vis = c.psdVis || (c.psdVis = {});
   var cur2 = vis[i] != null ? !!vis[i] : !!l.v;
   if (isRadio(l)) {
     L2.forEach(function(x, j) {
@@ -33643,7 +33706,24 @@ function setVis(v) {
   Object.keys(vis).forEach(function(j) {
     if (!!vis[j] === !!(L2[j] && L2[j].v)) delete vis[j];
   });
-  if (!Object.keys(vis).length) delete c.psdVis;
+  if (!c.psdKf && !Object.keys(vis).length) delete c.psdVis;
+  clearFxCache();
+  changed();
+  redrawProg();
+}
+function anim(id) {
+  var c = C(id);
+  if (!c) return;
+  mark();
+  if (c.psdKf && c.psdKf.length) {
+    var v = visAt(c);
+    delete c.psdKf;
+    if (Object.keys(v).length) c.psdVis = JSON.parse(JSON.stringify(v));
+    else delete c.psdVis;
+  } else {
+    c.psdKf = [{ t: 0, vis: JSON.parse(JSON.stringify(c.psdVis || {})) }];
+    delete c.psdVis;
+  }
   clearFxCache();
   changed();
   redrawProg();
@@ -33658,9 +33738,27 @@ function init$k() {
     },
     tcReset: function(id) {
       var c = C(id);
-      if (!c || !c.psdVis) return;
+      if (!c) return;
       mark();
       delete c.psdVis;
+      if (c.psdKf) c.psdKf = [{ t: 0, vis: {} }];
+      clearFxCache();
+      changed();
+      redrawProg();
+    },
+    tcAnim: anim,
+    tcGo: function(v) {
+      var q2 = v.split("|"), c = C(q2[0]), k = c && c.psdKf && c.psdKf[+q2[1]];
+      if (!k) return;
+      S.t.edit = c.start + k.t;
+      draw();
+      redrawProg();
+    },
+    tcDel: function(v) {
+      var q2 = v.split("|"), c = C(q2[0]), j = +q2[1];
+      if (!c || !c.psdKf || !j || !c.psdKf[j]) return;
+      mark();
+      c.psdKf.splice(j, 1);
       clearFxCache();
       changed();
       redrawProg();
@@ -34420,7 +34518,7 @@ function drawClip(cx, W2, H, c, t2) {
   if (!m || m.k !== "映像" && m.k !== "画像") return;
   if ((m.url || m.psd) && !m.loading) {
     if (m.k === "画像" && m.psd) {
-      src = tachieFor(m, c);
+      src = tachieFor(m, c, t2);
       if (src) {
         w = src.width;
         hh = src.height;
@@ -39047,7 +39145,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.53.0（ブラウザ版）"], ["更新日時", "2026/12/21 23:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.53.0（ブラウザ版）"], ["更新日時", "2026/12/21 23:30"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -53207,13 +53305,13 @@ function requireImageResources() {
               }
               for (let i = 0; i < target2.animations.animations.length; i++) {
                 const a = target2.animations.animations[i];
-                const anim = {
+                const anim2 = {
                   FsID: a.id,
                   AFrm: a.activeFrame | 0,
                   FsFr: a.frames,
                   LCnt: a.repeats | 0
                 };
-                desc.FSts.push(anim);
+                desc.FSts.push(anim2);
               }
               (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
             });
