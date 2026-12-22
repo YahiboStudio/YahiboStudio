@@ -258,7 +258,7 @@ function legal(d) {
     cur: '',
     body: `<main><div class="wrap guide gpage legal">
   <h1>${h(d.title)}</h1>
-  <p class="lgl-date">${t('legal.updated', { date: LEGAL_DATE })}</p>
+  <p class="lgl-date">${t('legal.updated', { date: d.date || LEGAL_DATE })}</p>
   <p class="lgl-lead">${h(d.lead)}</p>
   ${body}
 </div></main>${d.slug === 'admin' ? `<script>(function(){var m=/[?&]ok=([01])/.exec(location.search);if(!m)return;var p=document.createElement('p');p.className='lgl-lead';p.style.fontWeight='600';p.textContent=m[1]==='1'?${JSON.stringify(t('legal.adminOk'))}:${JSON.stringify(t('legal.adminNg'))};var l=document.querySelector('.lgl-lead');l.parentNode.insertBefore(p,l);})();</script>` : ''}`,

@@ -31,6 +31,7 @@ const doc = (slug) => {
       if (x.after) r.after = x.after;
       return r;
     }),
+    date: d.date, // そのページだけの最終更新日（なければ legal.date）
   };
 };
 
