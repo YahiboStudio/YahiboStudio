@@ -1,7 +1,8 @@
 // Matsuko Editor の同時編集の部屋（ファイルごとに 1 つ。部屋の名前は edit/<プロジェクト>/<保存先>/<ファイル>）
 // Scenario Writer の部屋（index.js の Room）とは、名前も保存する表も別
 // - 文字のメッセージ（JSON）：参加・つながっている人・同期の合図
-// - バイト列のメッセージ：Yjs の更新そのもの
+// - バイト列のメッセージ：先頭の 1 バイトが 0 なら Yjs の更新、1 なら素材のファイルの一部
+// - 素材のファイルは、持っている人から、頼んだ人へ渡すだけ（保存しない。[1][相手の番号 4 バイト][頼みの番号 4 バイト][中身]）
 // - 1 人だけのあいだは、中身を受け取らない。2 人目が来たら、先にいる人が中身を入れる（seed）
 // - 全員が抜けて 1 分たったら、中身を消す（作品の保存先は、あくまでクラウドのファイル）
 import * as Y from 'yjs';
@@ -11,9 +12,11 @@ const MAX_DOC = 24 * 1024 * 1024;
 const MAX_STATE = 1200; // 人ごとの状態（名前・再生ヘッド・選択）。WebSocket に付けて持つので小さくする
 const PART = 1024 * 1024; // SQLite の 1 行に入る大きさ（2MB）より小さく分ける
 const COMPACT_AT = 300;
+const MAX_NOTE = 60000; // 人から人への伝言（素材の問い合わせ。サムネイルを含む）
 const EMPTY_AFTER = 60000;
 
 const b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
+const yjs = (u) => { const b = new Uint8Array(u.length + 1); b.set(u, 1); return b; };
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 export class EditRoom {
@@ -77,6 +80,7 @@ export class EditRoom {
   others(ws) { return this.ctx.getWebSockets().filter((w) => w !== ws && w.readyState === 1); }
   send(ws, o) { try { ws.send(o instanceof Uint8Array ? o : JSON.stringify(o)); } catch { /* 閉じている */ } }
   tell(o, except) { for (const w of this.others(except)) this.send(w, o); }
+  byId(id) { return this.others(null).find((w) => (w.deserializeAttachment() || {}).id === id); }
   peer(a) { return { id: a.id, w: a.w, s: a.s || null }; }
 
   join(req) {
@@ -96,7 +100,15 @@ export class EditRoom {
 
   message(ws, data) {
     const att = ws.deserializeAttachment();
-    if (typeof data !== 'string') { this.update(ws, att, new Uint8Array(data)); return; }
+    if (typeof data !== 'string') {
+      const b = new Uint8Array(data);
+      if (b[0] === 0) this.update(ws, att, b.slice(1));
+      else if (b[0] === 1 && b.length > 9 && att.w) {
+        const v = new DataView(b.buffer, b.byteOffset), to = this.byId(v.getUint32(1));
+        if (to) { v.setUint32(1, att.id); this.send(to, b); }
+      }
+      return;
+    }
     if (data.length > 200000) return;
     let m;
     try { m = JSON.parse(data); } catch { return; }
@@ -109,12 +121,17 @@ export class EditRoom {
       this.tell({ k: 'aw', ...this.peer(att) }, ws);
       return;
     }
+    if (m.k === 'to') {
+      const to = data.length <= MAX_NOTE && this.byId(m.id);
+      if (to) this.send(to, { k: 'from', id: att.id, m: m.m });
+      return;
+    }
     if (m.k === 'sync') {
       // 相手にないものを送り、こちらの状態を知らせる（相手は、こちらにないものを送り返す）
       if (!this.ep) return;
       let u;
       try { u = Y.encodeStateAsUpdate(this.doc, m.sv ? unb64(m.sv) : undefined); } catch { return; }
-      this.send(ws, u);
+      this.send(ws, yjs(u));
       this.send(ws, { k: 'synced', ep: this.ep, sv: b64(Y.encodeStateVector(this.doc)) });
       return;
     }
@@ -145,7 +162,7 @@ export class EditRoom {
       for (const w of [ws, ...this.others(ws)]) this.send(w, { k: 'open', ep: this.ep });
       return;
     }
-    this.tell(u, ws);
+    this.tell(yjs(u), ws);
   }
 
   gone(ws) {
