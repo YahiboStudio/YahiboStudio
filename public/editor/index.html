@@ -12721,6 +12721,394 @@ function init$I() {
     if (fi) fi.removeAttribute("accept");
   }
 }
+const OD_AUTH = "https://login.microsoftonline.com/common/oauth2/v2.0/";
+const GRAPH$1 = "https://graph.microsoft.com/v1.0";
+const OD_SCOPE0 = "openid profile offline_access User.Read Files.ReadWrite";
+const odScope = () => (load$3("od") || {}).all ? OD_SCOPE0 + ".All" : OD_SCOPE0;
+const GAPI$1 = "https://www.googleapis.com/drive/v3";
+const GUP = "https://www.googleapis.com/upload/drive/v3";
+const FOLDER$1 = "application/vnd.google-apps.folder";
+const KEYS$2 = { od: "matsuko.od", gd: "matsuko.gd" };
+const NAMES$1 = { od: "OneDrive", gd: "Google ドライブ" };
+const TEAM = { api: "", who: () => null, list: [] };
+const isTm = (pv2) => typeof pv2 === "string" && pv2.startsWith("tm:");
+const tmOf = (pv2) => isTm(pv2) && TEAM.who() ? TEAM.list.find((p) => p.id === pv2.slice(3)) || null : null;
+const tmPvs = () => TEAM.who() ? TEAM.list.map((p) => "tm:" + p.id) : [];
+const cloudWrite = (pv2) => {
+  if (!isTm(pv2)) return true;
+  const p = tmOf(pv2);
+  return !!p && !p.viewer;
+};
+const cloudName = (pv2) => {
+  if (!isTm(pv2)) return NAMES$1[pv2] || "";
+  const p = tmOf(pv2);
+  return "チーム：" + (p && p.name || "保存先");
+};
+async function tmReq(pv2, url, o) {
+  const t2 = TEAM.who();
+  if (!t2) throw new Error("Yahibo Studio にログインしてください");
+  const u = url.startsWith("https://www.googleapis.com") ? url.slice(26) : url;
+  const go2 = () => fetch(TEAM.api + "p/" + encodeURIComponent(pv2.slice(3)) + "/gdr?u=" + encodeURIComponent(u), Object.assign({}, o, { headers: Object.assign({ "x-pid": t2.pid, "x-tok": t2.tok }, o.headers || {}), cache: "no-store" }));
+  let r = await go2();
+  if (r.status === 401 && !o.method) r = await go2();
+  return r;
+}
+const CL = { cfg: null };
+const now$2 = () => Math.floor(Date.now() / 1e3);
+function load$3(pv2) {
+  try {
+    return JSON.parse(localStorage.getItem(KEYS$2[pv2]) || "null");
+  } catch (e) {
+    return null;
+  }
+}
+function store$2(pv2, v) {
+  try {
+    if (v) localStorage.setItem(KEYS$2[pv2], JSON.stringify(v));
+    else localStorage.removeItem(KEYS$2[pv2]);
+  } catch (e) {
+  }
+}
+function q$1(v) {
+  return "'" + String(v).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
+}
+async function okJson(r) {
+  if (r.ok) return r.status === 204 ? null : r.json();
+  const j = await r.json().catch(() => ({}));
+  const e = new Error(typeof j.error === "string" && !j.error_description && j.error || j.error && (j.error.message || j.error_description) || j.error_description || "HTTP " + r.status);
+  e.status = r.status;
+  throw e;
+}
+function cloudUser(pv2) {
+  if (isTm(pv2)) {
+    const t2 = tmOf(pv2) && TEAM.who();
+    return t2 ? { name: t2.name || "", email: "" } : null;
+  }
+  load$3(pv2);
+  return gaUser();
+}
+async function odToken(p) {
+  const body2 = new URLSearchParams(Object.assign({ client_id: CL.cfg.od, scope: odScope() }, p));
+  const j = await fetch(OD_AUTH + "token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: body2 }).then((r) => r.json());
+  if (!j.access_token) throw new Error(j.error_description || j.error || "token");
+  const old = load$3("od") || {};
+  let id = {};
+  try {
+    if (j.id_token) id = JSON.parse(decodeURIComponent(escape(atob(j.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))));
+  } catch (e) {
+  }
+  store$2("od", { at: j.access_token, rt: j.refresh_token || old.rt, exp: now$2() + (j.expires_in || 3600), name: id.name || old.name || "", email: id.preferred_username || old.email || "", all: old.all || void 0 });
+  return j.access_token;
+}
+async function token$2(pv2) {
+  const t2 = pv2 === "gd" ? gaLoad() : load$3(pv2);
+  if (t2 && t2.at && t2.exp - 60 > now$2()) return t2.at;
+  if (pv2 === "od" && t2 && t2.rt) {
+    try {
+      return await odToken({ grant_type: "refresh_token", refresh_token: t2.rt });
+    } catch (e) {
+      store$2("od", null);
+    }
+  }
+  if (pv2 === "gd") return gaToken();
+  throw new Error("LOGIN");
+}
+async function req(pv2, url, o) {
+  o = o || {};
+  if (isTm(pv2)) return tmReq(pv2, url, o);
+  const at = await token$2(pv2);
+  const r = await fetch(url, Object.assign({}, o, { headers: Object.assign({ Authorization: "Bearer " + at }, o.headers || {}) }));
+  if (r.status === 401) {
+    if (pv2 === "gd") gaExpire();
+    else {
+      const t2 = load$3(pv2);
+      if (t2) {
+        t2.exp = 0;
+        store$2(pv2, t2);
+      }
+    }
+    throw new Error("LOGIN");
+  }
+  return r;
+}
+const odPath = (rel) => GRAPH$1 + "/me/drive/root:/" + [MEDIA_DIR$1].concat(rel ? rel.split("/") : []).map(encodeURIComponent).join("/");
+async function odKids(rel) {
+  const r = await req("od", odPath(rel) + ":/children?$select=id,name,size,lastModifiedDateTime,file,folder&$expand=thumbnails&$top=500");
+  if (r.status === 404) return [];
+  return (await okJson(r)).value || [];
+}
+async function odList() {
+  const files = [];
+  async function walk(rel, depth) {
+    const v = await odKids(rel);
+    const subs = [];
+    v.forEach((x) => {
+      const p = rel ? rel + "/" + x.name : x.name;
+      if (x.folder) {
+        if (depth < 2 && x.name[0] !== ".") subs.push(walk(p, depth + 1));
+      } else if (x.file) files.push({ id: x.id, name: x.name, rel: p, size: x.size || 0, mt: Date.parse(x.lastModifiedDateTime) || 0, thumb: x.thumbnails && x.thumbnails[0] && x.thumbnails[0].medium ? x.thumbnails[0].medium.url : "" });
+    });
+    await Promise.all(subs);
+  }
+  await walk("", 0);
+  return files;
+}
+async function odBlob(id) {
+  const r = await req("od", GRAPH$1 + "/me/drive/items/" + encodeURIComponent(id) + "/content");
+  if (!r.ok) await okJson(r);
+  return r.blob();
+}
+async function odText(rel) {
+  const r = await req("od", odPath(rel) + ":/content");
+  if (r.status === 404) return "";
+  if (!r.ok) await okJson(r);
+  return r.text();
+}
+async function odPut(rel, blob, onp) {
+  if (blob.size <= 4 * 1024 * 1024) {
+    const r = await req("od", odPath(rel) + ":/content?@microsoft.graph.conflictBehavior=rename", { method: "PUT", body: blob });
+    return okJson(r);
+  }
+  const s = await okJson(await req("od", odPath(rel) + ":/createUploadSession", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ item: { "@microsoft.graph.conflictBehavior": "rename" } }) }));
+  const C2 = 320 * 1024 * 16;
+  let j = null;
+  for (let o = 0; o < blob.size; o += C2) {
+    const e = Math.min(blob.size, o + C2);
+    const r = await fetch(s.uploadUrl, { method: "PUT", headers: { "Content-Range": "bytes " + o + "-" + (e - 1) + "/" + blob.size }, body: blob.slice(o, e) });
+    if (!r.ok && r.status !== 202) await okJson(r);
+    j = r.status === 202 ? null : await r.json();
+    if (onp) onp(e, blob.size);
+  }
+  return j;
+}
+async function odSetText(rel, text2) {
+  await okJson(await req("od", odPath(rel) + ":/content", { method: "PUT", headers: { "content-type": "application/json" }, body: text2 }));
+}
+const G$2 = {};
+async function tmDir(pv2, make) {
+  const id = pv2.slice(3);
+  const L2 = await gFind(pv2, "appProperties has { key='yteam' and value=" + q$1(id) + " } and mimeType=" + q$1(FOLDER$1) + " and 'root' in parents");
+  if (L2.length) return L2[0].id;
+  if (!make) return null;
+  return gMkdir(pv2, "Yahibo チーム - " + ((tmOf(pv2) || {}).name || id), "root", { yteam: id });
+}
+async function gMkdir(pv2, name, parent, appProperties) {
+  const m = { name, mimeType: FOLDER$1, parents: [parent] };
+  if (appProperties) m.appProperties = appProperties;
+  return (await okJson(await req(pv2, GAPI$1 + "/files?fields=id", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(m) }))).id;
+}
+async function gFind(pv2, qs, fields) {
+  const r = await req(pv2, GAPI$1 + "/files?q=" + encodeURIComponent(qs + " and trashed=false") + "&fields=" + encodeURIComponent("files(" + (fields || "id,name") + ")") + "&pageSize=1000&spaces=drive");
+  return (await okJson(r)).files || [];
+}
+function rootKey() {
+  return "ymb.gdroot." + ((cloudUser("gd") || {}).email || "");
+}
+async function gRoot(pv2, make) {
+  if (G$2[pv2]) return G$2[pv2];
+  if (isTm(pv2)) {
+    const d = await tmDir(pv2, make);
+    if (!d) return null;
+    const L22 = await gFind(pv2, "name=" + q$1(MEDIA_DIR$1) + " and mimeType=" + q$1(FOLDER$1) + " and " + q$1(d) + " in parents");
+    if (L22.length) return G$2[pv2] = L22[0].id;
+    return make ? G$2[pv2] = await gMkdir(pv2, MEDIA_DIR$1, d) : null;
+  }
+  let id = "";
+  try {
+    id = localStorage.getItem(rootKey()) || "";
+  } catch (e) {
+  }
+  if (id) {
+    const r = await req(pv2, GAPI$1 + "/files/" + encodeURIComponent(id) + "?fields=id,trashed");
+    if (r.ok) {
+      const j = await r.json();
+      if (!j.trashed) return G$2.gd = id;
+    }
+  }
+  const L2 = await gFind(pv2, "name=" + q$1(MEDIA_DIR$1) + " and mimeType=" + q$1(FOLDER$1) + " and 'root' in parents");
+  if (L2.length) return setRoot(L2[0].id);
+  if (!make) return null;
+  return setRoot(await gMkdir(pv2, MEDIA_DIR$1, "root"));
+}
+function setRoot(id) {
+  G$2.gd = id;
+  try {
+    localStorage.setItem(rootKey(), id);
+  } catch (e) {
+  }
+  return id;
+}
+async function gList(pv2, lib2) {
+  const files = [], root = await gRoot(pv2, false), seen2 = {};
+  const F2 = "id,name,size,modifiedTime,mimeType,thumbnailLink" + (isTm(pv2) ? ",description" : "");
+  const note = (x) => {
+    if (!x.description) return {};
+    try {
+      const m = JSON.parse(x.description);
+      return m && typeof m === "object" ? { meta: m } : {};
+    } catch (e) {
+      return {};
+    }
+  };
+  async function walk(id, rel, depth) {
+    const v = await gFind(pv2, q$1(id) + " in parents", F2);
+    const subs = [];
+    v.forEach((x) => {
+      const p = rel ? rel + "/" + x.name : x.name;
+      if (x.mimeType === FOLDER$1) {
+        if (depth < 2 && x.name[0] !== ".") subs.push(walk(x.id, p, depth + 1));
+      } else {
+        seen2[x.id] = 1;
+        files.push({ id: x.id, name: x.name, rel: p, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, thumb: x.thumbnailLink || "", parent: id, ...note(x) });
+      }
+    });
+    await Promise.all(subs);
+  }
+  if (root) await walk(root, "", 0);
+  const more = (!isTm(pv2) && lib2 && lib2.gd || []).filter((id) => !seen2[id]).slice(0, 300);
+  await Promise.all(more.map(async (id) => {
+    const r = await req(pv2, GAPI$1 + "/files/" + encodeURIComponent(id) + "?fields=" + encodeURIComponent(F2 + ",trashed"));
+    if (!r.ok) return;
+    const x = await r.json();
+    if (x.trashed) return;
+    if (x.mimeType === FOLDER$1) {
+      await walk(x.id, x.name, 1);
+      return;
+    }
+    files.push({ id: x.id, name: x.name, rel: "gd:" + x.id, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, thumb: x.thumbnailLink || "", picked: true });
+  }));
+  return files;
+}
+async function gBlob(pv2, id) {
+  const r = await req(pv2, GAPI$1 + "/files/" + encodeURIComponent(id) + "?alt=media");
+  if (!r.ok) await okJson(r);
+  return r.blob();
+}
+async function gSub(pv2, name, make) {
+  const root = await gRoot(pv2, make);
+  if (!root) return null;
+  if (!name) return root;
+  const L2 = await gFind(pv2, "name=" + q$1(name) + " and mimeType=" + q$1(FOLDER$1) + " and " + q$1(root) + " in parents");
+  if (L2.length) return L2[0].id;
+  if (!make) return null;
+  return gMkdir(pv2, name, root);
+}
+async function gPut(pv2, meta2, blob, id, onp) {
+  const url = id ? GUP + "/files/" + encodeURIComponent(id) + "?uploadType=resumable&fields=id,name" : GUP + "/files?uploadType=resumable&fields=id,name";
+  const r0 = await req(pv2, url, { method: id ? "PATCH" : "POST", headers: { "content-type": "application/json; charset=UTF-8", "X-Upload-Content-Type": blob.type || "application/octet-stream", "X-Upload-Content-Length": String(blob.size) }, body: JSON.stringify(id ? {} : meta2) });
+  if (!r0.ok) await okJson(r0);
+  const loc = r0.headers.get(isTm(pv2) ? "x-gdr-location" : "location");
+  if (!loc) throw new Error("アップロードを始められませんでした");
+  const put2 = (o) => isTm(pv2) ? tmReq(pv2, loc, o) : fetch(loc, o);
+  if (!blob.size) return okJson(await put2({ method: "PUT", body: blob }));
+  const C2 = 256 * 1024 * 20;
+  let j = null;
+  for (let o = 0; o < blob.size; o += C2) {
+    const e = Math.min(blob.size, o + C2);
+    const r = await put2({ method: "PUT", headers: { "Content-Range": "bytes " + o + "-" + (e - 1) + "/" + blob.size }, body: blob.slice(o, e) });
+    if (r.status === 308) {
+      if (onp) onp(e, blob.size);
+      continue;
+    }
+    j = await okJson(r);
+    if (onp) onp(e, blob.size);
+  }
+  return j;
+}
+async function gLibFile(pv2) {
+  const root = await gRoot(pv2, false);
+  if (!root) return null;
+  const L2 = await gFind(pv2, "name=" + q$1(LIB_FILE) + " and " + q$1(root) + " in parents");
+  return L2[0] || null;
+}
+function pair$1(files) {
+  const M2 = {};
+  files.forEach((x) => {
+    if (/\.ymeta\.json$/i.test(x.name)) M2[x.rel.replace(/\.ymeta\.json$/i, "")] = x;
+  });
+  return files.filter((x) => !/\.ymeta\.json$/i.test(x.name) && x.name[0] !== "." && x.name.indexOf("~$") !== 0 && !/\.part$/i.test(x.name)).map((x) => Object.assign(x, { metaFile: M2[x.rel] || null, meta: x.meta || null }));
+}
+async function cloudList$1(pv2) {
+  try {
+    return await listOf(pv2);
+  } catch (e) {
+    if (!isTm(pv2) || !G$2[pv2] || e.status !== 404) throw e;
+    delete G$2[pv2];
+    return listOf(pv2);
+  }
+}
+async function listOf(pv2) {
+  const lib2 = await cloudLib(pv2);
+  const files = pv2 === "od" ? await odList() : await gList(pv2, lib2);
+  const L2 = pair$1(files);
+  const need2 = L2.filter((x) => x.metaFile && !x.meta).slice(0, 300);
+  await Promise.all(need2.map(async (x) => {
+    try {
+      const t2 = await (await cloudBlob(pv2, x.metaFile.id)).text();
+      const m = JSON.parse(t2);
+      if (m && typeof m === "object") x.meta = m;
+    } catch (e) {
+    }
+  }));
+  return { items: L2, lib: lib2 };
+}
+function cloudBlob(pv2, id) {
+  return pv2 === "od" ? odBlob(id) : gBlob(pv2, id);
+}
+async function cloudLib(pv2) {
+  if (pv2 === "od") return parseLib$1(await odText(LIB_FILE));
+  const f2 = await gLibFile(pv2);
+  return parseLib$1(f2 ? await (await gBlob(pv2, f2.id)).text() : "");
+}
+async function cloudUpload(pv2, folder2, file, meta2, onp) {
+  let name = file.name;
+  if (pv2 === "od") {
+    const j2 = await odPut(folder2 + "/" + file.name, file, onp);
+    name = j2 && j2.name ? j2.name : file.name;
+    if (meta2) await odSetText(folder2 + "/" + name + ".ymeta.json", JSON.stringify(Object.assign({}, meta2, { name }), null, 2));
+    return name;
+  }
+  const dir = await gSub(pv2, folder2, true);
+  if (isTm(pv2)) {
+    const m = { name, parents: [dir] };
+    if (meta2) m.description = JSON.stringify(meta2);
+    const j2 = await gPut(pv2, m, file, "", onp);
+    return j2 && j2.name || name;
+  }
+  const j = await gPut(pv2, { name, parents: [dir] }, file, "", onp);
+  name = j && j.name ? j.name : name;
+  if (meta2) await gPut(pv2, { name: name + ".ymeta.json", parents: [dir], mimeType: "application/json" }, new Blob([JSON.stringify(Object.assign({}, meta2, { name }), null, 2)], { type: "application/json" }), "", null);
+  return name;
+}
+const PROJ_DIR = ".projects";
+async function projMediaList(pv2) {
+  const o = {};
+  if (pv2 === "od") {
+    (await odKids(PROJ_DIR)).forEach((x) => {
+      if (x.file) o[x.name] = { id: x.id, size: x.size || 0 };
+    });
+    return o;
+  }
+  const d = await gSub(pv2, PROJ_DIR, false);
+  if (!d) return o;
+  (await gFind(pv2, q$1(d) + " in parents", "id,name,size")).forEach((x) => {
+    o[x.name] = { id: x.id, size: +x.size || 0 };
+  });
+  return o;
+}
+async function projMediaPut(pv2, name, blob, onp) {
+  if (pv2 === "od") {
+    const j2 = await odPut(PROJ_DIR + "/" + name, blob, onp);
+    return { id: j2 && j2.id };
+  }
+  const d = await gSub(pv2, PROJ_DIR, true);
+  const j = await gPut(pv2, { name, parents: [d] }, blob, null, onp);
+  return { id: j && j.id };
+}
+async function projMediaWhere(pv2, name) {
+  if (pv2 === "od") return "/me/drive/root:/" + [MEDIA_DIR$1, PROJ_DIR, name].map(encodeURIComponent).join("/") + ":";
+  return gSub(pv2, PROJ_DIR, true);
+}
 var LIB$2 = { dl: [], cloud: [], team: [], dests: [], at: 0, busy: false, err: "", web: [] };
 function fromRec(r) {
   var c = credFromDownload(r);
@@ -12777,8 +13165,20 @@ function have() {
   });
   return o;
 }
+function isT(x) {
+  return x.key.indexOf("tm:") === 0;
+}
+function tmPlaces() {
+  return tmPvs().map(function(pv2) {
+    return { id: pv2, name: cloudName(pv2), icon: "team", tab: "team", n: LIB$2.web.filter(function(x) {
+      return x.key.indexOf(pv2 + ":") === 0;
+    }).length, note: "" };
+  });
+}
 function list(tab2) {
-  var L2 = tab2 === "cloud" ? LIB$2.cloud.concat(LIB$2.web) : tab2 === "team" ? LIB$2.team : LIB$2.dl, pv2 = S.libPv;
+  var L2 = tab2 === "cloud" ? LIB$2.cloud.concat(LIB$2.web.filter(function(x) {
+    return !isT(x);
+  })) : tab2 === "team" ? LIB$2.team.concat(LIB$2.web.filter(isT)) : LIB$2.dl, pv2 = S.libPv;
   if (!pv2 || tab2 === "dl") return L2;
   return L2.filter(function(x) {
     return pv2.indexOf("d:") === 0 ? "d:" + x.dest === pv2 : x.key.indexOf(pv2 + ":") === 0;
@@ -12786,8 +13186,8 @@ function list(tab2) {
 }
 function cloudPlaces() {
   libLoad(false);
+  libAuto(false);
   if (!HOST) {
-    libAuto(false);
     var st = libCloudState();
     return ["od", "gd"].filter(function(pv2) {
       return st[pv2];
@@ -12795,7 +13195,7 @@ function cloudPlaces() {
       return { id: pv2, name: pv2 === "gd" ? "Google ドライブ" : "OneDrive", icon: "cloud", tab: "cloud", n: LIB$2.web.filter(function(x) {
         return x.key.indexOf(pv2 + ":") === 0;
       }).length, note: st[pv2] === "login" ? "ログイン" : "" };
-    });
+    }).concat(tmPlaces());
   }
   var all = LIB$2.cloud.concat(LIB$2.team);
   return (LIB$2.dests || []).map(function(d) {
@@ -12803,7 +13203,7 @@ function cloudPlaces() {
     return { id: "d:" + d.id, name: d.name, icon: team ? "team" : "cloud", tab: team ? "team" : "cloud", n: all.filter(function(x) {
       return x.dest === d.id;
     }).length, note: "" };
-  });
+  }).concat(tmPlaces());
 }
 function libItem(key) {
   var all = LIB$2.dl.concat(LIB$2.cloud, LIB$2.team, LIB$2.web);
@@ -12813,10 +13213,10 @@ function libItem(key) {
 var KI = { 映像: "film", 音声: "audioF", 画像: "image" };
 function libPanel$1(ic2) {
   var tab2 = S.libTab || (HOST ? "dl" : "cloud");
-  if (!HOST && (tab2 === "dl" || tab2 === "team")) tab2 = "cloud";
+  if (!HOST && (tab2 === "dl" || tab2 === "team" && !tmPvs().length)) tab2 = "cloud";
   libLoad(false);
-  if (tab2 === "cloud") libAuto(false);
-  var seg2 = tab2 === "dl" || S.libPv ? "" : '<div class="apchips" role="tablist" aria-label="クラウド">' + (HOST ? [["cloud", "クラウド"], ["team", "チーム"], ["sites", "素材サイト"]] : [["cloud", "クラウド"], ["sites", "素材サイト"]]).map(function(t2) {
+  if (tab2 !== "dl") libAuto(false);
+  var seg2 = tab2 === "dl" || S.libPv ? "" : '<div class="apchips" role="tablist" aria-label="クラウド">' + (HOST ? [["cloud", "クラウド"], ["team", "チーム"], ["sites", "素材サイト"]] : [["cloud", "クラウド"]].concat(tmPvs().length ? [["team", "チーム"]] : [], [["sites", "素材サイト"]])).map(function(t2) {
     return '<button role="tab" class="apchip' + (tab2 === t2[0] ? " on" : "") + '" aria-selected="' + (tab2 === t2[0]) + '" data-a="libTab" data-v="' + t2[0] + '">' + t2[1] + "</button>";
   }).join("") + "</div>";
   var head2 = '<div class="lbh">' + seg2 + '<div class="row" style="gap:6px"><input class="inp grow" type="search" placeholder="素材を検索" aria-label="素材を検索" data-in="libq" value="' + h(S.libq || "") + '" style="height:28px"><button class="b s ico" aria-label="読み込み直す" title="読み込み直す" data-a="libReload">' + ic2("reload", 14) + "</button></div></div>";
@@ -12839,7 +13239,7 @@ function libPanel$1(ic2) {
       var inP = hv[x.path], tags = (inP ? '<span class="chip c-mu">読み込み済み</span>' : now2 - (x.at || 0) < 864e5 ? '<span class="chip c-in">新しい</span>' : "") + (x.cred ? "" : '<span class="chip c-wn">ダウンロード元なし</span>');
       return '<div class="lbr" data-lib="' + h(x.key) + '" title="' + h(x.path || x.name) + '">' + (x.thumb ? '<span class="lbi lbim"><img src="' + h(x.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></span>' : '<span class="lbi k-' + (KI[x.kind] || "file") + '">' + ic2(KI[x.kind] || "file", 16) + "</span>") + '<span class="lbn"><b>' + h(x.name) + '</b><span class="mu">' + h([x.src, x.where].filter(Boolean).join("・")) + '</span><span class="lbt">' + tags + "</span></span>" + (inP ? "" : '<button class="b s ico" aria-label="「' + h(x.name) + '」をメディアに読み込む" title="メディアに読み込む" data-a="libAdd" data-v="' + h(x.key) + '">' + ic2("plus", 14) + "</button>") + "</div>";
     }).join("");
-  }).join("") : '<div class="lbe mu">' + (LIB$2.busy && !LIB$2.at || tab2 === "cloud" && libAutoBusy() ? "読み込んでいます…" : S.libq ? "該当する素材はありません" : tab2 === "dl" ? "ダウンロードした素材はありません" : tab2 === "cloud" ? "クラウドの素材はありません" : "チームの素材はありません") + "</div>";
+  }).join("") : '<div class="lbe mu">' + (LIB$2.busy && !LIB$2.at || tab2 !== "dl" && libAutoBusy() ? "読み込んでいます…" : S.libq ? "該当する素材はありません" : tab2 === "dl" ? "ダウンロードした素材はありません" : tab2 === "cloud" ? "クラウドの素材はありません" : "チームの素材はありません") + "</div>";
   var foot = HOST ? '<div class="row lbf" style="flex-wrap:wrap">' + btn("Media Browser を開く", "mbSites") + webBtns(tab2).join("") + "</div>" : webFoot(tab2);
   return head2 + '<div class="scroll">' + body2 + "</div>" + foot;
 }
@@ -12848,6 +13248,7 @@ function webFoot(tab2) {
   return b3.length ? '<div class="row lbf" style="flex-wrap:wrap">' + b3.join("") + "</div>" : "";
 }
 function webBtns(tab2) {
+  if (tab2 === "team") return tmPvs().some(cloudWrite) ? [btn("メディアを読み込む…", "libUpPick", "team")] : [];
   if (tab2 !== "cloud") return [];
   var st = libCloudState(), b3 = [];
   if (st.od === "ok" || st.gd === "ok") b3.push(btn("メディアを読み込む…", "libUpPick"));
@@ -13578,13 +13979,13 @@ function rgba(hex2, a) {
   var c = rgb$1(hex2);
   return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
 }
-var CACHE$1 = {}, KEYS$2 = [];
+var CACHE$1 = {}, KEYS$1 = [];
 function cached(key, make) {
   if (CACHE$1[key]) return CACHE$1[key];
   var v = make();
   CACHE$1[key] = v;
-  KEYS$2.push(key);
-  if (KEYS$2.length > 40) delete CACHE$1[KEYS$2.shift()];
+  KEYS$1.push(key);
+  if (KEYS$1.length > 40) delete CACHE$1[KEYS$1.shift()];
   return v;
 }
 var UNITS = ["sel", "color", "fxblur", "fxmosaic", "rblur", "lblur", "mblur", "vig", "stBorder", "stGrad", "stBevel", "stCrop", "stMask", "stShadow", "rsz", "flip", "loop", "chroma", "glow", "flash", "dclip", "sharp", "ripple", "rgbs", "mono", "icomp", "seg", "face", "fade"];
@@ -14368,7 +14769,7 @@ function myTemplates() {
     return [];
   }
 }
-function store$2(L2) {
+function store$1(L2) {
   try {
     localStorage.setItem(KEY$1, JSON.stringify(L2));
     return true;
@@ -14446,7 +14847,7 @@ function createTemplate(cid) {
   nameDlg$1("テンプレートを作成", def, "作成", function(name) {
     var L2 = myTemplates();
     L2.push({ id: "tp" + Date.now().toString(36), name, thumb: thumbOf(c), props: propsOf(c), at: Date.now() });
-    if (store$2(L2)) {
+    if (store$1(L2)) {
       S.etab = "text";
       S.tcatClosed = S.tcatClosed || {};
       S.tcatClosed.mine = false;
@@ -14511,14 +14912,14 @@ function renameTemplate(id) {
     L2.forEach(function(x) {
       if (x.id === id) x.name = name;
     });
-    if (store$2(L2)) draw();
+    if (store$1(L2)) draw();
   });
 }
 function deleteTemplate(id) {
   var tp = byId(id);
   if (!tp) return;
   ask("テンプレートを削除", "「" + tp.name + "」を削除します。使っているテロップは変わりません。", "削除", function() {
-    store$2(myTemplates().filter(function(x) {
+    store$1(myTemplates().filter(function(x) {
       return x.id !== id;
     }));
     draw();
@@ -15445,12 +15846,12 @@ function apply$1(o, z) {
 var API = "https://www.googleapis.com/drive/v3";
 var UP = "https://www.googleapis.com/upload/drive/v3";
 var DIR$1 = "Matsuko Editor";
-var FOLDER$1 = "application/vnd.google-apps.folder";
+var FOLDER = "application/vnd.google-apps.folder";
 var CHUNK$1 = 256 * 1024 * 20;
-function now$2() {
+function now$1() {
   return Math.floor(Date.now() / 1e3);
 }
-function q$1(v) {
+function q(v) {
   return "'" + String(v).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
 }
 function gdInit(id, code2, redir2) {
@@ -15463,7 +15864,7 @@ function user() {
 function ready$3() {
   return gaReady();
 }
-function token$2() {
+function token$1() {
   return gaToken();
 }
 function login() {
@@ -15494,10 +15895,10 @@ function driveCore(env) {
   function folder2(make) {
     if (dirId) return Promise.resolve(dirId);
     var key = env.dirKey ? env.dirKey() : "";
-    return find((key ? "appProperties has { key='yteam' and value=" + q$1(key) + " }" : "name=" + q$1(DIR$1)) + " and mimeType=" + q$1(FOLDER$1) + " and 'root' in parents").then(function(L2) {
+    return find((key ? "appProperties has { key='yteam' and value=" + q(key) + " }" : "name=" + q(DIR$1)) + " and mimeType=" + q(FOLDER) + " and 'root' in parents").then(function(L2) {
       if (L2.length) return dirId = L2[0].id;
       if (!make) return null;
-      var m = { name: env.dirName ? env.dirName() : DIR$1, mimeType: FOLDER$1, parents: ["root"] };
+      var m = { name: env.dirName ? env.dirName() : DIR$1, mimeType: FOLDER, parents: ["root"] };
       if (key) m.appProperties = { yteam: key };
       return g2("/files?fields=id", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(m) }).then(jsonOrThrow2).then(function(j) {
         return dirId = j.id;
@@ -15506,7 +15907,7 @@ function driveCore(env) {
   }
   function byName2(name) {
     return folder2(false).then(function(d) {
-      return d ? find("name=" + q$1(name) + " and " + q$1(d) + " in parents", "id,name,version").then(function(L2) {
+      return d ? find("name=" + q(name) + " and " + q(d) + " in parents", "id,name,version").then(function(L2) {
         return L2[0] || null;
       }) : null;
     });
@@ -15515,7 +15916,7 @@ function driveCore(env) {
     re = re || /\.matsuko$/i;
     return folder2(false).then(function(d) {
       if (!d) return [];
-      return find(q$1(d) + " in parents", "id,name,size,modifiedTime,version").then(function(all) {
+      return find(q(d) + " in parents", "id,name,size,modifiedTime,version").then(function(all) {
         var locks = {};
         all.forEach(function(x) {
           if (/\.matsuko-lock$/i.test(x.name)) {
@@ -15689,7 +16090,7 @@ function driveCore(env) {
 }
 function myG(url, o) {
   o = o || {};
-  return token$2().then(function(at) {
+  return token$1().then(function(at) {
     return fetch(/^https:/.test(url) ? url : API + url, Object.assign({}, o, { headers: Object.assign({ Authorization: "Bearer " + at }, o.headers || {}) }));
   }).then(function(r) {
     if (r.status === 401) {
@@ -15709,7 +16110,7 @@ var ME = driveCore({
   },
   delNow: function(path2) {
     var t2 = gaLoad();
-    if (!t2 || !t2.at || t2.exp <= now$2()) return;
+    if (!t2 || !t2.at || t2.exp <= now$1()) return;
     try {
       fetch(API + path2, { method: "DELETE", keepalive: true, headers: { Authorization: "Bearer " + t2.at } });
     } catch (e) {
@@ -15739,7 +16140,7 @@ function deskUpload(name, path2, ver, force) {
     return byName(name).then(function(f2) {
       if (f2 && !ver && !force) throw new Error("EXISTS");
       if (f2 && ver && !force && String(f2.version) !== String(ver)) throw new Error("CHANGED");
-      return token$2().then(function(at) {
+      return token$1().then(function(at) {
         return inv("gd_upload", { at, path: path2, id: f2 ? f2.id : null, parent: d, name });
       });
     });
@@ -15748,14 +16149,14 @@ function deskUpload(name, path2, ver, force) {
   });
 }
 function deskDownload(id, name) {
-  return token$2().then(function(at) {
+  return token$1().then(function(at) {
     return inv("cloud_download", { pv: "gd", at, id, drive: null, name });
   });
 }
 function deskUploadById(id, path2, ver, force) {
   return meta(id).then(function(f2) {
     if (ver && !force && String(f2.version) !== String(ver)) throw new Error("CHANGED");
-    return token$2().then(function(at) {
+    return token$1().then(function(at) {
       return inv("gd_upload", { at, path: path2, id: f2.id, parent: null, name: f2.name });
     });
   }).then(function(j) {
@@ -15774,7 +16175,7 @@ function share(id, emails) {
 }
 function gdPickId(id, name) {
   var go2 = ready$3() ? Promise.resolve() : login();
-  return go2.then(token$2).then(function(at) {
+  return go2.then(token$1).then(function(at) {
     return loadPicker().then(function() {
       var Pk = window.google.picker;
       return new Promise(function(ok2, ng) {
@@ -15842,7 +16243,7 @@ function loadPicker() {
 }
 function gdPick() {
   var go2 = ready$3() ? Promise.resolve() : login();
-  return go2.then(token$2).then(function(at) {
+  return go2.then(token$1).then(function(at) {
     return loadPicker().then(function() {
       var Pk = window.google.picker;
       return new Promise(function(ok2, ng) {
@@ -15863,7 +16264,7 @@ function gdText(id) {
   });
 }
 var DESK$1 = !!window.__TAURI_INTERNALS__;
-var GAPI$1 = "https://www.googleapis.com";
+var GAPI = "https://www.googleapis.com";
 function who$2() {
   var t2 = null;
   try {
@@ -15895,8 +16296,16 @@ function tmList(force) {
       return p.store || p.admin;
     });
     LAT = Date.now();
+    TEAM.api = base$1() + "/api/";
+    TEAM.who = who$2;
+    TEAM.list = LIST$1.filter(function(p) {
+      return p.store;
+    });
     return LIST$1;
   });
+}
+function tmWho() {
+  return who$2();
 }
 function tmCached() {
   return LIST$1 || [];
@@ -15929,7 +16338,7 @@ function cp(p) {
   })[0] || null;
 }
 function path(url) {
-  if (url.indexOf(GAPI$1) === 0) return url.slice(GAPI$1.length);
+  if (url.indexOf(GAPI) === 0) return url.slice(GAPI.length);
   if (/^\/(upload\/)?drive\//.test(url)) return url;
   return "/drive/v3" + url;
 }
@@ -16312,9 +16721,9 @@ function goTo(id, dir, noHist) {
   FD.err = "";
   FD.dir = dir || (p && p.path ? id.indexOf("sf:") === 0 ? join(p.path, CLOUD_DIR) : p.path : null);
   FD.root = p && p.path && (id.indexOf("sf:") === 0 || id.indexOf("fp:") === 0) && FD.dir.indexOf(p.path) === 0 ? p.path : "";
-  load$3();
+  load$2();
 }
-function load$3() {
+function load$2() {
   var t2 = ++TOK, k = kindOf$2(FD.id), done2 = function(items2) {
     if (t2 !== TOK || !FD) return;
     FD.items = items2;
@@ -16535,7 +16944,7 @@ function bind() {
     FD.sel = -1;
     FD.ow = null;
     draw$1();
-    load$3();
+    load$2();
   });
   var c = document.getElementById("fdShare");
   if (c) c.addEventListener("change", function() {
@@ -16606,7 +17015,7 @@ function mkdir(name) {
   }
   HOST.sys.fsMkdir(FD.dir, name).then(function() {
     FD.mk = false;
-    load$3();
+    load$2();
   }).catch(function(e) {
     toast(String(e && e.message || e));
   });
@@ -16741,7 +17150,7 @@ function init$E() {
       goTo(x.id, x.dir, true);
     },
     fdRe: function() {
-      if (FD) load$3();
+      if (FD) load$2();
     },
     fdView: function(v) {
       try {
@@ -16778,7 +17187,7 @@ function init$E() {
       if (!FD) return;
       var pv2 = FD.id;
       cloudLogin(pv2).then(function() {
-        if (FD && FD.id === pv2) load$3();
+        if (FD && FD.id === pv2) load$2();
       }, function(e) {
         if (e && e.message !== "cancel" && e.message !== "popup") toast((/^tm:/.test(pv2) ? "接続できませんでした：" : "ログインできませんでした：") + e.message);
       });
@@ -17407,7 +17816,7 @@ function thinTrack(pts, tolPos, tolRot) {
   return { kf, still };
 }
 var SEL_DETAIL = [["low", "少なめ", 1, 1], ["mid", "標準", 0.5, 0.5], ["high", "細かく", 0.2, 0.2]];
-var KEYS$1 = ["slX", "slY", "slW", "slH", "slR"];
+var KEYS = ["slX", "slY", "slW", "slH", "slR"];
 function kfName(key, k) {
   return key === "sel" ? k : key + "/" + k;
 }
@@ -17496,7 +17905,7 @@ function thin(c, key, lo, hi) {
   }), dt = detail(p);
   c.kf = c.kf || {};
   var r = thinTrack(R2, dt[2], dt[3]);
-  KEYS$1.forEach(function(k) {
+  KEYS.forEach(function(k) {
     var name = kfName(key, k), keep2 = (c.kf[name] || []).filter(function(f2) {
       return f2.t < lo - 1e-4 || f2.t > hi + 1e-4;
     });
@@ -17515,7 +17924,7 @@ function thin(c, key, lo, hi) {
   p.slTk.sig = sig$1(c, key);
 }
 function sig$1(c, key) {
-  return KEYS$1.map(function(k) {
+  return KEYS.map(function(k) {
     return JSON.stringify(c.kf && c.kf[kfName(key, k)] || []);
   }).join("|");
 }
@@ -17523,7 +17932,7 @@ function kfCount(c, key) {
   var p = paramsOf(c, key), L2 = p && p.slTk && p.slTk.pts || [];
   if (!L2.length) return 0;
   var lo = L2[0][0], hi = L2[L2.length - 1][0], set = {};
-  KEYS$1.forEach(function(k) {
+  KEYS.forEach(function(k) {
     (c.kf && c.kf[kfName(key, k)] || []).forEach(function(f2) {
       if (f2.t >= lo - 1e-4 && f2.t <= hi + 1e-4) set[f2.t.toFixed(3)] = 1;
     });
@@ -26942,8 +27351,8 @@ function busRow(b3) {
 }
 function paintBus(b3, el2) {
   var a = atl();
-  if (!G$2.W || !a) return;
-  el2.innerHTML = autoLane(b3, G$2.W, trH(b3));
+  if (!G$1.W || !a) return;
+  el2.innerHTML = autoLane(b3, G$1.W, trH(b3));
 }
 function audioTl() {
   atl();
@@ -26953,7 +27362,7 @@ function audioTl() {
   }).join("");
   return '<div class="atl" data-atl data-tool="' + (atl().tool || "sel") + '">' + toolbar() + '<div class="atl-v" data-atlv><div class="atl-row atl-rul"><div class="atl-hd atl-c0"></div><div class="atl-ln" data-atlrul></div></div><div class="atl-row atl-vid"><div class="atl-hd atl-c0"><b>V</b><span>映像</span></div><div class="atl-ln" data-atlvid></div></div><div class="atl-trs" data-atltrs>' + (rows || '<div class="mu" style="padding:16px">音声トラックがありません</div>') + busRows().map(busRow).join("") + addRow() + '</div><div class="atl-hs" data-atlhs><i></i></div><div class="atl-ph" data-atlph></div></div>' + mixerPart() + selBar() + "</div>";
 }
-var G$2 = { W: 0, raf: 0, quiet: false };
+var G$1 = { W: 0, raf: 0, quiet: false };
 function laneW() {
   var el2 = document.querySelector("[data-atlrul]");
   return el2 ? el2.clientWidth : 0;
@@ -26989,7 +27398,7 @@ function paintAtl() {
   if (!v) return;
   var W2 = laneW();
   if (W2 < 20) return;
-  G$2.W = W2;
+  G$1.W = W2;
   clampView(W2);
   paintRuler();
   paintVideo();
@@ -27006,22 +27415,22 @@ function paintAtl() {
   var a = atl(), hs = v.querySelector("[data-atlhs]");
   if (hs) {
     hs.firstChild.style.width = Math.ceil(totalDur() * a.pps) + "px";
-    G$2.quiet = true;
+    G$1.quiet = true;
     hs.scrollLeft = a.t0 * a.pps;
     setTimeout(function() {
-      G$2.quiet = false;
+      G$1.quiet = false;
     }, 0);
   }
 }
 function onHScroll(el2) {
-  if (G$2.quiet) return;
+  if (G$1.quiet) return;
   var a = atl();
   a.t0 = el2.scrollLeft / a.pps;
-  if (!G$2.raf) G$2.raf = requestAnimationFrame(function() {
-    G$2.raf = 0;
-    var q2 = G$2.quiet;
+  if (!G$1.raf) G$1.raf = requestAnimationFrame(function() {
+    G$1.raf = 0;
+    var q2 = G$1.quiet;
     paintAtlNoBar();
-    G$2.quiet = q2;
+    G$1.quiet = q2;
   });
 }
 function paintAtlNoBar() {
@@ -27029,7 +27438,7 @@ function paintAtlNoBar() {
   if (!v) return;
   var W2 = laneW();
   if (W2 < 20) return;
-  G$2.W = W2;
+  G$1.W = W2;
   clampView(W2);
   paintRuler();
   paintVideo();
@@ -27047,7 +27456,7 @@ function paintAtlNoBar() {
 function paintRuler() {
   var el2 = document.querySelector("[data-atlrul]");
   if (!el2) return;
-  var a = atl(), W2 = G$2.W, step = rulerStep(a.pps), sub = step / 5, o = "", t1 = a.t0 + W2 / a.pps, d = progDur();
+  var a = atl(), W2 = G$1.W, step = rulerStep(a.pps), sub = step / 5, o = "", t1 = a.t0 + W2 / a.pps, d = progDur();
   for (var t2 = Math.floor(a.t0 / sub) * sub; t2 <= t1; t2 += sub) {
     var x = xOf(t2), major = Math.abs(t2 / step - Math.round(t2 / step)) < 1e-6;
     o += '<i class="' + (major ? "mj" : "mn") + '" style="left:' + x.toFixed(1) + 'px"></i>';
@@ -27065,7 +27474,7 @@ function paintRuler() {
 function paintVideo() {
   var el2 = document.querySelector("[data-atlvid]");
   if (!el2) return;
-  var a = atl(), W2 = G$2.W, t1 = a.t0 + W2 / a.pps, o = "";
+  var a = atl(), W2 = G$1.W, t1 = a.t0 + W2 / a.pps, o = "";
   P.clips.forEach(function(c) {
     var tr = T$1(c.tr);
     if (!tr || tr.kind !== "v" || c.type !== "media" || cEnd(c) <= a.t0 || c.start >= t1) return;
@@ -27079,14 +27488,14 @@ function paintHead() {
   var ph2 = document.querySelector("[data-atlph]");
   if (!ph2) return;
   var x = xOf(S.t.edit);
-  ph2.style.display = x < -1 || x > G$2.W + 1 ? "none" : "";
+  ph2.style.display = x < -1 || x > G$1.W + 1 ? "none" : "";
   ph2.style.left = (HDW + x).toFixed(1) + "px";
   var t2 = document.querySelector("[data-atlt]");
   if (t2) t2.textContent = timeText(S.t.edit);
 }
 function atlReveal(t2) {
   if (!document.querySelector("[data-atlv]")) return;
-  var a = atl(), W2 = G$2.W || laneW(), x = xOf(t2);
+  var a = atl(), W2 = G$1.W || laneW(), x = xOf(t2);
   if (W2 > 0 && (x > W2 - 20 || x < 0)) {
     a.t0 = Math.max(0, t2 - 40 / a.pps);
     paintAtl();
@@ -27094,7 +27503,7 @@ function atlReveal(t2) {
 }
 function atlOnHead(t2, follow2) {
   if (!document.querySelector("[data-atlv]")) return;
-  var a = atl(), W2 = G$2.W || laneW();
+  var a = atl(), W2 = G$1.W || laneW();
   if (follow2 && PREF.follow && W2 > 0) {
     var x = xOf(t2);
     if (x > W2 - 20 || x < 0) {
@@ -27117,7 +27526,7 @@ function kindOf(m) {
   return m && m.k === "音声" ? "bgm" : m && m.k === "テイク" ? "na" : "wave";
 }
 function paintLane(tr, el2) {
-  var a = atl(), W2 = G$2.W, H = trH(tr), t0 = a.t0, t1 = t0 + W2 / a.pps, dpr = Math.min(2, window.devicePixelRatio || 1);
+  var a = atl(), W2 = G$1.W, H = trH(tr), t0 = a.t0, t1 = t0 + W2 / a.pps, dpr = Math.min(2, window.devicePixelRatio || 1);
   var cs = P.clips.filter(function(c) {
     return c.tr === tr.id && cEnd(c) > t0 && c.start < t1;
   });
@@ -27358,7 +27767,7 @@ function trackAtY(y) {
 }
 function paintTrack(id) {
   var tr = T$1(id), el2 = document.querySelector('[data-atlln="' + id + '"]');
-  if (tr && el2 && G$2.W) {
+  if (tr && el2 && G$1.W) {
     paintLane(tr, el2);
     paintSel();
     return;
@@ -27367,7 +27776,7 @@ function paintTrack(id) {
   if (b3 && be) paintBus(b3, be);
 }
 function paintSel() {
-  var a = atl(), s = a.sel, W2 = G$2.W || laneW();
+  var a = atl(), s = a.sel, W2 = G$1.W || laneW();
   var put2 = function(el2, on2) {
     if (!el2) return;
     if (!on2 || !s) {
@@ -28166,322 +28575,6 @@ function init$t() {
   }
   mq = matchMedia("(prefers-color-scheme: light)");
   if (mq.addEventListener) mq.addEventListener("change", applyDesign);
-}
-const OD_AUTH = "https://login.microsoftonline.com/common/oauth2/v2.0/";
-const GRAPH$1 = "https://graph.microsoft.com/v1.0";
-const OD_SCOPE0 = "openid profile offline_access User.Read Files.ReadWrite";
-const odScope = () => (load$2("od") || {}).all ? OD_SCOPE0 + ".All" : OD_SCOPE0;
-const GAPI = "https://www.googleapis.com/drive/v3";
-const GUP = "https://www.googleapis.com/upload/drive/v3";
-const FOLDER = "application/vnd.google-apps.folder";
-const KEYS = { od: "matsuko.od", gd: "matsuko.gd" };
-const CL = { cfg: null };
-const now$1 = () => Math.floor(Date.now() / 1e3);
-function load$2(pv2) {
-  try {
-    return JSON.parse(localStorage.getItem(KEYS[pv2]) || "null");
-  } catch (e) {
-    return null;
-  }
-}
-function store$1(pv2, v) {
-  try {
-    if (v) localStorage.setItem(KEYS[pv2], JSON.stringify(v));
-    else localStorage.removeItem(KEYS[pv2]);
-  } catch (e) {
-  }
-}
-function q(v) {
-  return "'" + String(v).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
-}
-async function okJson(r) {
-  if (r.ok) return r.status === 204 ? null : r.json();
-  const j = await r.json().catch(() => ({}));
-  const e = new Error(j.error && (j.error.message || j.error_description) || j.error_description || "HTTP " + r.status);
-  e.status = r.status;
-  throw e;
-}
-function cloudUser(pv2) {
-  load$2(pv2);
-  return gaUser();
-}
-async function odToken(p) {
-  const body2 = new URLSearchParams(Object.assign({ client_id: CL.cfg.od, scope: odScope() }, p));
-  const j = await fetch(OD_AUTH + "token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: body2 }).then((r) => r.json());
-  if (!j.access_token) throw new Error(j.error_description || j.error || "token");
-  const old = load$2("od") || {};
-  let id = {};
-  try {
-    if (j.id_token) id = JSON.parse(decodeURIComponent(escape(atob(j.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))));
-  } catch (e) {
-  }
-  store$1("od", { at: j.access_token, rt: j.refresh_token || old.rt, exp: now$1() + (j.expires_in || 3600), name: id.name || old.name || "", email: id.preferred_username || old.email || "", all: old.all || void 0 });
-  return j.access_token;
-}
-async function token$1(pv2) {
-  const t2 = pv2 === "gd" ? gaLoad() : load$2(pv2);
-  if (t2 && t2.at && t2.exp - 60 > now$1()) return t2.at;
-  if (pv2 === "od" && t2 && t2.rt) {
-    try {
-      return await odToken({ grant_type: "refresh_token", refresh_token: t2.rt });
-    } catch (e) {
-      store$1("od", null);
-    }
-  }
-  if (pv2 === "gd") return gaToken();
-  throw new Error("LOGIN");
-}
-async function req(pv2, url, o) {
-  o = o || {};
-  const at = await token$1(pv2);
-  const r = await fetch(url, Object.assign({}, o, { headers: Object.assign({ Authorization: "Bearer " + at }, o.headers || {}) }));
-  if (r.status === 401) {
-    if (pv2 === "gd") gaExpire();
-    else {
-      const t2 = load$2(pv2);
-      if (t2) {
-        t2.exp = 0;
-        store$1(pv2, t2);
-      }
-    }
-    throw new Error("LOGIN");
-  }
-  return r;
-}
-const odPath = (rel) => GRAPH$1 + "/me/drive/root:/" + [MEDIA_DIR$1].concat(rel ? rel.split("/") : []).map(encodeURIComponent).join("/");
-async function odKids(rel) {
-  const r = await req("od", odPath(rel) + ":/children?$select=id,name,size,lastModifiedDateTime,file,folder&$expand=thumbnails&$top=500");
-  if (r.status === 404) return [];
-  return (await okJson(r)).value || [];
-}
-async function odList() {
-  const files = [];
-  async function walk(rel, depth) {
-    const v = await odKids(rel);
-    const subs = [];
-    v.forEach((x) => {
-      const p = rel ? rel + "/" + x.name : x.name;
-      if (x.folder) {
-        if (depth < 2 && x.name[0] !== ".") subs.push(walk(p, depth + 1));
-      } else if (x.file) files.push({ id: x.id, name: x.name, rel: p, size: x.size || 0, mt: Date.parse(x.lastModifiedDateTime) || 0, thumb: x.thumbnails && x.thumbnails[0] && x.thumbnails[0].medium ? x.thumbnails[0].medium.url : "" });
-    });
-    await Promise.all(subs);
-  }
-  await walk("", 0);
-  return files;
-}
-async function odBlob(id) {
-  const r = await req("od", GRAPH$1 + "/me/drive/items/" + encodeURIComponent(id) + "/content");
-  if (!r.ok) await okJson(r);
-  return r.blob();
-}
-async function odText(rel) {
-  const r = await req("od", odPath(rel) + ":/content");
-  if (r.status === 404) return "";
-  if (!r.ok) await okJson(r);
-  return r.text();
-}
-async function odPut(rel, blob, onp) {
-  if (blob.size <= 4 * 1024 * 1024) {
-    const r = await req("od", odPath(rel) + ":/content?@microsoft.graph.conflictBehavior=rename", { method: "PUT", body: blob });
-    return okJson(r);
-  }
-  const s = await okJson(await req("od", odPath(rel) + ":/createUploadSession", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ item: { "@microsoft.graph.conflictBehavior": "rename" } }) }));
-  const C2 = 320 * 1024 * 16;
-  let j = null;
-  for (let o = 0; o < blob.size; o += C2) {
-    const e = Math.min(blob.size, o + C2);
-    const r = await fetch(s.uploadUrl, { method: "PUT", headers: { "Content-Range": "bytes " + o + "-" + (e - 1) + "/" + blob.size }, body: blob.slice(o, e) });
-    if (!r.ok && r.status !== 202) await okJson(r);
-    j = r.status === 202 ? null : await r.json();
-    if (onp) onp(e, blob.size);
-  }
-  return j;
-}
-async function odSetText(rel, text2) {
-  await okJson(await req("od", odPath(rel) + ":/content", { method: "PUT", headers: { "content-type": "application/json" }, body: text2 }));
-}
-const G$1 = { root: null };
-async function gFind(qs, fields) {
-  const r = await req("gd", GAPI + "/files?q=" + encodeURIComponent(qs + " and trashed=false") + "&fields=" + encodeURIComponent("files(" + (fields || "id,name") + ")") + "&pageSize=1000&spaces=drive");
-  return (await okJson(r)).files || [];
-}
-function rootKey() {
-  return "ymb.gdroot." + ((cloudUser("gd") || {}).email || "");
-}
-async function gRoot(make) {
-  if (G$1.root) return G$1.root;
-  let id = "";
-  try {
-    id = localStorage.getItem(rootKey()) || "";
-  } catch (e) {
-  }
-  if (id) {
-    const r = await req("gd", GAPI + "/files/" + encodeURIComponent(id) + "?fields=id,trashed");
-    if (r.ok) {
-      const j2 = await r.json();
-      if (!j2.trashed) return G$1.root = id;
-    }
-  }
-  const L2 = await gFind("name=" + q(MEDIA_DIR$1) + " and mimeType=" + q(FOLDER) + " and 'root' in parents");
-  if (L2.length) return setRoot(L2[0].id);
-  if (!make) return null;
-  const j = await okJson(await req("gd", GAPI + "/files?fields=id", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: MEDIA_DIR$1, mimeType: FOLDER, parents: ["root"] }) }));
-  return setRoot(j.id);
-}
-function setRoot(id) {
-  G$1.root = id;
-  try {
-    localStorage.setItem(rootKey(), id);
-  } catch (e) {
-  }
-  return id;
-}
-async function gList(lib2) {
-  const files = [], root = await gRoot(false), seen2 = {};
-  const F2 = "id,name,size,modifiedTime,mimeType,thumbnailLink";
-  async function walk(id, rel, depth) {
-    const v = await gFind(q(id) + " in parents", F2);
-    const subs = [];
-    v.forEach((x) => {
-      const p = rel ? rel + "/" + x.name : x.name;
-      if (x.mimeType === FOLDER) {
-        if (depth < 2 && x.name[0] !== ".") subs.push(walk(x.id, p, depth + 1));
-      } else {
-        seen2[x.id] = 1;
-        files.push({ id: x.id, name: x.name, rel: p, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, thumb: x.thumbnailLink || "", parent: id });
-      }
-    });
-    await Promise.all(subs);
-  }
-  if (root) await walk(root, "", 0);
-  const more = (lib2 && lib2.gd || []).filter((id) => !seen2[id]).slice(0, 300);
-  await Promise.all(more.map(async (id) => {
-    const r = await req("gd", GAPI + "/files/" + encodeURIComponent(id) + "?fields=" + encodeURIComponent(F2 + ",trashed"));
-    if (!r.ok) return;
-    const x = await r.json();
-    if (x.trashed) return;
-    if (x.mimeType === FOLDER) {
-      await walk(x.id, x.name, 1);
-      return;
-    }
-    files.push({ id: x.id, name: x.name, rel: "gd:" + x.id, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, thumb: x.thumbnailLink || "", picked: true });
-  }));
-  return files;
-}
-async function gBlob(id) {
-  const r = await req("gd", GAPI + "/files/" + encodeURIComponent(id) + "?alt=media");
-  if (!r.ok) await okJson(r);
-  return r.blob();
-}
-async function gSub(name, make) {
-  const root = await gRoot(make);
-  if (!root) return null;
-  if (!name) return root;
-  const L2 = await gFind("name=" + q(name) + " and mimeType=" + q(FOLDER) + " and " + q(root) + " in parents");
-  if (L2.length) return L2[0].id;
-  if (!make) return null;
-  const j = await okJson(await req("gd", GAPI + "/files?fields=id", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, mimeType: FOLDER, parents: [root] }) }));
-  return j.id;
-}
-async function gPut(meta2, blob, id, onp) {
-  const url = id ? GUP + "/files/" + encodeURIComponent(id) + "?uploadType=resumable&fields=id,name" : GUP + "/files?uploadType=resumable&fields=id,name";
-  const r0 = await req("gd", url, { method: id ? "PATCH" : "POST", headers: { "content-type": "application/json; charset=UTF-8", "X-Upload-Content-Type": blob.type || "application/octet-stream", "X-Upload-Content-Length": String(blob.size) }, body: JSON.stringify(id ? {} : meta2) });
-  if (!r0.ok) await okJson(r0);
-  const loc = r0.headers.get("location");
-  if (!blob.size) return okJson(await fetch(loc, { method: "PUT", body: blob }));
-  const C2 = 256 * 1024 * 20;
-  let j = null;
-  for (let o = 0; o < blob.size; o += C2) {
-    const e = Math.min(blob.size, o + C2);
-    const r = await fetch(loc, { method: "PUT", headers: { "Content-Range": "bytes " + o + "-" + (e - 1) + "/" + blob.size }, body: blob.slice(o, e) });
-    if (r.status === 308) {
-      if (onp) onp(e, blob.size);
-      continue;
-    }
-    j = await okJson(r);
-    if (onp) onp(e, blob.size);
-  }
-  return j;
-}
-async function gLibFile() {
-  const root = await gRoot(false);
-  if (!root) return null;
-  const L2 = await gFind("name=" + q(LIB_FILE) + " and " + q(root) + " in parents");
-  return L2[0] || null;
-}
-function pair$1(files, metas) {
-  const M2 = {};
-  files.forEach((x) => {
-    if (/\.ymeta\.json$/i.test(x.name)) M2[x.rel.replace(/\.ymeta\.json$/i, "")] = x;
-  });
-  return files.filter((x) => !/\.ymeta\.json$/i.test(x.name) && x.name[0] !== "." && x.name.indexOf("~$") !== 0 && !/\.part$/i.test(x.name)).map((x) => Object.assign(x, { metaFile: M2[x.rel] || null, meta: metas[x.rel] || null }));
-}
-async function cloudList$1(pv2) {
-  const lib2 = await cloudLib(pv2);
-  const files = pv2 === "od" ? await odList() : await gList(lib2);
-  const L2 = pair$1(files, {});
-  const need2 = L2.filter((x) => x.metaFile).slice(0, 300);
-  await Promise.all(need2.map(async (x) => {
-    try {
-      const t2 = await (await cloudBlob(pv2, x.metaFile.id)).text();
-      const m = JSON.parse(t2);
-      if (m && typeof m === "object") x.meta = m;
-    } catch (e) {
-    }
-  }));
-  return { items: L2, lib: lib2 };
-}
-function cloudBlob(pv2, id) {
-  return pv2 === "od" ? odBlob(id) : gBlob(id);
-}
-async function cloudLib(pv2) {
-  if (pv2 === "od") return parseLib$1(await odText(LIB_FILE));
-  const f2 = await gLibFile();
-  return parseLib$1(f2 ? await (await gBlob(f2.id)).text() : "");
-}
-async function cloudUpload(pv2, folder2, file, meta2, onp) {
-  let name = file.name;
-  if (pv2 === "od") {
-    const j2 = await odPut(folder2 + "/" + file.name, file, onp);
-    name = j2 && j2.name ? j2.name : file.name;
-    if (meta2) await odSetText(folder2 + "/" + name + ".ymeta.json", JSON.stringify(Object.assign({}, meta2, { name }), null, 2));
-    return name;
-  }
-  const dir = await gSub(folder2, true);
-  const j = await gPut({ name, parents: [dir] }, file, "", onp);
-  name = j && j.name ? j.name : name;
-  if (meta2) await gPut({ name: name + ".ymeta.json", parents: [dir], mimeType: "application/json" }, new Blob([JSON.stringify(Object.assign({}, meta2, { name }), null, 2)], { type: "application/json" }), "", null);
-  return name;
-}
-const PROJ_DIR = ".projects";
-async function projMediaList(pv2) {
-  const o = {};
-  if (pv2 === "od") {
-    (await odKids(PROJ_DIR)).forEach((x) => {
-      if (x.file) o[x.name] = { id: x.id, size: x.size || 0 };
-    });
-    return o;
-  }
-  const d = await gSub(PROJ_DIR, false);
-  if (!d) return o;
-  (await gFind(q(d) + " in parents", "id,name,size")).forEach((x) => {
-    o[x.name] = { id: x.id, size: +x.size || 0 };
-  });
-  return o;
-}
-async function projMediaPut(pv2, name, blob, onp) {
-  if (pv2 === "od") {
-    const j2 = await odPut(PROJ_DIR + "/" + name, blob, onp);
-    return { id: j2 && j2.id };
-  }
-  const d = await gSub(PROJ_DIR, true);
-  const j = await gPut({ name, parents: [d] }, blob, null, onp);
-  return { id: j && j.id };
-}
-async function projMediaWhere(pv2, name) {
-  if (pv2 === "od") return "/me/drive/root:/" + [MEDIA_DIR$1, PROJ_DIR, name].map(encodeURIComponent).join("/") + ":";
-  return gSub(PROJ_DIR, true);
 }
 var AUTH = "https://login.microsoftonline.com/common/oauth2/v2.0/";
 var GRAPH = "https://graph.microsoft.com/v1.0";
@@ -29300,7 +29393,7 @@ function openById(pv2, id) {
 function alive(pv2, fn) {
   progressShow(J(pv2 === "gd" ? "Google ドライブ" : "OneDrive") + "に接続しています");
   progressSet(null);
-  var t2 = pv2 === "gd" ? (clOk("gd"), token$1("gd")) : token();
+  var t2 = pv2 === "gd" ? (clOk("gd"), token$2("gd")) : token();
   t2.then(function() {
     fn();
   }, function(e) {
@@ -30011,7 +30104,7 @@ function cmPrep(pv2, onp) {
           }
           progressSet(0, "素材を送っています " + (i + 1) + "／" + L2.length + "：" + (m.f || m.n || ""));
           var up = !HOST ? projMediaPut(pv2, key, x.b, onp) : projMediaWhere(pv2, key).then(function(w) {
-            return pv2 === "od" ? odDeskUpload(w, m.path, null, true) : token$1("gd").then(function(at) {
+            return pv2 === "od" ? odDeskUpload(w, m.path, null, true) : token$2("gd").then(function(at) {
               return window.__TAURI_INTERNALS__.invoke("gd_upload", { at, path: m.path, id: null, parent: w, name: key });
             });
           });
@@ -30041,7 +30134,7 @@ function cmDesk() {
   function one(m) {
     var pv2 = m.cm.pv === "gd" ? "gd" : "od";
     clOk(pv2);
-    return (pv2 === "gd" ? token$1("gd") : token()).then(function(at) {
+    return (pv2 === "gd" ? token$2("gd") : token()).then(function(at) {
       return window.__TAURI_INTERNALS__.invoke("cloud_media_get", { pv: pv2, at, id: m.cm.id, drive: null, name: m.cm.n || m.f || "media" });
     }).then(function(path2) {
       m.path = path2;
@@ -30270,7 +30363,9 @@ function metaCred(m) {
   return m && typeof m === "object" ? credFromDownload({ url: m.url, page: m.page, at: m.at, ctx: m.site }) : null;
 }
 function webItem(pv2, x, meta2, where2) {
-  var c = metaCred(meta2), dl = pv2 === "gd" ? GD.download : odDownload;
+  var c = metaCred(meta2), dl = isTm(pv2) ? function(id) {
+    return cloudBlob(pv2, id);
+  } : pv2 === "gd" ? GD.download : odDownload;
   return {
     key: pv2 + ":" + x.id,
     name: x.name,
@@ -30285,8 +30380,9 @@ function webItem(pv2, x, meta2, where2) {
     web: function(each, done2) {
       toast("「" + x.name + "」を読み込んでいます");
       if (HOST) {
-        (pv2 === "gd" ? token$1("gd") : token()).then(function(at) {
-          return window.__TAURI_INTERNALS__.invoke("cloud_media_get", { pv: pv2, at, id: x.id, drive: null, name: x.name });
+        var tw = isTm(pv2) ? tmWho() : null;
+        (tw ? Promise.resolve(tw.tok) : pv2 === "gd" ? token$2("gd") : token()).then(function(at) {
+          return window.__TAURI_INTERNALS__.invoke("cloud_media_get", { pv: pv2, at, pid: tw ? tw.pid : null, id: x.id, drive: null, name: x.name });
         }).then(function(path2) {
           importPaths([path2], each, function(a) {
             if (done2 && a[0]) done2(a[0]);
@@ -30358,7 +30454,7 @@ function odMedia() {
     }, "od", "OneDrive");
   });
 }
-var AUTO = { at: 0, busy: 0 };
+var AUTO = { at: 0, busy: 0, tm: 0 };
 function clOk(pv2) {
   if (!OD.cfg) return false;
   CL.cfg = { od: OD.cfg.clientId || "", gd: OD.cfg.googleId || "" };
@@ -30368,21 +30464,32 @@ function libAuto(force) {
   if (AUTO.busy || !force && Date.now() - AUTO.at < 6e4) return;
   var pvs = ["od", "gd"].filter(clOk);
   AUTO.at = Date.now();
-  if (!pvs.length) return;
+  if (!pvs.length && !tmOn()) return;
   AUTO.busy = 1;
   draw();
-  Promise.all(pvs.map(function(pv2) {
-    return cloudList$1(pv2).then(function(r) {
-      var where2 = pv2 === "gd" ? "Google ドライブ" : "OneDrive";
-      return { pv: pv2, items: r.items.map(function(x) {
-        return webItem(pv2, { id: x.id, name: x.name, size: x.size, mt: x.mt, thumb: x.thumb }, x.meta, where2);
-      }).filter(function(x) {
-        return x.kind !== "その他";
-      }) };
-    }, function() {
-      return null;
+  var tmGo = force || Date.now() - AUTO.tm > 6e5;
+  if (tmGo) AUTO.tm = Date.now();
+  tmList().then(tmPvs, function() {
+    return [];
+  }).then(function(tms) {
+    LIB$2.web = LIB$2.web.filter(function(x) {
+      return x.key.indexOf("tm:") !== 0 || tms.some(function(pv2) {
+        return x.key.indexOf(pv2 + ":") === 0;
+      });
     });
-  })).then(function(R2) {
+    return Promise.all(pvs.concat(tmGo ? tms : []).map(function(pv2) {
+      return cloudList$1(pv2).then(function(r) {
+        var where2 = cloudName(pv2);
+        return { pv: pv2, items: r.items.map(function(x) {
+          return webItem(pv2, { id: x.id, name: x.name, size: x.size, mt: x.mt, thumb: x.thumb }, x.meta, where2);
+        }).filter(function(x) {
+          return x.kind !== "その他";
+        }) };
+      }, function() {
+        return null;
+      });
+    }));
+  }).then(function(R2) {
     R2.forEach(function(r) {
       if (!r) return;
       var have2 = {};
@@ -30393,6 +30500,7 @@ function libAuto(force) {
         return x.key.indexOf(r.pv + ":") !== 0 || !have2[x.key] && r.pv === "gd";
       }).concat(r.items);
     });
+  }).catch(function() {
   }).then(function() {
     AUTO.busy = 0;
     draw();
@@ -30409,8 +30517,8 @@ function libCloudState() {
   return o;
 }
 var UPF = null;
-function libUpPick() {
-  var pvs = ["od", "gd"].filter(clOk);
+function libUpPick(v) {
+  var pvs = v === "team" ? tmPvs().filter(cloudWrite) : ["od", "gd"].filter(clOk);
   if (!pvs.length) {
     libConnPick();
     return;
@@ -30427,7 +30535,9 @@ function libUpPick() {
       return;
     }
     UPF = L2;
-    dlg$2("保存先を選ぶ", '<p class="mu">' + L2.length + " 件</p>", btn("キャンセル", "dlgNo", "", "sec") + btn("OneDrive", "libUpTo", "od", "sec") + btn("Google ドライブ", "libUpTo", "gd", "pri"), 420);
+    dlg$2("保存先を選ぶ", '<p class="mu">' + L2.length + " 件</p>", btn("キャンセル", "dlgNo", "", "sec") + pvs.map(function(pv2, i) {
+      return btn(cloudName(pv2), "libUpTo", pv2, i === pvs.length - 1 ? "pri" : "sec");
+    }).join(""), 420);
   };
   inp.click();
 }
@@ -30448,12 +30558,12 @@ function libConnPick() {
   dlg$2("クラウドに接続", "", btn("キャンセル", "dlgNo", "", "sec") + (st.od === "login" ? btn("OneDrive", "libConnTo", "od", "sec") : "") + (st.gd === "login" ? btn("Google ドライブ", "libConnTo", "gd", "pri") : ""), 420);
 }
 function libUp(pv2, files) {
-  if (!clOk(pv2)) {
+  if (!isTm(pv2) && !clOk(pv2)) {
     libConnect(pv2);
     return;
   }
   var go2 = function(L2) {
-    var name = pv2 === "gd" ? "Google ドライブ" : "OneDrive", i = 0, ok2 = 0;
+    var name = cloudName(pv2), i = 0, ok2 = 0;
     progressShow(name + "に追加しています");
     (function next2() {
       if (i >= L2.length) {
@@ -30464,7 +30574,7 @@ function libUp(pv2, files) {
       }
       var f2 = L2[i++];
       progressSet(0, f2.name + "（" + i + "/" + L2.length + "）");
-      cloudUpload(pv2, "Matsuko Editor", f2, { name: f2.name, at: Date.now(), site: "Matsuko Editor" }, function(d, t2) {
+      cloudUpload(pv2, "Matsuko Editor", f2, isTm(pv2) ? null : { name: f2.name, at: Date.now(), site: "Matsuko Editor" }, function(d, t2) {
         progressSet(t2 ? d / t2 : null);
       }).then(function() {
         ok2++;
@@ -39629,8 +39739,8 @@ function init$d() {
     libUp: function(v) {
       libUp(v);
     },
-    libUpPick: function() {
-      libUpPick();
+    libUpPick: function(v) {
+      libUpPick(v);
     },
     libUpTo: function(v) {
       libUpTo(v);
@@ -39845,7 +39955,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.53.0（ブラウザ版）"], ["更新日時", "2026/12/22 07:32"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.53.0（ブラウザ版）"], ["更新日時", "2026/12/22 07:48"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {

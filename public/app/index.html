@@ -1129,7 +1129,14 @@ const GRAPH = "https://graph.microsoft.com/v1.0";
 const OD_SCOPE0 = "openid profile offline_access User.Read Files.ReadWrite";
 const odScope = () => (load$1("od") || {}).all ? OD_SCOPE0 + ".All" : OD_SCOPE0;
 const GAPI = "https://www.googleapis.com/drive/v3";
+const FOLDER = "application/vnd.google-apps.folder";
 const KEYS = { od: "matsuko.od", gd: "matsuko.gd" };
+const TEAM$1 = { api: "", who: () => null, list: [] };
+const isTm = (pv) => typeof pv === "string" && pv.startsWith("tm:");
+const tmOf = (pv) => isTm(pv) && TEAM$1.who() ? TEAM$1.list.find((p) => p.id === pv.slice(3)) || null : null;
+async function tmReq(pv, url, o) {
+  throw new Error("Yahibo Studio にログインしてください");
+}
 const CL = { cfg: null };
 const now = () => Math.floor(Date.now() / 1e3);
 function load$1(pv) {
@@ -1166,7 +1173,7 @@ function q(v) {
 async function okJson(r) {
   if (r.ok) return r.status === 204 ? null : r.json();
   const j = await r.json().catch(() => ({}));
-  const e = new Error(j.error && (j.error.message || j.error_description) || j.error_description || "HTTP " + r.status);
+  const e = new Error(typeof j.error === "string" && !j.error_description && j.error || j.error && (j.error.message || j.error_description) || j.error_description || "HTTP " + r.status);
   e.status = r.status;
   throw e;
 }
@@ -1184,8 +1191,12 @@ async function cloudCfg(api2) {
   }
   return CL.cfg;
 }
-const cloudOn = (pv) => !!(CL.cfg && CL.cfg[pv]);
+const cloudOn = (pv) => isTm(pv) ? !!tmOf(pv) : !!(CL.cfg && CL.cfg[pv]);
 function cloudUser(pv) {
+  if (isTm(pv)) {
+    const t2 = tmOf(pv);
+    return t2 ? { name: t2.name || "", email: "" } : null;
+  }
   const t = load$1(pv);
   if (pv === "od") return t && t.rt ? { name: t.name || "", email: t.email || "" } : null;
   return gaUser();
@@ -1277,6 +1288,7 @@ async function token(pv) {
 }
 async function req(pv, url, o) {
   o = o || {};
+  if (isTm(pv)) return tmReq();
   const at = await token(pv);
   const r = await fetch(url, Object.assign({}, o, { headers: Object.assign({ Authorization: "Bearer " + at }, o.headers || {}) }));
   if (r.status === 401) {
@@ -1296,12 +1308,18 @@ async function odDel(id) {
   const r = await req("od", GRAPH + "/me/drive/items/" + encodeURIComponent(id), { method: "DELETE" });
   if (!r.ok && r.status !== 404) await okJson(r);
 }
-async function gFind(qs, fields) {
-  const r = await req("gd", GAPI + "/files?q=" + encodeURIComponent(qs + " and trashed=false") + "&fields=" + encodeURIComponent("files(" + fields + ")") + "&pageSize=1000&spaces=drive");
+async function tmDir(pv, make) {
+  const id = pv.slice(3);
+  const L = await gFind(pv, "appProperties has { key='yteam' and value=" + q(id) + " } and mimeType=" + q(FOLDER) + " and 'root' in parents");
+  if (L.length) return L[0].id;
+  return null;
+}
+async function gFind(pv, qs, fields) {
+  const r = await req(pv, GAPI + "/files?q=" + encodeURIComponent(qs + " and trashed=false") + "&fields=" + encodeURIComponent("files(" + (fields || "id,name") + ")") + "&pageSize=1000&spaces=drive");
   return (await okJson(r)).files || [];
 }
-async function gTrash(id) {
-  const r = await req("gd", GAPI + "/files/" + encodeURIComponent(id), { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ trashed: true }) });
+async function gTrash(pv, id) {
+  const r = await req(pv, GAPI + "/files/" + encodeURIComponent(id), { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ trashed: true }) });
   if (!r.ok && r.status !== 404) await okJson(r);
 }
 const ED_DIR = "Matsuko Editor";
@@ -1312,17 +1330,15 @@ async function cloudProjects(pv) {
     if (r.status === 404) return [];
     L = ((await okJson(r)).value || []).filter((x) => x.file).map((x) => ({ id: x.id, name: x.name, size: x.size || 0, mt: Date.parse(x.lastModifiedDateTime) || 0 }));
   } else {
-    const q2 = (s) => "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
-    const find = async (qs, f) => (await okJson(await req("gd", GAPI + "/files?q=" + encodeURIComponent(qs + " and trashed=false") + "&fields=" + encodeURIComponent("files(" + f + ")") + "&pageSize=1000&spaces=drive"))).files || [];
-    const d = await find("name=" + q2(ED_DIR) + " and mimeType='application/vnd.google-apps.folder' and 'root' in parents", "id");
-    if (!d.length) return [];
-    L = (await find(q2(d[0].id) + " in parents", "id,name,size,modifiedTime")).map((x) => ({ id: x.id, name: x.name, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0 }));
+    const d = isTm(pv) ? await tmDir(pv) : ((await gFind(pv, "name=" + q(ED_DIR) + " and mimeType=" + q(FOLDER) + " and 'root' in parents", "id"))[0] || {}).id;
+    if (!d) return [];
+    L = (await gFind(pv, q(d) + " in parents", "id,name,size,modifiedTime")).map((x) => ({ id: x.id, name: x.name, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0 }));
   }
   return L.filter((x) => /\.matsuko$/i.test(x.name) && x.name.indexOf("~$") !== 0).map((x) => Object.assign(x, { pv })).sort((a, b) => b.mt - a.mt);
 }
 async function cloudProjTrash(pv, id) {
   if (pv === "od") await odDel(id);
-  else await gTrash(id);
+  else await gTrash(pv, id);
 }
 async function edFolder(pv) {
   if (pv === "od") {
@@ -1331,7 +1347,7 @@ async function edFolder(pv) {
     const j2 = await okJson(r);
     return { id: j2.id, drive: j2.parentReference && j2.parentReference.driveId };
   }
-  const L = await gFind("name=" + q(ED_DIR) + " and mimeType='application/vnd.google-apps.folder' and 'root' in parents", "id");
+  const L = await gFind(pv, "name=" + q(ED_DIR) + " and mimeType='application/vnd.google-apps.folder' and 'root' in parents", "id");
   if (L.length) return { id: L[0].id };
   const j = await okJson(await req("gd", GAPI + "/files?fields=id", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: ED_DIR, mimeType: "application/vnd.google-apps.folder", parents: ["root"] }) }));
   return { id: j.id };

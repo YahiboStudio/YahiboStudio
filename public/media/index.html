@@ -647,10 +647,10 @@ function diffCount(d) {
   }
   return { del, add };
 }
-function foldSame(rows, ctx = 3) {
+function foldSame(rows, ctx2 = 3) {
   const keep = rows.map(() => false);
   rows.forEach((r, i) => {
-    if (r.op !== "s") for (let k = Math.max(0, i - ctx); k <= Math.min(rows.length - 1, i + ctx); k++) keep[k] = true;
+    if (r.op !== "s") for (let k = Math.max(0, i - ctx2); k <= Math.min(rows.length - 1, i + ctx2); k++) keep[k] = true;
   });
   const out = [];
   let skip = 0;
@@ -991,6 +991,29 @@ const GUP = "https://www.googleapis.com/upload/drive/v3";
 const FOLDER = "application/vnd.google-apps.folder";
 const KEYS = { od: "matsuko.od", gd: "matsuko.gd" };
 const NAMES = { od: "OneDrive", gd: "Google ドライブ" };
+const TEAM = { api: "", who: () => null, list: [] };
+const isTm = (pv) => typeof pv === "string" && pv.startsWith("tm:");
+const tmOf = (pv) => isTm(pv) && TEAM.who() ? TEAM.list.find((p) => p.id === pv.slice(3)) || null : null;
+const tmPvs = () => TEAM.who() ? TEAM.list.map((p) => "tm:" + p.id) : [];
+const cloudWrite = (pv) => {
+  if (!isTm(pv)) return true;
+  const p = tmOf(pv);
+  return !!p && !p.viewer;
+};
+const cloudName = (pv) => {
+  if (!isTm(pv)) return NAMES[pv] || "";
+  const p = tmOf(pv);
+  return "チーム：" + (p && p.name || "保存先");
+};
+async function tmReq(pv, url, o) {
+  const t = TEAM.who();
+  if (!t) throw new Error("Yahibo Studio にログインしてください");
+  const u = url.startsWith("https://www.googleapis.com") ? url.slice(26) : url;
+  const go = () => fetch(TEAM.api + "p/" + encodeURIComponent(pv.slice(3)) + "/gdr?u=" + encodeURIComponent(u), Object.assign({}, o, { headers: Object.assign({ "x-pid": t.pid, "x-tok": t.tok }, o.headers || {}), cache: "no-store" }));
+  let r = await go();
+  if (r.status === 401 && !o.method) r = await go();
+  return r;
+}
 const CL = { cfg: null };
 const now = () => Math.floor(Date.now() / 1e3);
 function load$1(pv) {
@@ -1027,7 +1050,7 @@ function q(v) {
 async function okJson(r) {
   if (r.ok) return r.status === 204 ? null : r.json();
   const j = await r.json().catch(() => ({}));
-  const e = new Error(j.error && (j.error.message || j.error_description) || j.error_description || "HTTP " + r.status);
+  const e = new Error(typeof j.error === "string" && !j.error_description && j.error || j.error && (j.error.message || j.error_description) || j.error_description || "HTTP " + r.status);
   e.status = r.status;
   throw e;
 }
@@ -1045,8 +1068,12 @@ async function cloudCfg(api2) {
   }
   return CL.cfg;
 }
-const cloudOn = (pv) => !!(CL.cfg && CL.cfg[pv]);
+const cloudOn = (pv) => isTm(pv) ? !!tmOf(pv) : !!(CL.cfg && CL.cfg[pv]);
 function cloudUser(pv) {
+  if (isTm(pv)) {
+    const t2 = tmOf(pv) && TEAM.who();
+    return t2 ? { name: t2.name || "", email: "" } : null;
+  }
   const t = load$1(pv);
   if (pv === "od") return t && t.rt ? { name: t.name || "", email: t.email || "" } : null;
   return gaUser();
@@ -1062,7 +1089,7 @@ function cloudExpired(pv) {
 function cloudLogout(pv) {
   if (pv === "gd") {
     gaClear();
-    G.root = null;
+    delete G.gd;
   } else store(pv, null);
 }
 function popup(name) {
@@ -1110,7 +1137,7 @@ async function cloudLogin(pv) {
   }
   const before = (gaUser() || {}).email || "";
   const u = await gaLogin(before);
-  if (before && u && u.email !== before) G.root = null;
+  if (before && u && u.email !== before) delete G.gd;
   return u;
 }
 async function odToken(p) {
@@ -1141,6 +1168,7 @@ async function token(pv) {
 }
 async function req(pv, url, o) {
   o = o || {};
+  if (isTm(pv)) return tmReq(pv, url, o);
   const at = await token(pv);
   const r = await fetch(url, Object.assign({}, o, { headers: Object.assign({ Authorization: "Bearer " + at }, o.headers || {}) }));
   if (r.status === 401) {
@@ -1213,47 +1241,74 @@ async function odDel(id) {
   const r = await req("od", GRAPH + "/me/drive/items/" + encodeURIComponent(id), { method: "DELETE" });
   if (!r.ok && r.status !== 404) await okJson(r);
 }
-const G = { root: null };
-async function gFind(qs, fields) {
-  const r = await req("gd", GAPI + "/files?q=" + encodeURIComponent(qs + " and trashed=false") + "&fields=" + encodeURIComponent("files(" + (fields || "id,name") + ")") + "&pageSize=1000&spaces=drive");
+const G = {};
+async function tmDir(pv, make) {
+  const id = pv.slice(3);
+  const L = await gFind(pv, "appProperties has { key='yteam' and value=" + q(id) + " } and mimeType=" + q(FOLDER) + " and 'root' in parents");
+  if (L.length) return L[0].id;
+  if (!make) return null;
+  return gMkdir(pv, "Yahibo チーム - " + ((tmOf(pv) || {}).name || id), "root", { yteam: id });
+}
+async function gMkdir(pv, name, parent, appProperties) {
+  const m = { name, mimeType: FOLDER, parents: [parent] };
+  if (appProperties) m.appProperties = appProperties;
+  return (await okJson(await req(pv, GAPI + "/files?fields=id", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(m) }))).id;
+}
+async function gFind(pv, qs, fields) {
+  const r = await req(pv, GAPI + "/files?q=" + encodeURIComponent(qs + " and trashed=false") + "&fields=" + encodeURIComponent("files(" + (fields || "id,name") + ")") + "&pageSize=1000&spaces=drive");
   return (await okJson(r)).files || [];
 }
 function rootKey() {
   return "ymb.gdroot." + ((cloudUser("gd") || {}).email || "");
 }
-async function gRoot(make) {
-  if (G.root) return G.root;
+async function gRoot(pv, make) {
+  if (G[pv]) return G[pv];
+  if (isTm(pv)) {
+    const d = await tmDir(pv, make);
+    if (!d) return null;
+    const L2 = await gFind(pv, "name=" + q(MEDIA_DIR) + " and mimeType=" + q(FOLDER) + " and " + q(d) + " in parents");
+    if (L2.length) return G[pv] = L2[0].id;
+    return make ? G[pv] = await gMkdir(pv, MEDIA_DIR, d) : null;
+  }
   let id = "";
   try {
     id = localStorage.getItem(rootKey()) || "";
   } catch (e) {
   }
   if (id) {
-    const r = await req("gd", GAPI + "/files/" + encodeURIComponent(id) + "?fields=id,trashed");
+    const r = await req(pv, GAPI + "/files/" + encodeURIComponent(id) + "?fields=id,trashed");
     if (r.ok) {
-      const j2 = await r.json();
-      if (!j2.trashed) return G.root = id;
+      const j = await r.json();
+      if (!j.trashed) return G.gd = id;
     }
   }
-  const L = await gFind("name=" + q(MEDIA_DIR) + " and mimeType=" + q(FOLDER) + " and 'root' in parents");
+  const L = await gFind(pv, "name=" + q(MEDIA_DIR) + " and mimeType=" + q(FOLDER) + " and 'root' in parents");
   if (L.length) return setRoot(L[0].id);
   if (!make) return null;
-  const j = await okJson(await req("gd", GAPI + "/files?fields=id", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: MEDIA_DIR, mimeType: FOLDER, parents: ["root"] }) }));
-  return setRoot(j.id);
+  return setRoot(await gMkdir(pv, MEDIA_DIR, "root"));
 }
 function setRoot(id) {
-  G.root = id;
+  G.gd = id;
   try {
     localStorage.setItem(rootKey(), id);
   } catch (e) {
   }
   return id;
 }
-async function gList(lib) {
-  const files = [], root = await gRoot(false), seen = {};
-  const F2 = "id,name,size,modifiedTime,mimeType,thumbnailLink";
+async function gList(pv, lib) {
+  const files = [], root = await gRoot(pv, false), seen = {};
+  const F2 = "id,name,size,modifiedTime,mimeType,thumbnailLink" + (isTm(pv) ? ",description" : "");
+  const note = (x) => {
+    if (!x.description) return {};
+    try {
+      const m = JSON.parse(x.description);
+      return m && typeof m === "object" ? { meta: m } : {};
+    } catch (e) {
+      return {};
+    }
+  };
   async function walk(id, rel, depth) {
-    const v = await gFind(q(id) + " in parents", F2);
+    const v = await gFind(pv, q(id) + " in parents", F2);
     const subs = [];
     v.forEach((x) => {
       const p = rel ? rel + "/" + x.name : x.name;
@@ -1261,15 +1316,15 @@ async function gList(lib) {
         if (depth < 2 && x.name[0] !== ".") subs.push(walk(x.id, p, depth + 1));
       } else {
         seen[x.id] = 1;
-        files.push({ id: x.id, name: x.name, rel: p, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, thumb: x.thumbnailLink || "", parent: id });
+        files.push({ id: x.id, name: x.name, rel: p, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, thumb: x.thumbnailLink || "", parent: id, ...note(x) });
       }
     });
     await Promise.all(subs);
   }
   if (root) await walk(root, "", 0);
-  const more = (lib && lib.gd || []).filter((id) => !seen[id]).slice(0, 300);
+  const more = (!isTm(pv) && lib && lib.gd || []).filter((id) => !seen[id]).slice(0, 300);
   await Promise.all(more.map(async (id) => {
-    const r = await req("gd", GAPI + "/files/" + encodeURIComponent(id) + "?fields=" + encodeURIComponent(F2 + ",trashed"));
+    const r = await req(pv, GAPI + "/files/" + encodeURIComponent(id) + "?fields=" + encodeURIComponent(F2 + ",trashed"));
     if (!r.ok) return;
     const x = await r.json();
     if (x.trashed) return;
@@ -1281,31 +1336,32 @@ async function gList(lib) {
   }));
   return files;
 }
-async function gBlob(id) {
-  const r = await req("gd", GAPI + "/files/" + encodeURIComponent(id) + "?alt=media");
+async function gBlob(pv, id) {
+  const r = await req(pv, GAPI + "/files/" + encodeURIComponent(id) + "?alt=media");
   if (!r.ok) await okJson(r);
   return r.blob();
 }
-async function gSub(name, make) {
-  const root = await gRoot(make);
+async function gSub(pv, name, make) {
+  const root = await gRoot(pv, make);
   if (!root) return null;
   if (!name) return root;
-  const L = await gFind("name=" + q(name) + " and mimeType=" + q(FOLDER) + " and " + q(root) + " in parents");
+  const L = await gFind(pv, "name=" + q(name) + " and mimeType=" + q(FOLDER) + " and " + q(root) + " in parents");
   if (L.length) return L[0].id;
-  const j = await okJson(await req("gd", GAPI + "/files?fields=id", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, mimeType: FOLDER, parents: [root] }) }));
-  return j.id;
+  return gMkdir(pv, name, root);
 }
-async function gPut(meta2, blob, id, onp) {
+async function gPut(pv, meta2, blob, id, onp) {
   const url = id ? GUP + "/files/" + encodeURIComponent(id) + "?uploadType=resumable&fields=id,name" : GUP + "/files?uploadType=resumable&fields=id,name";
-  const r0 = await req("gd", url, { method: id ? "PATCH" : "POST", headers: { "content-type": "application/json; charset=UTF-8", "X-Upload-Content-Type": blob.type || "application/octet-stream", "X-Upload-Content-Length": String(blob.size) }, body: JSON.stringify(id ? {} : meta2) });
+  const r0 = await req(pv, url, { method: id ? "PATCH" : "POST", headers: { "content-type": "application/json; charset=UTF-8", "X-Upload-Content-Type": blob.type || "application/octet-stream", "X-Upload-Content-Length": String(blob.size) }, body: JSON.stringify(id ? {} : meta2) });
   if (!r0.ok) await okJson(r0);
-  const loc = r0.headers.get("location");
-  if (!blob.size) return okJson(await fetch(loc, { method: "PUT", body: blob }));
+  const loc = r0.headers.get(isTm(pv) ? "x-gdr-location" : "location");
+  if (!loc) throw new Error("アップロードを始められませんでした");
+  const put = (o) => isTm(pv) ? tmReq(pv, loc, o) : fetch(loc, o);
+  if (!blob.size) return okJson(await put({ method: "PUT", body: blob }));
   const C = 256 * 1024 * 20;
   let j = null;
   for (let o = 0; o < blob.size; o += C) {
     const e = Math.min(blob.size, o + C);
-    const r = await fetch(loc, { method: "PUT", headers: { "Content-Range": "bytes " + o + "-" + (e - 1) + "/" + blob.size }, body: blob.slice(o, e) });
+    const r = await put({ method: "PUT", headers: { "Content-Range": "bytes " + o + "-" + (e - 1) + "/" + blob.size }, body: blob.slice(o, e) });
     if (r.status === 308) {
       if (onp) onp(e, blob.size);
       continue;
@@ -1315,14 +1371,14 @@ async function gPut(meta2, blob, id, onp) {
   }
   return j;
 }
-async function gTrash(id) {
-  const r = await req("gd", GAPI + "/files/" + encodeURIComponent(id), { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ trashed: true }) });
+async function gTrash(pv, id) {
+  const r = await req(pv, GAPI + "/files/" + encodeURIComponent(id), { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ trashed: true }) });
   if (!r.ok && r.status !== 404) await okJson(r);
 }
-async function gLibFile() {
-  const root = await gRoot(false);
+async function gLibFile(pv) {
+  const root = await gRoot(pv, false);
   if (!root) return null;
-  const L = await gFind("name=" + q(LIB_FILE) + " and " + q(root) + " in parents");
+  const L = await gFind(pv, "name=" + q(LIB_FILE) + " and " + q(root) + " in parents");
   return L[0] || null;
 }
 let gapiP = null;
@@ -1362,18 +1418,27 @@ async function gdPick() {
 function gdUseRoot(id) {
   setRoot(id);
 }
-function pair(files, metas) {
+function pair(files) {
   const M = {};
   files.forEach((x) => {
     if (/\.ymeta\.json$/i.test(x.name)) M[x.rel.replace(/\.ymeta\.json$/i, "")] = x;
   });
-  return files.filter((x) => !/\.ymeta\.json$/i.test(x.name) && x.name[0] !== "." && x.name.indexOf("~$") !== 0 && !/\.part$/i.test(x.name)).map((x) => Object.assign(x, { metaFile: M[x.rel] || null, meta: metas[x.rel] || null }));
+  return files.filter((x) => !/\.ymeta\.json$/i.test(x.name) && x.name[0] !== "." && x.name.indexOf("~$") !== 0 && !/\.part$/i.test(x.name)).map((x) => Object.assign(x, { metaFile: M[x.rel] || null, meta: x.meta || null }));
 }
 async function cloudList$1(pv) {
+  try {
+    return await listOf(pv);
+  } catch (e) {
+    if (!isTm(pv) || !G[pv] || e.status !== 404) throw e;
+    delete G[pv];
+    return listOf(pv);
+  }
+}
+async function listOf(pv) {
   const lib = await cloudLib(pv);
-  const files = pv === "od" ? await odList() : await gList(lib);
-  const L = pair(files, {});
-  const need = L.filter((x) => x.metaFile).slice(0, 300);
+  const files = pv === "od" ? await odList() : await gList(pv, lib);
+  const L = pair(files);
+  const need = L.filter((x) => x.metaFile && !x.meta).slice(0, 300);
   await Promise.all(need.map(async (x) => {
     try {
       const t = await (await cloudBlob(pv, x.metaFile.id)).text();
@@ -1385,20 +1450,20 @@ async function cloudList$1(pv) {
   return { items: L, lib };
 }
 function cloudBlob(pv, id) {
-  return pv === "od" ? odBlob(id) : gBlob(id);
+  return pv === "od" ? odBlob(id) : gBlob(pv, id);
 }
 async function cloudLib(pv) {
   if (pv === "od") return parseLib$1(await odText(LIB_FILE));
-  const f = await gLibFile();
-  return parseLib$1(f ? await (await gBlob(f.id)).text() : "");
+  const f = await gLibFile(pv);
+  return parseLib$1(f ? await (await gBlob(pv, f.id)).text() : "");
 }
 async function cloudLibSave(pv, lib) {
   const cur2 = await cloudLib(pv);
   const m = mergeLib(cur2, lib), text = JSON.stringify(m);
   if (pv === "od") await odSetText(LIB_FILE, text);
   else {
-    const f = await gLibFile();
-    await gPut({ name: LIB_FILE, parents: [await gRoot(true)], mimeType: "application/json" }, new Blob([text], { type: "application/json" }), f ? f.id : "", null);
+    const f = await gLibFile(pv);
+    await gPut(pv, { name: LIB_FILE, parents: [await gRoot(pv, true)], mimeType: "application/json" }, new Blob([text], { type: "application/json" }), f ? f.id : "", null);
   }
   return m;
 }
@@ -1410,14 +1475,20 @@ async function cloudUpload(pv, folder, file, meta2, onp) {
     if (meta2) await odSetText(folder + "/" + name + ".ymeta.json", JSON.stringify(Object.assign({}, meta2, { name }), null, 2));
     return name;
   }
-  const dir = await gSub(folder, true);
-  const j = await gPut({ name, parents: [dir] }, file, "", onp);
+  const dir = await gSub(pv, folder, true);
+  if (isTm(pv)) {
+    const m = { name, parents: [dir] };
+    if (meta2) m.description = JSON.stringify(meta2);
+    const j2 = await gPut(pv, m, file, "", onp);
+    return j2 && j2.name || name;
+  }
+  const j = await gPut(pv, { name, parents: [dir] }, file, "", onp);
   name = j && j.name ? j.name : name;
-  if (meta2) await gPut({ name: name + ".ymeta.json", parents: [dir], mimeType: "application/json" }, new Blob([JSON.stringify(Object.assign({}, meta2, { name }), null, 2)], { type: "application/json" }), "", null);
+  if (meta2) await gPut(pv, { name: name + ".ymeta.json", parents: [dir], mimeType: "application/json" }, new Blob([JSON.stringify(Object.assign({}, meta2, { name }), null, 2)], { type: "application/json" }), "", null);
   return name;
 }
 async function cloudDelete(pv, x) {
-  const del = pv === "od" ? odDel : gTrash;
+  const del = pv === "od" ? odDel : (id) => gTrash(pv, id);
   await del(x.id);
   if (x.metaFile) await del(x.metaFile.id).catch(() => {
   });
@@ -1430,11 +1501,9 @@ async function cloudProjects(pv) {
     if (r.status === 404) return [];
     L = ((await okJson(r)).value || []).filter((x) => x.file).map((x) => ({ id: x.id, name: x.name, size: x.size || 0, mt: Date.parse(x.lastModifiedDateTime) || 0 }));
   } else {
-    const q2 = (s) => "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
-    const find = async (qs, f) => (await okJson(await req("gd", GAPI + "/files?q=" + encodeURIComponent(qs + " and trashed=false") + "&fields=" + encodeURIComponent("files(" + f + ")") + "&pageSize=1000&spaces=drive"))).files || [];
-    const d = await find("name=" + q2(ED_DIR) + " and mimeType='application/vnd.google-apps.folder' and 'root' in parents", "id");
-    if (!d.length) return [];
-    L = (await find(q2(d[0].id) + " in parents", "id,name,size,modifiedTime")).map((x) => ({ id: x.id, name: x.name, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0 }));
+    const d = isTm(pv) ? await tmDir(pv, false) : ((await gFind(pv, "name=" + q(ED_DIR) + " and mimeType=" + q(FOLDER) + " and 'root' in parents", "id"))[0] || {}).id;
+    if (!d) return [];
+    L = (await gFind(pv, q(d) + " in parents", "id,name,size,modifiedTime")).map((x) => ({ id: x.id, name: x.name, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0 }));
   }
   return L.filter((x) => /\.matsuko$/i.test(x.name) && x.name.indexOf("~$") !== 0).map((x) => Object.assign(x, { pv })).sort((a, b) => b.mt - a.mt);
 }
@@ -1448,8 +1517,8 @@ async function cloudRange(pv, id) {
     get2 = (h2) => fetch(url, { headers: h2 });
   } else {
     const u = GAPI + "/files/" + encodeURIComponent(id);
-    size = +(await okJson(await req("gd", u + "?fields=size"))).size || 0;
-    get2 = (h2) => req("gd", u + "?alt=media", { headers: h2 });
+    size = +(await okJson(await req(pv, u + "?fields=size"))).size || 0;
+    get2 = (h2) => req(pv, u + "?alt=media", { headers: h2 });
   }
   return {
     size,
@@ -1606,20 +1675,20 @@ function cleanCred(x) {
   return c;
 }
 function credFromDownload(rec) {
-  const ctx = rec.ctx && typeof rec.ctx === "object" ? rec.ctx : {};
-  let name = typeof ctx.name === "string" ? ctx.name : "";
+  const ctx2 = rec.ctx && typeof rec.ctx === "object" ? rec.ctx : {};
+  let name = typeof ctx2.name === "string" ? ctx2.name : "";
   if (!name) name = hostOf(rec.page || rec.url || "");
   return cleanCred({
-    site: ctx.site,
-    sc: ctx.scope,
+    site: ctx2.site,
+    sc: ctx2.scope,
     name,
-    su: ctx.url,
-    credit: ctx.credit,
+    su: ctx2.url,
+    credit: ctx2.credit,
     page: rec.page,
     dl: rec.url,
     at: rec.at,
-    tid: ctx.tid,
-    tat: ctx.tat
+    tid: ctx2.tid,
+    tat: ctx2.tat
   });
 }
 function hostOf(u) {
@@ -2089,9 +2158,9 @@ const norm = (p) => {
 };
 async function cloudList() {
   const out = [], errs = [];
-  await Promise.all(["od", "gd"].filter((pv) => CL.cfg && cloudOn(pv) && cloudUser(pv) && !cloudExpired(pv)).map(async (pv) => {
+  await Promise.all(["od", "gd"].filter((pv) => CL.cfg && cloudOn(pv) && cloudUser(pv) && !cloudExpired(pv)).concat(tmPvs()).map(async (pv) => {
     try {
-      (await cloudProjects(pv)).forEach((x) => out.push({ key: "c:" + pv + ":" + x.id, cloud: pv, id: x.id, file: x.name, name: x.name.replace(/\.matsuko$/i, ""), at: x.mt, bytes: x.size, thumb: "", place: pv === "od" ? "OneDrive" : "Google ドライブ", project: null }));
+      (await cloudProjects(pv)).forEach((x) => out.push({ key: "c:" + pv + ":" + x.id, cloud: pv, id: x.id, file: x.name, name: x.name.replace(/\.matsuko$/i, ""), at: x.mt, bytes: x.size, thumb: "", place: cloudName(pv), project: null }));
     } catch (e) {
       errs.push([pv, e]);
     }
@@ -2109,6 +2178,16 @@ async function cloudList() {
     const v = th[x.cloud + ":" + x.id], u = v && typeof v === "object" ? v.t : v;
     if (typeof u === "string" && u.startsWith("data:image/")) x.thumb = u;
   });
+  const tm = out.filter((x) => isTm(x.cloud)), tk = (x) => x.cloud + "." + x.id, t = TEAM.who();
+  if (tm.length && t) try {
+    const r = await fetch(TEAM.api + "edthumbs", { method: "POST", headers: { "content-type": "application/json", "x-pid": t.pid, "x-tok": t.tok }, body: JSON.stringify({ keys: tm.slice(0, 100).map(tk) }) });
+    const o = r.ok ? (await r.json()).thumbs || {} : {};
+    tm.forEach((x) => {
+      const u = o[tk(x)];
+      if (typeof u === "string" && u.startsWith("data:image/")) x.thumb = u;
+    });
+  } catch (e) {
+  }
   return { list: out.sort((a, b) => b.at - a.at), errs };
 }
 async function readCloud(e) {
@@ -2292,8 +2371,8 @@ const DESK$1 = !!window.__TAURI_INTERNALS__;
 const call$1 = (c, a) => window.__TAURI_INTERNALS__.invoke(c, a || {});
 const V = { loc: [], cl: [], ready: false, busy: false, work: "", tab: "m", flt: "all", sel: "", ck: /* @__PURE__ */ new Set(), dlg: null, err: "", req: 0, urls: {} };
 let X$1 = null;
-function projInit(ctx) {
-  X$1 = ctx;
+function projInit(ctx2) {
+  X$1 = ctx2;
 }
 const isPj = (v) => v === "pj" || v.startsWith("pj:");
 const all = () => V.loc.concat(V.cl);
@@ -2382,7 +2461,7 @@ function projUsing(path) {
 function projNav(n, hd) {
   const row = (e2) => {
     const i = info(e2);
-    return n("pj:" + e2.key, e2.cloud ? "cloud" : "film", e2.name, i ? i.bad || i.L.length || "" : "", i && i.bad ? "wn" : "");
+    return n("pj:" + e2.key, e2.cloud ? e2.cloud.startsWith("tm:") ? "team" : "cloud" : "film", e2.name, i ? i.bad || i.L.length || "" : "", i && i.bad ? "wn" : "");
   };
   const L = V.loc.slice(0, 6).concat(V.cl.slice(0, 4)), e = cur();
   if (e && !L.includes(e)) L.push(e);
@@ -2407,7 +2486,7 @@ function matsTab(e, i) {
   const L = i.L.filter((m) => FL[V.flt][1](m, i) && (!q2 || (fname(m) + " " + (m.n || "") + " " + srcName(m)).toLowerCase().includes(q2)));
   const on = L.length > 0 && L.every((m) => V.ck.has(m.id));
   const flt = '<div class="flt" role="group" aria-label="絞り込み">' + Object.keys(FL).map((k) => '<button class="fl' + (V.flt === k ? " on" : "") + '" aria-pressed="' + (V.flt === k) + '" data-a="pjFlt" data-v="' + k + '">' + FL[k][0] + " " + i.L.filter((m) => FL[k][1](m, i)).length + "</button>").join("") + "</div>";
-  const bulk = V.ck.size ? '<div class="bulk"><b>' + V.ck.size + ' 件を選択</b><span class="grow"></span>' + X$1.btn("pjLib", null, "すべての素材に追加", "sm") + X$1.btn("pjCopy", null, "別のプロジェクトにコピー…", "sm") + X$1.btn("pjCred", null, "ダウンロード元を設定…", "sm") + X$1.btn("pjDel", null, "プロジェクトから削除", "sm dng") + "</div>" : "";
+  const bulk = V.ck.size ? '<div class="bulk"><b>' + V.ck.size + ' 件を選択</b><span class="grow"></span>' + X$1.btn("pjLib", null, "すべての素材に追加", "sm") + (X$1.tms().length ? X$1.btn("pjTm", null, "チームの保存先に追加…", "sm") : "") + X$1.btn("pjCopy", null, "別のプロジェクトにコピー…", "sm") + X$1.btn("pjCred", null, "ダウンロード元を設定…", "sm") + X$1.btn("pjDel", null, "プロジェクトから削除", "sm dng") + "</div>" : "";
   if (!L.length) return flt + '<div class="empty">' + (i.L.length ? "該当する素材はありません" : "素材はありません") + "</div>";
   return flt + bulk + '<table class="tbl mt"><thead><tr>' + (ed ? '<th class="ckc"><input type="checkbox" data-a="pjAll" aria-label="すべて選択"' + (on ? " checked" : "") + "></th>" : "") + '<th class="c-nm">名前</th><th class="c-by hide-s">ダウンロード元</th><th class="c-n hide-s">使用</th><th class="c-t2">状態</th><th class="c-sz hide-s">サイズ</th></tr></thead><tbody>' + L.map((m) => {
     const s = ST$1[i.s[m.id]], n = i.n[m.id];
@@ -2483,7 +2562,7 @@ function libRows(L, type) {
   const h2 = X$1.h, d = V.dlg;
   return L.map((x) => '<label class="rrow"><input type="' + type + '" name="pjl" data-a="pjPick" data-v="' + h2(x.key) + '"' + (d.pick.has(x.key) ? " checked" : "") + ">" + (x.thumb ? '<img class="thm" src="' + h2(x.thumb) + '" alt="" referrerpolicy="no-referrer">' : '<span class="fv">' + h2(((/\.([a-z0-9]+)$/i.exec(x.name) || [])[1] || "").toUpperCase().slice(0, 4)) + "</span>") + '<span class="grow"><b>' + h2(x.name) + '</b><span class="mu">' + h2(x.sub || "") + "</span></span></label>").join("");
 }
-const libOf = (e, ok) => X$1.mats().filter((x) => ok(x) && !already(e.project, { path: DESK$1 ? x.path : "", f: x.name, size: x.size })).map((x) => ({ key: "l:" + x.key, name: x.name, thumb: x.thumb, sub: x.ctx.name || "", x }));
+const libOf = (e, ok) => X$1.mats().filter((x) => !x.twin && ok(x) && !already(e.project, { path: DESK$1 && !x.cloud ? x.path : "", f: x.name, size: x.size })).map((x) => ({ key: "l:" + x.key, name: x.name, thumb: x.thumb, sub: [x.ctx.name, x.cloud && x.cloud.pv.startsWith("tm:") ? x.where[0] : ""].filter(Boolean).join("・"), x }));
 function pickList(e) {
   const d = V.dlg, w = (d.q || "").trim().toLowerCase(), hit = (x) => !w || (x.name + " " + x.sub).toLowerCase().includes(w);
   if (d.t === "add") return libOf(e, (x) => /^(映像|音声|画像)$/.test(x.kind)).filter(hit);
@@ -2513,6 +2592,7 @@ function projDlg() {
     const L = V.loc.filter((x) => x !== e);
     return X$1.sheet("別のプロジェクトにコピー", (L.length ? '<div class="recl pjl">' + L.map((x) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(x.key) + '"' + (d.pick.has(x.key) ? " checked" : "") + '><span class="grow"><b>' + h2(x.name) + '</b><span class="mu">' + h2(x.place + (x.at ? "・" + X$1.whenOf(x.at) : "")) + "</span></span></label>").join("") + "</div>" : '<div class="empty">ほかのプロジェクトはありません</div>') + er, busy + no + act("pjCopyOk", "コピー", off || !d.pick.size));
   }
+  if (d.t === "tm") return X$1.sheet("チームの保存先に追加", '<p class="mu">' + d.ids.length + ' 件</p><div class="recl pjl">' + X$1.tms().map((x) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(x.pv) + '"' + (d.pick.has(x.pv) ? " checked" : "") + '><span class="grow"><b>' + h2(x.name) + "</b></span></label>").join("") + "</div>" + er, busy + no + act("pjTmOk", "追加", off || !d.pick.size));
   if (d.t === "cred") {
     const row = (k, name, sub) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(k) + '"' + (d.pick.has(k) ? " checked" : "") + '><span class="grow"><b>' + h2(name) + "</b>" + (sub ? '<span class="mu">' + h2(sub) + "</span>" : "") + "</span></label>";
     return X$1.sheet("ダウンロード元を設定", '<div class="recl pjl">' + row("own", "自分の素材") + X$1.sites().map((x, k) => row("s:" + k, x.s.name, [x.label, x.s.credit].filter(Boolean).join("・"))).join("") + row("none", "未設定にする") + "</div>" + er, busy + no + act("pjCredOk", "設定", off || !d.pick.size));
@@ -2585,6 +2665,10 @@ const hm = () => {
 async function toMedia(L, tell, files) {
   const out = [];
   if (DESK$1) {
+    for (const x of L) if (x.cloud) {
+      tell("「" + x.name + "」を読み込んでいます…");
+      x.path = (await X$1.keep(x)).path;
+    }
     const R = await call$1("media_probe", { paths: L.map((x) => x.path) });
     R.forEach((r, k) => {
       const i = r.info;
@@ -2613,7 +2697,7 @@ async function toMedia(L, tell, files) {
   }
   return out;
 }
-const fromLib = (x) => ({ name: x.name, path: x.path, cloud: x.cloud, cred: credFromDownload({ url: x.url, page: x.page, at: x.at, ctx: x.ctx }) });
+const fromLib = (x) => ({ name: x.name, path: x.path, cloud: x.cloud, size: x.size, url: x.url, page: x.page, ctx: x.ctx, cred: credFromDownload({ url: x.url, page: x.page, at: x.at, ctx: x.ctx }) });
 const picked = (e) => {
   const d = V.dlg;
   return pickList(Object.assign({}, e)).concat(d.q ? (() => {
@@ -2677,6 +2761,14 @@ function useFiles(L) {
   run$1("読み込んでいます…", (t) => addThese(e, F2, t));
 }
 const chosen = (v) => (v ? [v] : Array.from(V.ck)).filter((id) => cur().project.media.some((m) => m.id === id));
+const ctx = (c) => c ? { site: c.site || "", scope: c.sc || "me", name: c.name, credit: c.credit || "", url: c.su || "", tid: c.tid || "", tat: c.tat || 0 } : null;
+const metaOf = (m) => m.cred ? { url: m.cred.dl || "", page: m.cred.page || m.cred.su || "", site: ctx(m.cred) } : null;
+async function fileOf(e, m) {
+  if (!DESK$1) return webFile(e, m.id);
+  const r = await fetch(await X$1.srcOf(m.path));
+  if (!r.ok) throw new Error("「" + fname(m) + "」が見つかりません");
+  return r.blob();
+}
 const PROJ_ACT = {
   pjReload: () => {
     const e = cur();
@@ -2726,10 +2818,12 @@ const PROJ_ACT = {
   pjAdd: () => {
     V.dlg = { t: "add", pick: /* @__PURE__ */ new Set(), q: "" };
     X$1.draw();
+    X$1.loadTm();
   },
   pjSwap: (v) => {
     V.dlg = { t: "swap", id: v, pick: /* @__PURE__ */ new Set(), q: "" };
     X$1.draw();
+    X$1.loadTm();
   },
   pjLink: (v) => {
     V.dlg = { t: "link", id: v };
@@ -2839,7 +2933,6 @@ const PROJ_ACT = {
       return;
     }
     run$1("追加しています…", async (tell) => {
-      const ctx = (c) => c ? { site: c.site || "", scope: c.sc || "me", name: c.name, credit: c.credit || "", url: c.su || "", tid: c.tid || "", tat: c.tat || 0 } : null;
       let n = 0;
       if (DESK$1) n = await call$1("mb_library_add", { items: L.map((m) => {
         const c = m.cred || {};
@@ -2851,13 +2944,36 @@ const PROJ_ACT = {
           const b = await webFile(e, m.id);
           if (!b || have.has(dupKey(m.f, b.size))) continue;
           tell("アップロードしています " + (n + 1) + "／" + L.length);
-          await X$1.upload(m.f, b, m.cred ? { url: m.cred.dl || "", page: m.cred.page || m.cred.su || "", site: ctx(m.cred) } : null);
+          await X$1.upload(m.f, b, metaOf(m));
           n++;
         }
       }
       V.ck.clear();
       if (n) await X$1.reloadMats();
       X$1.toast(n ? "すべての素材に " + n + " 件を追加しました" : "すでに追加されています");
+    });
+  },
+  pjTm: () => {
+    const T2 = X$1.tms();
+    V.dlg = { t: "tm", ids: chosen(), pick: new Set(T2.length === 1 ? [T2[0].pv] : []) };
+    X$1.draw();
+  },
+  pjTmOk: () => {
+    const e = cur(), pv = Array.from(V.dlg.pick)[0], L = V.dlg.ids.map((id) => e.project.media.find((m) => m.id === id)).filter((m) => m && m.file && !m.missing);
+    run$1("追加しています…", async (tell) => {
+      if (!L.length) throw new Error("追加できる素材がありません");
+      const have = await X$1.tmHas(pv);
+      let n = 0;
+      for (const m of L) {
+        const b = await fileOf(e, m);
+        if (!b || have.has(dupKey(m.f, b.size))) continue;
+        tell("アップロードしています " + (n + 1) + "／" + L.length);
+        await X$1.upload(m.f, b, metaOf(m), pv);
+        n++;
+      }
+      V.ck.clear();
+      if (n) X$1.tmReload(pv);
+      X$1.toast(n ? "チームの保存先に " + n + " 件を追加しました" : "すでに追加されています");
     });
   },
   pjCopyCred: () => {
@@ -2867,6 +2983,11 @@ const PROJ_ACT = {
   pjOpen: () => {
     const e = cur();
     if (!e) return;
+    if (e.cloud && e.cloud.startsWith("tm:")) {
+      if (DESK$1) call$1("app_open_gd", { id: "tm:" + e.id, name: e.cloud }).catch((x) => X$1.toast(msg(x)));
+      else location.href = new URL("../editor/", location.href).href + "?share=" + encodeURIComponent(e.cloud.slice(3)) + "&cloud=tm&id=" + encodeURIComponent(e.id);
+      return;
+    }
     if (DESK$1) (e.cloud ? call$1("app_open_gd", { id: (e.cloud === "od" ? "od:" : "") + e.id, name: e.file }) : call$1("app_open_project", { dir: e.dir })).catch((x) => X$1.toast(msg(x)));
     else location.href = new URL("../editor/", location.href).href + (e.cloud ? "?cloud=" + e.cloud + "&id=" : "?open=") + encodeURIComponent(e.id);
   }
@@ -3077,8 +3198,8 @@ var F = { cat: null, err: "", busy: false, mine: [], q: "", jp: true, kind: "", 
 var X = null;
 var KIND = { "sans-serif": "ゴシック", serif: "明朝", display: "デザイン", handwriting: "手書き風", monospace: "等幅" };
 var LIMIT = 120;
-function fontsInit(ctx) {
-  X = ctx;
+function fontsInit(ctx2) {
+  X = ctx2;
   function re() {
     fontRegisterAll().then(function(L) {
       F.mine = L;
@@ -3460,13 +3581,18 @@ async function loadMine() {
   const j = await api("media/sites");
   st.mine = (j.sites || []).map((x) => cleanSite(x.data, x.id)).filter(Boolean);
 }
+TEAM.api = API;
+TEAM.who = () => logged() ? me() : null;
+const tmW = () => tmPvs().filter(cloudWrite);
 async function loadProjects() {
   if (!logged()) {
     st.projects = [];
+    TEAM.list = [];
     return;
   }
   const j = await api("projects");
   st.projects = (j.projects || []).filter((p) => p && p.id);
+  TEAM.list = st.projects.filter((p) => p.store).map((p) => ({ id: p.id, name: p.name || "無題のプロジェクト", viewer: !(p.roles || []).some((r) => r !== "閲覧者") }));
 }
 async function loadTeam(id) {
   const j = await api("p/" + encodeURIComponent(id) + "/sync?since=0");
@@ -3654,16 +3780,17 @@ function termsCell(s) {
   if (st.chg[tkey(sc, s.id)]) return '<span class="tag warn">規約が変わりました</span>';
   return l ? '<span class="mu">' + fmtDay(l.at) + "</span>" : "";
 }
+const tmNav = (n) => tmPvs().map((pv) => n("cloud:" + pv, "team", cloudName(pv), st.cloud[pv] ? st.cloud[pv].length || "" : "")).join("");
 function nav() {
   const n = (v, icon, label, c, cls) => '<button class="nv' + (st.view === v ? " on" : "") + (cls ? " " + cls : "") + '" data-a="view" data-v="' + h(v) + '">' + svg(icon) + '<span class="nl">' + h(label) + "</span>" + (c ? '<span class="c">' + c + "</span>" : "") + "</button>";
   const hd = (t, extra) => '<div class="nvh"><span>' + h(t) + "</span>" + (extra || "") + "</div>";
-  const M = HASMAT() ? mats() : [], cnt = (c) => M.filter((x) => matIn(x, c)).length || "";
+  const A = HASMAT() ? mats() : [], M = A.filter((x) => !x.twin), cnt = (c) => M.filter((x) => matIn(x, c)).length || "";
   let s = n("home", "clock", "最近") + (HASMAT() ? n("star", "star", "スター付き", M.filter((x) => x.meta.star).length || "") : "");
   if (HASMAT()) {
     if (DESK) s += n("dl", "down", "ダウンロード", st.dls.filter((r) => r.state === "doing").length ? '<b class="dot">' + st.dls.filter((r) => r.state === "doing").length + "</b>" : "");
     s += hd("素材") + n("m:all", "grid", "すべての素材", M.length || "") + n("m:music", "note", "音楽", cnt("music")) + n("m:se", "bell", "効果音", cnt("se")) + n("m:visual", "image", "画像・動画", cnt("visual")) + n("m:nc", "warn", "要確認", cnt("nc"), cnt("nc") ? "wn" : "") + n("fonts", "font", "フォント", fontsCount() || "") + (cols().length ? hd("コレクション") + cols().map((c) => n("col:" + c[0], "folder", c[0], c[1])).join("") : "");
-    if (!DESK) s += hd("クラウド") + ["od", "gd"].filter(cloudOn).map((pv) => n("cloud:" + pv, "cloud", NAMES[pv], st.cloud[pv] ? st.cloud[pv].length || "" : cloudUser(pv) ? "" : '<span class="mu">ログイン</span>')).join("");
-    else s += hd("保存先") + n("dest:pc", "pc", "この PC") + (st.conf.dests || []).map((d) => n("dest:" + d.id, d.kind === "team" || d.kind === "folder" ? "team" : "cloud", d.name, d.on ? "" : '<span class="mu">オフ</span>')).join("") + '<button class="nva" data-a="view" data-v="dl">' + svg("plus") + "保存先を追加</button>";
+    if (!DESK) s += hd("クラウド") + ["od", "gd"].filter(cloudOn).map((pv) => n("cloud:" + pv, "cloud", cloudName(pv), st.cloud[pv] ? st.cloud[pv].length || "" : cloudUser(pv) ? "" : '<span class="mu">ログイン</span>')).join("") + tmNav(n);
+    else s += hd("保存先") + n("dest:pc", "pc", "この PC") + (st.conf.dests || []).map((d) => n("dest:" + d.id, d.kind === "team" || d.kind === "folder" ? "team" : "cloud", d.name, d.on ? "" : '<span class="mu">オフ</span>')).join("") + tmNav(n) + '<button class="nva" data-a="view" data-v="dl">' + svg("plus") + "保存先を追加</button>";
   }
   if (!HASMAT()) s += n("fonts", "font", "フォント", fontsCount() || "");
   s += projNav(n, hd) + (logged() ? st.projects.map((p) => n(p.id, "team", p.name || "無題のプロジェクト", st.team[p.id] ? st.team[p.id].length : "")).join("") : "");
@@ -3685,6 +3812,10 @@ function metaOfX(x) {
 }
 function setMetaX(x, patch) {
   const k = x.mk;
+  if (x.cloud && !cloudWrite(x.cloud.pv)) {
+    toast("閲覧者は変更できません");
+    return;
+  }
   if (!k) {
     setMeta(x.path, patch);
     return;
@@ -3701,14 +3832,14 @@ function setMetaX(x, patch) {
 }
 async function saveLib(key) {
   try {
-    if (DESK) {
+    if (DESK && !isTm(key)) {
       const cur2 = parseLib$1(await call("mb_cloud_lib", { root: key }));
       const m = mergeLib(cur2, CLIB[key]);
       await call("mb_cloud_lib_set", { root: key, text: JSON.stringify(m) });
       CLIB[key] = m;
     } else CLIB[key] = await cloudLibSave(key, CLIB[key]);
   } catch (e) {
-    const m = DESK ? String(e.message || e) : cloudErr(e, key);
+    const m = DESK && !isTm(key) ? String(e.message || e) : cloudErr(e, key);
     if (m !== "cancel") toast("整理の記録を保存できませんでした：" + m);
   }
 }
@@ -3739,7 +3870,7 @@ function cols() {
   });
   return Object.keys(o).sort().map((c) => [c, o[c]]);
 }
-const HASMAT = () => DESK || cloudOn("od") || cloudOn("gd");
+const HASMAT = () => DESK || cloudOn("od") || cloudOn("gd") || tmPvs().length > 0;
 function hashKey(t) {
   let x = 2166136261;
   for (let i = 0; i < t.length; i++) {
@@ -3758,9 +3889,9 @@ function siteAny(id) {
 }
 function cloudMats() {
   const L = [];
-  ["od", "gd"].forEach((pv) => (st.cloud[pv] || []).forEach((c) => {
+  (DESK ? [] : ["od", "gd"]).concat(tmPvs()).forEach((pv) => (st.cloud[pv] || []).forEach((c) => {
     const m = c.meta || {};
-    L.push({ key: "c:" + pv + ":" + c.id, name: c.name, path: "c:" + pv + ":" + c.rel, at: m.at || c.mt, size: c.size, ctx: m.site || {}, page: m.page || "", url: m.url || "", where: [NAMES[pv]], copies: [], cloud: Object.assign({ pv }, c), thumb: c.thumb || "", mk: { lib: pv, rel: c.rel } });
+    L.push({ key: "c:" + pv + ":" + c.id, name: c.name, path: "c:" + pv + ":" + c.rel, at: m.at || c.mt, size: c.size, ctx: m.site || {}, page: m.page || "", url: m.url || "", where: [cloudName(pv)], copies: [], cloud: Object.assign({ pv }, c), thumb: c.thumb || "", mk: { lib: pv, rel: c.rel } });
   }));
   return L;
 }
@@ -3786,8 +3917,9 @@ function mats() {
       }
     }
   });
-  return finish(L);
+  return finish(L.concat(cloudMats()));
 }
+const tmX = (x) => !!(x.cloud && isTm(x.cloud.pv));
 function finish(L) {
   const now2 = Date.now();
   L.forEach((x) => {
@@ -3804,9 +3936,16 @@ function finish(L) {
     x.old = l ? termsOld(l.at, now2) : false;
     x.dup = 0;
   });
-  findDups(L).forEach((g) => g.forEach((x) => {
+  const own = L.filter((x) => !tmX(x));
+  [own].concat(tmPvs().map((pv) => L.filter((x) => x.cloud && x.cloud.pv === pv))).forEach((A) => findDups(A).forEach((g) => g.forEach((x) => {
     x.dup = g.length;
-  }));
+  })));
+  if (own.length < L.length) {
+    const K = new Set(own.map((x) => dupKey(x.name, x.size)));
+    L.forEach((x) => {
+      x.twin = tmX(x) && K.has(dupKey(x.name, x.size));
+    });
+  }
   return L.sort((a, b) => (b.at || 0) - (a.at || 0));
 }
 function catOf(x) {
@@ -3843,7 +3982,7 @@ function matTable(L) {
   return '<table class="tbl mt"><thead><tr><th class="c-nm">名前</th><th class="c-wf hide-s"><span class="vh">波形</span></th><th class="c-by">ダウンロード元</th><th class="c-by hide-s">保存先</th><th class="c-by">ダウンロード</th><th class="c-t">状態</th><th class="c-sz hide-s">サイズ</th></tr></thead><tbody>' + L.map((x) => {
     const stt = matState(x);
     const au = x.kind === "音声", star = !!x.meta.star, tags = (x.meta.tags || []).concat(x.meta.col ? [x.meta.col] : []);
-    return '<tr class="' + (st.msel === x.key ? "sel" : "") + '" data-a="msel" data-v="' + h(x.key) + '"' + (au && DESK ? ' data-au="' + h(x.path) + '"' : "") + '><td class="c-nm"><button class="sb' + (star ? " on" : "") + '" data-a="matStar" data-v="' + h(x.key) + '" title="スター" aria-label="スター" aria-pressed="' + star + '">' + svg("star") + "</button>" + (x.thumb ? '<img class="thm" src="' + h(x.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="ext k-' + catOf(x) + '">' + h(EXT(x.name) || "—") + "</span>") + '<span class="nmw"><b>' + h(x.name.replace(/\.[^.]+$/, "")) + '</b><span class="mu">' + h(x.kind) + (tags.length ? '</span><span class="tgs">' + tags.slice(0, 4).map((t) => '<span class="tg">' + h(t) + "</span>").join("") : "") + '</span></span></td><td class="c-wf hide-s">' + (au && DESK ? '<canvas class="wf" width="96" height="22" data-wf="' + h(x.path) + '" data-sz="' + (x.size || 0) + '"></canvas>' : "") + '</td><td class="c-by">' + h(x.ctx.name || "—") + '</td><td class="c-by hide-s">' + h(x.where.filter(Boolean).join("・")) + '</td><td class="c-by">' + h(whenOf(x.at)) + '</td><td class="c-t"><span class="st st-' + stt[0] + '">' + h(stt[1]) + '</span></td><td class="c-sz hide-s">' + h(fmtSize(x.size)) + "</td></tr>";
+    return '<tr class="' + (st.msel === x.key ? "sel" : "") + '" data-a="msel" data-v="' + h(x.key) + '"' + (au && DESK && !x.cloud ? ' data-au="' + h(x.path) + '"' : "") + '><td class="c-nm"><button class="sb' + (star ? " on" : "") + '" data-a="matStar" data-v="' + h(x.key) + '" title="スター" aria-label="スター" aria-pressed="' + star + '">' + svg("star") + "</button>" + (x.thumb ? '<img class="thm" src="' + h(x.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="ext k-' + catOf(x) + '">' + h(EXT(x.name) || "—") + "</span>") + '<span class="nmw"><b>' + h(x.name.replace(/\.[^.]+$/, "")) + '</b><span class="mu">' + h(x.kind) + (tags.length ? '</span><span class="tgs">' + tags.slice(0, 4).map((t) => '<span class="tg">' + h(t) + "</span>").join("") : "") + '</span></span></td><td class="c-wf hide-s">' + (au && DESK && !x.cloud ? '<canvas class="wf" width="96" height="22" data-wf="' + h(x.path) + '" data-sz="' + (x.size || 0) + '"></canvas>' : "") + '</td><td class="c-by">' + h(x.ctx.name || "—") + '</td><td class="c-by hide-s">' + h(x.where.filter(Boolean).join("・")) + '</td><td class="c-by">' + h(whenOf(x.at)) + '</td><td class="c-t"><span class="st st-' + stt[0] + '">' + h(stt[1]) + '</span></td><td class="c-sz hide-s">' + h(fmtSize(x.size)) + "</td></tr>";
   }).join("") + "</tbody></table>";
 }
 function whenOf(at) {
@@ -3860,7 +3999,7 @@ function matQ(L) {
 const CATS = { all: "すべての素材", music: "音楽", se: "効果音", visual: "画像・動画", nc: "要確認" };
 function matView() {
   const v = st.view;
-  let L = mats(), title = "";
+  let L = mats().filter((x) => !x.twin), title = "";
   if (v.startsWith("m:")) {
     L = L.filter((x) => matIn(x, v.slice(2)));
     title = CATS[v.slice(2)];
@@ -3882,11 +4021,12 @@ function matView() {
   return '<main class="main"><div class="hd"><h1>' + h(title) + '</h1><span class="mu">' + matQ(L).length + ' 件</span><span class="grow"></span>' + ib("libReload", null, "reload", "読み込み直す") + "</div>" + matTable(matQ(L)) + "</main>";
 }
 function cloudView(pv) {
-  const nm = NAMES[pv] || "";
+  const nm = cloudName(pv) || "";
   if (!cloudOn(pv)) return '<main class="main"><div class="hd"><h1>' + h(nm) + '</h1></div><div class="empty">使えません</div></main>';
   if (!cloudUser(pv)) return '<main class="main"><div class="hd"><h1>' + h(nm) + '</h1></div><div class="empty"><b>' + h(nm) + 'の「Yahibo Media」</b><div class="row">' + btn("cLogin", pv, h(nm) + "にログイン", "pri") + "</div></div></main>";
   const L = matQ(mats().filter((x) => x.cloud && x.cloud.pv === pv)), u = cloudUser(pv);
   const tools = (pv === "gd" ? btn("cPick", null, svg("folder") + '<span class="hide-s">Google ドライブから選ぶ…</span>') : "") + btn("cUp", pv, svg("up") + "<span>アップロード</span>", "pri") + ib("cLoad", pv, "reload", "読み込み直す") + ib("cOut", pv, "out", "ログインを解除");
+  if (isTm(pv)) return '<main class="main"><div class="hd"><h1>' + h(nm) + '</h1><span class="mu hide-s">' + (st.cloud[pv] ? L.length + " 件" : "") + '</span><span class="grow"></span>' + (cloudWrite(pv) ? btn("cUp", pv, svg("up") + "<span>アップロード</span>", "pri") : '<span class="tag">閲覧のみ</span>') + ib("cLoad", pv, "reload", "読み込み直す") + "</div>" + (st.cbusy[pv] && !st.cloud[pv] ? '<div class="empty">読み込んでいます…</div>' : !st.cloud[pv] ? '<div class="empty">読み込めませんでした<div class="row">' + btn("cLoad", pv, "読み込み直す") + "</div></div>" : matTable(L)) + "</main>";
   if (cloudExpired(pv)) return '<main class="main"><div class="hd"><h1>' + h(nm) + '</h1><span class="mu hide-s">' + h(u.email || u.name) + '</span></div><div class="empty"><b>ログインが切れました</b><div class="row">' + btn("cLogin", pv, "再ログイン", "pri") + btn("cOut", pv, "ログインを解除") + "</div></div></main>";
   const body = st.cbusy[pv] && !st.cloud[pv] ? '<div class="empty">読み込んでいます…</div>' : matTable(L);
   return '<main class="main"><div class="hd"><h1>' + h(nm) + '</h1><span class="mu hide-s">' + h(u.email || u.name) + "・" + L.length + ' 件</span><span class="grow"></span>' + tools + "</div>" + body + "</main>";
@@ -3921,9 +4061,11 @@ function matPanel() {
   const kv = (k, v) => v ? '<span class="k">' + k + '</span><span class="v">' + v + "</span>" : "";
   const star = !!x.meta.star, au = x.kind === "音声" && DESK;
   const dups = x.dup > 1 ? mats().filter((m) => m !== x && dupKey(m.name, m.size) === dupKey(x.name, x.size)) : [];
+  const ed = !x.cloud || cloudWrite(x.cloud.pv), ro = ed ? "" : " disabled";
+  const toT = !tmX(x) && tmW().length ? btn("toTm", x.key, svg("team") + "チームの保存先に追加…", "wide") : "";
   const teams = st.projects.filter((p) => canEditScope(p.id)), inT = allowIn(x);
   const allowRows = teams.length ? '<div class="fld"><span class="k mu">チームで使ってよい素材</span>' + teams.map((p) => '<label class="ck"><input type="checkbox" data-ch="mallow" value="' + h(p.id) + '"' + (inT.includes(p) ? " checked" : "") + "> " + h(p.name || "無題のプロジェクト") + "</label>").join("") + "</div>" : inT.length ? kvRow("チームで許可", h(inT.map((p) => p.name).join("・"))) : "";
-  return '<aside class="rp" aria-label="素材の情報"><div class="rph">' + ib("msel", "", "back", "戻る", "only-s") + '<b>素材の情報</b><span class="grow"></span><button class="ib sb' + (star ? " on" : "") + '" data-a="matStar" data-v="' + h(x.key) + '" title="スター" aria-label="スター" aria-pressed="' + star + '">' + svg("star") + "</button>" + ib("msel", "", "x", "閉じる", "hide-s") + '</div><div class="rpb">' + (x.cloud ? cloudPrev(x) : au ? '<div class="mprev k-' + catOf(x) + ' au"><canvas class="wf big" width="520" height="80" data-wf="' + h(x.path) + '" data-sz="' + (x.size || 0) + '"></canvas></div><div class="mpv" data-mpv="' + h(x.key) + '"></div>' : DESK && /^(画像|映像)$/.test(x.kind) ? '<div class="mpv" data-mpv="' + h(x.key) + '"></div>' : '<div class="mprev k-' + catOf(x) + '">' + svg(catOf(x) === "visual" ? "image" : catOf(x) === "se" ? "bell" : "note") + "<span>" + h(EXT(x.name)) + "</span></div>") + '<div><div class="mnm">' + h(x.name) + '</div><div class="mu">' + h([x.kind, fmtSize(x.size)].filter(Boolean).join("・")) + '</div></div><div class="kvg">' + kv("ダウンロード元", (x.ctx.name ? h(x.ctx.name) : '<span class="t-wn">未設定</span>') + ' <button class="lnkb" data-a="credOpen" data-v="' + h(x.key) + '">' + (x.meta.cred ? "クレジットを編集" : x.ctx.name ? "クレジットを変更" : "クレジットを追加") + "</button>") + kv("ページ", x.page ? '<span class="lnk" title="' + h(x.page) + '">' + h(x.page.replace(/^https?:\/\//, "")) + "</span>" : "") + kv("クレジット", h(x.ctx.credit || s && s.credit || "")) + kv("規約の写し", (l ? h(fmtDay(l)) : "—") + (chg ? '・<span class="t-wn">変更あり</span>' : "")) + kv("保存先", h(x.where.filter(Boolean).join("・"))) + kv("使ったプロジェクト", usedIn(x)) + kv("状態", '<span class="st st-' + stt[0] + '">' + h(stt[1]) + "</span>") + (x.old ? kv("規約", '<span class="t-wn">写しが 90 日以上前</span>') : "") + (dups.length ? kv("重複", h(dups.map((m) => m.name + "（" + m.where.filter(Boolean).join("・") + "）").join("、"))) : "") + '</div><div class="fld"><label class="k mu" for="mtg">タグ</label><input id="mtg" class="pin" data-ch="mtags" value="' + h((x.meta.tags || []).join("、")) + '"></div><div class="fld"><label class="k mu" for="mcl">コレクション</label><input id="mcl" class="pin" data-ch="mcol" list="mcols" value="' + h(x.meta.col || "") + '"><datalist id="mcols">' + cols().map((c) => '<option value="' + h(c[0]) + '">').join("") + '</datalist></div><div class="fld"><label class="k mu" for="mex">利用の期限</label><input id="mex" class="pin" type="date" data-ch="mexp" value="' + h(x.meta.exp || "") + '"></div>' + allowRows + (x.cloud ? '<div class="row">' + btn("cDl", x.key, svg("down") + "ダウンロード", "pri") + (s && s.terms ? openLink(s.terms, "規約のページ", "", s.id) : "") + btn("cDel", x.key, "削除", "dng") + "</div>" : '<button class="btn pri wide" data-a="matSend" data-v="' + h(x.key) + '">' + svg("send") + 'Matsuko Editor に送る</button><div class="row">' + btn("matOpen", x.key, "開く") + btn("matShow", x.key, "フォルダーで表示") + (s && s.terms ? btn("termsGo", s.id, "規約を見る") : "") + "</div>") + "</div></aside>";
+  return '<aside class="rp" aria-label="素材の情報"><div class="rph">' + ib("msel", "", "back", "戻る", "only-s") + '<b>素材の情報</b><span class="grow"></span><button class="ib sb' + (star ? " on" : "") + '" data-a="matStar" data-v="' + h(x.key) + '" title="スター" aria-label="スター" aria-pressed="' + star + '">' + svg("star") + "</button>" + ib("msel", "", "x", "閉じる", "hide-s") + '</div><div class="rpb">' + (x.cloud ? cloudPrev(x) : au ? '<div class="mprev k-' + catOf(x) + ' au"><canvas class="wf big" width="520" height="80" data-wf="' + h(x.path) + '" data-sz="' + (x.size || 0) + '"></canvas></div><div class="mpv" data-mpv="' + h(x.key) + '"></div>' : DESK && /^(画像|映像)$/.test(x.kind) ? '<div class="mpv" data-mpv="' + h(x.key) + '"></div>' : '<div class="mprev k-' + catOf(x) + '">' + svg(catOf(x) === "visual" ? "image" : catOf(x) === "se" ? "bell" : "note") + "<span>" + h(EXT(x.name)) + "</span></div>") + '<div><div class="mnm">' + h(x.name) + '</div><div class="mu">' + h([x.kind, fmtSize(x.size)].filter(Boolean).join("・")) + '</div></div><div class="kvg">' + kv("ダウンロード元", (x.ctx.name ? h(x.ctx.name) : '<span class="t-wn">未設定</span>') + (ed ? ' <button class="lnkb" data-a="credOpen" data-v="' + h(x.key) + '">' + (x.meta.cred ? "クレジットを編集" : x.ctx.name ? "クレジットを変更" : "クレジットを追加") + "</button>" : "")) + kv("ページ", x.page ? '<span class="lnk" title="' + h(x.page) + '">' + h(x.page.replace(/^https?:\/\//, "")) + "</span>" : "") + kv("クレジット", h(x.ctx.credit || s && s.credit || "")) + kv("規約の写し", (l ? h(fmtDay(l)) : "—") + (chg ? '・<span class="t-wn">変更あり</span>' : "")) + kv("保存先", h(x.where.filter(Boolean).join("・"))) + kv("使ったプロジェクト", usedIn(x)) + kv("状態", '<span class="st st-' + stt[0] + '">' + h(stt[1]) + "</span>") + (x.old ? kv("規約", '<span class="t-wn">写しが 90 日以上前</span>') : "") + (dups.length ? kv("重複", h(dups.map((m) => m.name + "（" + m.where.filter(Boolean).join("・") + "）").join("、"))) : "") + '</div><div class="fld"><label class="k mu" for="mtg">タグ</label><input id="mtg" class="pin" data-ch="mtags" value="' + h((x.meta.tags || []).join("、")) + '"' + ro + '></div><div class="fld"><label class="k mu" for="mcl">コレクション</label><input id="mcl" class="pin" data-ch="mcol" list="mcols" value="' + h(x.meta.col || "") + '"' + ro + '><datalist id="mcols">' + cols().map((c) => '<option value="' + h(c[0]) + '">').join("") + '</datalist></div><div class="fld"><label class="k mu" for="mex">利用の期限</label><input id="mex" class="pin" type="date" data-ch="mexp" value="' + h(x.meta.exp || "") + '"' + ro + "></div>" + allowRows + (x.cloud ? (DESK ? '<button class="btn pri wide" data-a="tmSend" data-v="' + h(x.key) + '">' + svg("send") + "Matsuko Editor に送る</button>" : "") + '<div class="row">' + btn("cDl", x.key, svg("down") + "ダウンロード", DESK ? "" : "pri") + (s && s.terms ? openLink(s.terms, "規約のページ", "", s.id) : "") + (ed ? btn("cDel", x.key, "削除", "dng") : "") + "</div>" : '<button class="btn pri wide" data-a="matSend" data-v="' + h(x.key) + '">' + svg("send") + 'Matsuko Editor に送る</button><div class="row">' + btn("matOpen", x.key, "開く") + btn("matShow", x.key, "フォルダーで表示") + (s && s.terms ? btn("termsGo", s.id, "規約を見る") : "") + "</div>") + toT + "</div></aside>";
 }
 function usedIn(x) {
   let U = {};
@@ -3965,6 +4107,33 @@ function cloudErr(e, pv) {
   }
   return "cancel";
 }
+function loadTm(v) {
+  const L = v && v.startsWith("cloud:") ? tmPvs().filter((pv) => v === "cloud:" + pv) : tmPvs();
+  return Promise.all(L.filter((pv) => !st.cloud[pv] && !st.cbusy[pv]).map(loadCloud));
+}
+async function bytesOf(x) {
+  if (x.cloud) return cloudBlob(x.cloud.pv, x.cloud.id);
+  const r = await fetch(await srcOf(x.path));
+  if (!r.ok) throw new Error("ファイルが見つかりません");
+  return r.blob();
+}
+async function keepTm(x) {
+  const own = st.dls.find((r2) => r2.state === "done" && dupKey(r2.name, r2.size) === dupKey(x.name, x.size));
+  if (own) {
+    try {
+      await call("mb_listen", { path: own.path });
+      return own;
+    } catch (e) {
+    }
+  }
+  const t = me();
+  if (!t) throw new Error("Yahibo Studio にログインしてください");
+  const path = await call("cloud_media_get", { pv: x.cloud.pv, at: t.tok, pid: t.pid, id: x.cloud.id, drive: null, name: x.name });
+  const r = await call("mb_keep", { item: { id: "t" + newId(), at: Date.now(), name: x.name, path, url: x.url || "", page: x.page || "", ctx: x.ctx || {}, state: "done", size: x.size || 0, copies: [] } });
+  st.dls.unshift(r);
+  return r;
+}
+const metaFor = (x) => x.url || x.page || x.ctx && x.ctx.name ? { v: 1, app: "Yahibo Media Browser", name: x.name, url: x.url || "", page: x.page || "", at: x.at || Date.now(), size: x.size || 0, site: x.ctx && x.ctx.name ? x.ctx : null } : null;
 async function loadCloud(pv) {
   if (!cloudUser(pv)) return;
   st.cbusy[pv] = true;
@@ -3975,7 +4144,7 @@ async function loadCloud(pv) {
     CLIB[pv] = CLIB[pv] ? mergeLib(j.lib, CLIB[pv]) : j.lib;
   } catch (e) {
     const m = cloudErr(e, pv);
-    if (m !== "cancel") toast(NAMES[pv] + "：" + m);
+    if (m !== "cancel") toast(cloudName(pv) + "：" + m);
   }
   st.cbusy[pv] = false;
   draw();
@@ -4089,27 +4258,35 @@ function dlg() {
     return sheet("チームの共有フォルダー", '<ul class="cps">' + st.projects.map((p) => '<li><span class="grow"><b>' + h(p.name) + "</b></span>" + btn("destTeamPick", p.id, "フォルダーを選ぶ…", "sm") + "</li>").join("") + "</ul>", btn("close", null, "キャンセル"));
   }
   if (st.dlg === "up") {
-    const pvs = ["od", "gd"].filter(cloudOn), opt = (v, l, on) => '<option value="' + h(v) + '"' + (on ? " selected" : "") + ">" + h(l) + "</option>";
+    const pvs = (DESK ? [] : ["od", "gd"].filter(cloudOn)).concat(tmW()), opt = (v, l, on) => '<option value="' + h(v) + '"' + (on ? " selected" : "") + ">" + h(l) + "</option>";
     const sites = opt("", "なし", !st.up.site) + (st.mine.length ? '<optgroup label="登録したサイト">' + st.mine.map((x) => opt("me|" + x.id, x.name, st.up.site === "me|" + x.id)).join("") + "</optgroup>" : "") + st.projects.filter((p) => (st.team[p.id] || []).length).map((p) => '<optgroup label="' + h(p.name || "プロジェクト") + '">' + st.team[p.id].map((x) => opt(p.id + "|" + x.id, x.name, st.up.site === p.id + "|" + x.id)).join("") + "</optgroup>").join("");
     return sheet(
       "アップロード",
-      '<div class="form"><div class="fld"><span>保存先</span><div class="cks">' + pvs.map((pv) => '<label class="ck"><input type="radio" name="upPv" data-ch="upPv" value="' + pv + '"' + (st.up.pv === pv ? " checked" : "") + ">" + h(NAMES[pv]) + "</label>").join("") + '</div></div><label class="fld"><span>素材サイト</span><select class="isel" data-ch="upSite">' + sites + '</select></label><input type="file" id="upf" data-ch="upf" multiple hidden></div>',
+      '<div class="form"><div class="fld"><span>保存先</span><div class="cks">' + pvs.map((pv) => '<label class="ck"><input type="radio" name="upPv" data-ch="upPv" value="' + pv + '"' + (st.up.pv === pv ? " checked" : "") + ">" + h(cloudName(pv)) + "</label>").join("") + '</div></div><label class="fld"><span>素材サイト</span><select class="isel" data-ch="upSite">' + sites + '</select></label><input type="file" id="upf" data-ch="upf" multiple hidden></div>',
       btn("close", null, "キャンセル") + btn("upGo", null, "ファイルを選ぶ…", "pri")
     );
   }
   if (st.dlg === "hand" && st.hand) {
     const c = st.hand.c.slice(0, 6).toUpperCase();
-    return sheet(NAMES[st.hand.pv] + "に接続", '<p class="mu" role="status">ブラウザでログインしています…</p><p class="hcode"><span class="mu">確認コード</span><b>' + h(c.slice(0, 3) + "-" + c.slice(3)) + "</b></p>", btn("handOpen", null, "ブラウザをもう一度開く") + btn("handNo", null, "キャンセル"));
+    return sheet(cloudName(st.hand.pv) + "に接続", '<p class="mu" role="status">ブラウザでログインしています…</p><p class="hcode"><span class="mu">確認コード</span><b>' + h(c.slice(0, 3) + "-" + c.slice(3)) + "</b></p>", btn("handOpen", null, "ブラウザをもう一度開く") + btn("handNo", null, "キャンセル"));
   }
   if (st.dlg === "relog") {
     const pv = st.relog, u = cloudUser(pv) || {};
-    return sheet(NAMES[pv] + "のログインが切れました", u.email ? '<p class="mu">' + h(u.name ? u.name + "（" + u.email + "）" : u.email) + "</p>" : "", btn("close", null, "キャンセル") + btn("cRelog", pv, "再ログイン", "pri"));
+    return sheet(cloudName(pv) + "のログインが切れました", u.email ? '<p class="mu">' + h(u.name ? u.name + "（" + u.email + "）" : u.email) + "</p>" : "", btn("close", null, "キャンセル") + btn("cRelog", pv, "再ログイン", "pri"));
+  }
+  if (st.dlg === "totm") {
+    const x = mats().find((m) => m.key === st.tt.key);
+    return sheet(
+      "チームの保存先に追加",
+      '<p class="mu">' + h(x ? x.name : "") + '</p><div class="recl">' + tmW().map((pv) => '<label class="rrow"><input type="radio" name="ttPv" data-ch="ttPv" value="' + h(pv) + '"' + (st.tt.pv === pv ? " checked" : "") + '><span class="grow"><b>' + h(cloudName(pv).replace(/^チーム：/, "")) + "</b></span></label>").join("") + "</div>" + (st.err ? '<p class="er">' + h(st.err) + "</p>" : ""),
+      btn("close", null, "キャンセル") + '<button class="btn pri" data-a="toTmOk"' + (st.busy ? " disabled" : "") + ">" + (st.busy ? "追加しています…" : "追加") + "</button>"
+    );
   }
   if (st.dlg === "cdel") {
     const x = mats().find((m) => m.key === st.cdel);
     return sheet(
       "素材を削除",
-      "<p>「" + h(x ? x.name : "") + "」を" + h(x ? NAMES[x.cloud.pv] : "") + "のごみ箱に移します。</p>" + (st.err ? '<p class="er">' + h(st.err) + "</p>" : ""),
+      "<p>「" + h(x ? x.name : "") + "」を" + h(x ? tmX(x) ? "チームの保存先" : cloudName(x.cloud.pv) : "") + "のごみ箱に移します。" + (x && tmX(x) ? "メンバー全員が使えなくなります。" : "") + "</p>" + (st.err ? '<p class="er">' + h(st.err) + "</p>" : ""),
       btn("close", null, "キャンセル") + '<button class="btn dngp" data-a="cDelOk"' + (st.busy ? " disabled" : "") + ">削除する</button>"
     );
   }
@@ -4358,7 +4535,7 @@ function destRows() {
 function apiRows(short) {
   if (!DESK) return "";
   return ["od", "gd"].filter(cloudOn).map((pv) => {
-    const u = cloudUser(pv), on = !!st.api[pv] && !!u, nm = NAMES[pv] + "（アプリなし）";
+    const u = cloudUser(pv), on = !!st.api[pv] && !!u, nm = cloudName(pv) + "（アプリなし）";
     const sub = u ? cloudExpired(pv) ? "接続が解除されています" : u.email || u.name || "" : "接続されていません";
     return '<li><label class="dck"><input type="checkbox" data-in="apiDest" value="' + pv + '"' + (on ? " checked" : "") + '><span class="dnm"><b>' + h(nm) + "</b>" + (short ? "" : '<span class="mu">' + h(sub) + "</span>") + "</span></label>" + (!u || cloudExpired(pv) ? btn("apiLogin", pv, "接続", "sm") : '<span class="tag">API</span>') + "</li>";
   }).join("");
@@ -4430,7 +4607,7 @@ async function apiSend(r, only) {
     } catch (e) {
       S[pv] = "fail";
       const m = cloudErr(e, pv);
-      if (m !== "cancel") toast(NAMES[pv] + "に保存できませんでした：" + m);
+      if (m !== "cancel") toast(cloudName(pv) + "に保存できませんでした：" + m);
     }
     redraw();
   }
@@ -4438,7 +4615,7 @@ async function apiSend(r, only) {
 function copyTags(r) {
   const A = st.apiUp[r.id] || {}, at = ["od", "gd"].filter((pv) => A[pv]).map((pv) => {
     const s = A[pv], cls = s === "fail" ? "tag warn" : s === "doing" ? "tag" : "tag ok";
-    return '<span class="' + cls + '">' + h(NAMES[pv]) + (s === "doing" ? "：保存中" : s === "fail" ? "：失敗" : "") + "</span>" + (s === "fail" ? ib("apiRetry", r.id + "|" + pv, "reload", "もう一度保存") : "");
+    return '<span class="' + cls + '">' + h(cloudName(pv)) + (s === "doing" ? "：保存中" : s === "fail" ? "：失敗" : "") + "</span>" + (s === "fail" ? ib("apiRetry", r.id + "|" + pv, "reload", "もう一度保存") : "");
   }).join("");
   return at + (r.copies || []).map((c) => {
     const cls = c.state === "fail" ? "tag warn" : c.state === "doing" ? "tag" : "tag ok";
@@ -4774,6 +4951,7 @@ const ACT = {
     st.msel = "";
     st.err = "";
     if (v === "dl" || v === "home" || v.startsWith("m:") || v.startsWith("dest:") || v.startsWith("cloud:") || v === "star" || v.startsWith("col:")) {
+      if (v !== "home") loadTm(v);
       if (DESK) {
         await Promise.all([loadDls(), loadLib()]);
       } else ["od", "gd"].forEach((pv) => {
@@ -4811,7 +4989,7 @@ const ACT = {
   msel: (v) => {
     st.msel = v || "";
     draw();
-    if (!DESK && v) cloudPreview(mats().find((m) => m.key === v));
+    if (v) cloudPreview(mats().find((m) => m.key === v));
   },
   matStar: (v) => {
     const x = mats().find((m) => m.key === v);
@@ -4823,7 +5001,7 @@ const ACT = {
   cLogin: async (v) => {
     try {
       await login(v);
-      toast(NAMES[v] + "にログインしました");
+      toast(cloudName(v) + "にログインしました");
       await loadCloud(v);
     } catch (e) {
       const m = cloudErr(e);
@@ -4839,7 +5017,7 @@ const ACT = {
       await login(v);
       st.api[v] = true;
       apiSave();
-      toast(NAMES[v] + "に接続しました");
+      toast(cloudName(v) + "に接続しました");
     } catch (e) {
       const m = String(e && e.message || e);
       if (m !== "cancel") toast("接続できませんでした：" + m);
@@ -4864,7 +5042,7 @@ const ACT = {
     st.cloud[v] = null;
     delete CLIB[v];
     st.msel = "";
-    toast(NAMES[v] + "のログインを解除しました");
+    toast(cloudName(v) + "のログインを解除しました");
     draw();
   },
   cPick: async () => {
@@ -4898,6 +5076,12 @@ const ACT = {
     if (!x) return;
     try {
       toast("「" + x.name + "」を読み込んでいます");
+      if (DESK) {
+        await keepTm(x);
+        toast("ダウンロードしました：" + x.name);
+        draw();
+        return;
+      }
       const u = st.cprev[x.key] || URL.createObjectURL(await cloudBlob(x.cloud.pv, x.cloud.id));
       const a = document.createElement("a");
       a.href = u;
@@ -4910,6 +5094,33 @@ const ACT = {
       if (m !== "cancel") toast(m);
     }
   },
+  tmSend: async (v) => {
+    const x = mats().find((m) => m.key === v);
+    if (!x) return;
+    try {
+      toast("「" + x.name + "」を読み込んでいます");
+      const r = await keepTm(x);
+      draw();
+      await ACT.matSend("d:" + r.id);
+    } catch (e) {
+      toast(String(e && e.message || e));
+    }
+  },
+  toTm: (v) => {
+    st.tt = { key: v, pv: tmW()[0] || "" };
+    st.err = "";
+    st.dlg = "totm";
+    draw();
+  },
+  toTmOk: () => run(async () => {
+    const x = mats().find((m) => m.key === st.tt.key), pv = st.tt.pv;
+    if (!x || !pv) return;
+    if (!st.cloud[pv]) await loadCloud(pv);
+    if ((st.cloud[pv] || []).some((c) => dupKey(c.name, c.size) === dupKey(x.name, x.size))) throw new Error("すでにチームの保存先にある素材です");
+    await cloudUpload(pv, folderName(x.ctx.name || ""), new File([await bytesOf(x)], x.name), metaFor(x), null);
+    toast("チームの保存先に追加しました");
+    loadCloud(pv);
+  }),
   cDel: (v) => {
     st.cdel = v;
     st.err = "";
@@ -5094,9 +5305,18 @@ projInit({
   latest: (sc, id) => (st.latest[sc] || {})[id] || null,
   changed: (sc, id) => !!st.chg[tkey(sc, id)],
   sites: () => st.mine.map((s) => ({ sc: "me", s, label: "" })).concat(st.projects.reduce((L, p) => L.concat((st.team[p.id] || []).map((s) => ({ sc: p.id, s, label: p.name || "" }))), [])),
+  tms: () => tmW().map((pv) => ({ pv, name: cloudName(pv).replace(/^チーム：/, "") })),
+  loadTm: () => loadTm(),
+  keep: keepTm,
+  srcOf,
+  tmHas: async (pv) => {
+    if (!st.cloud[pv]) await loadCloud(pv);
+    return new Set((st.cloud[pv] || []).map((c) => dupKey(c.name, c.size)));
+  },
+  tmReload: (pv) => loadCloud(pv),
   pv: () => ["od", "gd"].find((pv) => cloudOn(pv) && cloudUser(pv)) || "",
-  upload: (name, blob, m) => {
-    const pv = ["od", "gd"].find((x) => cloudOn(x) && cloudUser(x));
+  upload: (name, blob, m, to) => {
+    const pv = to || ["od", "gd"].find((x) => cloudOn(x) && cloudUser(x));
     return cloudUpload(pv, folderName(m && m.site && m.site.name || ""), new File([blob], name, { type: blob.type }), m ? { v: 1, app: "Yahibo Media Browser", name, url: m.url, page: m.page, at: Date.now(), size: blob.size, site: m.site } : null, null);
   },
   reloadMats: () => DESK ? loadDls() : Promise.all(["od", "gd"].filter((pv) => cloudOn(pv) && cloudUser(pv)).map(loadCloud)),
@@ -5176,6 +5396,10 @@ document.addEventListener("change", (e) => {
     });
     return;
   }
+  if (k === "ttPv") {
+    st.tt.pv = el.value;
+    return;
+  }
   if (k === "upPv") {
     st.up.pv = el.value;
     return;
@@ -5214,13 +5438,13 @@ async function upload(files) {
   try {
     if (!cloudUser(pv)) await login(pv);
     const l = s ? (st.latest[sc] || {})[s.id] : null;
-    const ctx = s ? { site: s.id, scope: sc, name: s.name, credit: s.credit || "", url: s.url, tid: l ? l.id : "", tat: l ? l.at : 0 } : null;
+    const ctx2 = s ? { site: s.id, scope: sc, name: s.name, credit: s.credit || "", url: s.url, tid: l ? l.id : "", tat: l ? l.at : 0 } : null;
     let i = 0;
     for (const f of files) {
       i++;
       const pre = (files.length > 1 ? i + "/" + files.length + "：" : "") + f.name;
       toast(pre + " をアップロードしています");
-      const meta2 = ctx ? { v: 1, app: "Yahibo Media Browser", name: f.name, url: "", page: s.url, at: Date.now(), size: f.size, site: ctx } : null;
+      const meta2 = ctx2 ? { v: 1, app: "Yahibo Media Browser", name: f.name, url: "", page: s.url, at: Date.now(), size: f.size, site: ctx2 } : null;
       await cloudUpload(pv, folderName(s ? s.name : ""), f, meta2, (a, b) => {
         if (b > 4 * 1048576) toast(pre + "：" + Math.round(a / b * 100) + "%");
       });
