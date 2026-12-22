@@ -9,6 +9,7 @@ import * as Y from 'yjs';
 import * as syncProtocol from 'y-protocols/sync';
 import * as encoding from 'lib0/encoding';
 import * as decoding from 'lib0/decoding';
+import { EditRoom } from './edit.js';
 import { SECS, putSec, readSec, isEmpty, ensureIds, rootName } from '../../shared/ydata.js';
 
 const MSG_SYNC = 0;
@@ -96,6 +97,11 @@ export class Room extends DurableObject {
 
   async fetch(req) {
     const url = new URL(req.url);
+    // Matsuko Editor の同時編集（部屋の名前が edit/ で始まる。edit.js）
+    if (url.pathname === '/edit') {
+      if (req.headers.get('upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+      return this.editRoom().join(req);
+    }
     if (url.pathname === '/empty') return Response.json({ empty: isEmpty(this.doc) });
     if (url.pathname === '/seed' && req.method === 'POST') {
       // D1 の sections から、最初の中身を作る（まだ空のときだけ）
@@ -131,6 +137,13 @@ export class Room extends DurableObject {
     return new Response('not found', { status: 404 });
   }
 
+  editRoom() {
+    if (!this.ed) this.ed = new EditRoom(this.ctx);
+    return this.ed;
+  }
+
+  async alarm() { this.editRoom().alarm(); }
+
   awFrame(ids) {
     return frame(MSG_AWARENESS, (e) => {
       const inner = encoding.createEncoder();
@@ -146,6 +159,7 @@ export class Room extends DurableObject {
   }
 
   async webSocketMessage(ws, data) {
+    if ((ws.deserializeAttachment() || {}).ed) { this.editRoom().message(ws, data); return; }
     if (typeof data === 'string' || data.byteLength > MAX_MSG) return;
     const att = ws.deserializeAttachment() || { write: [], ids: [] };
     const d = decoding.createDecoder(new Uint8Array(data));
@@ -194,6 +208,7 @@ export class Room extends DurableObject {
 
   gone(ws) {
     const att = ws.deserializeAttachment();
+    if (att && att.ed) return this.editRoom().gone(ws);
     if (!att || !att.ids.length) return;
     const ids = att.ids.filter((id) => this.aw.has(id));
     for (const id of ids) {
@@ -204,6 +219,6 @@ export class Room extends DurableObject {
     for (const id of ids) this.aw.delete(id);
   }
 
-  async webSocketClose(ws) { this.gone(ws); }
-  async webSocketError(ws) { this.gone(ws); }
+  async webSocketClose(ws) { await this.gone(ws); }
+  async webSocketError(ws) { await this.gone(ws); }
 }

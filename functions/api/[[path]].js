@@ -511,6 +511,7 @@ async function inProject(req, db, pid, id, route) {
     const rows = (await db.prepare('SELECT at, by, n FROM hist WHERE pj = ? AND sec = ? ORDER BY at DESC LIMIT 100').bind(id, sec).all()).results;
     return json({ list: rows });
   }
+  if (route === 'edticket' && req.method === 'POST') return edTicket(req, db, id, member ? me || { roles: [ADMIN] } : null);
   if (route === 'edshare') return edShare(req, db, pid, id, member ? me || { roles: [ADMIN] } : null, project);
   if (route === 'store' && req.method === 'GET') {
     // 保存先のクラウド（メンバー・ゲストが見る。ファイルの ID は、保存する人にだけ返す）
@@ -769,6 +770,37 @@ async function toRoom(req, db, id) {
   hd.set('upgrade', 'websocket');
   hd.set('x-write', r.w);
   return room(id).fetch(new Request('https://room/ws', { headers: hd }));
+}
+
+// ---------- Matsuko Editor の同時編集（collab/worker/src/edit.js） ----------
+// POST /api/p/{id}/edticket { prov, fid } → { ws, t, write }（1 分だけのチケット）
+// GET  /api/p/{id}/edws?prov=…&fid=…&t=…（WebSocket）
+// 部屋は、チームに共有したファイル（od・gd）か、チームの保存先のファイル（tm）ごとに 1 つ。中身は保存しない（全員が抜けたら消える）
+const edRoomKey = (id, prov, fid) => (['od', 'gd', 'tm'].includes(prov) && typeof fid === 'string' && /^[A-Za-z0-9!_.-]{1,200}$/.test(fid) ? 'edit/' + id + '/' + prov + '/' + fid : '');
+async function edTicket(req, db, id, me) {
+  if (!me) return json({ error: 'メンバーではありません' }, 403);
+  if (!ROOM_NS) return json({ ws: false });
+  const b = await req.json().catch(() => ({}));
+  const key = edRoomKey(id, b.prov, b.fid);
+  if (!key) return json({ error: '形が違います' }, 400);
+  const ok = b.prov === 'tm' ? await db.prepare('SELECT 1 FROM tstore WHERE pj = ?').bind(id).first()
+    : await db.prepare('SELECT 1 FROM edshares WHERE pj = ? AND prov = ? AND fid = ?').bind(id, b.prov, b.fid).first();
+  if (!ok) return json({ error: '共有されていません' }, 404);
+  const write = roles(me).some((x) => x !== VIEWER);
+  const t = rnd(32), now = Date.now();
+  await db.batch([
+    db.prepare('DELETE FROM tickets WHERE exp < ?').bind(now),
+    db.prepare('INSERT INTO tickets (t, pj, w, exp) VALUES (?, ?, ?, ?)').bind(await sha(t), key, write ? 'edit' : '', now + 60000),
+  ]);
+  return json({ ws: true, t, write });
+}
+async function toEditRoom(req, db, id) {
+  if (!ROOM_NS) return json({ error: '共同作成のサーバーに接続できません' }, 503);
+  if (req.headers.get('upgrade') !== 'websocket') return json({ error: 'WebSocket だけです' }, 426);
+  const q = new URL(req.url).searchParams, key = edRoomKey(id, q.get('prov'), q.get('fid'));
+  const r = key && await db.prepare('DELETE FROM tickets WHERE t = ? AND pj = ? AND exp > ? RETURNING w').bind(await sha(q.get('t') || ''), key, Date.now()).first();
+  if (!r) return json({ error: 'チケットが違います' }, 403);
+  return room(key).fetch(new Request('https://room/edit', { headers: { upgrade: 'websocket', 'x-write': r.w } }));
 }
 
 // ---------- Microsoft・Google でのログインと Yahibo アカウント ----------
@@ -1152,6 +1184,7 @@ async function handle(ctx) {
   await setup(db);
   // WebSocket：ブラウザーはヘッダーを付けられないので、チケットで確かめる
   if (seg[0] === 'p' && isId(seg[1]) && seg[2] === 'ws' && seg.length === 3) return toRoom(req, db, seg[1]);
+  if (seg[0] === 'p' && isId(seg[1]) && seg[2] === 'edws' && seg.length === 3) return toEditRoom(req, db, seg[1]);
   if (route === 'login' && req.method === 'POST') return login(req, db, { ms: clientId, google: googleId });
   if (route === 'logout' && req.method === 'POST') {
     await db.prepare('DELETE FROM sessions WHERE h = ?').bind(await sha(req.headers.get('x-tok') || '')).run();
