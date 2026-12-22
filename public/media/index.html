@@ -2118,7 +2118,7 @@ function slimForSnapshot(p) {
     for (const k of SNAP_MEDIA_KEYS) if (m[k] !== void 0) o[k] = m[k];
     return o;
   });
-  return JSON.parse(JSON.stringify({ v: 2, sample: p.sample, media, tracks: p.tracks, clips: p.clips, pin: p.pin, pout: p.pout }));
+  return JSON.parse(JSON.stringify({ v: 2, sample: p.sample, media, tracks: p.tracks, tgroups: p.tgroups || [], clips: p.clips, pin: p.pin, pout: p.pout }));
 }
 const mmss = (s) => {
   s = Math.round(s || 0);
