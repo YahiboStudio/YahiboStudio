@@ -1652,6 +1652,15 @@ function typed(b, name) {
   if (!g) return b;
   return new File([b], name || "media", { type: g });
 }
+const MAIN = "S1";
+const copy = (v) => JSON.parse(JSON.stringify(v));
+const eachSeq = (p) => [
+  { id: p.seqs && p.seq || MAIN, clips: p.clips || [], tracks: p.tracks || [] },
+  ...(p.seqs || []).filter((s) => s.id !== p.seq).map((s) => ({ id: s.id, clips: s.clips || [], tracks: s.tracks || [] }))
+];
+function mapOthers(p, f) {
+  if (p.seqs) p.seqs = p.seqs.map((s) => s.id === p.seq || !s.clips ? s : { ...s, clips: f(copy(s.clips)) });
+}
 function cleanCred(x) {
   if (!x || typeof x !== "object") return null;
   const o = x;
@@ -1738,26 +1747,28 @@ function useCounts(p) {
     if (!v || typeof v !== "object" || depth > 8) return;
     Object.values(v).forEach((x) => seen(x, hit, depth + 1));
   };
-  const links = {};
-  (p.clips || []).forEach((c) => {
-    const hit = {};
-    Object.keys(c).forEach((k) => {
-      if (k !== "id" && k !== "tr" && k !== "link" && k !== "label" && k !== "m") seen(c[k], hit, 0);
+  eachSeq(p).forEach((sq) => {
+    const links = {};
+    sq.clips.forEach((c) => {
+      const hit = {};
+      Object.keys(c).forEach((k) => {
+        if (k !== "id" && k !== "tr" && k !== "link" && k !== "label" && k !== "m") seen(c[k], hit, 0);
+      });
+      if (own(c.m)) {
+        const lk = c.link ? c.m + "\n" + c.link : "";
+        if (!lk || !links[lk]) hit[c.m] = 1;
+        if (lk) links[lk] = 1;
+      }
+      Object.keys(hit).forEach((id) => {
+        n[id]++;
+      });
     });
-    if (own(c.m)) {
-      const lk = c.link ? c.m + "\n" + c.link : "";
-      if (!lk || !links[lk]) hit[c.m] = 1;
-      if (lk) links[lk] = 1;
-    }
-    Object.keys(hit).forEach((id) => {
-      n[id]++;
-    });
-  });
-  (p.tracks || []).forEach((t) => {
-    const hit = {};
-    seen(t.fx, hit, 0);
-    Object.keys(hit).forEach((id) => {
-      n[id]++;
+    sq.tracks.forEach((t) => {
+      const hit = {};
+      seen(t.fx, hit, 0);
+      Object.keys(hit).forEach((id) => {
+        n[id]++;
+      });
     });
   });
   return n;
@@ -1858,9 +1869,13 @@ function applyOps(p, ops) {
     } else if (o.t === "rm") {
       const del = o.ids.filter((id) => by(id));
       p.media = p.media.filter((m) => !del.includes(m.id));
-      const n = p.clips.length;
-      p.clips = p.clips.filter((c) => !c.m || !del.includes(c.m));
-      r.clips += n - p.clips.length;
+      const cut = (L) => {
+        const o2 = L.filter((c) => !c.m || !del.includes(c.m));
+        r.clips += L.length - o2.length;
+        return o2;
+      };
+      p.clips = cut(p.clips);
+      mapOthers(p, cut);
       r.removed.push(...del);
     } else if (o.t === "cred") {
       const c = o.cred ? cleanCred(o.cred) : null;
@@ -1898,7 +1913,13 @@ function applyOps(p, ops) {
       r.linked.push(m.id);
     } else if (o.t === "swap") {
       const to = by(o.to);
-      if (to && by(o.from) && o.to !== o.from) r.clips += swapClips(p.clips, o.from, to);
+      if (to && by(o.from) && o.to !== o.from) {
+        r.clips += swapClips(p.clips, o.from, to);
+        mapOthers(p, (L) => {
+          r.clips += swapClips(L, o.from, to);
+          return L;
+        });
+      }
     }
   });
   return r;
@@ -2118,15 +2139,16 @@ function slimForSnapshot(p) {
     for (const k of SNAP_MEDIA_KEYS) if (m[k] !== void 0) o[k] = m[k];
     return o;
   });
-  return JSON.parse(JSON.stringify({ v: 2, sample: p.sample, media, tracks: p.tracks, tgroups: p.tgroups || [], clips: p.clips, pin: p.pin, pout: p.pout }));
+  const sq = p.seqs ? { seqs: p.seqs, seq: p.seq, buses: p.buses, master: p.master, lufs: p.lufs, marks: p.marks } : {};
+  return JSON.parse(JSON.stringify({ v: 2, sample: p.sample, media, tracks: p.tracks, tgroups: p.tgroups || (p.seqs ? void 0 : []), clips: p.clips, pin: p.pin, pout: p.pout, ...sq }));
 }
 const mmss = (s) => {
   s = Math.round(s || 0);
   return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
 };
 function summarize(p) {
-  const len = p.clips.reduce((a, c) => Math.max(a, cEnd(c)), 0);
-  return `クリップ ${p.clips.length}・長さ ${mmss(len)}・素材 ${p.media.filter((m) => !m.sample).length}`;
+  const L = eachSeq(p), len = L.reduce((n, s) => n + s.clips.reduce((a, c) => Math.max(a, cEnd(c)), 0), 0);
+  return `${p.seqs ? `シーケンス ${p.seqs.length}・` : ""}クリップ ${L.reduce((n, s) => n + s.clips.length, 0)}・長さ ${mmss(len)}・素材 ${p.media.filter((m) => !m.sample).length}`;
 }
 const T$1 = window.__TAURI_INTERNALS__, DESK$2 = !!T$1;
 const call$2 = (c, a) => T$1.invoke(c, a || {});
@@ -2745,7 +2767,7 @@ function useFiles(L) {
       if (!m) throw new Error("素材が見つかりません");
       const N = (await toMedia([S[0]], tell, files))[0];
       if (!sameGroup(m.k, N.k)) throw new Error(m.k + "のファイルを選んでください");
-      const len = Math.max(0, ...e.project.clips.filter((c) => c.m === m.id).map((c) => c.out));
+      const len = Math.max(0, ...eachSeq(e.project).flatMap((s) => s.clips.filter((c) => c.m === m.id).map((c) => c.out)));
       if (N.k !== "画像" && N.d + 0.1 < len) throw new Error("選んだファイルは、使っている範囲より短いため、つなぎ直せません");
       await commit(e, [{ t: "link", id: m.id, path: N.path, f: N.f, size: N.size }], S[0].blob ? { [m.id]: S[0].blob } : {});
       X$1.toast("ファイルをつなぎ直しました");
