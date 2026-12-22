@@ -1402,7 +1402,7 @@ const SHARE = SV('<path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/>');
 const OUT = SV('<path d="M7 17 17 7M9 7h8v8"/>');
 function intro() {
   const ft = (ic, t, s) => '<div class="wl-ft">' + ic + "<div><b>" + t + "</b><span>" + s + "</span></div></div>";
-  return '<div class="wl-hero">' + logo("wl-lgo") + '<div><h2 id="wlT">Yahibo Studio へようこそ</h2><p>企画から編集まで、チームで映像を制作できます</p></div></div>' + ft('<span class="lg sw wl-ic" aria-hidden="true">S</span>', "Scenario Writer", "企画書・構成・絵コンテ・台本を作成します") + ft('<span class="lg me wl-ic" aria-hidden="true">M</span>', "Matsuko Editor", "動画を編集して書き出します。台本と紐づけられます") + ft('<span class="lg wl-ic wl-tm">' + TEAM + "</span>", "チームで同時に編集", "招待コードでメンバーを招待し、役割ごとに作業できます");
+  return '<div class="wl-hero">' + logo("wl-lgo") + '<div><h2 id="wlT">Yahibo Studio へようこそ</h2><p>企画から編集まで、チームで映像を制作できます</p></div></div>' + ft('<span class="lg sw wl-ic" aria-hidden="true">S</span>', "Scenario Writer", "企画書・構成・絵コンテ・台本を作成します") + ft('<span class="lg me wl-ic" aria-hidden="true">M</span>', "Matsuko Editor", "動画を編集して書き出します。台本と紐づけられます") + ft('<span class="lg wl-ic wl-tm">' + TEAM + "</span>", "チームで同時に編集", "招待コードでメンバーを招待し、ロールごとに作業できます");
 }
 function theme() {
   return '<h3 id="wlT">テーマ</h3><p class="wl-lead">自分好みのデザインを選びましょう</p>' + themeCards();
