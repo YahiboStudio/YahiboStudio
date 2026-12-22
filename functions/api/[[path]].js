@@ -123,6 +123,8 @@ async function setup(db) {
   if (sv.v < 2) await migrate2(db);
   // 列を足す（あれば何もしない）。stores.sby：最後に保存した人
   try { await db.prepare('ALTER TABLE stores ADD COLUMN sby TEXT').run(); } catch { /* もうある */ }
+  // edcomments.sq：コメントのシーケンス（なければ、はじめのもの）
+  try { await db.prepare('ALTER TABLE edcomments ADD COLUMN sq TEXT').run(); } catch { /* もうある */ }
   ready = true;
 }
 
@@ -882,7 +884,7 @@ async function edPerm(req, db, pid, id, me) {
 // 閲覧者も書ける。書いたことは、画面が同時編集の部屋を通してほかの人に伝える（サーバーへ定期的に聞きに来ない）
 const CM_MAX = 500; // ファイルごとの件数
 const CM_LEN = 1000; // 1 件の文字数
-const cmJson = (r, names) => ({ id: r.id, root: r.root || '', t: r.t || 0, body: r.body, pid: r.pid, name: names[r.pid] || '', at: r.at, up: r.up, done: r.done || 0, dname: r.dby ? names[r.dby] || '' : '' });
+const cmJson = (r, names) => ({ id: r.id, root: r.root || '', t: r.t || 0, sq: r.sq || undefined, body: r.body, pid: r.pid, name: names[r.pid] || '', at: r.at, up: r.up, done: r.done || 0, dname: r.dby ? names[r.dby] || '' : '' });
 async function edComments(db, id, prov, fid) {
   const names = await memberNames(db, id);
   const rows = (await db.prepare('SELECT * FROM edcomments WHERE pj = ? AND prov = ? AND fid = ?').bind(id, prov, fid).all()).results;
@@ -907,7 +909,8 @@ async function edComment(req, db, pid, id, me) {
     if (n.n >= CM_MAX) return json({ error: 'コメントは 1 つのプロジェクトに ' + CM_MAX + ' 件までです。不要なコメントを削除してください' }, 409);
     const cid = 'c' + now.toString(36) + rnd(5, 'abcdefghijkmnpqrstuvwxyz23456789');
     const t = root ? root.t : Math.min(360000, Math.max(0, +b.t || 0));
-    await db.prepare('INSERT INTO edcomments (pj, prov, fid, id, root, t, body, pid, at, up) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, b.prov, b.fid, cid, root ? root.id : null, t, body, pid, now, now).run();
+    const sq = root ? root.sq || null : typeof b.sq === 'string' && /^[A-Za-z0-9]{1,40}$/.test(b.sq) ? b.sq : null;
+    await db.prepare('INSERT INTO edcomments (pj, prov, fid, id, root, t, body, pid, at, up, sq) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, b.prov, b.fid, cid, root ? root.id : null, t, body, pid, now, now, sq).run();
     return out(cid);
   }
   const cur = await one(b.id);
