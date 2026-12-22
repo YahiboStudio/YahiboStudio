@@ -55,6 +55,8 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS edshares_pj ON edshares (pj)',
   // Matsuko Editor のコメント（共有したファイルごと）。別の索引を作らず、1 件の書き込みが 1 行で済むようにする
   'CREATE TABLE IF NOT EXISTS edcomments (pj TEXT NOT NULL, prov TEXT NOT NULL, fid TEXT NOT NULL, id TEXT NOT NULL, root TEXT, t REAL, body TEXT NOT NULL, pid TEXT NOT NULL, at INTEGER NOT NULL, up INTEGER NOT NULL, done INTEGER, dby TEXT, PRIMARY KEY (pj, prov, fid, id)) WITHOUT ROWID',
+  // Matsuko Editor のファイルごとの権限（lv：edit・view）。行がないメンバーは、チームの役割に従う
+  'CREATE TABLE IF NOT EXISTS edperms (pj TEXT NOT NULL, prov TEXT NOT NULL, fid TEXT NOT NULL, pid TEXT NOT NULL, lv TEXT NOT NULL, by TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (pj, prov, fid, pid)) WITHOUT ROWID',
   // Matsuko Editor のクラウドのプロジェクトのサムネイル（Portal の一覧。鍵は gd:ファイル ID・od:ファイル ID）
   'CREATE TABLE IF NOT EXISTS edthumbs (k TEXT PRIMARY KEY, owner TEXT NOT NULL, img TEXT NOT NULL, at INTEGER NOT NULL)',
   // Scenario Writer の部分（sections）の前の版（履歴からの復元）。変わる前の中身を、30 分に 1 回まで（大きく減るときは毎回）残す。部分ごとに新しい 100 版まで
@@ -295,6 +297,7 @@ async function deleteProject(db, id) {
     db.prepare('DELETE FROM links WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM stores WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM edcomments WHERE pj = ?').bind(id),
+    db.prepare('DELETE FROM edperms WHERE pj = ?').bind(id),
   ]);
   // 消したことを、開いている画面に届ける（通し番号だけ進める）
   await nextVer(db);
@@ -326,7 +329,8 @@ async function edSharesAll(db, pid) {
     const names = await memberNames(db, pj);
     let rl = [];
     try { rl = roles(JSON.parse(m.data)); } catch { /* そのまま */ }
-    for (const r of L) out.push(Object.assign(edJson(r, pid, names), { pjName: r.pname, write: rl.some((x) => x !== VIEWER) }));
+    const pm = await edPermsOf(db, pj, pid);
+    for (const r of L) out.push(Object.assign(edJson(r, pid, names), { pjName: r.pname, write: r.owner === pid || edCan(rl, pm[r.prov + '/' + r.fid]) }));
   }
   out.sort((a, b) => (b.saved || b.at) - (a.saved || a.at));
   return out;
@@ -356,7 +360,8 @@ async function edThumbs(req, db, pid, route) {
     if (cur && cur.owner !== pid) {
       // ほかの人のファイル：チームで共有されていて、書ける役割のメンバーだけ
       const rl = await edKeyRoles(db, pid, k);
-      if (!rl || !rl.some((x) => x !== VIEWER)) return json({ error: 'この操作の権限がありません' }, 403);
+      const tm = k.startsWith('tm:'), lv = rl && (await db.prepare('SELECT lv FROM edperms WHERE prov = ? AND fid = ? AND pid = ?' + (tm ? ' AND pj = ?' : '')).bind(k.slice(0, 2), tm ? k.slice(k.indexOf('.') + 1) : k.slice(3), pid, ...(tm ? [k.slice(3, k.indexOf('.'))] : [])).all()).results.map((x) => x.lv);
+      if (!rl || !(edCan(rl, '') && !lv.includes('view') || lv.includes('edit') || rl.includes(ADMIN))) return json({ error: 'この操作の権限がありません' }, 403);
     }
     await db.prepare('INSERT INTO edthumbs (k, owner, img, at) VALUES (?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET img = excluded.img, at = excluded.at').bind(k, pid, img, Date.now()).run();
     return json({ ok: true });
@@ -418,11 +423,12 @@ async function edShare(req, db, pid, id, me, project) {
   const busy = cur.editor && cur.editor !== pid && now - (cur.beat || 0) < ED_STALE;
   if (b.op === 'take') {
     // 編集を始める・引き継ぐ（force：ほかの人が編集中でも引き継ぐ）
-    if (!write) return json({ error: '閲覧者は編集できません' }, 403);
+    if (!await edMay(db, id, b.prov, b.fid, pid, me)) return json({ error: '閲覧者は編集できません' }, 403);
     if (busy && !b.force) return json({ busy: true, share: edJson(cur, pid, names) }, 409);
     await db.prepare('UPDATE edshares SET editor = ?, beat = ? WHERE pj = ? AND prov = ? AND fid = ?').bind(pid, now, id, b.prov, b.fid).run();
     return json({ ok: true, share: edJson(Object.assign({}, cur, { editor: pid, beat: now }), pid, names) });
   }
+  if ((b.op === 'beat' || b.op === 'saved') && !await edMay(db, id, b.prov, b.fid, pid, me)) return json({ lost: true, viewer: true, share: edJson(cur, pid, names) }, 409);
   if (b.op === 'beat' || b.op === 'saved') {
     // 編集中を知らせる・保存したことを知らせる（編集している人だけ）
     if (cur.editor !== pid) return json({ lost: true, share: edJson(cur, pid, names) }, 409);
@@ -501,7 +507,7 @@ async function inProject(req, db, pid, id, route) {
   }
 
   if (route === 'tstore') return teamStore(req, db, pid, id, open ? { roles: [ADMIN] } : me);
-  if (route === 'gdr') return gdRelay(req, db, id, open ? { roles: [ADMIN] } : me);
+  if (route === 'gdr') return gdRelay(req, db, pid, id, open ? { roles: [ADMIN] } : me);
   if (route === 'hist' && req.method === 'GET') {
     // 前の版の一覧・中身（管理者と講師・ディレクター）
     if (!open && !(me && (roles(me).includes(ADMIN) || roles(me).includes('講師・ディレクター')))) return json({ error: '履歴は、管理者と講師・ディレクターが見られます' }, 403);
@@ -514,7 +520,8 @@ async function inProject(req, db, pid, id, route) {
     const rows = (await db.prepare('SELECT at, by, n FROM hist WHERE pj = ? AND sec = ? ORDER BY at DESC LIMIT 100').bind(id, sec).all()).results;
     return json({ list: rows });
   }
-  if (route === 'edticket' && req.method === 'POST') return edTicket(req, db, id, member ? me || { roles: [ADMIN] } : null);
+  if (route === 'edticket' && req.method === 'POST') return edTicket(req, db, pid, id, member ? me || { roles: [ADMIN] } : null);
+  if (route === 'edperm') return edPerm(req, db, pid, id, member ? me || { roles: [ADMIN] } : null);
   if (route === 'edcm') return edComment(req, db, pid, id, member ? me || { roles: [ADMIN] } : null);
   if (route === 'edshare') return edShare(req, db, pid, id, member ? me || { roles: [ADMIN] } : null, project);
   if (route === 'store' && req.method === 'GET') {
@@ -686,6 +693,7 @@ async function teamFiles(db, pid) {
       for (const x of all) if (/\.matsuko-lock$/i.test(x.name)) locks[x.name.slice(0, -5)] = x.id;
       let rl = [];
       try { rl = roles(JSON.parse(r.data)); } catch { /* そのまま */ }
+      const pm = await edPermsOf(db, r.pj, pid);
       for (const x of all) {
         if (!/\.matsuko$/i.test(x.name)) continue;
         let lock = null;
@@ -694,7 +702,7 @@ async function teamFiles(db, pid) {
           // 15 分より古いロックは、もう使われていない（Matsuko Editor の STALE と同じ）
           if (o && Date.now() / 1000 - Math.max(+o.beat || 0, +o.since || 0) < 15 * 60) lock = { user: String(o.user || ''), host: String(o.host || '') };
         }
-        out.push({ pj: r.pj, pjName: r.pname, fid: x.id, name: x.name, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, lock, write: rl.some((v) => v !== VIEWER) });
+        out.push({ pj: r.pj, pjName: r.pname, fid: x.id, name: x.name, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, lock, write: edCan(rl, pm['tm/' + x.id]) });
       }
     } catch { /* このチームは出さない */ }
   }
@@ -703,15 +711,30 @@ async function teamFiles(db, pid) {
 }
 // Google ドライブの API の中継。u は /drive/v3/files… か /upload/drive/v3/files…（アップロードの続きの URL も、この形で送る）
 const GDR_OK = /^\/(upload\/)?drive\/v3\/files(\/[A-Za-z0-9_-]+)?(\?[^#]*)?$/;
-async function gdRelay(req, db, id, me) {
+async function gdRelay(req, db, pid, id, me) {
   if (!me) return json({ error: 'メンバーではありません' }, 403);
   const u = new URL(req.url).searchParams.get('u') || '';
   if (!GDR_OK.test(u)) return json({ error: '形が違います' }, 400);
   const m = req.method;
-  if (m !== 'GET' && !roles(me).some((x) => x !== VIEWER)) return json({ error: '閲覧者は保存できません' }, 403);
+  // 書き込みは、ファイルごとの権限も確かめる。閲覧者でも、編集を許可されたファイルがあれば、そのファイルと、ロック・変更履歴だけを書ける
+  const wid = m === 'GET' ? '' : (/\/files\/([A-Za-z0-9_-]+)/.exec(u) || [])[1] || '';
+  let only = false;
+  if (m !== 'GET' && !has(me, ADMIN)) {
+    const pm = await edPermsOf(db, id, pid), lv = wid ? pm['tm/' + wid] : '';
+    const deny = json({ error: '閲覧者は保存できません' }, 403);
+    if (lv === 'view') return deny;
+    if (lv !== 'edit' && !roles(me).some((x) => x !== VIEWER)) {
+      if (!Object.keys(pm).some((k) => k.startsWith('tm/') && pm[k] === 'edit')) return deny;
+      only = !!wid;
+    }
+  }
   let at;
   try { at = await teamToken(db, id); } catch (e) { return json({ error: 'チームの保存先に接続できません：' + e.message, relogin: true }, 502); }
   if (!at) return json({ error: 'チームの保存先がありません' }, 404);
+  if (only) {
+    const f = await fetch('https://www.googleapis.com/drive/v3/files/' + wid + '?fields=name,appProperties', { headers: { authorization: 'Bearer ' + at } }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    if (!f || !(/\.matsuko-lock$/i.test(f.name || '') || (f.appProperties || {}).mhfid)) return json({ error: '閲覧者は保存できません' }, 403);
+  }
   const h = new Headers({ authorization: 'Bearer ' + at });
   for (const k of ['content-type', 'content-range', 'range', 'x-upload-content-type', 'x-upload-content-length']) { const v = req.headers.get(k); if (v) h.set(k, v); }
   const r = await fetch('https://www.googleapis.com' + u, { method: m, headers: h, body: m === 'GET' || m === 'HEAD' ? undefined : req.body, redirect: 'manual' });
@@ -781,24 +804,76 @@ async function toRoom(req, db, id) {
 // GET  /api/p/{id}/edws?prov=…&fid=…&t=…（WebSocket）
 // 部屋は、チームに共有したファイル（od・gd）か、チームの保存先のファイル（tm）ごとに 1 つ。中身は保存しない（全員が抜けたら消える）
 const edRoomKey = (id, prov, fid) => (['od', 'gd', 'tm'].includes(prov) && typeof fid === 'string' && /^[A-Za-z0-9!_.-]{1,200}$/.test(fid) ? 'edit/' + id + '/' + prov + '/' + fid : '');
-async function edTicket(req, db, id, me) {
+async function edTicket(req, db, pid, id, me) {
   if (!me) return json({ error: 'メンバーではありません' }, 403);
   const b = await req.json().catch(() => ({}));
   const key = edRoomKey(id, b.prov, b.fid);
   if (!key) return json({ error: '形が違います' }, 400);
   if (!await edShared(db, id, b.prov, b.fid)) return json({ error: '共有されていません' }, 404);
   const cm = await edComments(db, id, b.prov, b.fid);
-  if (!ROOM_NS) return json({ ws: false, ...cm });
-  const write = roles(me).some((x) => x !== VIEWER);
+  const write = await edMay(db, id, b.prov, b.fid, pid, me);
+  if (!ROOM_NS) return json({ ws: false, write, ...cm });
   const t = rnd(32), now = Date.now();
   await db.batch([
     db.prepare('DELETE FROM tickets WHERE exp < ?').bind(now),
-    db.prepare('INSERT INTO tickets (t, pj, w, exp) VALUES (?, ?, ?, ?)').bind(await sha(t), key, write ? 'edit' : '', now + 60000),
+    db.prepare('INSERT INTO tickets (t, pj, w, exp) VALUES (?, ?, ?, ?)').bind(await sha(t), key, (write ? 'edit' : '') + '|' + pid, now + 60000),
   ]);
   return json({ ws: true, t, write, ...cm });
 }
 const edShared = (db, id, prov, fid) => (prov === 'tm' ? db.prepare('SELECT 1 FROM tstore WHERE pj = ?').bind(id)
   : db.prepare('SELECT 1 FROM edshares WHERE pj = ? AND prov = ? AND fid = ?').bind(id, prov, fid)).first();
+
+// ---------- Matsuko Editor のファイルごとの権限 ----------
+// GET  /api/p/{id}/edperm?prov=&fid= → { members: [{ pid, name, roles, lv, write, fixed }], admin }
+// POST /api/p/{id}/edperm { prov, fid, pid, lv }（管理者だけ。lv：edit・view・''＝チームの役割に従う）
+// 管理者と、共有したファイルの持ち主は、いつでも編集できる
+const edCan = (rl, lv) => rl.includes(ADMIN) || (lv ? lv === 'edit' : rl.some((x) => x !== VIEWER));
+async function edPermsOf(db, id, pid) {
+  const o = {};
+  for (const r of (await db.prepare('SELECT prov, fid, lv FROM edperms WHERE pj = ? AND pid = ?').bind(id, pid).all()).results) o[r.prov + '/' + r.fid] = r.lv;
+  return o;
+}
+const edOwner = async (db, id, prov, fid) => (prov === 'tm' ? '' : ((await db.prepare('SELECT owner FROM edshares WHERE pj = ? AND prov = ? AND fid = ?').bind(id, prov, fid).first()) || {}).owner || '');
+async function edMay(db, id, prov, fid, pid, me) {
+  if (has(me, ADMIN)) return true;
+  const r = await db.prepare('SELECT lv FROM edperms WHERE pj = ? AND prov = ? AND fid = ? AND pid = ?').bind(id, prov, fid, pid).first();
+  return edCan(roles(me), r ? r.lv : '') || await edOwner(db, id, prov, fid) === pid;
+}
+async function edPerm(req, db, pid, id, me) {
+  if (!me) return json({ error: 'メンバーではありません' }, 403);
+  const get = req.method === 'GET', q = new URL(req.url).searchParams;
+  const b = get ? { prov: q.get('prov'), fid: q.get('fid') } : await req.json().catch(() => ({}));
+  const key = edRoomKey(id, b.prov, b.fid);
+  if (!key) return json({ error: '形が違います' }, 400);
+  if (!await edShared(db, id, b.prov, b.fid)) return json({ error: '共有されていません' }, 404);
+  const owner = await edOwner(db, id, b.prov, b.fid);
+  if (!get) {
+    if (!has(me, ADMIN)) return json({ error: '権限は、管理者が変更できます' }, 403);
+    if (!['edit', 'view', ''].includes(b.lv) || typeof b.pid !== 'string') return json({ error: '形が違います' }, 400);
+    const m = await getDoc(db, 'p/' + id + '/members/' + b.pid);
+    if (!m) return json({ error: 'メンバーではありません' }, 404);
+    if (has(m, ADMIN) || b.pid === owner) return json({ error: '管理者と持ち主の権限は変更できません' }, 400);
+    const W = ' WHERE pj = ? AND prov = ? AND fid = ? AND pid = ?';
+    const old = await db.prepare('SELECT lv FROM edperms' + W).bind(id, b.prov, b.fid, b.pid).first();
+    if ((old ? old.lv : '') !== b.lv) {
+      if (b.lv) await db.prepare('INSERT INTO edperms (pj, prov, fid, pid, lv, by, at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(pj, prov, fid, pid) DO UPDATE SET lv = excluded.lv, by = excluded.by, at = excluded.at').bind(id, b.prov, b.fid, b.pid, b.lv, pid, Date.now()).run();
+      else await db.prepare('DELETE FROM edperms' + W).bind(id, b.prov, b.fid, b.pid).run();
+      // 編集できるかが変わったら、その人の同時編集をつなぎ直させる（新しい権限になる）
+      if (ROOM_NS && edCan(roles(m), old ? old.lv : '') !== edCan(roles(m), b.lv)) await room(key).fetch('https://room/edkick', { method: 'POST', body: JSON.stringify({ pid: b.pid }) }).catch(() => {});
+    }
+  }
+  const pm = {};
+  for (const r of (await db.prepare('SELECT pid, lv FROM edperms WHERE pj = ? AND prov = ? AND fid = ?').bind(id, b.prov, b.fid).all()).results) pm[r.pid] = r.lv;
+  const rows = (await db.prepare('SELECT path, data FROM docs WHERE col = ? AND data IS NOT NULL').bind('p/' + id + '/members').all()).results;
+  const members = [];
+  for (const r of rows) {
+    let m;
+    try { m = JSON.parse(r.data); } catch { continue; }
+    const k = r.path.split('/').pop(), rl = roles(m);
+    members.push({ pid: k, name: m.name || '', roles: rl, lv: pm[k] || '', base: edCan(rl, ''), write: k === owner || edCan(rl, pm[k]), fixed: rl.includes(ADMIN) ? 'admin' : k === owner ? 'owner' : '' });
+  }
+  return json({ members, admin: has(me, ADMIN) });
+}
 
 // ---------- Matsuko Editor のコメント ----------
 // GET /api/p/{id}/edcm?prov=&fid= → { cm, names }
@@ -860,7 +935,7 @@ async function toEditRoom(req, db, id) {
   const q = new URL(req.url).searchParams, key = edRoomKey(id, q.get('prov'), q.get('fid'));
   const r = key && await db.prepare('DELETE FROM tickets WHERE t = ? AND pj = ? AND exp > ? RETURNING w').bind(await sha(q.get('t') || ''), key, Date.now()).first();
   if (!r) return json({ error: 'チケットが違います' }, 403);
-  return room(key).fetch(new Request('https://room/edit', { headers: { upgrade: 'websocket', 'x-write': r.w } }));
+  return room(key).fetch(new Request('https://room/edit', { headers: { upgrade: 'websocket', 'x-write': r.w.split('|')[0], 'x-pid': r.w.split('|')[1] || '' } }));
 }
 
 // ---------- Microsoft・Google でのログインと Yahibo アカウント ----------

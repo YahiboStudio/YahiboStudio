@@ -114,7 +114,7 @@ export class EditRoom {
     const last = this.sql.exec("SELECT v FROM ed_meta WHERE k = 'n'").toArray()[0];
     const id = (last ? +last.v : 0) + 1;
     this.sql.exec("INSERT INTO ed_meta (k, v) VALUES ('n', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", String(id));
-    const att = { ed: 1, id, w: req.headers.get('x-write') === 'edit', s: null, seed: false };
+    const att = { ed: 1, id, w: req.headers.get('x-write') === 'edit', s: null, seed: false, u: req.headers.get('x-pid') || '' };
     server.serializeAttachment(att);
     this.send(server, { k: 'hello', id, w: att.w, ep: this.ep, peers: seen.map((a) => this.peer(a)) });
     this.tell({ k: 'aw', ...this.peer(att) }, server);
@@ -192,6 +192,16 @@ export class EditRoom {
       return;
     }
     this.tell(yjs(u), ws);
+  }
+
+  // 権限が変わった人の接続を切る。画面がつなぎ直して、新しい権限になる
+  kick(pid) {
+    if (!pid) return;
+    for (const ws of this.others(null)) {
+      if ((ws.deserializeAttachment() || {}).u !== pid) continue;
+      try { ws.close(4003, 'perm'); } catch { /* 閉じている */ }
+      this.gone(ws);
+    }
   }
 
   gone(ws) {

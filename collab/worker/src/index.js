@@ -123,6 +123,7 @@ export class Room extends DurableObject {
       if (req.headers.get('upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
       return this.editRoom().join(req);
     }
+    if (url.pathname === '/edkick' && req.method === 'POST') { this.editRoom().kick((await req.json()).pid); return new Response('ok'); }
     if (url.pathname === '/empty') return Response.json({ empty: isEmpty(this.doc) });
     if (url.pathname === '/seed' && req.method === 'POST') {
       // D1 の sections から、最初の中身を作る（まだ空のときだけ）
