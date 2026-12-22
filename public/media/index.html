@@ -2125,7 +2125,7 @@ function parseLib(s) {
     o = null;
   }
   const L = o;
-  const list2 = L && Array.isArray(L.list) ? L.list.filter((e) => e && typeof e.id === "string" && typeof e.db === "string").map((e) => ({ id: e.id, db: e.db, name: typeof e.name === "string" ? e.name : "", at: +e.at || 0, ...typeof e.thumb === "string" ? { thumb: e.thumb } : {}, ...typeof e.src === "string" ? { src: e.src } : {} })) : [];
+  const list2 = L && Array.isArray(L.list) ? L.list.filter((e) => e && typeof e.id === "string" && typeof e.db === "string").map((e) => ({ id: e.id, db: e.db, name: typeof e.name === "string" ? e.name : "", at: +e.at || 0, ...typeof e.thumb === "string" ? { thumb: e.thumb } : {}, ...typeof e.src === "string" ? { src: e.src } : {}, ...typeof e.sv === "string" ? { sv: e.sv } : {}, ...typeof e.sd === "boolean" ? { sd: e.sd } : {} })) : [];
   if (!list2.length) list2.push({ id: FIRST_ID, db: LEGACY_DB, name: "", at: 0 });
   const cur2 = L && list2.some((e) => e.id === L.cur) ? L.cur : list2[0].id;
   return { cur: cur2, list: list2 };
