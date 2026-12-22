@@ -406,7 +406,7 @@ async function edShare(req, db, pid, id, me, project) {
   if (b.op === 'add') {
     // 共有する（書けるメンバーが、自分のクラウドのファイルを）
     if (!write || !project) return json({ error: 'この操作の権限がありません' }, 403);
-    if (cur && cur.owner !== pid) return json({ error: 'ほかの人のファイルです' }, 403);
+    if (cur && cur.owner !== pid) return json({ error: 'ほかのメンバーのファイルです' }, 403);
     const name = cleanName(b.name, 'project.matsuko').slice(0, 200);
     const drive = typeof b.drive === 'string' && /^[A-Za-z0-9!_.-]{1,200}$/.test(b.drive) ? b.drive : null;
     await db.prepare('INSERT INTO edshares (pj, prov, fid, name, owner, drive, editor, beat, ver, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?) ON CONFLICT(pj, prov, fid) DO UPDATE SET name = excluded.name, drive = COALESCE(excluded.drive, drive)')
@@ -848,11 +848,11 @@ async function edPerm(req, db, pid, id, me) {
   if (!await edShared(db, id, b.prov, b.fid)) return json({ error: '共有されていません' }, 404);
   const owner = await edOwner(db, id, b.prov, b.fid);
   if (!get) {
-    if (!has(me, ADMIN)) return json({ error: '権限は、管理者が変更できます' }, 403);
+    if (!has(me, ADMIN)) return json({ error: 'ロールは、管理者が変更できます' }, 403);
     if (!['edit', 'view', ''].includes(b.lv) || typeof b.pid !== 'string') return json({ error: '形が違います' }, 400);
     const m = await getDoc(db, 'p/' + id + '/members/' + b.pid);
     if (!m) return json({ error: 'メンバーではありません' }, 404);
-    if (has(m, ADMIN) || b.pid === owner) return json({ error: '管理者と持ち主の権限は変更できません' }, 400);
+    if (has(m, ADMIN) || b.pid === owner) return json({ error: '管理者と持ち主のロールは変更できません' }, 400);
     const W = ' WHERE pj = ? AND prov = ? AND fid = ? AND pid = ?';
     const old = await db.prepare('SELECT lv FROM edperms' + W).bind(id, b.prov, b.fid, b.pid).first();
     if ((old ? old.lv : '') !== b.lv) {
@@ -913,7 +913,7 @@ async function edComment(req, db, pid, id, me) {
   const cur = await one(b.id);
   if (!cur) return json({ error: 'コメントがありません' }, 404);
   if (b.op === 'edit') {
-    if (cur.pid !== pid) return json({ error: 'ほかの人のコメントは編集できません' }, 403);
+    if (cur.pid !== pid) return json({ error: 'ほかのメンバーのコメントは編集できません' }, 403);
     if (cur.body !== body) await db.prepare('UPDATE edcomments SET body = ?, up = ?' + W).bind(body, now, id, b.prov, b.fid, cur.id).run();
     return out(cur.id);
   }
