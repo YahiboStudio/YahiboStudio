@@ -1162,7 +1162,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .apemp{display:flex;flex-direction:column;gap:10px;align-items:center;padding:36px 10px;text-align:center;color:var(--mu)}
 .apft{flex:none;display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border-top:1px solid var(--dv)}
 .tpl{flex:1 1 0;min-width:150px;gap:2px}.tpl~.mid{flex:none}.tpl~.end{flex:1 1 0;min-width:150px}
-.seqb{max-width:150px;min-width:0;gap:4px;display:inline-flex;align-items:center;margin-left:6px}.seqb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seqb.w{max-width:none;width:100%;margin:0;justify-content:space-between}.tpl .tc{width:auto;margin-right:12px}
+.seqb{max-width:150px;min-width:0;gap:4px;display:inline-flex;align-items:center;margin-left:6px}.seqb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seqlk{flex:none}.seqb.w{max-width:none;width:100%;margin:0;justify-content:space-between}.tpl .tc{width:auto;margin-right:12px}
 /* なめらかな動き（短く・小さく。目が疲れないように、動きを減らす設定のときは出さない） */
 :root{--ease:cubic-bezier(.32,.72,0,1)}
 @media (prefers-reduced-motion:no-preference){
@@ -6758,6 +6758,40 @@ const eachSeq = (p) => [
 function mapOthers(p, f2) {
   if (p.seqs) p.seqs = p.seqs.map((s) => s.id === p.seq || !s.clips ? s : { ...s, clips: f2(copy$2(s.clips)) });
 }
+function seqBody(p, id2) {
+  const s = seqList(p).find((x) => x.id === id2);
+  return !s ? null : take$2(seqId(p) === id2 ? p : s);
+}
+function putBody(p, meta2, body2) {
+  const L2 = begin(p), top = p, b3 = copy$2(body2);
+  if (p.seq === meta2.id) {
+    for (const k of SEQ_KEYS) delete top[k];
+    Object.assign(top, { tracks: [], clips: [] }, b3);
+  } else if (L2.some((s) => s.id === meta2.id)) p.seqs = L2.map((s) => s.id === meta2.id ? { ...seqMeta(s), ...b3 } : s);
+  else p.seqs = [...L2, { ...seqMeta(meta2), ...b3 }];
+}
+function setLock(p, id2, lk2) {
+  p.seqs = begin(p).map((s) => {
+    if (s.id !== id2) return s;
+    const o = { ...s };
+    delete o.lk;
+    return lk2 ? { ...o, lk: lk2 } : o;
+  });
+}
+function keepLocks(to, from2) {
+  const now2 = new Map((from2.seqs || []).map((s) => [s.id, s.lk]));
+  if (!to.seqs) {
+    if (now2.get(MAIN)) setLock(to, MAIN, now2.get(MAIN));
+    return;
+  }
+  to.seqs = to.seqs.map((s) => {
+    const lk2 = now2.get(s.id);
+    if (JSON.stringify(lk2) === JSON.stringify(s.lk)) return s;
+    const o = { ...s };
+    delete o.lk;
+    return lk2 ? { ...o, lk: lk2 } : o;
+  });
+}
 function scriptSettings() {
   return P.settings && P.settings.script || {};
 }
@@ -7043,8 +7077,8 @@ function renderImport() {
     sum[c.kind] = (sum[c.kind] || 0) + 1;
   });
   var item = function(c, check2) {
-    var r = c.after, no = nx[c.rowId] || nn[c.rowId] || "", on2 = !(c.key in im.accept) || im.accept[c.key];
-    var head2 = '<span class="chip ' + (CHANGE_AUTO[c.kind] ? "c-mu" : "c-wn") + '">' + CHANGE_LABEL[c.kind] + '</span><span class="mu">' + h(no) + '</span><span class="grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(excerpt(r.body || r.video, 48)) + "</span>";
+    var r = c.after, no2 = nx[c.rowId] || nn[c.rowId] || "", on2 = !(c.key in im.accept) || im.accept[c.key];
+    var head2 = '<span class="chip ' + (CHANGE_AUTO[c.kind] ? "c-mu" : "c-wn") + '">' + CHANGE_LABEL[c.kind] + '</span><span class="mu">' + h(no2) + '</span><span class="grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(excerpt(r.body || r.video, 48)) + "</span>";
     var more = "";
     if (c.kind === "change") more = '<div class="impd">' + ROW_TEXT_KEYS.filter(function(k) {
       return (c.before[k] || "") !== (r[k] || "");
@@ -12508,6 +12542,64 @@ function init$P() {
     document.addEventListener(k, onEv, true);
   });
 }
+var BASE = null;
+var told = 0;
+function lockOf(id2) {
+  var s = P.seqs && seqList(P).filter(function(x) {
+    return x.id === id2;
+  })[0], me2 = s && s.lk && coTeam() && teamWho();
+  return me2 && s.lk.pid !== me2.pid ? s.lk : null;
+}
+function lockMine(id2) {
+  var s = P.seqs && seqList(P).filter(function(x) {
+    return x.id === id2;
+  })[0], me2 = s && s.lk && coTeam() && teamWho();
+  return !!(me2 && s.lk.pid === me2.pid);
+}
+function lockHere() {
+  return !!lockOf(seqId(P));
+}
+function lockName(lk2) {
+  return lk2 && lk2.n || "ほかのメンバー";
+}
+function lockBase() {
+  var m = {};
+  BASE = { od: S.od, et: S.od && S.od.eTag, m };
+  if (P.seqs) P.seqs.forEach(function(s) {
+    if (lockOf(s.id)) m[s.id] = { meta: seqMeta(s), text: JSON.stringify(seqBody(P, s.id)) };
+  });
+}
+function lockSee() {
+  if (!BASE || BASE.od !== S.od || BASE.et !== (S.od && S.od.eTag)) lockBase();
+}
+function lockGuard() {
+  lockSee();
+  var bad = Object.keys(BASE.m).filter(function(id2) {
+    return JSON.stringify(seqBody(P, id2)) !== BASE.m[id2].text;
+  });
+  if (!bad.length) return false;
+  bad.forEach(function(id2) {
+    putBody(P, BASE.m[id2].meta, JSON.parse(BASE.m[id2].text));
+  });
+  S.sel = S.sel.filter(function(id2) {
+    return !!C(id2);
+  });
+  FAN.snap = null;
+  clearFxCache();
+  drawWhenIdle();
+  if (Date.now() - told > 2500) {
+    told = Date.now();
+    toast(lockName(BASE.m[bad[0]].meta.lk) + "さんがロックしているシーケンスは変更できません");
+  }
+  return true;
+}
+function lockUses(ids2) {
+  return eachSeq(P).some(function(s) {
+    return lockOf(s.id) && s.clips.some(function(c) {
+      return ids2.indexOf(c.m) >= 0;
+    });
+  });
+}
 var VIEW = {};
 function one$1(id2) {
   return seqList(P).filter(function(s) {
@@ -12560,9 +12652,15 @@ function seqMoved(was2) {
   stopAll();
   arrive();
 }
+var LK = '<svg class="seqlk" width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="7" width="10" height="7" rx="1" fill="currentColor"/></svg>';
+function lkText(id2) {
+  var lk2 = lockOf(id2);
+  return lk2 ? lockName(lk2) + "さんがロック中" : lockMine(id2) ? "自分がロック中" : "";
+}
 function seqBtn(cls) {
-  var n = seqName();
-  return '<button class="b s seqb' + (cls ? " " + cls : "") + '" aria-haspopup="menu" aria-label="シーケンス：' + h(n) + '" title="シーケンス：' + h(n) + '"' + A("seqMenu") + "><span>" + h(n) + "</span><small>▾</small></button>";
+  lockSee();
+  var n = seqName(), t2 = lkText(seqId(P)), nm = n + (t2 ? "（" + t2 + "）" : "");
+  return '<button class="b s seqb' + (cls ? " " + cls : "") + '" aria-haspopup="menu" aria-label="シーケンス：' + h(nm) + '" title="シーケンス：' + h(nm) + '"' + A("seqMenu") + ">" + (t2 ? LK : "") + "<span>" + h(n) + "</span><small>▾</small></button>";
 }
 function edit(f2, msg2) {
   if (busy$1()) return;
@@ -12574,6 +12672,9 @@ function edit(f2, msg2) {
   changed();
   toast(msg2);
 }
+function no() {
+  toast(lockName(lockOf(seqId(P))) + "さんがロックしているシーケンスは変更できません");
+}
 function old() {
   if (coOld()) {
     toast("前のバージョンを開いているメンバーがいます。全員がページを再読み込みしてから追加してください");
@@ -12584,10 +12685,11 @@ function old() {
 function init$O() {
   Object.assign(ACT, {
     seqMenu: function() {
-      var b3 = document.querySelector('[data-a="seqMenu"]'), r = b3 && b3.offsetParent ? b3.getBoundingClientRect() : { left: innerWidth / 2 - 100, bottom: 120 }, c = seqId(P);
+      var b3 = document.querySelector('[data-a="seqMenu"]'), r = b3 && b3.offsetParent ? b3.getBoundingClientRect() : { left: innerWidth / 2 - 100, bottom: 120 }, c = seqId(P), lk2 = lockOf(c), team = coTeam() && !(S.od && S.od.ro && S.od.ro.viewer);
       openCx(r.left, r.bottom + 2, [{ h: "シーケンス" }].concat(seqList(P).map(function(s) {
-        return [h(s.name), "seqGo@" + s.id, "", s.id === c];
-      }), ["-", ["新しいシーケンス", "seqAdd"], ["このシーケンスを複製", "seqDup"], ["名前を変更…", "seqRen"], ["このシーケンスを削除…", "seqDel", "", "", !seqMulti()]]));
+        var t2 = lkText(s.id);
+        return [h(s.name) + (t2 ? '<span class="mu">　' + h(t2) + "</span>" : ""), "seqGo@" + s.id, "", s.id === c];
+      }), ["-", ["新しいシーケンス", "seqAdd"], ["このシーケンスを複製", "seqDup"], ["名前を変更…", "seqRen", "", "", !!lk2], ["このシーケンスを削除…", "seqDel", "", "", !!lk2 || !seqMulti()]], team ? ["-", lk2 || lockMine(c) ? ["ロックを解除", "seqUnlock", "", "", !!lk2 && !coAdmin()] : ["自分だけが編集できるようにロック", "seqLock"]] : []));
     },
     seqGo: function(id2) {
       goSeq(id2);
@@ -12606,7 +12708,41 @@ function init$O() {
         addSeq(P, uid$1("S"), n, seqId(P));
       }, "「" + n + "」を追加しました");
     },
+    seqLock: function() {
+      var id2 = seqId(P), me2 = teamWho(), n = seqName();
+      if (!me2 || !coTeam() || lockOf(id2)) return;
+      if (coOld(3)) {
+        toast("前のバージョンを開いているメンバーがいます。全員がページを再読み込みしてからロックしてください");
+        return;
+      }
+      coPut(function() {
+        setLock(P, id2, { pid: me2.pid, n: String(me2.name || "").slice(0, 40) });
+      });
+      lockBase();
+      S.dirty = true;
+      saveP();
+      draw$1();
+      toast("「" + n + "」をロックしました。ほかのメンバーは編集できません");
+    },
+    seqUnlock: function() {
+      var id2 = seqId(P), lk2 = lockOf(id2), n = seqName(), go2 = function() {
+        coPut(function() {
+          setLock(P, id2, null);
+        });
+        lockBase();
+        S.dirty = true;
+        saveP();
+        draw$1();
+        toast("「" + n + "」のロックを解除しました");
+      };
+      if (!lk2) return lockMine(id2) ? go2() : null;
+      if (!coAdmin()) return toast("ロックを解除できるのは、" + lockName(lk2) + "さんと管理者です");
+      ask("ロックを解除しますか", lockName(lk2) + "さんが「" + n + "」をロックしています。解除すると、ほかのメンバーも編集できるようになります。", "ロックを解除", function() {
+        if (seqId(P) === id2 && lockOf(id2)) go2();
+      });
+    },
     seqRen: function() {
+      if (lockHere()) return no();
       var id2 = seqId(P), n = seqName();
       nameDlg$1("シーケンス名を変更", n, "変更", function(v) {
         if (v === n) return;
@@ -12617,6 +12753,7 @@ function init$O() {
       }, 60);
     },
     seqDel: function() {
+      if (lockHere()) return no();
       if (!seqMulti()) return toast("最後のシーケンスは削除できません");
       var id2 = seqId(P), n = seqName();
       ask("シーケンスを削除しますか", "「" + n + "」のトラックとクリップを削除します。素材は残ります。", "削除", function() {
@@ -13171,10 +13308,10 @@ function rowTakes(rowId) {
   });
 }
 function takeName(row2) {
-  var L2 = rowTakes(row2 ? row2.id : null), no = L2.reduce(function(a, m) {
+  var L2 = rowTakes(row2 ? row2.id : null), no2 = L2.reduce(function(a, m) {
     return Math.max(a, m.take && m.take.no || 0);
   }, 0) + 1;
-  return { no, name: (row2 ? (nums()[row2.id] || "台本行") + " " : "ナレーション ") + "テイク" + no };
+  return { no: no2, name: (row2 ? (nums()[row2.id] || "台本行") + " " : "ナレーション ") + "テイク" + no2 };
 }
 function punchSel() {
   var a = S.atl, s = a && a.sel;
@@ -28974,10 +29111,13 @@ function webUrl(m) {
   });
 }
 function runOps(ops) {
-  var adds = [];
+  var adds = [], hit2 = [];
   ops.forEach(function(o) {
     if (o.t === "add") adds = adds.concat(o.media);
+    else if (o.t === "rm") hit2 = hit2.concat(o.ids);
+    else if (o.t === "swap") hit2.push(o.from);
   });
+  if (hit2.length && lockUses(hit2)) return Promise.reject(new Error("ほかのメンバーがロックしているシーケンスで使用中の素材は、変更できません"));
   return (HOST ? Promise.resolve() : Promise.all(adds.map(webUrl))).then(function() {
     return historyTick("media");
   }).then(function() {
@@ -32795,6 +32935,11 @@ function toPrune(list2, keep2 = SNAPSHOT_KEEP) {
   return list2.slice().sort((a, b3) => b3.at - a.at || b3.id - a.id).slice(keep2).map((s) => s.id);
 }
 function restoreFrom(cur2, snap2) {
+  const r = restoreBody(cur2, snap2);
+  keepLocks(r.project, cur2);
+  return r;
+}
+function restoreBody(cur2, snap2) {
   if (cur2.seqs && !snap2.seqs) {
     cur2 = { ...cur2 };
     openSeq(cur2, MAIN);
@@ -34234,7 +34379,7 @@ function titleImages(from2, to, W2, H, fps) {
         }
         drawTitleClip(cv.getContext("2d"), W2, H, cc, c.start + d[0]);
         if (an) {
-          var f2 = fpsNum(fps), fs0 = Math.round(c.start * f2), fe = Math.round(cEnd(c) * f2), ni = Math.round(d[0] * f2), no = Math.round(d[1] * f2), frame2 = function(tt) {
+          var f2 = fpsNum(fps), fs0 = Math.round(c.start * f2), fe = Math.round(cEnd(c) * f2), ni = Math.round(d[0] * f2), no2 = Math.round(d[1] * f2), frame2 = function(tt) {
             var v = document.createElement("canvas");
             v.width = W2;
             v.height = H;
@@ -34243,7 +34388,7 @@ function titleImages(from2, to, W2, H, fps) {
           };
           var ai = [], ao = [];
           for (var i = 0; i < ni; i++) ai.push(frame2((fs0 + i) / f2));
-          for (var j2 = 0; j2 < no; j2++) ao.push(frame2((fe - no + j2) / f2));
+          for (var j2 = 0; j2 < no2; j2++) ao.push(frame2((fe - no2 + j2) / f2));
           out.push({ clip: c.id, png: cv.toDataURL("image/png"), scroll: false, animIn: ai, animOut: ao });
           return;
         }
@@ -34586,14 +34731,14 @@ function init$q() {
     HOST.export.onJob(deskEvent);
     HOST.export.codecs().then(function(c) {
       if (!c) return;
-      var no = function(e) {
+      var no2 = function(e) {
         return c.indexOf(e) < 0;
       };
       VM = VM.filter(function(f2) {
-        return !(f2[1] === "vp9" && (no("libvpx-vp9") || no("libopus"))) && !(f2[1] === "prores" && no("prores_ks")) && !(f2[1] === "mjpeg" && no("mjpeg"));
+        return !(f2[1] === "vp9" && (no2("libvpx-vp9") || no2("libopus"))) && !(f2[1] === "prores" && no2("prores_ks")) && !(f2[1] === "mjpeg" && no2("mjpeg"));
       });
       AM = AM.filter(function(f2) {
-        return !(f2[1] === "mp3" && no("libmp3lame"));
+        return !(f2[1] === "mp3" && no2("libmp3lame"));
       });
       if (S.page === "export") draw$1();
     }).catch(function() {
@@ -43955,10 +44100,24 @@ function people() {
 function color(id2) {
   return COLORS$1[id2 % COLORS$1.length];
 }
-function coOld() {
+function coOld(v) {
   return people().some(function(p) {
-    return p.s && !(p.s.v >= 2);
+    return p.s && !(p.s.v >= (v || 2));
   });
+}
+function coTeam() {
+  return !!want();
+}
+function coAdmin() {
+  return !!(K && K.adm && K.c.p === P);
+}
+function coApplying() {
+  return applying;
+}
+function coPut(f2) {
+  flush();
+  f2();
+  if (canSend()) writeProject(K.room.doc, P, "lock");
 }
 function here(p) {
   return (p.s.q || MAIN) === seqId(P);
@@ -44006,7 +44165,10 @@ function coUndo(re) {
   }
   if (re) u.redo();
   else u.undo();
-  apply$1(false);
+  if (applyLocal()) {
+    draw$1();
+    return true;
+  }
   var b3 = a && texts();
   if (b3) {
     var c = seqId(P), to = Object.keys(b3).filter(function(k) {
@@ -44020,7 +44182,19 @@ function coUndo(re) {
 function hold() {
   return down || !!DRAG$1 || composing || Date.now() - typed < 1200 || !!(X && X.run) || progressOn();
 }
-function apply$1(first2) {
+function applyLocal() {
+  apply$1(false, true);
+  var bad = false;
+  coPutQuiet(function() {
+    bad = lockGuard();
+  });
+  return bad;
+}
+function coPutQuiet(f2) {
+  f2();
+  if (canSend()) writeProject(K.room.doc, P, "lock");
+}
+function apply$1(first2, own) {
   if (!K || !K.room.doc || K.c.p !== P) return;
   applying = true;
   try {
@@ -44051,6 +44225,7 @@ function apply$1(first2) {
     FAN.snap = null;
     S.dirty = true;
     seqMoved(was2);
+    if (!own) lockBase();
     clampProg();
     saveP();
     draw$1();
@@ -44144,6 +44319,7 @@ function link(k, w) {
     if (K === k) {
       cmLoad(k.key, w, j2);
       if (j2.write != null) coPerm(S.od, j2.write);
+      k.adm = !!j2.adm;
     }
     if (!j2.ws) {
       k.stop = true;
@@ -44184,7 +44360,7 @@ function headOf(p) {
 function tell() {
   if (!K) return;
   var t2 = teamWho() || {}, held = DRAG$1 && (DRAG$1.k === "move" || DRAG$1.k === "trim" || DRAG$1.k === "gain" || DRAG$1.k === "fade") && DRAG$1.moved;
-  var o = { v: 2, n: String(t2.name || "").slice(0, 40), q: P.seqs ? seqId(P) : void 0, sel: S.sel.slice(0, 12), ed: held ? S.sel.slice(0, 12) : [], ok: !(S.od && S.od.ro), b: held ? Math.floor(Date.now() / 3e3) : 0 };
+  var o = { v: 3, n: String(t2.name || "").slice(0, 40), q: P.seqs ? seqId(P) : void 0, sel: S.sel.slice(0, 12), ed: held ? S.sel.slice(0, 12) : [], ok: !(S.od && S.od.ro), b: held ? Math.floor(Date.now() / 3e3) : 0 };
   var now2 = Date.now(), at = Math.round(S.t.edit * 20) / 20, key2 = JSON.stringify(o);
   if (!E.playing) PLAY = null;
   else if (!PLAY || PLAY.key !== key2 || now2 - PLAY.at > 2e4 || Math.abs(PLAY.t + (now2 - PLAY.at) / 1e3 - S.t.edit) > 0.8) PLAY = { t: at, at: now2, key: key2 };
@@ -44495,7 +44671,7 @@ function linked(c) {
   return linked$2(P, c);
 }
 function locked(c) {
-  return locked$1(P, c) || coHeld(c);
+  return locked$1(P, c) || coHeld(c) || lockHere();
 }
 function selIds(id2, alone) {
   var c = C(id2);
@@ -44859,6 +45035,7 @@ function syncUnsaved() {
 }
 function saveP() {
   fanApply();
+  if (!coApplying()) lockGuard();
   coTouch();
   historyTick();
   clearTimeout(saveTimer);
@@ -44919,11 +45096,12 @@ function mark() {
   REDO = [];
 }
 function restore(s) {
-  var o = JSON.parse(s), was2 = seqId(P);
+  var o = JSON.parse(s), was2 = seqId(P), sq0 = P.seqs;
   ["seqs", "seq"].forEach(function(k) {
     if (o[k] === void 0) delete P[k];
     else P[k] = o[k];
   });
+  keepLocks(P, { seqs: sq0 });
   P.tracks = o.tracks;
   P.clips = o.clips;
   P.pin = o.pin;
@@ -51178,7 +51356,7 @@ function init$f() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.54.0（ブラウザ版）"], ["更新日時", "2026/12/22 22:46"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.54.0（ブラウザ版）"], ["更新日時", "2026/12/22 23:01"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -52283,8 +52461,8 @@ function takeRows(L2) {
   return L2.map(function(m, i) {
     return [m, i];
   }).reverse().map(function(q2) {
-    var m = q2[0], on2 = S.takeSel === m.id, pl = RC.playId === m.id, no = m.take && m.take.no || q2[1] + 1;
-    return '<div class="atk li' + (on2 ? " on" : "") + '"' + A("takeSel", m.id) + "><b>テイク " + no + '</b><span class="mw">' + waveOf(m, 0, m.d || 1, 160, "currentColor") + '</span><span class="mu">' + (m.d || 0).toFixed(1) + ' 秒</span><button class="b s ic" aria-label="' + h(m.n) + "を" + (pl ? "止める" : "試聴") + '"' + A("takePlay", m.id) + ">" + ic(pl ? "stop" : "play", 11) + '</button><button class="b s ic astar' + (m.adopt ? " on" : "") + '" aria-pressed="' + !!m.adopt + '" aria-label="' + h(m.n) + 'を採用" title="採用"' + A("takeAdopt", m.id) + ">★</button></div>";
+    var m = q2[0], on2 = S.takeSel === m.id, pl = RC.playId === m.id, no2 = m.take && m.take.no || q2[1] + 1;
+    return '<div class="atk li' + (on2 ? " on" : "") + '"' + A("takeSel", m.id) + "><b>テイク " + no2 + '</b><span class="mw">' + waveOf(m, 0, m.d || 1, 160, "currentColor") + '</span><span class="mu">' + (m.d || 0).toFixed(1) + ' 秒</span><button class="b s ic" aria-label="' + h(m.n) + "を" + (pl ? "止める" : "試聴") + '"' + A("takePlay", m.id) + ">" + ic(pl ? "stop" : "play", 11) + '</button><button class="b s ic astar' + (m.adopt ? " on" : "") + '" aria-pressed="' + !!m.adopt + '" aria-label="' + h(m.n) + 'を採用" title="採用"' + A("takeAdopt", m.id) + ">★</button></div>";
   }).join("");
 }
 function takePanel() {
