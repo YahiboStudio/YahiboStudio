@@ -206,24 +206,8 @@ a.b.pri{color:#fff}
 .wl-dots{display:flex;gap:6px;flex:1}.wl-dots i{width:7px;height:7px;border-radius:50%;background:var(--bg4)}.wl-dots i.on{background:var(--tx);width:18px;border-radius:4px}
 .b.wl-q{border-color:transparent;color:var(--tx2)}
 @media (max-width:700px){
-  .top{height:auto;min-height:52px;flex-wrap:wrap;gap:8px 12px;padding:8px 14px}
-  .top .hd{width:auto;flex:1}
-  .top .ver{width:auto}
-  .srch{order:3;flex:1 0 100%;max-width:none}
   .srch input,.fl input{font-size:16px}
-  .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;width:auto;flex-direction:row;padding:0 0 env(safe-area-inset-bottom,0px);gap:0;background:var(--bg1);border-top:1px solid var(--dv)}
-  .nav .nh,.nav .na,.nav .sp{display:none}
-  .ni{flex:1;flex-direction:column;justify-content:center;gap:2px;height:56px;border-radius:0;font-size:11px;padding:0}
-  .ni.on{background:none;color:var(--ac)}
-  .cont{border-radius:0;border-left:0;padding:18px 14px calc(76px + env(safe-area-inset-bottom,0px))}
-  h1{font-size:20px;margin-bottom:16px}
-  .sec{flex-wrap:wrap}
-  .acts{margin-left:0;flex:1 0 100%}
-  .acts .b{flex:1}
-  .apps{grid-template-columns:1fr}
   .files{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .file .th{height:96px}
-  .dlg{width:calc(100vw - 32px)}
   .wl-ov{align-items:flex-end}
   .wl{width:100%;max-width:none;border-radius:14px 14px 0 0;border-bottom:0;max-height:92dvh;padding-bottom:env(safe-area-inset-bottom,0px)}
   .wl-b{padding:6px 20px 4px}
@@ -543,6 +527,74 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 :root[data-skin="default"] .lg.web::after,:root[data-skin="default"] .cont{border-radius:0}
 :root[data-skin="default"] :is(.app,.card,.hero,.acard,.file .th){box-shadow:none!important}
 :root[data-skin="default"] :is(.dlg,.wl,.lgn,.um,.pmenu){box-shadow:none!important}
+/* Yahibo Studio の Web 版：スマホ（幅 700px まで）。どのテーマでも同じ配置にするため、テーマの指定（skins.css・skinFlat.css）より後に読み込む */
+.sro{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+@media (max-width:700px){
+:root .top{height:auto;min-height:0;flex-wrap:wrap;gap:8px 10px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}
+:root .top .hd{width:auto;flex:1;min-width:0;font-size:17px}
+:root .top .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root .top .ver{width:auto;gap:8px}
+:root .top .srch{order:3;flex:1 0 100%;max-width:none;height:40px}
+:root .top .srch input{font-size:16px}
+#app[data-page=settings] .srch,#app[data-page=account] .srch{display:none}
+/* 下の切り替え：いつも画面の下に置く */
+:root .nav,:root[data-skin] .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;width:auto;flex-direction:row;gap:0;padding:0 0 env(safe-area-inset-bottom,0px);margin:0;border-radius:0;background:var(--bg1);border:0;border-top:1px solid var(--dv)}
+:root .nav .nh,:root .nav .na,:root .nav .sp,:root .nav .ni-ind{display:none}
+:root .nav .ni,:root[data-skin] .nav .ni{flex:1 1 0;min-width:0;height:58px;padding:0;flex-direction:column;justify-content:center;gap:4px;border-radius:0;font-size:11px;line-height:1.2;white-space:nowrap;background:none!important;color:var(--mu);position:relative;outline-offset:-3px}
+:root .nav .ni svg{width:23px;height:23px}
+:root .nav .ni.on,:root[data-skin] .nav .ni.on{color:var(--tx);font-weight:700;box-shadow:none!important}
+:root .nav .ni.on::before{content:'';position:absolute;top:-1px;left:50%;width:32px;height:3px;margin-left:-16px;background:var(--tx);border-radius:0 0 2px 2px}
+:root[data-skin=win95] .nav .ni.on{color:#000}
+:root .body,:root[data-skin] .body{padding:0;gap:0}
+:root .cont,:root[data-skin] .cont{border-radius:0;border:0;box-shadow:none;padding:18px 16px calc(80px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
+:root h1{font-size:22px;margin-bottom:14px}
+:root .sec{flex-wrap:wrap;margin:24px 0 10px}
+:root .sec h2{font-size:17px}
+:root .lk{font-size:14px;padding:8px 0;color:var(--tx2);text-decoration:underline;text-underline-offset:3px}
+:root .b{min-height:40px;font-size:14px}
+/* アプリの入口（ホーム） */
+.phapps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.phapps a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px 12px;background:var(--bg2);border:1px solid var(--dv);color:var(--tx);text-decoration:none;font-size:12px;font-weight:500;text-align:center;line-height:1.3;border-radius:12px}
+.phapps a:active{background:var(--bg4)}
+:root[data-skin=default] .phapps a,:root[data-skin=win95] .phapps a,:root[data-skin=hc] .phapps a{border-radius:0}
+:root[data-skin=win95] .phapps a{border:0;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
+/* プロジェクト：1 行に 1 つ。画像・名前・「…」 */
+:root .files{display:flex;flex-direction:column;gap:0}
+:root .fw{display:flex;align-items:center;border-bottom:1px solid var(--dv)}
+:root .fw:last-child{border-bottom:0}
+:root .fw .file{flex:1;min-width:0;display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:14px;align-content:center;padding:10px 0}
+:root .fw .file .th{grid-row:1/3;height:60px;transform:none;box-shadow:none}
+:root .fw .file .nm{margin:0;align-self:end;font-size:15px;line-height:1.4}
+:root .fw .file .mt{align-self:start;font-size:12.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root .fw .file .th .lg{left:4px;bottom:4px;width:20px;height:20px;font-size:11px}
+:root .fw .file .th .mem{right:4px;bottom:4px;padding:0 5px;font-size:11px;line-height:18px}
+:root .fw .fbs{position:static;gap:0;flex:none}
+:root .fw .fbtn{width:44px;height:44px;background:none;color:var(--tx2);opacity:1}
+:root .fw .fbtn:active{background:var(--bg3)}
+.phacts{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
+.phacts .b{flex:none;padding:0 16px}
+.phkind{display:flex;border-bottom:1px solid var(--dv)}
+.phkind button{flex:1;height:44px;border:0;background:none;color:var(--mu);font-size:14px;border-bottom:3px solid transparent}
+.phkind button[aria-pressed=true]{color:var(--tx);font-weight:700;border-bottom-color:var(--tx)}
+/* アプリの一覧・設定・アカウント・窓 */
+:root .apps{grid-template-columns:minmax(0,1fr);gap:10px}
+:root .app{padding:14px;gap:10px}
+:root .app .ft .st{display:none}
+:root .app .ft .b{flex:1;margin:0}
+:root .ysg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:root .ysm{height:92px}
+:root .yseg{display:flex}.yseg button{flex:1;min-height:42px}
+:root .yssw{flex-wrap:wrap;gap:14px}.yssw .sw{width:38px;height:38px}
+:root .acts{margin-left:0;flex:1 0 100%}
+:root .acts .b{flex:1}
+:root .arow b{min-width:0}
+:root .arow .grow{flex:1 1 60%}
+:root .ov .dlg{width:calc(100vw - 32px)}
+:root .pmenu button{min-height:46px;font-size:15px}
+:root[data-skin=mac] .nav{background:var(--bg0);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-skin=hc] .top .uav{color:#000}
+}
+@media (max-width:350px){:root .nav .ni,:root[data-skin] .nav .ni{font-size:9.5px}}
 
 </style>
 </head>
@@ -1550,11 +1602,12 @@ function files(max) {
   if (st.srv === "none") return '<div class="empty">サーバーに接続できません</div>';
   const xs = filterProjects(st.list, st.q);
   if (!xs.length) return '<div class="empty">' + (st.q ? "見つかりません" : "まだありません") + "</div>";
-  return '<div class="files">' + xs.slice(0, max).map((p) => {
-    const f = folderLink(p), admin = p.roles.includes("管理者");
-    const fb = (f ? '<a class="fbtn" href="' + h(f) + '" target="_blank" rel="noopener noreferrer" title="' + h(folderService(f)) + ' を開く" aria-label="' + h(folderService(f)) + ' を開く">' + ICON.folder + "</a>" : "") + (admin ? '<button class="fbtn" data-folder="' + h(p.id) + '" title="共有フォルダーのリンク" aria-label="共有フォルダーのリンク">' + ICON.link + "</button>" : "");
-    return '<div class="fw"><a class="file" href="' + h(SW + "?p=" + encodeURIComponent(p.id)) + '" title="' + h(p.name) + '"><div class="th" style="background:' + h(thumbBg(p, thumb(p.name))) + '"><span class="lg sw">S</span><span class="mem" aria-label="メンバー ' + p.members + ' 人">' + p.members + ' 人</span></div><div class="nm">' + h(p.name) + '</div><div class="mt">' + h(p.roles.join("・") || "—") + "・" + when(p.edited || p.created) + '</div></a><span class="fbs">' + fb + '<button class="fbtn" data-more="team:' + h(p.id) + '" title="その他の操作" aria-label="' + h(p.name + " のその他の操作") + '" aria-haspopup="menu">' + DOTS + "</button></span></div>";
-  }).join("") + "</div>";
+  return '<div class="files">' + xs.slice(0, max).map(teamCard).join("") + "</div>";
+}
+function teamCard(p) {
+  const f = folderLink(p), admin = p.roles.includes("管理者");
+  const fb = (f ? '<a class="fbtn" href="' + h(f) + '" target="_blank" rel="noopener noreferrer" title="' + h(folderService(f)) + ' を開く" aria-label="' + h(folderService(f)) + ' を開く">' + ICON.folder + "</a>" : "") + (admin ? '<button class="fbtn" data-folder="' + h(p.id) + '" title="共有フォルダーのリンク" aria-label="共有フォルダーのリンク">' + ICON.link + "</button>" : "");
+  return '<div class="fw"><a class="file" href="' + h(SW + "?p=" + encodeURIComponent(p.id)) + '" title="' + h(p.name) + '"><div class="th" style="background:' + h(thumbBg(p, thumb(p.name))) + '"><span class="lg sw">S</span><span class="mem" aria-label="メンバー ' + p.members + ' 人">' + p.members + ' 人</span></div><div class="nm">' + h(p.name) + '</div><div class="mt">' + h(p.roles.join("・") || "—") + "・" + when(p.edited || p.created) + '</div></a><span class="fbs">' + fb + '<button class="fbtn" data-more="team:' + h(p.id) + '" title="その他の操作" aria-label="' + h(p.name + " のその他の操作") + '" aria-haspopup="menu">' + DOTS + "</button></span></div>";
 }
 function edList() {
   let s = null;
@@ -1570,11 +1623,12 @@ function edList() {
 function edFiles(max) {
   const xs = edList();
   if (!xs.length) return "";
-  return '<div class="sec"><span class="cat">Matsuko Editor（このブラウザ）</span></div><div class="files">' + xs.slice(0, max).map((e) => {
-    const nm = e.name || "無題のプロジェクト";
-    const bg = e.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(e.thumb) ? "url(" + e.thumb + ") center/cover no-repeat" : thumb(nm);
-    return withMore('<a class="file" href="' + h(EDITOR + "?open=" + encodeURIComponent(e.id)) + '" title="' + h(nm) + '"><div class="th" style="background:' + h(bg) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + (e.src ? (e.src.slice(0, 3) === "gd:" ? "Google ドライブ" : e.src.slice(0, 3) === "tm:" ? "チームの保存先" : "OneDrive") + "・" : "") + when(e.at) + "</div></a>", "web:" + e.id, nm);
-  }).join("") + "</div>";
+  return '<div class="sec"><span class="cat">Matsuko Editor（このブラウザ）</span></div><div class="files">' + xs.slice(0, max).map((e) => edCard(e)).join("") + "</div>";
+}
+function edCard(e, here = false) {
+  const nm = e.name || "無題のプロジェクト";
+  const bg = e.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(e.thumb) ? "url(" + e.thumb + ") center/cover no-repeat" : thumb(nm);
+  return withMore('<a class="file" href="' + h(EDITOR + "?open=" + encodeURIComponent(e.id)) + '" title="' + h(nm) + '"><div class="th" style="background:' + h(bg) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + (e.src ? (e.src.slice(0, 3) === "gd:" ? "Google ドライブ" : e.src.slice(0, 3) === "tm:" ? "チームの保存先" : "OneDrive") + "・" : here ? "このブラウザ・" : "") + when(e.at) + "</div></a>", "web:" + e.id, nm);
 }
 function thOf(k) {
   try {
@@ -1599,21 +1653,47 @@ async function loadSrvThumbs() {
 function cloudFiles(max) {
   const xs = st.cprj;
   if (!xs.length) return "";
+  return '<div class="sec"><span class="cat">Matsuko Editor（クラウド）</span></div><div class="files">' + xs.slice(0, max).map(cloudCard).join("") + "</div>";
+}
+function cloudCard(e) {
   const NM = { od: "OneDrive", gd: "Google ドライブ" };
-  return '<div class="sec"><span class="cat">Matsuko Editor（クラウド）</span></div><div class="files">' + xs.slice(0, max).map((e) => {
-    const nm = e.name.replace(/\.matsuko$/i, "") || "無題のプロジェクト";
-    return withMore('<a class="file" href="' + h(EDITOR + "?cloud=" + e.pv + "&id=" + encodeURIComponent(e.id)) + '" title="' + h(nm + "（" + NM[e.pv] + "）") + '"><div class="th" style="background:' + h(imgBg(thOf(e.pv + ":" + e.id), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(NM[e.pv]) + "・" + when(e.mt) + "</div></a>", "cl:" + e.pv + ":" + e.id, nm);
-  }).join("") + "</div>";
+  const nm = e.name.replace(/\.matsuko$/i, "") || "無題のプロジェクト";
+  return withMore('<a class="file" href="' + h(EDITOR + "?cloud=" + e.pv + "&id=" + encodeURIComponent(e.id)) + '" title="' + h(nm + "（" + NM[e.pv] + "）") + '"><div class="th" style="background:' + h(imgBg(thOf(e.pv + ":" + e.id), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(NM[e.pv]) + "・" + when(e.mt) + "</div></a>", "cl:" + e.pv + ":" + e.id, nm);
 }
 function shareFiles(max) {
   const xs = st.esh;
   if (!xs.length) return "";
+  return '<div class="sec"><span class="cat">Matsuko Editor（チームで共有）</span></div><div class="files">' + xs.slice(0, max).map(shareCard).join("") + "</div>";
+}
+function shareCard(e) {
   const NM = { od: "OneDrive", gd: "Google ドライブ", tm: "チームの保存先" };
-  return '<div class="sec"><span class="cat">Matsuko Editor（チームで共有）</span></div><div class="files">' + xs.slice(0, max).map((e) => {
-    const nm = e.name.replace(/\.matsuko$/i, "") || "無題のプロジェクト";
-    const card = '<a class="file" href="' + h(EDITOR + "?share=" + encodeURIComponent(e.pj) + "&cloud=" + e.prov + "&id=" + encodeURIComponent(e.fid)) + '" title="' + h(nm + "（" + NM[e.prov] + "）") + '"><div class="th" style="background:' + h(imgBg(thOf(shareKey(e)), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(shareMeta(e)) + "・" + when(e.saved || e.at) + "</div></a>";
-    return e.prov === "tm" ? card : withMore(card, "esh:" + st.esh.indexOf(e), nm);
-  }).join("") + "</div>";
+  const nm = e.name.replace(/\.matsuko$/i, "") || "無題のプロジェクト";
+  const card = '<a class="file" href="' + h(EDITOR + "?share=" + encodeURIComponent(e.pj) + "&cloud=" + e.prov + "&id=" + encodeURIComponent(e.fid)) + '" title="' + h(nm + "（" + NM[e.prov] + "）") + '"><div class="th" style="background:' + h(imgBg(thOf(shareKey(e)), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(shareMeta(e)) + "・" + when(e.saved || e.at) + "</div></a>";
+  return e.prov === "tm" ? '<div class="fw">' + card + "</div>" : withMore(card, "esh:" + st.esh.indexOf(e), nm);
+}
+const PHQ = matchMedia("(max-width:700px)");
+PHQ.addEventListener("change", () => render());
+let phKind = "";
+function phList(max, kind) {
+  const L = [];
+  if (kind !== "me") filterProjects(st.list, st.q).forEach((p) => L.push({ at: p.edited || p.created || 0, html: () => teamCard(p) }));
+  if (kind !== "sw") {
+    const eds = edList(), has = new Set(eds.map((e) => e.src).filter(Boolean));
+    eds.forEach((e) => L.push({ at: e.at, html: () => edCard(e, true) }));
+    st.cprj.filter((e) => !has.has(e.pv + ":" + e.id) && hit(e.name)).forEach((e) => L.push({ at: e.mt, html: () => cloudCard(e) }));
+    st.esh.filter((e) => !has.has(e.prov === "tm" ? "tm:" + e.pj + "/" + e.fid : e.prov + ":" + e.fid) && hit(e.name)).forEach((e) => L.push({ at: e.saved || e.at || 0, html: () => shareCard(e) }));
+  }
+  L.sort((a, b) => b.at - a.at);
+  if (!L.length) return { html: '<div class="empty">' + (st.srv === "checking" || st.loading ? "読み込み中…" : st.q ? "見つかりません" : "まだありません") + "</div>", n: 0 };
+  return { html: '<div class="files">' + L.slice(0, max).map((x) => x.html()).join("") + "</div>", n: L.length };
+}
+function phHome() {
+  const xs = WEB.filter((a) => hit(a.name + a.sub)), L = phList(st.q ? 500 : 6, "");
+  return '<h1 class="sro">ホーム</h1>' + (xs.length ? '<div class="phapps">' + xs.map((a) => '<a href="' + h(a.url) + '" aria-label="' + h(a.name) + ' を開く"><span class="lg l ' + a.cls + '">' + a.mark + "</span><span>" + h(a.name) + "</span></a>").join("") + "</div>" : "") + '<div class="sec"><h2>最近のプロジェクト</h2>' + (L.n > 6 && !st.q ? '<button class="lk" data-go="projects">すべて表示</button>' : "") + "</div>" + L.html;
+}
+function phProjects() {
+  const K = [["", "すべて"], ["sw", "台本"], ["me", "動画"]];
+  return '<h1>プロジェクト</h1><div class="phacts"><a class="b" href="' + h(EDITOR) + '">動画を編集</a>' + (st.srv === "ok" ? '<button class="b" data-a="new">台本を作成</button><button class="b" data-a="join">招待コードで参加</button>' : "") + '</div><div class="phkind" role="group" aria-label="種類">' + K.map(([k, n]) => '<button aria-pressed="' + (phKind === k) + '" data-a="phkind" data-v="' + k + '">' + n + "</button>").join("") + "</div>" + phList(500, phKind).html;
 }
 const LIBK = "matsuko.web.projects";
 const readLib = () => {
@@ -1725,12 +1805,14 @@ async function loadCloudProjects() {
   loadSrvThumbs();
 }
 function home() {
+  if (PHQ.matches) return phHome();
   return "<h1>ホーム</h1>" + appSection("アプリ", "Web 版", WEB) + '<div class="sec"><h2>プロジェクト</h2><span class="cat">Scenario Writer</span>' + projActs() + (st.list.length > 8 ? '<button class="lk" data-go="projects">すべて表示</button>' : "") + "</div>" + files(8) + edFiles(8) + shareFiles(8) + cloudFiles(8) + appSection("デスクトップ版", "ダウンロード", DESK);
 }
 function apps() {
   return "<h1>アプリ</h1>" + appSection("Web 版", "ブラウザで開く", WEB) + appSection("デスクトップ版", "ダウンロード", DESK);
 }
 function projects() {
+  if (PHQ.matches) return phProjects();
   return '<h1>プロジェクト</h1><div class="sec"><span class="cat">Scenario Writer</span>' + projActs() + "</div>" + files(500) + edFiles(500) + shareFiles(500) + cloudFiles(500);
 }
 function account() {
@@ -1891,6 +1973,7 @@ function render() {
   beforeRender(app);
   const nav = (id, t) => '<button class="ni' + (st.page === id ? " on" : "") + '"' + (st.page === id ? ' aria-current="page"' : "") + ' data-go="' + id + '">' + ICON[id] + "<span>" + t + "</span></button>";
   const body = st.page === "home" ? home() : st.page === "apps" ? apps() : st.page === "account" ? accountPage() : st.page === "settings" ? settingsPage() : projects();
+  app.dataset.page = st.page;
   app.innerHTML = '<header class="top"><div class="hd">' + logo() + '<span class="tt">Yahibo Studio</span></div><label class="srch">' + ICON.search + '<input id="q" type="search" placeholder="アプリ・プロジェクトを検索" aria-label="アプリ・プロジェクトを検索" value="' + h(st.q) + '"></label><div class="ver acc">' + (INST ? '<button class="hib" data-a="install" title="インストール" aria-label="インストール"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 15.5h12"/></svg></button>' : "") + account() + HELP_BTN + '</div></header><div class="body"><nav class="nav">' + nav("home", "ホーム") + nav("apps", "アプリ") + nav("projects", "プロジェクト") + (me().ms && st.srv === "ok" ? nav("account", "アカウント") : "") + nav("settings", "設定") + '<div class="nh">Web 版</div>' + WEB.map((a) => '<a class="na" href="' + h(a.url) + '" title="' + h(a.name) + ' を開く"><span class="lg s ' + a.cls + '">' + a.mark + "</span>" + h(a.name) + "</a>").join("") + '<span class="sp"></span></nav><main class="cont">' + body + "</main></div>" + dialog() + wlDlg();
   afterRender(app, st.page);
   if (had) {
@@ -2073,6 +2156,11 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (settingsAction(a, v)) {
+    render();
+    return;
+  }
+  if (a === "phkind") {
+    phKind = v;
     render();
     return;
   }
