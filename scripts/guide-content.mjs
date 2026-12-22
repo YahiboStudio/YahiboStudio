@@ -42,6 +42,7 @@ const SHAPE = [
     { id: 'fx', img: 'me-fx' },
     { id: 'audio', img: 'me-audio' },
     { id: 'export', img: 'me-export' },
+    { id: 'dvd' },
     { id: 'new-project', img: 'me-new' },
     { id: 'file', img: 'me-menu-file' },
     { id: 'cloud' },
