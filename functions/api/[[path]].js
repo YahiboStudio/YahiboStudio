@@ -53,6 +53,8 @@ const SCHEMA = [
   // fid：持ち主のクラウドのファイルの ID。drive：OneDrive のドライブの ID。editor・beat：編集中の人と、最後に知らせた時刻（ミリ秒）。ver・saved・sby：保存の回数・時刻・人
   'CREATE TABLE IF NOT EXISTS edshares (pj TEXT NOT NULL, prov TEXT NOT NULL, fid TEXT NOT NULL, name TEXT NOT NULL, owner TEXT NOT NULL, drive TEXT, editor TEXT, beat INTEGER, ver INTEGER NOT NULL DEFAULT 0, saved INTEGER, sby TEXT, at INTEGER NOT NULL, PRIMARY KEY (pj, prov, fid))',
   'CREATE INDEX IF NOT EXISTS edshares_pj ON edshares (pj)',
+  // Matsuko Editor のコメント（共有したファイルごと）。別の索引を作らず、1 件の書き込みが 1 行で済むようにする
+  'CREATE TABLE IF NOT EXISTS edcomments (pj TEXT NOT NULL, prov TEXT NOT NULL, fid TEXT NOT NULL, id TEXT NOT NULL, root TEXT, t REAL, body TEXT NOT NULL, pid TEXT NOT NULL, at INTEGER NOT NULL, up INTEGER NOT NULL, done INTEGER, dby TEXT, PRIMARY KEY (pj, prov, fid, id)) WITHOUT ROWID',
   // Matsuko Editor のクラウドのプロジェクトのサムネイル（Portal の一覧。鍵は gd:ファイル ID・od:ファイル ID）
   'CREATE TABLE IF NOT EXISTS edthumbs (k TEXT PRIMARY KEY, owner TEXT NOT NULL, img TEXT NOT NULL, at INTEGER NOT NULL)',
   // Scenario Writer の部分（sections）の前の版（履歴からの復元）。変わる前の中身を、30 分に 1 回まで（大きく減るときは毎回）残す。部分ごとに新しい 100 版まで
@@ -62,7 +64,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS stores (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, fid TEXT, name TEXT, owner TEXT NOT NULL, email TEXT, saved INTEGER, at INTEGER NOT NULL)',
 ];
 let ready = false;
-const PEER_MS = 30000; // 画面（team.js）は 12 秒ごとに知らせる
+const PEER_MS = 75000; // 画面（team.js）は 30 秒ごとに知らせる
 const MAX_DOC = 1800000; // D1 の 1 行の上限（約 2MB）より少し小さく
 const MAIN = 'main';
 const MAX_THUMB = 80000; // サムネイル（JPEG の data URL）の上限
@@ -292,6 +294,7 @@ async function deleteProject(db, id) {
     db.prepare('DELETE FROM thumbs WHERE id = ?').bind(id),
     db.prepare('DELETE FROM links WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM stores WHERE pj = ?').bind(id),
+    db.prepare('DELETE FROM edcomments WHERE pj = ?').bind(id),
   ]);
   // 消したことを、開いている画面に届ける（通し番号だけ進める）
   await nextVer(db);
@@ -512,6 +515,7 @@ async function inProject(req, db, pid, id, route) {
     return json({ list: rows });
   }
   if (route === 'edticket' && req.method === 'POST') return edTicket(req, db, id, member ? me || { roles: [ADMIN] } : null);
+  if (route === 'edcm') return edComment(req, db, pid, id, member ? me || { roles: [ADMIN] } : null);
   if (route === 'edshare') return edShare(req, db, pid, id, member ? me || { roles: [ADMIN] } : null, project);
   if (route === 'store' && req.method === 'GET') {
     // 保存先のクラウド（メンバー・ゲストが見る。ファイルの ID は、保存する人にだけ返す）
@@ -773,26 +777,82 @@ async function toRoom(req, db, id) {
 }
 
 // ---------- Matsuko Editor の同時編集（collab/worker/src/edit.js） ----------
-// POST /api/p/{id}/edticket { prov, fid } → { ws, t, write }（1 分だけのチケット）
+// POST /api/p/{id}/edticket { prov, fid } → { ws, t, write, cm, names }（1 分だけのチケット。コメントも一緒に返して、読みに行く回数を減らす）
 // GET  /api/p/{id}/edws?prov=…&fid=…&t=…（WebSocket）
 // 部屋は、チームに共有したファイル（od・gd）か、チームの保存先のファイル（tm）ごとに 1 つ。中身は保存しない（全員が抜けたら消える）
 const edRoomKey = (id, prov, fid) => (['od', 'gd', 'tm'].includes(prov) && typeof fid === 'string' && /^[A-Za-z0-9!_.-]{1,200}$/.test(fid) ? 'edit/' + id + '/' + prov + '/' + fid : '');
 async function edTicket(req, db, id, me) {
   if (!me) return json({ error: 'メンバーではありません' }, 403);
-  if (!ROOM_NS) return json({ ws: false });
   const b = await req.json().catch(() => ({}));
   const key = edRoomKey(id, b.prov, b.fid);
   if (!key) return json({ error: '形が違います' }, 400);
-  const ok = b.prov === 'tm' ? await db.prepare('SELECT 1 FROM tstore WHERE pj = ?').bind(id).first()
-    : await db.prepare('SELECT 1 FROM edshares WHERE pj = ? AND prov = ? AND fid = ?').bind(id, b.prov, b.fid).first();
-  if (!ok) return json({ error: '共有されていません' }, 404);
+  if (!await edShared(db, id, b.prov, b.fid)) return json({ error: '共有されていません' }, 404);
+  const cm = await edComments(db, id, b.prov, b.fid);
+  if (!ROOM_NS) return json({ ws: false, ...cm });
   const write = roles(me).some((x) => x !== VIEWER);
   const t = rnd(32), now = Date.now();
   await db.batch([
     db.prepare('DELETE FROM tickets WHERE exp < ?').bind(now),
     db.prepare('INSERT INTO tickets (t, pj, w, exp) VALUES (?, ?, ?, ?)').bind(await sha(t), key, write ? 'edit' : '', now + 60000),
   ]);
-  return json({ ws: true, t, write });
+  return json({ ws: true, t, write, ...cm });
+}
+const edShared = (db, id, prov, fid) => (prov === 'tm' ? db.prepare('SELECT 1 FROM tstore WHERE pj = ?').bind(id)
+  : db.prepare('SELECT 1 FROM edshares WHERE pj = ? AND prov = ? AND fid = ?').bind(id, prov, fid)).first();
+
+// ---------- Matsuko Editor のコメント ----------
+// GET /api/p/{id}/edcm?prov=&fid= → { cm, names }
+// POST /api/p/{id}/edcm { op, prov, fid, ... } → { c }（書いたあとの 1 件）
+//   add { t, body, root? }・edit { id, body }（書いた人だけ）・done { id, on }（メンバー）・del { id }（書いた人か管理者。返信も消える）
+// 閲覧者も書ける。書いたことは、画面が同時編集の部屋を通してほかの人に伝える（サーバーへ定期的に聞きに来ない）
+const CM_MAX = 500; // ファイルごとの件数
+const CM_LEN = 1000; // 1 件の文字数
+const cmJson = (r, names) => ({ id: r.id, root: r.root || '', t: r.t || 0, body: r.body, pid: r.pid, name: names[r.pid] || '', at: r.at, up: r.up, done: r.done || 0, dname: r.dby ? names[r.dby] || '' : '' });
+async function edComments(db, id, prov, fid) {
+  const names = await memberNames(db, id);
+  const rows = (await db.prepare('SELECT * FROM edcomments WHERE pj = ? AND prov = ? AND fid = ?').bind(id, prov, fid).all()).results;
+  return { cm: rows.map((r) => cmJson(r, names)), names: Object.values(names).filter(Boolean) };
+}
+async function edComment(req, db, pid, id, me) {
+  if (!me) return json({ error: 'メンバーではありません' }, 403);
+  const q = new URL(req.url).searchParams, get = req.method === 'GET';
+  const b = get ? { prov: q.get('prov'), fid: q.get('fid') } : await req.json().catch(() => ({}));
+  if (!edRoomKey(id, b.prov, b.fid)) return json({ error: '形が違います' }, 400);
+  if (!await edShared(db, id, b.prov, b.fid)) return json({ error: '共有されていません' }, 404);
+  if (get) return json(await edComments(db, id, b.prov, b.fid));
+  const now = Date.now(), W = ' WHERE pj = ? AND prov = ? AND fid = ? AND id = ?';
+  const one = (x) => db.prepare('SELECT * FROM edcomments' + W).bind(id, b.prov, b.fid, String(x || '')).first();
+  const out = async (x) => json({ c: cmJson(await one(x), await memberNames(db, id)) });
+  const body = typeof b.body === 'string' ? b.body.trim() : '';
+  if ((b.op === 'add' || b.op === 'edit') && (!body || body.length > CM_LEN)) return json({ error: body ? 'コメントは ' + CM_LEN + ' 文字までです' : 'コメントを入力してください' }, 400);
+  if (b.op === 'add') {
+    const root = b.root ? await one(b.root) : null;
+    if (b.root && (!root || root.root)) return json({ error: '返信するコメントがありません' }, 404);
+    const n = await db.prepare('SELECT COUNT(*) AS n FROM edcomments WHERE pj = ? AND prov = ? AND fid = ?').bind(id, b.prov, b.fid).first();
+    if (n.n >= CM_MAX) return json({ error: 'コメントは 1 つのプロジェクトに ' + CM_MAX + ' 件までです。不要なコメントを削除してください' }, 409);
+    const cid = 'c' + now.toString(36) + rnd(5, 'abcdefghijkmnpqrstuvwxyz23456789');
+    const t = root ? root.t : Math.min(360000, Math.max(0, +b.t || 0));
+    await db.prepare('INSERT INTO edcomments (pj, prov, fid, id, root, t, body, pid, at, up) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, b.prov, b.fid, cid, root ? root.id : null, t, body, pid, now, now).run();
+    return out(cid);
+  }
+  const cur = await one(b.id);
+  if (!cur) return json({ error: 'コメントがありません' }, 404);
+  if (b.op === 'edit') {
+    if (cur.pid !== pid) return json({ error: 'ほかの人のコメントは編集できません' }, 403);
+    if (cur.body !== body) await db.prepare('UPDATE edcomments SET body = ?, up = ?' + W).bind(body, now, id, b.prov, b.fid, cur.id).run();
+    return out(cur.id);
+  }
+  if (b.op === 'done') {
+    if (cur.root) return json({ error: '形が違います' }, 400);
+    if (!!cur.done !== !!b.on) await db.prepare('UPDATE edcomments SET done = ?, dby = ?, up = ?' + W).bind(b.on ? now : null, b.on ? pid : null, now, id, b.prov, b.fid, cur.id).run();
+    return out(cur.id);
+  }
+  if (b.op === 'del') {
+    if (cur.pid !== pid && !has(me, ADMIN)) return json({ error: 'この操作の権限がありません' }, 403);
+    await db.prepare('DELETE FROM edcomments WHERE pj = ? AND prov = ? AND fid = ? AND (id = ? OR root = ?)').bind(id, b.prov, b.fid, cur.id, cur.id).run();
+    return json({ c: { id: cur.id, del: 1 } });
+  }
+  return json({ error: '形が違います' }, 400);
 }
 async function toEditRoom(req, db, id) {
   if (!ROOM_NS) return json({ error: '共同作成のサーバーに接続できません' }, 503);

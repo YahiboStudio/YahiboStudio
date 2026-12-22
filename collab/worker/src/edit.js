@@ -14,6 +14,8 @@ const PART = 1024 * 1024; // SQLite の 1 行に入る大きさ（2MB）より�
 const COMPACT_AT = 300;
 const MAX_NOTE = 60000; // 人から人への伝言（素材の問い合わせ。サムネイルを含む）
 const EMPTY_AFTER = 60000;
+const HOLD = 5000; // 変更を保存する間隔。まとめて 1 回で書き、書き込みの回数を減らす
+const HOLD_MAX = 512 * 1024; // これより多くたまったら、すぐ書く
 
 const b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
 const yjs = (u) => { const b = new Uint8Array(u.length + 1); b.set(u, 1); return b; };
@@ -23,6 +25,9 @@ export class EditRoom {
   constructor(ctx) {
     this.ctx = ctx;
     this.sql = ctx.storage.sql;
+    this.pend = []; // まだ保存していない変更
+    this.pendSize = 0;
+    this.timer = 0;
     this.sql.exec('CREATE TABLE IF NOT EXISTS ed_upd (id INTEGER NOT NULL, part INTEGER NOT NULL, u BLOB NOT NULL, PRIMARY KEY (id, part))');
     this.sql.exec('CREATE TABLE IF NOT EXISTS ed_meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
     this.load();
@@ -69,6 +74,24 @@ export class EditRoom {
       this.size = 0;
       this.insert(Y.encodeStateAsUpdate(this.doc));
     });
+  }
+
+  // ほかの人へはすぐ配り、保存は少し待ってまとめる。待っているあいだに部屋が止まっても、つなぎ直した人が足りない変更を送り返す（sync）
+  hold(u) {
+    this.pend.push(u);
+    this.pendSize += u.length;
+    if (this.pendSize > HOLD_MAX) this.flush();
+    else if (!this.timer) this.timer = setTimeout(() => this.flush(), HOLD);
+  }
+
+  flush() {
+    clearTimeout(this.timer);
+    this.timer = 0;
+    if (!this.pend.length) return;
+    const u = this.pend.length > 1 ? Y.mergeUpdates(this.pend) : this.pend[0];
+    this.pend = [];
+    this.pendSize = 0;
+    this.store(u);
   }
 
   setEp(v) {
@@ -121,6 +144,11 @@ export class EditRoom {
       this.tell({ k: 'aw', ...this.peer(att) }, ws);
       return;
     }
+    if (m.k === 'cm') {
+      // コメントを書いた・直した・消した：つながっている人に伝える（閲覧者も書ける。保存は D1）
+      if (data.length <= 8000 && m.c && typeof m.c === 'object') this.tell({ k: 'cm', c: m.c }, ws);
+      return;
+    }
     if (m.k === 'to') {
       const to = data.length <= MAX_NOTE && this.byId(m.id);
       if (to) this.send(to, { k: 'from', id: att.id, m: m.m });
@@ -147,15 +175,16 @@ export class EditRoom {
 
   update(ws, att, u) {
     if (!att.w) { this.send(ws, { k: 'deny', r: 'perm' }); return; }
-    if (u.length > MAX_MSG || this.size + u.length > MAX_DOC) {
+    if (u.length > MAX_MSG || this.size + this.pendSize + u.length > MAX_DOC) {
       if (att.seed) { att.seed = false; ws.serializeAttachment(att); }
       this.send(ws, { k: 'deny', r: 'big' });
       return;
     }
     if (!this.ep && !att.seed) return;
     try { Y.applyUpdate(this.doc, u); } catch { this.send(ws, { k: 'deny', r: 'bad' }); return; }
-    this.store(u);
-    if (att.seed) {
+    if (!att.seed) this.hold(u);
+    else {
+      this.store(u);
       att.seed = false;
       ws.serializeAttachment(att);
       this.setEp(crypto.randomUUID());
@@ -169,11 +198,16 @@ export class EditRoom {
     const att = ws.deserializeAttachment();
     const rest = this.others(ws);
     if (att) for (const w of rest) this.send(w, { k: 'gone', id: att.id });
+    if (!rest.length) this.flush();
     if (!rest.length) return this.ctx.storage.setAlarm(Date.now() + EMPTY_AFTER);
   }
 
   alarm() {
     if (this.others(null).length) return;
+    clearTimeout(this.timer);
+    this.timer = 0;
+    this.pend = [];
+    this.pendSize = 0;
     this.sql.exec('DELETE FROM ed_upd');
     this.setEp('');
     this.load();

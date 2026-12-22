@@ -294,6 +294,9 @@ function newDoc() {
   });
   aw = new awarenessProtocol.Awareness(doc);
   aw.on('update', ({ added, updated, removed }, origin) => {
+    // 1 人だけのあいだは、カーソルと「いること」の知らせを送らない（サーバーを休ませて、使用枠を減らす）。だれかが来たら、来た人に自分の状態を送る
+    if (origin === 'remote' && added.length) sendMe();
+    if (origin === LOCAL && aw.getStates().size < 2) return;
     if (origin === LOCAL) {
       const e = encoding.createEncoder();
       encoding.writeVarUint(e, MSG_AWARENESS);
@@ -309,6 +312,13 @@ function newDoc() {
 }
 
 let roleSig = null;
+function sendMe() {
+  const e = encoding.createEncoder();
+  encoding.writeVarUint(e, MSG_AWARENESS);
+  encoding.writeVarUint8Array(e, awarenessProtocol.encodeAwarenessUpdate(aw, [doc.clientID]));
+  send(encoding.toUint8Array(e));
+}
+
 function setMe() {
   const c = CB();
   if (!aw || !c || !c.me) return;
@@ -409,6 +419,7 @@ function connect() {
       send(encoding.toUint8Array(e));
       setMe();
       sendCursor();
+      sendMe();
     };
     s.onmessage = onMessage;
     s.onclose = () => {

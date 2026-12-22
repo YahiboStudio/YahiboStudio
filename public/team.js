@@ -53,14 +53,14 @@
     });
   }
   /* 取りに来る間隔（D1 とサーバーの使用枠を減らす。docs/cloud-storage-plan.md の段階 0）：
-     - 同時編集（collab.js）がつながっているとき：中身は同時編集で届くので、メンバー・履歴などだけ 10 秒ごと
-     - つながっていないとき：1.5 秒ごと。変わらない時間が続くと、だんだん 6 秒まで延ばす（自分が操作したら戻す）
-     - 見ていないとき（ほかのタブ・最小化）：30 秒ごと */
+     - 同時編集（collab.js）がつながっているとき：中身は同時編集で届くので、メンバー・履歴などだけ 30 秒ごと（10 分変わらなければ 60 秒ごと）
+     - つながっていないとき：1.5 秒ごと。変わらない時間が続くと、だんだん 6 秒、10 分ほどで 15 秒まで延ばす（自分が操作したら戻す）
+     - 見ていないとき（ほかのタブ・最小化）：2 分ごと（見えるようになったら、すぐ取りに行く） */
   var idle = 0;
   function every() {
-    if (document.hidden) return 30000;
-    if (window.YSWC && YSWC.active && YSWC.active()) return 10000;
-    return Math.min(6000, 1500 + Math.floor(idle / 20) * 1500);
+    if (document.hidden) return 120000;
+    if (window.YSWC && YSWC.active && YSWC.active()) return idle > 20 ? 60000 : 30000;
+    return Math.min(idle > 150 ? 15000 : 6000, 1500 + Math.floor(idle / 20) * 1500);
   }
   function loop() { clearTimeout(timer); timer = setTimeout(function () { idle++; sync().catch(function () {}).then(loop); }, every()); }
   ['keydown', 'pointerdown'].forEach(function (t) { addEventListener(t, function () { if (idle > 20 && first) { idle = 0; loop(); } idle = 0; }, true); });
@@ -110,9 +110,9 @@
     };
   }
   var mine = null;
-  /* 自分がいることを知らせる（12 秒ごと。見ていないときと、同時編集でつながっているとき（同時編集で知らせる）は送らない） */
+  /* 自分がいることを知らせる（30 秒ごと。見ていないときと、同時編集でつながっているとき（同時編集で知らせる）は送らない） */
   function beat() { if (mine != null && MEMBER && !document.hidden && !(window.YSWC && YSWC.active && YSWC.active())) api('presence', { p: mine }).catch(function () {}); }
-  setInterval(beat, 12000);
+  setInterval(beat, 30000);
   var room = {
     presence: function (p) { mine = p; beat(); return Promise.resolve(); },
     onPeers: function (f) { PEER_CB.push(f); setTimeout(function () { f({ peers: PEERS }); }, 0); return function () { PEER_CB = PEER_CB.filter(function (x) { return x !== f; }); }; }

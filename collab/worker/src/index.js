@@ -17,6 +17,8 @@ const MSG_AWARENESS = 1;
 const MSG_DENY = 100; // 書けない部分を変えようとした：手元の文書を作り直してもらう
 const MAX_MSG = 2 * 1024 * 1024;
 const MAX_DOC = 20 * 1024 * 1024;
+const HOLD = 2000;
+const HOLD_N = 200;
 const COMPACT_AT = 300;
 
 export default {
@@ -36,6 +38,8 @@ export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.pend = []; // まだ保存していない変更
+    this.timer = 0;
     this.aw = new Map(); // clientID → { clock, state(JSON 文字列), ws }
     ctx.blockConcurrencyWhile(async () => this.load());
   }
@@ -50,10 +54,27 @@ export class Room extends DurableObject {
     this.shadow = null;
     this.doc.on('update', (u, origin) => {
       if (origin === 'load') return;
-      this.sql.exec('INSERT INTO upd (u) VALUES (?)', u);
-      if (++this.count > COMPACT_AT) this.compact();
+      this.hold(u);
       this.broadcast(frame(MSG_SYNC, (e) => syncProtocol.writeUpdate(e, u)), origin);
     });
+  }
+
+  // 変更は、ほかの人へすぐ配り、保存は最大 2 秒待ってまとめる（1 文字ごとに書き込まないように）。
+  // 待っているあいだに部屋が止まっても、つなぎ直した画面が足りない変更を送り返す（syncStep1・2）。だれかが抜けたときは、すぐ保存する
+  hold(u) {
+    this.pend.push(u);
+    if (this.pend.length >= HOLD_N) this.flush();
+    else if (!this.timer) this.timer = setTimeout(() => this.flush(), HOLD);
+  }
+
+  flush() {
+    clearTimeout(this.timer);
+    this.timer = 0;
+    if (!this.pend.length) return;
+    const u = this.pend.length > 1 ? Y.mergeUpdates(this.pend) : this.pend[0];
+    this.sql.exec('INSERT INTO upd (u) VALUES (?)', u);
+    this.pend = [];
+    if (++this.count > COMPACT_AT) this.compact();
   }
 
   compact() {
@@ -115,6 +136,7 @@ export class Room extends DurableObject {
         }
       }, 'seed');
       this.shadow = null;
+      this.flush();
       return Response.json({ ok: true });
     }
     if (url.pathname === '/snapshot') {
@@ -209,6 +231,7 @@ export class Room extends DurableObject {
   gone(ws) {
     const att = ws.deserializeAttachment();
     if (att && att.ed) return this.editRoom().gone(ws);
+    this.flush();
     if (!att || !att.ids.length) return;
     const ids = att.ids.filter((id) => this.aw.has(id));
     for (const id of ids) {
