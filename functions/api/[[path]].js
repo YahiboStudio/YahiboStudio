@@ -814,13 +814,13 @@ async function edTicket(req, db, pid, id, me) {
   if (!await edShared(db, id, b.prov, b.fid)) return json({ error: '共有されていません' }, 404);
   const cm = await edComments(db, id, b.prov, b.fid);
   const write = await edMay(db, id, b.prov, b.fid, pid, me);
-  if (!ROOM_NS) return json({ ws: false, write, ...cm });
+  if (!ROOM_NS) return json({ ws: false, write, adm: has(me, ADMIN), ...cm });
   const t = rnd(32), now = Date.now();
   await db.batch([
     db.prepare('DELETE FROM tickets WHERE exp < ?').bind(now),
     db.prepare('INSERT INTO tickets (t, pj, w, exp) VALUES (?, ?, ?, ?)').bind(await sha(t), key, (write ? 'edit' : '') + '|' + pid, now + 60000),
   ]);
-  return json({ ws: true, t, write, ...cm });
+  return json({ ws: true, t, write, adm: has(me, ADMIN), ...cm });
 }
 const edShared = (db, id, prov, fid) => (prov === 'tm' ? db.prepare('SELECT 1 FROM tstore WHERE pj = ?').bind(id)
   : db.prepare('SELECT 1 FROM edshares WHERE pj = ? AND prov = ? AND fid = ?').bind(id, prov, fid)).first();
