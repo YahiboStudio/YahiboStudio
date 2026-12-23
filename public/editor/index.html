@@ -4711,6 +4711,8 @@ const en = {
   "裏側を隠す": "Hide back side",
   "親子付け": "Parenting",
   "親": "Parent",
+  "画像を取り込んでいます…": "Importing image…",
+  "画像を取り込めませんでした：": "Could not import the image: ",
   "カメラ": "Camera",
   "ヌル": "Null",
   "カメラの種類": "Camera type",
@@ -52484,6 +52486,9 @@ function init$p() {
       if (S.page === "edit") draw$1();
     }).catch(function() {
     });
+    document.addEventListener("dragstart", function(e) {
+      if (e.target.closest && e.target.closest("img,a,canvas")) e.preventDefault();
+    });
     var dropT = 0, dropAt = 0, dropHide = function() {
       clearTimeout(dropT);
       document.getElementById("drop").hidden = true;
@@ -52496,7 +52501,19 @@ function init$p() {
         clearTimeout(dropT);
         dropT = setTimeout(dropHide, 1500);
       } else if (e.type === "leave") dropHide();
-      else {
+      else if (e.type === "web") {
+        dropAt = Date.now();
+        dropHide();
+        toast("画像を取り込んでいます…");
+        ensureProject().then(function() {
+          return HOST.webDropTake();
+        }).then(function(ps3) {
+          importPaths(ps3);
+          if (ps3.length && S.page !== "media" && S.page !== "edit" && S.page !== "cut" && S.page !== "audio") go$1("media");
+        }).catch(function(x) {
+          toast("画像を取り込めませんでした：" + (x && x.message || x));
+        });
+      } else {
         dropAt = Date.now();
         dropHide();
         var ps2 = e.paths || [];
@@ -60248,7 +60265,7 @@ function init$f() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.55.0（ブラウザ版）"], ["更新日時", "2026/12/23 23:18"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.56.0（ブラウザ版）"], ["更新日時", "2026/12/23 23:31"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
