@@ -4849,6 +4849,7 @@ const en = {
   "文字の回転 Y": "Character rotation Y",
   "文字の回転 Z": "Character rotation Z",
   "文字の不透明度": "Character opacity",
+  "プレビューに表示される通り道の四角い点をドラッグすると、キーフレームの位置を変えられます。": "Drag the square points on the motion path in the preview to move keyframes.",
   "動きの通り道を曲線にすると、点から伸びる手をドラッグして形を変えられます。Alt を押しながらドラッグすると、片側の手だけが動きます。": "When a motion path is curved, drag the handles that extend from its points to reshape it. Hold Alt while dragging to move only one handle.",
   "」の動きを付けました": " motion applied"
 };
@@ -5468,11 +5469,11 @@ function splitCurve(l, k) {
 }
 function setKf(c, p, T4, v, e) {
   const s = +srcTime(c, T4).toFixed(4), l = (kfList(c, p) || []).slice(), i = l.findIndex((k) => Math.abs(k.t - s) < KF_EPS);
-  if (i >= 0) l[i] = { ...l[i], v, ...{} };
+  if (i >= 0) l[i] = { ...l[i], v, ...e ? { e } : {} };
   else {
     const prev = l.filter((k2) => k2.t < s).pop();
     const k = { t: s, v };
-    const ee = prev?.e;
+    const ee = e || prev?.e;
     if (ee && ee !== "linear") k.e = ee;
     splitCurve(l, k);
     l.push(k);
@@ -9393,10 +9394,10 @@ function chipsOf(L2) {
 function reviewDlg() {
   var D2 = dupSet(), L2 = reviewList();
   var rows2 = L2.map(function(m) {
-    var is2 = issuesOf(m, D2), cred = is2.some(function(x) {
+    var is3 = issuesOf(m, D2), cred = is3.some(function(x) {
       return x[0] === "cred";
     });
-    return '<div class="odr mrv"><div class="odn"><b>' + h(m.n) + '</b><span class="mis-r">' + chipsOf(is2) + '</span></div><span class="row mrv-b">' + btn(cred ? "ダウンロード元を設定" : "メディアで表示", "mrvMedia", m.id, "sec s") + btn("Media Browser で確認", "mrvMb", m.id, "sec s") + btn("タイムラインで表示", "mrvTl", m.id, "sec s") + btn("確認済み", "mrvAck", m.id, "s") + "</span></div>";
+    return '<div class="odr mrv"><div class="odn"><b>' + h(m.n) + '</b><span class="mis-r">' + chipsOf(is3) + '</span></div><span class="row mrv-b">' + btn(cred ? "ダウンロード元を設定" : "メディアで表示", "mrvMedia", m.id, "sec s") + btn("Media Browser で確認", "mrvMb", m.id, "sec s") + btn("タイムラインで表示", "mrvTl", m.id, "sec s") + btn("確認済み", "mrvAck", m.id, "s") + "</span></div>";
   }).join("");
   dlg$4("確認が必要な素材", rows2 ? '<p class="mu" style="margin:0 0 10px">書き出しはできます。内容を確かめたら「確認済み」をクリックしてください。</p><div class="odl">' + rows2 + "</div>" : '<p class="mu">ありません</p>', btn("閉じる", "dlgNo", "", "pri"), 760);
 }
@@ -9597,9 +9598,9 @@ function refresh$1() {
     return null;
   });
 }
-function dlg$3(inner) {
+function dlg$3(inner2) {
   var d = document.getElementById("dlg");
-  d.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="ph2"><h2 id="dlgT">体験期間が終了しました</h2></div>' + inner + "</div>";
+  d.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="ph2"><h2 id="dlgT">体験期間が終了しました</h2></div>' + inner2 + "</div>";
   d.hidden = false;
 }
 function showEnded() {
@@ -16186,6 +16187,7 @@ function onDown$7(e) {
     body3(c, e);
     return;
   }
+  pick3();
   if (S.sel.indexOf(c.id) < 0 || e.altKey && S.sel.length > 1) {
     S.sel = selIds(c.id, e.altKey);
     draw$1();
@@ -18678,11 +18680,25 @@ function sel3() {
   var c = C(S.sel[0]);
   return c && (is3d(c) || isAux(c)) && !(isLight(c) && !hasPos(c)) && live$2(c) && !locked(c) ? c : null;
 }
+function is2(c) {
+  return !is3d(c) && !isAux(c);
+}
+function sel2$1() {
+  if (S.page !== "edit" && S.page !== "fx") return null;
+  var c = C(S.sel[0]);
+  return c && is2(c) && (c.type === "media" || c.type === "title" && c.st !== "credit") && live$2(c) && !locked(c) && picked() && pathOf(c).length > 1 ? c : null;
+}
+function pane2(cv) {
+  var p = camPane(cv);
+  p.cam = shotCam(null, S.t.edit, aspect(), C);
+  return p;
+}
 function wm(c, t2, cam) {
   return worldMat(c, t2 == null ? S.t.edit : t2, aspect(), C, cam ? camAxes(cam) : null);
 }
 function pivot(c, t2) {
   t2 = t2 == null ? S.t.edit : t2;
+  if (is2(c)) return [num3(c, "x", t2) / 100 * BASE_H$1 * aspect(), num3(c, "y", t2) / 100 * BASE_H$1, 0];
   if (hasPos(c)) return worldCam(c, t2, aspect(), C).pos;
   return apply$3(wm(c, t2), [num3(c, "apx", t2), num3(c, "apy", t2), num3(c, "apz", t2)]);
 }
@@ -18786,7 +18802,7 @@ function kfAt3(c, k, t2) {
   return i < 0 ? null : { i, q: c.kf[k][i] };
 }
 function linear3(c, t2, l) {
-  var v = hasPos(c) ? l : [l[0] / 100 * BASE_H$1 * aspect(), l[1] / 100 * BASE_H$1, l[2]], m = parentMat(c, t2, aspect(), C);
+  var v = hasPos(c) ? l : [l[0] / 100 * BASE_H$1 * aspect(), l[1] / 100 * BASE_H$1, l[2]], m = is2(c) ? null : parentMat(c, t2, aspect(), C);
   return m ? sub(apply$3(m, v), apply$3(m, [0, 0, 0])) : v;
 }
 function handles(c) {
@@ -18803,12 +18819,14 @@ function handles(c) {
   });
   return out;
 }
+function inner(c, t2, d) {
+  if (is2(c)) return [d[0] / (BASE_H$1 * aspect()) * 100, d[1] / BASE_H$1 * 100, 0];
+  if (!hasPos(c)) return moveBy(c, t2, aspect(), C, d);
+  var m = parentMat(c, t2, aspect(), C), q2 = m && inv$2(m);
+  return q2 ? sub(apply$3(q2, d), apply$3(q2, [0, 0, 0])) : d;
+}
 function setHandle(c, t2, s, d) {
-  var l;
-  if (hasPos(c)) {
-    var m = parentMat(c, t2, aspect(), C), q2 = m && inv$2(m);
-    l = q2 ? sub(apply$3(q2, d), apply$3(q2, [0, 0, 0])) : d;
-  } else l = moveBy(c, t2, aspect(), C, d);
+  var l = inner(c, t2, d);
   pathKeys(c).forEach(function(k, i) {
     var a = kfAt3(c, k, t2);
     if (!a) return;
@@ -18818,22 +18836,63 @@ function setHandle(c, t2, s, d) {
     c.kf[k] = n;
   });
 }
-function drawPath(o, c) {
-  var L2 = pathOf(c);
-  if (L2.length < 2) return;
-  var n = Math.min(120, L2.length * 24), a = L2[0], b4 = L2[L2.length - 1], q2 = pivot(c, a);
-  for (var i = 1; i <= n; i++) {
-    var r = pivot(c, a + (b4 - a) * i / n);
-    o.seg(q2, r, "#ffd21f", 1.25);
-    q2 = r;
+var PC = null;
+var AUTO$1 = null;
+function autoSel3(a) {
+  AUTO$1 = a;
+}
+function pick3() {
+  if (AUTO$1 && AUTO$1 === S.sel) {
+    AUTO$1 = null;
+    redrawProg();
   }
-  handles(c).forEach(function(q22) {
-    o.seg(q22.O, q22.p, "#fff", 1);
-    o.dot(q22.p, 3.5, HOT === "h" + q22.t + q22.s ? "#ffd21f" : "#4c9dff");
+}
+function picked() {
+  return !(S.page === "fx" && AUTO$1 && AUTO$1 === S.sel);
+}
+function pathShape(c) {
+  var now2 = Date.now();
+  if (E.playing && PC && PC.id === c.id && now2 - PC.at < 500) return PC;
+  var L2 = pathOf(c), a = L2[0], b4 = L2[L2.length - 1], n = Math.min(120, L2.length * 24), l = [];
+  if (L2.length < 2) return null;
+  for (var i = 0; i <= n; i++) l.push(pivot(c, a + (b4 - a) * i / n));
+  return PC = { id: c.id, at: now2, l, pts: L2.map(function(t2) {
+    return { t: t2, p: pivot(c, t2) };
+  }) };
+}
+function drawPath(o, c) {
+  if (!picked()) return;
+  var s = pathShape(c), near2 = E.playing ? 0.08 : 0.02;
+  if (!s) return;
+  s.l.forEach(function(q2, i) {
+    if (i) o.seg(s.l[i - 1], q2, "#ffd21f", 1.25);
   });
-  L2.forEach(function(t2) {
-    o.dot(pivot(c, t2), 4, Math.abs(t2 - S.t.edit) < 0.02 ? "#ffd21f" : "#fff", 1);
+  if (!E.playing) handles(c).forEach(function(q2) {
+    o.seg(q2.O, q2.p, "#fff", 1);
+    o.dot(q2.p, 3.5, HOT === "h" + q2.t + q2.s ? "#ffd21f" : "#4c9dff");
   });
+  s.pts.forEach(function(q2) {
+    var h2 = HOT === "kf" + q2.t;
+    o.dot(q2.p, h2 ? 6 : 4.5, h2 || Math.abs(q2.t - S.t.edit) < near2 ? "#ffd21f" : "#fff", 1);
+  });
+}
+function keyAt(p, c, near2) {
+  var best = null, bd = 1e9;
+  if (!picked()) return null;
+  pathOf(c).forEach(function(t2, i, L2) {
+    if (L2.length < 2 || !near2(pivot(c, t2))) return;
+    var d = Math.abs(t2 - S.t.edit);
+    if (d < bd) {
+      bd = d;
+      best = { k: "kf", c, t: t2 };
+    }
+  });
+  return best;
+}
+function handleAt3(c, near2) {
+  var L2 = picked() ? handles(c) : [];
+  for (var i = 0; i < L2.length; i++) if (near2(L2[i].p)) return { k: "h", c, t: L2[i].t, s: L2[i].s, O: L2[i].O, p: L2[i].p };
+  return null;
 }
 function camShape(o, c, sel5) {
   var ar = aspect(), k = worldCam(c, S.t.edit, ar, C), ax = camAxes(k), D2 = Math.max(200, dot$1(sub(k.at, k.pos), ax[2])), hh = Math.tan(k.fov * Math.PI / 360), col = sel5 ? "#ffd21f" : "#b9b9b9";
@@ -19028,7 +19087,10 @@ function drawWork(cv) {
     }
   });
   marks$2(o, sc, true);
-  if (sc && !E.playing) drawSel3(x, o, p, sc);
+  if (sc) {
+    if (E.playing) drawPath(o, sc);
+    else drawSel3(x, o, p, sc);
+  }
   var nm = VIEWS$1.filter(function(v) {
     return v[0] === p.work;
   })[0];
@@ -19048,17 +19110,26 @@ function marks$2(o, sc, work) {
   });
 }
 function draw3ui() {
-  if (!on3()) return;
-  [].forEach.call(document.querySelectorAll("canvas[data-v3b]"), drawWork);
-  if (E.playing || S.selDraw || document.body.classList.contains("cpkpicking")) return;
-  if (v3s().view !== "cam" && !v3s().two) return;
+  if (!E.playing) PC = null;
+  var c2 = sel2$1();
+  if (!on3() && !c2) return;
+  if (on3()) [].forEach.call(document.querySelectorAll("canvas[data-v3b]"), drawWork);
+  if (S.selDraw || document.body.classList.contains("cpkpicking")) return;
+  if (on3() && v3s().view !== "cam" && !v3s().two) return;
   [].forEach.call(document.querySelectorAll("canvas[data-progtop]"), function(t2) {
     var base2 = t2.previousElementSibling;
     if (!base2 || !base2.hasAttribute("data-prog")) return;
-    var p = camPane(base2), x = t2.getContext("2d");
+    var p = c2 ? pane2(base2) : camPane(base2), x = t2.getContext("2d");
     x.save();
     x.setTransform(1, 0, 0, 1, 0, 0);
     var o = pen(x, p, t2.height / BASE_H$1), sc = sel3();
+    if (c2) drawPath(o, c2);
+    if (E.playing || !on3()) {
+      if (sc) drawPath(o, sc);
+      x.restore();
+      return;
+    }
+    if (c2) p = camPane(base2), o = pen(x, p, t2.height / BASE_H$1);
     if (v3s().grid) gridOf(o, "free", false);
     if (sc || v3s().grid) marks$2(o, sc, false);
     if (sc) drawSel3(x, o, p, sc);
@@ -19105,22 +19176,26 @@ function partAt(p, pt, slack) {
   if (!c) return null;
   var tol = (slack || 8) / p.k, near2 = function(v, r) {
     var q2 = project(p.cam, v);
-    return q2 && Math.hypot(q2[0] - pt[0], q2[1] - pt[1]) <= tol * 1;
+    return q2 && Math.hypot(q2[0] - pt[0], q2[1] - pt[1]) <= tol * (r || 1);
   };
   var cam = hasPos(c);
-  if (isCam(c) && !p.work && camClip(S.t.edit) === c) return null;
+  if (E.playing || isCam(c) && !p.work && camClip(S.t.edit) === c) return (E.playing ? null : handleAt3(c, near2)) || keyAt(p, c, near2);
   if (hasAt(c) && near2(worldCam(c, S.t.edit, aspect(), C).at)) return { k: "at", c };
   var g2 = gizmo(p, c);
   if (g2) {
+    var on2 = g2.tool === "move" && group$2(c).length < 2 && near2(g2.O) && picked() ? pathOf(c) : [], at0 = on2.length > 1 ? on2.filter(function(t2) {
+      return Math.abs(t2 - S.t.edit) < 1e-3;
+    }) : [];
+    if (at0.length) return { k: "kf", c, t: at0[0] };
     if (g2.tool !== "rot" && near2(g2.O)) return { k: "gc", c, g: g2 };
     if (g2.tool === "rot") {
       var bi = -1, bd = tol;
       [0, 1, 2].forEach(function(i2) {
-        var L3 = ring(g2, i2).map(function(v) {
+        var L2 = ring(g2, i2).map(function(v) {
           return project(p.cam, v);
         });
-        L3.forEach(function(a, j3) {
-          var b4 = L3[(j3 + 1) % 48];
+        L2.forEach(function(a, j2) {
+          var b4 = L2[(j2 + 1) % 48];
           if (!a || !b4) return;
           var e = toSeg(pt, a, b4) + (a[2] > g2.scr[2] ? tol * 0.4 : 0);
           if (e < bd) {
@@ -19136,12 +19211,8 @@ function partAt(p, pt, slack) {
       if (e2 && toSeg(pt, g2.scr, e2) < tol) return { k: "g" + i, i, c, g: g2 };
     }
   }
-  var H3 = handles(c);
-  for (var hi = 0; hi < H3.length; hi++) if (near2(H3[hi].p)) return { k: "h", c, t: H3[hi].t, s: H3[hi].s, O: H3[hi].O, p: H3[hi].p };
-  var L2 = pathOf(c);
-  if (L2.length > 1) {
-    for (var j2 = 0; j2 < L2.length; j2++) if (near2(pivot(c, L2[j2]))) return { k: "kf", c, t: L2[j2] };
-  }
+  var hk = handleAt3(c, near2) || keyAt(p, c, near2);
+  if (hk) return hk;
   if (!cam && !isNull3(c)) {
     var q4 = corners(c, shotCam(camClip(S.t.edit), S.t.edit, aspect(), C));
     if (q4 && q4.some(function(v) {
@@ -19228,6 +19299,7 @@ function drag$2(p, e, cur2, mv2, o) {
     last2 = null;
     if (!o.view) saveP();
     mv2(ptOf(p, ev2), ev2, [ev2.clientX - sx, ev2.clientY - sy]);
+    PC = null;
     redrawProg();
   };
   var m = function(ev2) {
@@ -19289,19 +19361,29 @@ function dragPart(p, e, a) {
     });
   }
   if (a.k === "kf") {
-    var K2 = (hasPos(c) ? CPOS : POS).filter(function(k) {
-      return kfList(c, k);
-    }), v0 = K2.map(function(k) {
+    var K2 = pathKeys(c), ts = pathOf(c), v0 = K2.map(function(k) {
       return num3(c, k, a.t);
-    }), all2 = hasPos(c) ? CPOS : POS;
+    }), had2 = K2.map(function(k) {
+      return !!kfList(c, k);
+    }), eas = K2.map(function(k) {
+      return ts.map(function(t2) {
+        var q2 = K2.map(function(n) {
+          return kfAt3(c, n, t2);
+        }).filter(Boolean)[0];
+        return q2 && q2.q.e;
+      });
+    });
     return dragPlane(p, e, pivot(c, a.t), function(d) {
-      var l;
-      if (hasPos(c)) {
-        var m = parentMat(c, a.t, aspect(), C), q2 = m && inv$2(m);
-        l = q2 ? sub(apply$3(q2, d), apply$3(q2, [0, 0, 0])) : d;
-      } else l = moveBy(c, a.t, aspect(), C, d);
+      var l = inner(c, a.t, d);
       K2.forEach(function(k, i) {
-        setKf(c, k, a.t, +(v0[i] + l[all2.indexOf(k)]).toFixed(2));
+        if (!had2[i]) {
+          if (Math.abs(l[i]) < (is2(c) || !hasPos(c) && i < 2 ? 0.05 : 0.5)) return;
+          had2[i] = true;
+          ts.forEach(function(t2, n) {
+            setKf(c, k, t2, +v0[i].toFixed(4), eas[i][n]);
+          });
+        }
+        setKf(c, k, a.t, +(v0[i] + l[i]).toFixed(2));
       });
     });
   }
@@ -19431,8 +19513,24 @@ function dragNav(p, e, op, click) {
     n.go(px[0], px[1]);
   }, { view: n.view, click });
 }
+function part2(e) {
+  var c = e.button > 0 ? null : sel2$1(), cv = c && e.target.closest && e.target.closest("canvas[data-prog]");
+  if (!cv) return null;
+  var p = pane2(cv), pt = ptOf(p, e), tol = (e.pointerType === "touch" ? 18 : 8) / p.k, near2 = function(v) {
+    return Math.hypot(v[0] - pt[0], v[1] - pt[1]) <= tol;
+  };
+  if (!E.playing && near2(pivot(c))) return null;
+  var a = (E.playing ? null : handleAt3(c, near2)) || keyAt(p, c, near2);
+  return a && { p, a };
+}
 function down3(e) {
   if (S.trSel || S.selDraw) return false;
+  var k2 = part2(e);
+  if (k2) {
+    e.preventDefault();
+    dragPart(k2.p, e, k2.a);
+    return true;
+  }
   var p = paneAt(e.target);
   if (!p) return false;
   var tool2 = v3s().tool, pt = ptOf(p, e), fat = e.pointerType === "touch" ? 18 : 8;
@@ -19456,6 +19554,7 @@ function down3(e) {
   var i = iconAt(p, pt, fat + 2);
   if (i) {
     e.preventDefault();
+    pick3();
     if (S.sel.indexOf(i.id) < 0) {
       S.sel = [i.id];
       draw$1();
@@ -19484,6 +19583,7 @@ function down3(e) {
   return true;
 }
 function body3(c, e) {
+  pick3();
   var wk = e.target.hasAttribute("data-v3b");
   if (S.sel.indexOf(c.id) < 0 || e.altKey && S.sel.length > 1) {
     S.sel = selIds(c.id, e.altKey);
@@ -19502,21 +19602,27 @@ function body3(c, e) {
   });
 }
 function move3(e) {
-  var p = paneAt(e.target), a = null, cur2 = null;
-  if (!p || S.trSel || S.selDraw) return null;
-  if (CAMT[v3s().tool]) cur2 = "grab";
+  var k2 = S.trSel || S.selDraw ? null : part2(e), p = k2 ? k2.p : paneAt(e.target), a = k2 && k2.a, cur2 = k2 ? "move" : null;
+  if (!p || S.trSel || S.selDraw) {
+    hot(null);
+    return null;
+  }
+  if (k2) ;
+  else if (CAMT[v3s().tool]) cur2 = "grab";
   else {
     a = partAt(p, ptOf(p, e));
     if (a) cur2 = a.k === "cn" ? "nwse-resize" : a.k[0] === "g" && a.g.tool === "rot" ? "grab" : "move";
     else if (iconAt(p, ptOf(p, e))) cur2 = "move";
     else if (p.work) cur2 = nearest(p.cam, ptOf(p, e), clips3()) ? "move" : "grab";
   }
-  var k = a ? a.k + (a.k === "h" ? a.t + a.s : "") : null;
+  hot(a ? a.k + (a.k === "h" ? a.t + a.s : a.k === "kf" ? a.t : "") : null);
+  return cur2;
+}
+function hot(k) {
   if (k !== HOT) {
     HOT = k;
     if (!E.playing) redrawProg();
   }
-  return cur2;
 }
 function pinch3(el2) {
   var p = paneAt(el2);
@@ -19562,6 +19668,9 @@ function wheel3(e) {
 }
 function init$N() {
   AFTER.push(draw3ui);
+  addEventListener("pointermove", function(e) {
+    if (HOT && !e.buttons && !(e.target.closest && e.target.closest("canvas[data-prog],canvas[data-v3b]"))) hot(null);
+  });
   addEventListener("resize", function() {
     if (workView()) redrawProg();
   });
@@ -22959,6 +23068,7 @@ function lutOff(cid) {
   changed();
 }
 function fxApplySel(c, id2) {
+  if (id2.indexOf("d3:") === 0) return addAux3(id2.slice(3), S.t.edit);
   var L2 = multiTitles();
   if (!L2 || !c || L2.indexOf(c) < 0) return fxApply(c, id2);
   if (!canFx(c, id2)) return toast("このクリップには適用できません");
@@ -23257,7 +23367,7 @@ function withNew(L2) {
   return L22;
 }
 function fxLib() {
-  return withNew(fxLib0());
+  return [["3D", threeItems()]].concat(withNew(fxLib0()));
 }
 function fxLib0() {
   return [
@@ -23317,6 +23427,7 @@ function clipName$1(c) {
   return m ? m.n : "";
 }
 function canFx(c, id2) {
+  if (id2.indexOf("d3:") === 0) return true;
   if (!c || c.type === "trans" || isAux(c)) return false;
   var m = c.m && M$1(c.m), pic2 = c.type === "media" && m && (m.k === "映像" || m.k === "画像");
   if (id2.indexOf("mo:") === 0 || id2 === "mb") return pic2 || c.type === "title" && c.st !== "credit";
@@ -23361,8 +23472,8 @@ function libPanel$1(c) {
     if (!items2.length) return "";
     var closed = !!S.fxClosed[g2[0]] && !q2;
     return "<button" + A("fxg", g2[0]) + ' aria-expanded="' + !closed + '" style="width:100%;height:30px;display:flex;align-items:center;gap:10px;padding:0 16px;border:0;border-top:1px solid var(--dv);border-bottom:1px solid var(--dv);background:var(--bg2);color:var(--tx2)">' + (closed ? TRI.rr : TRI.d) + "<span>" + h(g2[0]) + "</span></button>" + (closed ? "" : items2.map(function(e) {
-      var ok2 = canFx(c, e[0]);
-      return '<div class="li' + (S.fx === e[0] ? " selr" : "") + '" role="button" tabindex="0"' + A("fxApply", e[0]) + ' title="' + h(ok2 ? e[1] + " を適用" : "このクリップには適用できません") + '" style="display:flex;align-items:center;gap:10px;height:34px;padding:0 16px' + (ok2 ? "" : ";opacity:.45") + '">' + (fxIcon(e[0]) ? '<span style="width:24px;height:24px;flex:none;display:grid;place-items:center">' + fxIcon(e[0]) + "</span>" : '<span style="width:24px;height:24px;border-radius:3px;background:' + e[2] + ';border:1px solid var(--bd2);flex:none"></span>') + "<span>" + h(e[1]) + "</span></div>";
+      var ok2 = canFx(c, e[0]), add3 = e[0].indexOf("d3:") === 0, ico = add3 ? threeIcon(e[0]) : fxIcon(e[0]);
+      return '<div class="li' + (S.fx === e[0] ? " selr" : "") + '" role="button" tabindex="0"' + A("fxApply", e[0]) + ' title="' + h(add3 ? e[1] + "を追加" : ok2 ? e[1] + " を適用" : "このクリップには適用できません") + '" style="display:flex;align-items:center;gap:10px;height:34px;padding:0 16px' + (ok2 ? "" : ";opacity:.45") + '">' + (ico ? '<span style="width:24px;height:24px;flex:none;display:grid;place-items:center">' + ico + "</span>" : '<span style="width:24px;height:24px;border-radius:3px;background:' + e[2] + ';border:1px solid var(--bd2);flex:none"></span>') + "<span>" + h(e[1]) + "</span></div>";
     }).join(""));
   }).join("");
 }
@@ -24345,7 +24456,7 @@ function init$I() {
   R.fx = function() {
     var c = fxClip(), after = S.ba !== "before";
     E.noFx = after || !c ? null : c.id;
-    if (c && S.sel.indexOf(c.id) < 0) S.sel = [c.id];
+    if (c && S.sel.indexOf(c.id) < 0) autoSel3(S.sel = [c.id]);
     return '<div class="pn l" style="width:' + pw("fxL") + 'px">' + splitter("fxL", "l") + ph("エフェクト") + '<div style="padding:10px 12px"><input class="inp" type="search" placeholder="エフェクトを検索" aria-label="エフェクトを検索" data-in="fxq" value="' + h(S.fxq || "") + '" style="width:100%"></div><div class="scroll">' + libPanel$1(c) + '</div></div><div class="pc">' + ph("プレビュー", '<span class="x">' + h(clipName$1(c)) + '</span><span class="seg">' + btn("適用前", "ba", "before", "s" + (after ? "" : " on")) + btn("適用後", "ba", "after", "s" + (after ? " on" : "")) + "</span>") + bar3() + '<div class="mon' + monCls3() + '" ' + pvh("fxP", 290) + '"><canvas data-prog ' + canvasAttrs() + " " + pvh("fxP", 270) + ';width:auto;aspect-ratio:var(--ar,16/9);max-width:100%;object-fit:contain;display:block"></canvas>' + (c && ((isVideoClip(c) || c.fc) && HOST || selList(c).length || c.type === "adj" && (c.maskS === "path" || S.pDraw && S.pDraw.cid === c.id)) ? '<canvas data-trov="' + c.id + '" style="position:absolute;' + (S.trSel || S.pDraw && S.pDraw.cid === c.id ? "cursor:crosshair" : S.trDets && S.trDets.cid === c.id || c.fc && c.fcT === "sel" ? "cursor:pointer" : "pointer-events:none") + '"></canvas>' : "") + canvas3() + vsplitter("fxP") + '</div><div class="tp"><span class="row" style="gap:10px">' + tlModeBtns() + '<span class="tc" data-time="edit">' + tc(S.t.edit) + "</span>" + seqBtn() + '</span><span class="mid">' + ibtn("inPt", "イン点を設定（I キー）", "pin") + ibtn("outPt", "アウト点を設定（O キー）", "pout") + '<span class="vsep"></span>' + ibtn("toStart", "前のカットへ", "fxPrevCut") + ibtn("back", "1フレーム戻る（←）", "fb") + playBtn(E.playing) + ibtn("fwd", "1フレーム進む（→）", "ff") + ibtn("nextCut", "次のカットへ", "fxNextCut") + '<span class="vsep"></span>' + ibtn("split", "再生ヘッドで分割（S キー）", "split") + '</span><span class="end"></span></div>' + lowerArea(c) + "</div>" + (insClosed() ? '<div class="pn r insc"><button class="ib" aria-label="エフェクトコントロールを開く" title="エフェクトコントロールを開く"' + A("insToggle") + ">" + ic("chevL", 16) + '</button><span class="vt">エフェクトコントロール</span></div>' : '<div class="pn r" style="width:' + insWidth() + 'px">' + ph("エフェクトコントロール", '<span class="x">' + h(clipName$1(c)) + '</span><button class="ib" aria-label="エフェクトコントロールを閉じる" title="エフェクトコントロールを閉じる"' + A("insToggle") + ">" + ic("chevR", 16) + "</button>") + '<div class="scroll">' + controls(c) + "</div></div>");
   };
 }
@@ -26443,8 +26554,8 @@ function cubeBtn(tr) {
   var n = track3(tr), lb = n === 2 ? "2D に戻す" : "3D にする";
   return tbtn("tr3d", tr.id, n === 2, lb, CUBE, "d3" + (n === 1 ? " part" : ""));
 }
-function tbtn(act, id2, on2, label2, inner, cls) {
-  return '<button class="tb2' + (cls ? " " + cls : "") + '" aria-pressed="' + !!on2 + '" aria-label="' + id2 + " " + label2 + '" title="' + label2 + '"' + A(act, id2) + ">" + inner + "</button>";
+function tbtn(act, id2, on2, label2, inner2, cls) {
+  return '<button class="tb2' + (cls ? " " + cls : "") + '" aria-pressed="' + !!on2 + '" aria-label="' + id2 + " " + label2 + '" title="' + label2 + '"' + A(act, id2) + ">" + inner2 + "</button>";
 }
 function tickStep(pps) {
   var st = [1 / 30, 2 / 30, 5 / 30, 10 / 30, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
@@ -27783,11 +27894,11 @@ function init$B() {
       S.rgMark = Date.now();
       return;
     }
-    var hot = e.target.closest("[data-hot]");
-    if (hot) {
+    var hot2 = e.target.closest("[data-hot]");
+    if (hot2) {
       e.preventDefault();
       mark();
-      DRAG$1 = { k: "hot", el: hot, x0: e.clientX, v0: propVal(C(hot.dataset.cid) || {}, hot.dataset.k), moved: false };
+      DRAG$1 = { k: "hot", el: hot2, x0: e.clientX, v0: propVal(C(hot2.dataset.cid) || {}, hot2.dataset.k), moved: false };
       return;
     }
     var sc = e.target.closest('[data-scrub="cut"]');
@@ -33969,6 +34080,7 @@ var TIPS = [
   ["edit", "映像トラックの立方体のボタンを押すと、トラックのクリップをまとめて 3D にできます。"],
   ["edit", "3D のクリップは、{v3Move} で移動、{v3Rot} で回転、{v3Scl} で拡大・縮小のつまみに切り替えられます。"],
   ["edit", "{v3View} で、カメラの映像と作業用の視点を切り替えられます。{v3Two} で 2 画面にできます。"],
+  ["edit", "プレビューに表示される通り道の四角い点をドラッグすると、キーフレームの位置を変えられます。"],
   ["edit", "動きの通り道を曲線にすると、点から伸びる手をドラッグして形を変えられます。Alt を押しながらドラッグすると、片側の手だけが動きます。"],
   ["edit", "{split} で、再生ヘッドの位置でクリップを分割できます。"],
   ["edit", "{tSplit} の分割ツールでは、クリックした位置でクリップを分割できます。{tSel} で選択ツールに戻ります。"],
@@ -35079,12 +35191,12 @@ function fadeOp(c, lt, len) {
   return g2;
 }
 const HD = 1920 * 1080 * 30;
-function videoBits(codec, w, h2, fps, picked) {
+function videoBits(codec, w, h2, fps, picked2) {
   const k = w * h2 * fps / HD;
-  return codec === "prores" ? 147e6 * k : codec === "mjpeg" ? 6e7 * k : picked;
+  return codec === "prores" ? 147e6 * k : codec === "mjpeg" ? 6e7 * k : picked2;
 }
-function audioBits(codec, rate, picked) {
-  return codec === "prores" || codec === "mjpeg" || codec === "pcm" ? rate * 32 : picked;
+function audioBits(codec, rate, picked2) {
+  return codec === "prores" || codec === "mjpeg" || codec === "pcm" ? rate * 32 : picked2;
 }
 function workBytes(seconds, v, a, dvd) {
   return seconds * (48e3 * 8 + (dvd ? v * 2 + a + dvd * 2 : (v + a) * 2) / 8);
@@ -57813,6 +57925,17 @@ var AUX3 = [
   ["lgt:point", "点光源", '<circle cx="48" cy="48" r="13"/><path d="M48 14v12M48 70v12M14 48h12M70 48h12M24 24l8 8M64 64l8 8M72 24l-8 8M32 64l-8 8"/>'],
   ["lgt:amb", "環境光", '<circle cx="48" cy="48" r="28"/><path d="M48 20v56" /><path d="M58 24v48M68 30v36"/>']
 ];
+function threeItems() {
+  return AUX3.map(function(x) {
+    return ["d3:" + x[0], x[1], ""];
+  });
+}
+function threeIcon(id2) {
+  var x = AUX3.filter(function(a) {
+    return "d3:" + a[0] === id2;
+  })[0];
+  return x ? '<svg class="fxico" viewBox="6 6 84 84" width="22" height="22" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + x[2] + "</svg>" : "";
+}
 function shapeGallery() {
   return CATS$1.map(function(g2) {
     return '<h4 class="tsh">' + h(g2[0]) + "</h4>" + oneGallery(g2[1].map(function(k) {
@@ -57935,9 +58058,9 @@ function splitChars(c) {
 var U = null;
 var AV = null;
 var BUSY$1 = false;
-function dlgHtml(inner) {
+function dlgHtml(inner2) {
   var d = document.getElementById("dlg");
-  d.innerHTML = '<div class="dlg upd" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="ph2"><h2 id="dlgT">更新</h2></div>' + inner + "</div>";
+  d.innerHTML = '<div class="dlg upd" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="ph2"><h2 id="dlgT">更新</h2></div>' + inner2 + "</div>";
   d.hidden = false;
 }
 function render$2(state, extra) {
@@ -60125,7 +60248,7 @@ function init$f() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.55.0（ブラウザ版）"], ["更新日時", "2026/12/23 23:00"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.55.0（ブラウザ版）"], ["更新日時", "2026/12/23 23:18"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -61810,6 +61933,7 @@ function init$8() {
     e.preventDefault();
     closeMenu();
     var p = bodyPos(e), t2 = p.x / (S.pps || 10), row2 = rowAt(p.y), ce = e.target.closest("[data-c]"), c = ce && C(ce.dataset.c);
+    if (c) pick3();
     if (c && !locked(c)) {
       if (S.sel.indexOf(c.id) < 0) {
         S.sel = selIds(c.id, e.altKey);
@@ -62672,6 +62796,7 @@ function itemsFor(t2) {
   el2 = q2('[data-a="shapeAdd"]');
   if (el2) return [["再生ヘッドの位置に追加", "shapeAdd@" + el2.dataset.v]];
   el2 = q2('[data-a="fxApply"]');
+  if (el2 && el2.dataset.v.indexOf("d3:") === 0) return [["再生ヘッドの位置に追加", "fxApply@" + el2.dataset.v]];
   if (el2) return [["選んでいるクリップに適用", "fxApply@" + el2.dataset.v, "", "", !fxClip()]];
   el2 = q2("[data-fxu]");
   if (el2) {
