@@ -4674,7 +4674,46 @@ const en = {
   "立体化の厚さ": "Extrude depth",
   "立体化の縦横の拡大": "Extrude face scale",
   "立体化の角の幅": "Extrude bevel width",
-  "立体化の角の深さ": "Extrude bevel depth"
+  "立体化の角の深さ": "Extrude bevel depth",
+  "3D にする": "Make 3D",
+  "横の拡大": "Width scale",
+  "縦の拡大": "Height scale",
+  "回転の中心": "Pivot",
+  "中心の奥行き": "Center depth",
+  "見え方": "Display",
+  "カメラの方を向く": "Face the camera",
+  "裏側を隠す": "Hide back side",
+  "親子付け": "Parenting",
+  "親": "Parent",
+  "カメラ": "Camera",
+  "ヌル": "Null",
+  "カメラの種類": "Camera type",
+  "目標点を見る": "Look at target",
+  "向きを直接決める": "Set direction",
+  "カメラの位置": "Camera position",
+  "上下の向き": "Tilt",
+  "左右の向き": "Pan",
+  "目標点": "Target",
+  "目標点 X": "Target X",
+  "目標点 Y": "Target Y",
+  "目標点の奥行き": "Target depth",
+  "傾き": "Roll",
+  "レンズ": "Lens",
+  "レンズの見本": "Lens presets",
+  "焦点距離": "Focal length",
+  "画角（横）": "Angle of view (horizontal)",
+  "平行投影": "Orthographic",
+  "カメラを追加": "Add camera",
+  "ヌルを追加": "Add null",
+  "このクリップは親にできません": "This clip cannot be a parent",
+  "カメラの位置 X": "Camera position X",
+  "カメラの位置 Y": "Camera position Y",
+  "カメラの奥行き": "Camera depth",
+  "カメラの傾き": "Camera roll",
+  "回転の中心 X": "Pivot X",
+  "回転の中心 Y": "Pivot Y",
+  "回転の中心の奥行き": "Pivot depth",
+  "に追加しました。「3D にする」にチェックを入れたクリップに効きます": '. It affects clips with "Make 3D" checked'
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -9647,7 +9686,6 @@ function exOn(c) {
 }
 function exOff(c) {
   delete c.ex;
-  delete c.d3;
 }
 function chromaOpt(hex2, t2, b3, sp) {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex2 || ""), v = m ? parseInt(m[1], 16) : 65280;
@@ -9942,12 +9980,12 @@ const HOMO = warp$1([
   ["sx", "(ha*x+hb*y+hc)*iz"],
   ["sy", "(hd*x+he*y+hf)*iz"]
 ], "ins(sx,sy)*(d>0.00001)");
-function inv$2(m) {
+function inv$3(m) {
   const [a, b3, c, d, e, f2, g2, h2, i] = m;
   return [e * i - f2 * h2, c * h2 - b3 * i, b3 * f2 - c * e, f2 * g2 - d * i, a * i - c * g2, c * d - a * f2, d * h2 - e * g2, b3 * g2 - a * h2, a * e - b3 * d];
 }
 function homoVals(m, rx, ry) {
-  const v = inv$2(m), d = v[6] * rx + v[7] * ry + v[8], s = Math.abs(d) < 1e-9 ? 0 : 1 / d, n = ["ha", "hb", "hc", "hd", "he", "hf", "hg", "hh", "hi"], o = {};
+  const v = inv$3(m), d = v[6] * rx + v[7] * ry + v[8], s = Math.abs(d) < 1e-9 ? 0 : 1 / d, n = ["ha", "hb", "hc", "hd", "he", "hf", "hg", "hh", "hi"], o = {};
   n.forEach((q2, i) => o[q2] = v[i] * s);
   return o;
 }
@@ -10213,11 +10251,11 @@ function parse$1(src2) {
     return a;
   }
   function add2() {
-    let a = mul();
-    while (tk[i] === "+" || tk[i] === "-") a = { k: "op", o: tk[i++], a, b: mul() };
+    let a = mul2();
+    while (tk[i] === "+" || tk[i] === "-") a = { k: "op", o: tk[i++], a, b: mul2() };
     return a;
   }
-  function mul() {
+  function mul2() {
     let a = un();
     while (tk[i] === "*" || tk[i] === "/") a = { k: "op", o: tk[i++], a, b: un() };
     return a;
@@ -13021,7 +13059,7 @@ function fxFactory(SR) {
       };
     },
     gate: function() {
-      var th, floor2, at2, re, hold2, det = 0, cnt = 0, g2 = 0, dr = coef(10);
+      var th, floor2, at2, re, hold2, det2 = 0, cnt = 0, g2 = 0, dr = coef(10);
       return {
         set: function(p) {
           th = db2(p.th);
@@ -13033,8 +13071,8 @@ function fxFactory(SR) {
         run: function(L2, R3, n) {
           for (var i = 0; i < n; i++) {
             var lv = Math.max(Math.abs(L2[i]), Math.abs(R3[i])), t2;
-            det = lv > det ? lv : dr * det;
-            if (det > th) {
+            det2 = lv > det2 ? lv : dr * det2;
+            if (det2 > th) {
               cnt = hold2;
               t2 = 1;
             } else if (cnt > 0) {
@@ -13048,7 +13086,7 @@ function fxFactory(SR) {
           }
         },
         reset: function() {
-          det = 0;
+          det2 = 0;
           cnt = 0;
           g2 = 0;
         }
@@ -13169,7 +13207,7 @@ function fxFactory(SR) {
       };
     },
     duck: function() {
-      var am, th, at2, re, det = 0, g2 = 0, dr = coef(50);
+      var am, th, at2, re, det2 = 0, g2 = 0, dr = coef(50);
       return {
         set: function(p) {
           am = p.am;
@@ -13180,8 +13218,8 @@ function fxFactory(SR) {
         run: function(L2, R3, n, KL, KR) {
           for (var i = 0; i < n; i++) {
             var lv = KL ? Math.max(Math.abs(KL[i]), Math.abs(KR[i])) : 0;
-            det = lv > det ? lv : dr * det;
-            var t2 = det > th ? am : 0, c = t2 < g2 ? at2 : re;
+            det2 = lv > det2 ? lv : dr * det2;
+            var t2 = det2 > th ? am : 0, c = t2 < g2 ? at2 : re;
             g2 = c * g2 + (1 - c) * t2;
             var x = Math.pow(10, g2 / 20);
             L2[i] *= x;
@@ -13189,7 +13227,7 @@ function fxFactory(SR) {
           }
         },
         reset: function() {
-          det = 0;
+          det2 = 0;
           g2 = 0;
         }
       };
@@ -15897,7 +15935,30 @@ var FX_KF = {
   spStAng: "ストロークの角度"
 };
 Object.assign(FX_KF, FXN_KF);
-Object.assign(FX_KF, { z: "3D の奥行き", rx: "3D の回転 X", ry: "3D の回転 Y", exD: "立体化の厚さ", exS: "立体化の縦横の拡大", exW: "立体化の角の幅", exH: "立体化の角の深さ" });
+Object.assign(FX_KF, {
+  z: "3D の奥行き",
+  rx: "3D の回転 X",
+  ry: "3D の回転 Y",
+  sxp: "横の拡大",
+  syp: "縦の拡大",
+  apx: "回転の中心 X",
+  apy: "回転の中心 Y",
+  apz: "回転の中心の奥行き",
+  cx: "カメラの位置 X",
+  cy: "カメラの位置 Y",
+  cz: "カメラの奥行き",
+  tx: "目標点 X",
+  ty: "目標点 Y",
+  tz: "目標点の奥行き",
+  ca: "上下の向き",
+  cb: "左右の向き",
+  cr: "カメラの傾き",
+  fl: "焦点距離",
+  exD: "立体化の厚さ",
+  exS: "立体化の縦横の拡大",
+  exW: "立体化の角の幅",
+  exH: "立体化の角の深さ"
+});
 function fxKfKeys(c) {
   if (!c || !c.kf) return [];
   return Object.keys(c.kf).filter(function(k) {
@@ -15940,6 +16001,248 @@ function instValue(c, k) {
   var i = k.indexOf("/");
   var o = c.fxx && c.fxx[k.slice(0, i)];
   return o ? o[k.slice(i + 1)] : null;
+}
+const FILM = 36;
+const BASE_H$1 = 1080;
+const D3_DEF = {
+  x: 0,
+  y: 0,
+  z: 0,
+  scale: 100,
+  sxp: 100,
+  syp: 100,
+  apx: 0,
+  apy: 0,
+  apz: 0,
+  rx: 0,
+  ry: 0,
+  rot: 0,
+  op: 100,
+  // カメラ：位置（cz はなければ標準の距離）・目標・傾き・焦点距離・平行投影
+  cx: 0,
+  cy: 0,
+  tx: 0,
+  ty: 0,
+  tz: 0,
+  cr: 0,
+  fl: 50,
+  co: 0,
+  ca: 0,
+  cb: 0
+};
+const D3_KEYS = ["z", "rx", "ry", "sxp", "syp", "apx", "apy", "apz"];
+const CAM_KEYS = ["cx", "cy", "cz", "tx", "ty", "tz", "ca", "cb", "cr", "fl"];
+function is3d(c) {
+  return !!c && !!c.d3 && (c.type === "media" || c.type === "title");
+}
+function isCam(c) {
+  return !!c && c.type === "adj" && !!c.cam;
+}
+function isNull3(c) {
+  return !!c && c.type === "adj" && !!c.nul;
+}
+const isAux = (c) => isCam(c) || isNull3(c);
+const aux3Keys = (c) => isCam(c) ? CAM_KEYS.filter((k) => c.c1 ? !/^t/.test(k) : !/^c[ab]$/.test(k)) : ["x", "y", "z", "rx", "ry", "rot", "scale"];
+function newNull(o) {
+  return { type: "adj", nul: 1, in: 0, label: "ヌル", ccSat: 0, ...o };
+}
+function newCam(o) {
+  return { type: "adj", cam: 1, in: 0, label: "カメラ", ccSat: 0, mb: 0, ...o };
+}
+function num3(c, k, T4, def = D3_DEF[k] ?? 0) {
+  const l = c.kf?.[k];
+  if (l && l.length) return interp(l, repTime(c, l, srcTime(c, T4)));
+  const v = c[k];
+  return v == null || v === "" || isNaN(+v) ? def : +v;
+}
+function camDist(aspect, fl = 50) {
+  return BASE_H$1 * aspect / 2 * (fl / (FILM / 2));
+}
+function camAt(c, T4, aspect) {
+  const g2 = (k, d) => c ? num3(c, k, T4, d) : d ?? D3_DEF[k];
+  const fl = Math.max(1, g2("fl"));
+  const pos = [g2("cx"), g2("cy"), g2("cz", -camDist(aspect))];
+  return {
+    pos,
+    // c1：目標点を使わず、向き（ca 上・cb 右）を直接決める
+    at: c && c.c1 ? aim(pos, g2("ca"), g2("cb"), Math.max(1, Math.abs(pos[2]))) : [g2("tx"), g2("ty"), g2("tz")],
+    roll: g2("cr"),
+    fov: 2 * Math.atan(FILM / 2 / fl / aspect) * 180 / Math.PI,
+    ortho: !!g2("co")
+  };
+}
+const rad = (d) => d * Math.PI / 180;
+const norm = (v) => {
+  const l = Math.hypot(...v) || 1;
+  return [v[0] / l, v[1] / l, v[2] / l];
+};
+const cross = (a, b3) => [a[1] * b3[2] - a[2] * b3[1], a[2] * b3[0] - a[0] * b3[2], a[0] * b3[1] - a[1] * b3[0]];
+function aim(p, a, b3, d) {
+  const [u, v] = [rad(a), rad(b3)];
+  return [p[0] + Math.sin(v) * Math.cos(u) * d, p[1] - Math.sin(u) * d, p[2] + Math.cos(v) * Math.cos(u) * d];
+}
+function aimOf(p, at2) {
+  const d = norm([at2[0] - p[0], at2[1] - p[1], at2[2] - p[2]]);
+  return [-Math.asin(Math.max(-1, Math.min(1, d[1]))) * 180 / Math.PI, Math.atan2(d[0], d[2]) * 180 / Math.PI];
+}
+function camAxes(c) {
+  if (c.ax) return c.ax;
+  let f2 = norm([c.at[0] - c.pos[0], c.at[1] - c.pos[1], c.at[2] - c.pos[2]]);
+  if (c.at.every((v, i) => Math.abs(v - c.pos[i]) < 1e-9)) f2 = [0, 0, 1];
+  const down2 = Math.abs(f2[1]) > 0.99999 ? [0, 0, f2[1] > 0 ? -1 : 1] : [0, 1, 0];
+  const r = norm(cross(down2, f2));
+  const d = cross(f2, r);
+  const a = rad(c.roll), co = Math.cos(a), s = Math.sin(a);
+  const mix = (p, q2, u, v) => [p[0] * u + q2[0] * v, p[1] * u + q2[1] * v, p[2] * u + q2[2] * v];
+  return [mix(r, d, co, s), mix(d, r, co, -s), f2];
+}
+function layerMat(c, T4, aspect, face) {
+  const sc = Math.max(0, num3(c, "scale", T4)) / 100, kx = num3(c, "sxp", T4) / 100, ky = num3(c, "syp", T4) / 100;
+  const m = turn(c, T4, aspect, sc);
+  if (face && c.bbd) {
+    const g2 = rad(num3(c, "rot", T4)), [co, si] = [Math.cos(g2) * sc, Math.sin(g2) * sc], [r, d, f2] = face;
+    for (let i = 0; i < 3; i++) {
+      m[i * 4] = r[i] * co + d[i] * si;
+      m[i * 4 + 1] = d[i] * co - r[i] * si;
+      m[i * 4 + 2] = f2[i] * sc;
+    }
+  }
+  const a = [num3(c, "apx", T4), num3(c, "apy", T4), num3(c, "apz", T4)];
+  for (let i = 0; i < 12; i += 4) {
+    m[i] *= kx;
+    m[i + 1] *= ky;
+    m[i + 3] += a[i / 4] - (m[i] * a[0] + m[i + 1] * a[1] + m[i + 2] * a[2]);
+  }
+  return m;
+}
+function turn(c, T4, aspect, sc) {
+  const [a, b3, g2] = [-rad(num3(c, "rx", T4)), -rad(num3(c, "ry", T4)), rad(num3(c, "rot", T4))];
+  const [ca, sa, cb, sb, cg, sg] = [Math.cos(a), Math.sin(a), Math.cos(b3), Math.sin(b3), Math.cos(g2), Math.sin(g2)];
+  return [
+    cb * cg * sc,
+    -cb * sg * sc,
+    sb * sc,
+    num3(c, "x", T4) / 100 * BASE_H$1 * aspect,
+    (ca * sg + sa * sb * cg) * sc,
+    (ca * cg - sa * sb * sg) * sc,
+    -sa * cb * sc,
+    num3(c, "y", T4) / 100 * BASE_H$1,
+    (sa * sg - ca * sb * cg) * sc,
+    (sa * cg + ca * sb * sg) * sc,
+    ca * cb * sc,
+    num3(c, "z", T4)
+  ];
+}
+function mul(a, b3) {
+  const o = [];
+  for (let r = 0; r < 12; r += 4) for (let k = 0; k < 4; k++) o.push(a[r] * b3[k] + a[r + 1] * b3[k + 4] + a[r + 2] * b3[k + 8] + (k === 3 ? a[r + 3] : 0));
+  return o;
+}
+function inv$2(m) {
+  const [a, b3, c, x, d, e, f2, y, g2, h2, i, z] = m, D2 = a * (e * i - f2 * h2) - b3 * (d * i - f2 * g2) + c * (d * h2 - e * g2);
+  if (!(Math.abs(D2) > 1e-12)) return null;
+  const n = [e * i - f2 * h2, c * h2 - b3 * i, b3 * f2 - c * e, f2 * g2 - d * i, a * i - c * g2, c * d - a * f2, d * h2 - e * g2, b3 * g2 - a * h2, a * e - b3 * d].map((v) => v / D2);
+  return [0, 3, 6].flatMap((k) => [n[k], n[k + 1], n[k + 2], -(n[k] * x + n[k + 1] * y + n[k + 2] * z)]);
+}
+function parentOf(c, get2) {
+  const p = c && c.par ? get2(c.par) : null;
+  return p && canParent(p) && !loops(p, c.id, get2) ? p : null;
+}
+function canParent(p) {
+  return !!p && (p.type === "media" || p.type === "title" || isNull3(p));
+}
+function loops(p, id2, get2) {
+  for (let q2 = p, n = 0; q2; q2 = q2.par ? get2(q2.par) : null) if (q2.id === id2 || ++n > 32) return true;
+  return false;
+}
+function parentMat(c, T4, aspect, get2) {
+  const p = parentOf(c, get2);
+  if (!p) return c && !c.par && Array.isArray(c.pari) && c.pari.length === 12 ? c.pari : null;
+  const m = worldMat(p, T4, aspect, get2);
+  return Array.isArray(c.pari) && c.pari.length === 12 ? mul(m, c.pari) : m;
+}
+function bind3(c, id2, T4, aspect, get2) {
+  const p = get2(id2);
+  if (!p || !canParent(p) || loops(p, c.id, get2)) return false;
+  release3(c, T4, aspect, get2);
+  const back = inv$2(worldMat(p, T4, aspect, get2));
+  if (!back) return false;
+  c.pari = Array.isArray(c.pari) ? mul(back, c.pari) : back;
+  c.par = id2;
+  return true;
+}
+function release3(c, T4, aspect, get2) {
+  const base2 = parentMat(c, T4, aspect, get2);
+  delete c.par;
+  delete c.pari;
+  if (!base2) return;
+  if (!isCam(c)) {
+    const was2 = mul(base2, layerMat(c, T4, aspect)), kf = c.kf || {};
+    if (!["x", "y", "scale", "rot", ...D3_KEYS].some((k) => kf[k] && kf[k].length)) {
+      const v = unmat(was2, c, T4, aspect), t2 = { ...c, ...v }, now2 = layerMat(t2, T4, aspect);
+      if (now2.every((q2, i) => Math.abs(q2 - was2[i]) < (i % 4 === 3 ? 0.6 : 2e-3))) {
+        Object.assign(c, v);
+        return;
+      }
+    }
+  }
+  c.pari = base2;
+}
+function unmat(m, c, T4, aspect) {
+  const len = (i) => Math.hypot(m[i], m[i + 4], m[i + 8]), sz = len(2) || 1e-9, sx = len(0) || 1e-9, sy = len(1) || 1e-9;
+  const deg = (v) => +(v * 180 / Math.PI).toFixed(3), b3 = Math.asin(Math.max(-1, Math.min(1, m[2] / sz)));
+  const a = [num3(c, "apx", T4), num3(c, "apy", T4), num3(c, "apz", T4)];
+  const at2 = [0, 4, 8].map((i) => m[i + 3] - a[i / 4] + m[i] * a[0] + m[i + 1] * a[1] + m[i + 2] * a[2]), r = (v) => +v.toFixed(3);
+  return {
+    x: +(at2[0] / (BASE_H$1 * aspect) * 100).toFixed(4),
+    y: +(at2[1] / BASE_H$1 * 100).toFixed(4),
+    z: r(at2[2]),
+    rx: deg(-Math.atan2(-m[6], m[10])),
+    ry: deg(-b3),
+    rot: deg(Math.atan2(-m[1] / sy, m[0] / sx)),
+    scale: r(sz * 100),
+    sxp: r(sx / sz * 100),
+    syp: r(sy / sz * 100)
+  };
+}
+function worldMat(c, T4, aspect, get2, face) {
+  const p = parentMat(c, T4, aspect, get2);
+  if (!p) return layerMat(c, T4, aspect, face);
+  const m = mul(p, layerMat(c, T4, aspect));
+  if (!face || !c.bbd) return m;
+  const l = layerMat(c, T4, aspect, face), k = Math.cbrt(Math.abs(det(p)));
+  const a = [num3(c, "apx", T4), num3(c, "apy", T4), num3(c, "apz", T4)], to = apply$3(m, a), o = l.map((v) => v * k);
+  const at2 = [0, 4, 8].map((i) => o[i] * a[0] + o[i + 1] * a[1] + o[i + 2] * a[2]);
+  [3, 7, 11].forEach((i, j2) => {
+    o[i] = to[j2] - at2[j2];
+  });
+  return o;
+}
+function det(m) {
+  return m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) + m[2] * (m[4] * m[9] - m[5] * m[8]);
+}
+function worldCam(c, T4, aspect, get2) {
+  const cam = camAt(c, T4, aspect), p = c ? parentMat(c, T4, aspect, get2) : null;
+  if (!p) return cam;
+  const [, d, f2] = camAxes(cam), rot = (v) => [0, 4, 8].map((i) => p[i] * v[0] + p[i + 1] * v[1] + p[i + 2] * v[2]);
+  const F2 = norm(rot(f2)), d0 = rot(d), R2 = norm(cross(d0, F2)), D2 = cross(F2, R2);
+  return { ...cam, pos: apply$3(p, cam.pos), at: apply$3(p, cam.at), ax: [R2, D2, F2] };
+}
+function facing(m, cam) {
+  const n = cross([m[0], m[4], m[8]], [m[1], m[5], m[9]]), f2 = camAxes(cam)[2];
+  const v = cam.ortho ? f2 : [m[3] - cam.pos[0], m[7] - cam.pos[1], m[11] - cam.pos[2]];
+  return n[0] * v[0] + n[1] * v[1] + n[2] * v[2] > 0;
+}
+function moves3(c, get2, n = 0) {
+  if (!c || n > 32) return false;
+  const kf = c.kf || {}, keys2 = isCam(c) ? CAM_KEYS : ["x", "y", "scale", "rot", ...D3_KEYS];
+  return keys2.some((k) => kf[k] && kf[k].length > 1) || moves3(parentOf(c, get2), get2, n + 1);
+}
+function apply$3(m, p) {
+  return [0, 4, 8].map((i) => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2] + m[i + 3]);
+}
+function orthoDist(cam) {
+  return Math.max(1, Math.hypot(cam.at[0] - cam.pos[0], cam.at[1] - cam.pos[1], cam.at[2] - cam.pos[2]));
 }
 const TRANSITIONS = [
   { id: "fade", name: "クロスディゾルブ", ff: "fade" },
@@ -17200,10 +17503,10 @@ function makeTrKf(c) {
   var L2 = c.track && c.track.pts || [];
   if (L2.length < 2) return;
   c.kf = c.kf || {};
-  var mk = function(j2, mul, tol) {
+  var mk = function(j2, mul2, tol) {
     return simplify$1(L2.map(function(q2) {
       var v = pv(q2);
-      return [q2[0], v[j2] * mul];
+      return [q2[0], v[j2] * mul2];
     }), tol).map(function(q2) {
       return { t: +q2[0].toFixed(4), v: +q2[1].toFixed(3) };
     });
@@ -17434,9 +17737,9 @@ function pathPct(c, a, b3) {
   }
   return L2;
 }
-function toKf(target2, list2, key2, add2, mul, tol) {
+function toKf(target2, list2, key2, add2, mul2, tol) {
   var L2 = simplify$1(list2.map(function(q2) {
-    return [q2.t, q2[key2] * (mul || 1) + add2];
+    return [q2.t, q2[key2] * (mul2 || 1) + add2];
   }), tol || 0.05);
   return L2.map(function(q2) {
     return { t: +(target2.in + (q2[0] - target2.start)).toFixed(4), v: +q2[1].toFixed(3) };
@@ -18635,13 +18938,13 @@ function clipName$1(c) {
   var mt = multiTitles();
   if (mt && mt.indexOf(c) >= 0) return "テロップ（" + mt.length + " 個）";
   if (c.type === "title") return c.label ? String(c.label).split("\n")[0] : "テロップ";
-  if (c.type === "adj") return "調整レイヤー";
+  if (c.type === "adj") return isAux(c) ? c.label || (c.cam ? "カメラ" : "ヌル") : "調整レイヤー";
   if (c.type === "trans") return "トランジション";
   var m = M$1(c.m);
   return m ? m.n : "";
 }
 function canFx(c, id2) {
-  if (!c || c.type === "trans") return false;
+  if (!c || c.type === "trans" || isAux(c)) return false;
   var m = c.m && M$1(c.m), pic2 = c.type === "media" && m && (m.k === "映像" || m.k === "画像");
   if (id2.indexOf("mo:") === 0 || id2 === "mb") return pic2 || c.type === "title" && c.st !== "credit";
   var tit = c.type === "title" && c.st !== "credit";
@@ -18671,6 +18974,7 @@ function curProp(c) {
 }
 function kfPropsOf(c) {
   if (!c) return [];
+  if (isAux(c)) return aux3Keys(c);
   if (c.type === "media" || c.type === "title" && c.st !== "credit") return KF_PROPS.slice().concat(fxKfKeys(c));
   if (c.type === "adj" && (c.maskW != null && c.maskW < 100 || c.maskH != null && c.maskH < 100)) return ["x", "y", "rot", "maskW", "maskH"];
   return [];
@@ -19110,11 +19414,11 @@ function controls(c) {
   if (S.sel.length > 1 && !multiTitles() && !(S.sel.length === 2 && C(S.sel[0]) && C(S.sel[0]).link && C(S.sel[0]).link === (C(S.sel[1]) || {}).link)) return insTop + insEnd + insClr;
   out += insTop;
   if (HOST && HOST.track && isVideoClip(c) && (c.trM || c.track)) out += fsec("track", "トラッキング", null, trackForm(c), 1).replace("</button>", '</button><button class="ib fxx" aria-label="トラッキングを削除" title="削除"' + A("trOff", c.id) + ">" + ic("close", 12) + "</button>");
-  if (c.type === "adj") out += fsec("mask", "範囲", null, maskForm(c), 1);
+  if (c.type === "adj" && !isAux(c)) out += fsec("mask", "範囲", null, maskForm(c), 1);
   if (c.type === "title" && c.st !== "credit") out += fsec("tanim", "アニメーション", null, titleAnimForm(c), 2);
   if (c.type !== "adj" && canKf(c) && !(c.type === "title" && !isShape(c))) out += fsec("fxmotion", "モーション", null, motionForm(c), 1);
   var tit = c.type === "title" && c.st !== "credit", fxs = "";
-  if (pic2 || tit || c.type === "adj") {
+  if (pic2 || tit || c.type === "adj" && !isAux(c)) {
     if (c.type === "adj") out += fsec("color", "色補正", null, colorForm(c), 1);
     else fxs = unitList(c, activeOrder(c, hasColor(c)), true);
   }
@@ -19965,10 +20269,10 @@ addEventListener("pointerdown", function(e) {
   var d = document.getElementById("dd");
   WAS = !!(e.target.closest && e.target.closest('[data-a="phMenu"]') && d && !d.hidden && d.classList.contains("phm"));
 }, true);
-var SCALE, BASE_W, BASE_H$1;
+var SCALE, BASE_W, BASE_H;
 function fit() {
   if (HOST && HOST.zoom) {
-    var a0 = document.getElementById("app"), Z = NZ || 1, w0 = innerWidth * Z, h0 = innerHeight * Z, s0 = Math.min(typeof PREF !== "undefined" ? PREF.ui : 1, w0 / BASE_W, h0 / BASE_H$1);
+    var a0 = document.getElementById("app"), Z = NZ || 1, w0 = innerWidth * Z, h0 = innerHeight * Z, s0 = Math.min(typeof PREF !== "undefined" ? PREF.ui : 1, w0 / BASE_W, h0 / BASE_H);
     s0 = Math.round(s0 * 100) / 100;
     ["dd", "cx", "toast", "dlg", "drop"].forEach(function(id2) {
       var el2 = document.getElementById(id2);
@@ -19982,7 +20286,7 @@ function fit() {
     document.documentElement.dataset.scale = "native";
     a0.style.width = w0 / s0 + "px";
     a0.style.height = h0 / s0 + "px";
-    a0.style.setProperty("--xh", Math.max(0, Math.round(h0 / s0 - BASE_H$1)) + "px");
+    a0.style.setProperty("--xh", Math.max(0, Math.round(h0 / s0 - BASE_H)) + "px");
     a0.style.setProperty("--xw", Math.max(0, Math.round(w0 / s0 - BASE_W)) + "px");
     if (Math.abs(s0 - Z) > 1e-3) {
       NZ = s0;
@@ -20016,14 +20320,14 @@ function fit() {
     document.documentElement.dataset.scale = "phone";
     return;
   }
-  var a = document.getElementById("app"), w = innerWidth, hh = innerHeight, s = Math.min(typeof PREF !== "undefined" ? PREF.ui : 1, w / BASE_W, hh / BASE_H$1);
+  var a = document.getElementById("app"), w = innerWidth, hh = innerHeight, s = Math.min(typeof PREF !== "undefined" ? PREF.ui : 1, w / BASE_W, hh / BASE_H);
   ["dd", "cx", "toast", "dlg", "drop"].forEach(function(id2) {
     var el2 = document.getElementById(id2);
     if (el2 && el2.parentNode !== a) a.appendChild(el2);
   });
   SCALE = s;
   a.classList.add("fit");
-  a.style.setProperty("--xh", Math.max(0, Math.round(hh / s - BASE_H$1)) + "px");
+  a.style.setProperty("--xh", Math.max(0, Math.round(hh / s - BASE_H)) + "px");
   a.style.setProperty("--xw", Math.max(0, Math.round(w / s - BASE_W)) + "px");
   document.body.classList.add("fit");
   a.style.width = w / s + "px";
@@ -20050,7 +20354,7 @@ function init$K() {
   SCALE = 1;
   ZOOM = null;
   BASE_W = 1180;
-  BASE_H$1 = 720;
+  BASE_H = 720;
   addEventListener("resize", fit);
   applyDesign();
   buildMb();
@@ -20526,14 +20830,14 @@ async function odList() {
   const files = [];
   async function walk(rel, depth) {
     const v = await odKids(rel);
-    const subs = [];
+    const subs2 = [];
     v.forEach((x) => {
       const p = rel ? rel + "/" + x.name : x.name;
       if (x.folder) {
-        if (depth < 2 && x.name[0] !== ".") subs.push(walk(p, depth + 1));
+        if (depth < 2 && x.name[0] !== ".") subs2.push(walk(p, depth + 1));
       } else if (x.file) files.push({ id: x.id, name: x.name, rel: p, size: x.size || 0, mt: Date.parse(x.lastModifiedDateTime) || 0, thumb: x.thumbnails && x.thumbnails[0] && x.thumbnails[0].medium ? x.thumbnails[0].medium.url : "" });
     });
-    await Promise.all(subs);
+    await Promise.all(subs2);
   }
   await walk("", 0);
   return files;
@@ -20637,17 +20941,17 @@ async function gList(pv2, lib2) {
   };
   async function walk(id2, rel, depth) {
     const v = await gFind(pv2, q$1(id2) + " in parents", F2);
-    const subs = [];
+    const subs2 = [];
     v.forEach((x) => {
       const p = rel ? rel + "/" + x.name : x.name;
       if (x.mimeType === FOLDER$1) {
-        if (depth < 2 && x.name[0] !== ".") subs.push(walk(x.id, p, depth + 1));
+        if (depth < 2 && x.name[0] !== ".") subs2.push(walk(x.id, p, depth + 1));
       } else {
         seen2[x.id] = 1;
         files.push({ id: x.id, name: x.name, rel: p, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, thumb: x.thumbnailLink || "", parent: id2, ...note(x) });
       }
     });
-    await Promise.all(subs);
+    await Promise.all(subs2);
   }
   if (root) await walk(root, "", 0);
   const more2 = (!isTm(pv2) && lib2 && lib2.gd || []).filter((id2) => !seen2[id2]).slice(0, 300);
@@ -22070,7 +22374,7 @@ function propTxt(key2, v) {
 }
 function numRow(label2, c, key2) {
   var p = PROPS[key2], v = propVal(c, key2), id2 = c.id;
-  var tg = kfTarget(c, key2), tc0 = tg.clip, kp = !!tc0 && (KF_PROPS.indexOf(key2) >= 0 && (c.type === "media" || c.type === "title" && c.st !== "credit" || c.type === "adj" && (key2 === "x" || key2 === "y")) || !!FX_KF[key2] && (tc0.type === "media" || tc0.type === "title" && tc0.st !== "credit")), at2 = kp && kfIndex(tc0, tg.k, srcTime(tc0, S.t.edit)) >= 0, any2 = kp && hasKf(tc0, tg.k);
+  var tg = kfTarget(c, key2), tc0 = tg.clip, kp = !!tc0 && (isAux(tc0) ? aux3Keys(tc0).indexOf(key2) >= 0 : KF_PROPS.indexOf(key2) >= 0 && (c.type === "media" || c.type === "title" && c.st !== "credit" || c.type === "adj" && (key2 === "x" || key2 === "y")) || !!FX_KF[key2] && (tc0.type === "media" || tc0.type === "title" && tc0.st !== "credit")), at2 = kp && kfIndex(tc0, tg.k, srcTime(tc0, S.t.edit)) >= 0, any2 = kp && hasKf(tc0, tg.k);
   return '<div class="pr">' + (kp ? '<button class="kf' + (any2 ? " has" : "") + '" aria-label="' + label2 + 'のキーフレームを追加／削除" title="キーフレームを追加／削除" aria-pressed="' + at2 + '"' + A("kfTog", (tc0 ? tc0.id : id2) + "|" + tg.k) + ">" + (at2 || !any2 ? diamond(at2) : '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><polygon points="6,1 11,6 6,11 1,6" fill="none" stroke="var(--ac)" stroke-width="1.6"/></svg>') + "</button>" : '<span class="kf" aria-hidden="true"></span>') + '<span class="t2">' + label2 + '</span><input type="range" class="rg" min="' + p.min + '" max="' + p.max + '" step="' + p.step + '" value="' + v + '" style="--p:' + propPct(key2, v) + '%" data-in="cp" data-k="' + key2 + '" data-cid="' + id2 + '" aria-label="' + label2 + '"><span class="stp"><button aria-label="' + label2 + 'を減らす"' + A("cstep", id2 + "|" + key2 + "|-1") + ">" + TRI.l + '</button><button aria-label="' + label2 + 'を増やす"' + A("cstep", id2 + "|" + key2 + "|1") + ">" + TRI.r + '</button></span><span class="v hot" tabindex="0" role="spinbutton" aria-label="' + label2 + '" aria-valuenow="' + v + '" aria-valuemin="' + p.min + '" aria-valuemax="' + p.max + '" data-hot data-k="' + key2 + '" data-cid="' + id2 + '" title="左右にドラッグで増減、クリックで入力">' + propTxt(key2, v) + "<small>" + p.unit + "</small></span></div>";
 }
 function blendRow(c) {
@@ -22380,7 +22684,7 @@ function solidForm(c) {
   };
   r += '<div class="fg"><span>質感の見本</span><select class="inp" data-in="exPre" data-cid="' + c.id + '" aria-label="質感の見本"><option value="">選ぶ…</option>' + EX_PRESETS.map(function(x) {
     return '<option value="' + x.id + '">' + h(x.name) + "</option>";
-  }).join("") + "</select></div>" + sub2("向きと位置") + numRow("回転 X", c, "rx") + numRow("回転 Y", c, "ry") + numRow("奥行きの位置", c, "z") + sub2("厚み") + numRow("厚さ", c, "exD") + exSel(c, "厚みの基準", "exB", EX_BASES) + numRow("縦横の拡大", c, "exS") + sub2("角") + exSel(c, "角の形", "exK", EX_BEVELS) + (bv !== "none" ? numRow("角の幅", c, "exW") + numRow("角の深さ", c, "exH") + (bv !== "cham" ? numRow("なめらかさ", c, "exN") : "") + exChk(c, "背面も削る", "exBk") : "") + sub2("質感") + '<div class="fg"><span>面</span><select class="inp" data-in="exPart" aria-label="質感を変える面">' + EX_PARTS.map(function(x) {
+  }).join("") + "</select></div>" + sub2("厚み") + numRow("厚さ", c, "exD") + exSel(c, "厚みの基準", "exB", EX_BASES) + numRow("縦横の拡大", c, "exS") + sub2("角") + exSel(c, "角の形", "exK", EX_BEVELS) + (bv !== "none" ? numRow("角の幅", c, "exW") + numRow("角の深さ", c, "exH") + (bv !== "cham" ? numRow("なめらかさ", c, "exN") : "") + exChk(c, "背面も削る", "exBk") : "") + sub2("質感") + '<div class="fg"><span>面</span><select class="inp" data-in="exPart" aria-label="質感を変える面">' + EX_PARTS.map(function(x) {
     return '<option value="' + x[0] + '"' + (x[0] === p ? " selected" : "") + ">" + x[1] + "</option>";
   }).join("") + "</select></div>" + exSel(c, "種類", k + "m", EX_MODES[p]);
   if (m === "col") r += colorRow("色", c, k + "c");
@@ -22390,6 +22694,42 @@ function solidForm(c) {
   })));
   if (m !== "same") r += (m !== "tex" ? numRow("粗さ", c, k + "r") + numRow("金属感", c, k + "t") + numRow("発光", c, k + "e") : "") + numRow("不透明度", c, k + "o");
   return r + sub2("輪郭") + exChk(c, "縁取りを含む", "exOl") + numRow("しきい値", c, "exT") + exChk(c, "影と光を残す", "exG");
+}
+function sub3(t2) {
+  return '<div class="fsub">' + t2 + "</div>";
+}
+function parRow(c) {
+  var L2 = P.clips.filter(function(x) {
+    return x.id !== c.id && canParent(x) && T$3(x.tr) && T$3(x.tr).kind === "v" && !loops(x, c.id, C);
+  });
+  var nm = function(x) {
+    var m = x.m && M$1(x.m);
+    return (x.type === "title" ? String(x.label || "テロップ").split("\n")[0] : x.label || (m ? m.n : "")) || "クリップ";
+  };
+  L2.sort(function(a, b3) {
+    return !!b3.nul - !!a.nul || a.start - b3.start;
+  });
+  return '<div class="fg"><span>親</span><select class="inp" data-in="par3" data-cid="' + c.id + '" aria-label="親"><option value="">なし</option>' + L2.map(function(x) {
+    return '<option value="' + x.id + '"' + (x.id === c.par ? " selected" : "") + ">" + h(nm(x).slice(0, 24) + "（" + x.tr + "・" + mmss(x.start) + "）") + "</option>";
+  }).join("") + "</select></div>";
+}
+function place3Form(c) {
+  var r = '<div class="fg"><span>3D にする</span><input type="checkbox" data-in="d3On" data-cid="' + c.id + '"' + (c.d3 ? " checked" : "") + ' aria-label="3D にする"></div>';
+  if (!c.d3) return r;
+  return r + numRow("回転 X", c, "rx") + numRow("回転 Y", c, "ry") + numRow("奥行きの位置", c, "z") + numRow("横の拡大", c, "sxp") + numRow("縦の拡大", c, "syp") + sub3("回転の中心") + numRow("中心 X", c, "apx") + numRow("中心 Y", c, "apy") + numRow("中心の奥行き", c, "apz") + sub3("見え方") + chk3(c, "カメラの方を向く", "bbd", 1) + (isSolid(c) ? "" : chk3(c, "裏側を隠す", "d3s", "f")) + sub3("親子付け") + parRow(c);
+}
+function chk3(c, label2, key2, val) {
+  return '<div class="fg"><span>' + label2 + '</span><input type="checkbox" data-in="chk3" data-cid="' + c.id + '" data-k="' + key2 + '" data-on="' + val + '"' + (c[key2] ? " checked" : "") + ' aria-label="' + label2 + '"></div>';
+}
+var LENS = [15, 20, 24, 35, 50, 85, 135, 200];
+function camForm(c) {
+  var f2 = num3(c, "fl", S.t.edit), fw = Math.round(2 * Math.atan(18 / f2) * 1800 / Math.PI) / 10;
+  return '<div class="fg"><span>種類</span><select class="inp" data-in="cam1" data-cid="' + c.id + '" aria-label="カメラの種類"><option value="">目標点を見る</option><option value="1"' + (c.c1 ? " selected" : "") + ">向きを直接決める</option></select></div>" + sub3("カメラの位置") + numRow("位置 X", c, "cx") + numRow("位置 Y", c, "cy") + numRow("奥行きの位置", c, "cz") + (c.c1 ? sub3("向き") + numRow("上下の向き", c, "ca") + numRow("左右の向き", c, "cb") : sub3("目標点") + numRow("目標点 X", c, "tx") + numRow("目標点 Y", c, "ty") + numRow("目標点の奥行き", c, "tz")) + numRow("傾き", c, "cr") + sub3("レンズ") + '<div class="fg"><span>レンズの見本</span><select class="inp" data-in="lens3" data-cid="' + c.id + '" aria-label="レンズの見本"><option value="">選ぶ…</option>' + LENS.map(function(x) {
+    return '<option value="' + x + '"' + (x === f2 ? " selected" : "") + ">" + x + " mm</option>";
+  }).join("") + "</select></div>" + numRow("焦点距離", c, "fl") + kv("画角（横）", fw + "°") + chk3(c, "平行投影", "co", 1) + sub3("モーションブラー") + numRow("シャッター角", c, "mb") + sub3("親子付け") + parRow(c);
+}
+function nullForm(c) {
+  return numRow("位置 X", c, "x") + numRow("位置 Y", c, "y") + numRow("奥行きの位置", c, "z") + numRow("回転 X", c, "rx") + numRow("回転 Y", c, "ry") + numRow("回転", c, "rot") + numRow("拡大率", c, "scale") + sub3("親子付け") + parRow(c);
 }
 function selTitle() {
   var c = primary();
@@ -22451,11 +22791,11 @@ function inspector0() {
       return x.link;
     }) ? "リンク解除" : "リンク", "lnk", "", "s") + btn("コピー", "copy", "", "s") + "</div>") };
   }
-  if (isShape(c)) return { name: "図形", html: fsec("clip", "クリップ", null, '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px">' + btn("再生ヘッドへ移動", "tToHead", "", "s") + btn("削除", "delSel", "", "s") + "</div>") + fsec("shape", "図形", null, motionRows(c) + shapeForm(c), 1) + fsec("solid", "立体化", null, solidForm(c), 1) + fsec("tanim", "アニメーション", null, titleAnimForm(c), 2) };
+  if (isShape(c)) return { name: "図形", html: fsec("clip", "クリップ", null, '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px">' + btn("再生ヘッドへ移動", "tToHead", "", "s") + btn("削除", "delSel", "", "s") + "</div>") + fsec("shape", "図形", null, motionRows(c) + shapeForm(c), 1) + fsec("place3", "3D", null, place3Form(c), 1) + fsec("solid", "立体化", null, solidForm(c), 1) + fsec("tanim", "アニメーション", null, titleAnimForm(c), 2) };
   if (c.type === "trans") return { name: "トランジション", html: fsec("trans", "トランジション", null, '<div class="fg"><span>種類</span><select class="inp" data-in="trk" aria-label="トランジションの種類">' + TRANSITIONS.map(function(x) {
     return '<option value="' + x.id + '"' + (x.id === c.tk ? " selected" : "") + ">" + h(x.name) + "</option>";
   }).join("") + "</select></div>" + trColorRow(c, c.tk) + '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(2) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.1" data-in="tdur" value="' + cLen(c).toFixed(2) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px;padding-top:8px">' + btn("再生ヘッドへ移動", "tToHead", "", "s") + btn("削除", "delSel", "", "s") + "</div>") };
-  if (c.type === "title") return { name: "テロップ", html: fsec("clip", "テロップ", null, titleForm(c, 0, titleMotion(c)), 1) + (c.st !== "credit" ? fsec("solid", "立体化", null, solidForm(c), 1) + fsec("tanim", "アニメーション", null, titleAnimForm(c), 2) : "") };
+  if (c.type === "title") return { name: "テロップ", html: fsec("clip", "テロップ", null, titleForm(c, 0, titleMotion(c)), 1) + (c.st !== "credit" ? fsec("place3", "3D", null, place3Form(c), 1) + fsec("solid", "立体化", null, solidForm(c), 1) + fsec("tanim", "アニメーション", null, titleAnimForm(c), 2) : "") };
   var m = c.m ? M$1(c.m) : null, a = pair2 ? L2.filter(function(x) {
     return T$3(x.tr).kind === "a";
   })[0] : T$3(c.tr).kind === "a" ? c : null, v = T$3(c.tr).kind === "v" ? c : null;
@@ -22464,8 +22804,11 @@ function inspector0() {
   if (speedable(c) && !(v && v.type === "media" && m && m.k === "映像")) h2 += fsec("speed", "再生速度", null, numRow("再生速度", c, "spd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + btn("元に戻す", "spdReset", c.id, "s") + "</div>", 1);
   if (v && v.type === "media") h2 += fsec("motion", "モーション・不透明度", null, motionForm(v), 1);
   if (v && v.type === "media" && m && m.psd) h2 += fsec("tachie", "立ち絵", null, tachieForm(v), 1);
-  if (v && v.type === "adj") h2 += fsec("mask", "範囲", null, maskForm(v), 1);
-  if (v && v.type === "adj") h2 += fsec("color", "色補正", null, colorForm(v), 1);
+  if (v && v.type === "media" && m && (m.k === "映像" || m.k === "画像")) h2 += fsec("place3", "3D", null, place3Form(v), 1);
+  if (v && isCam(v)) h2 += fsec("cam3", "カメラ", null, camForm(v), 1);
+  if (v && isNull3(v)) h2 += fsec("null3", "ヌル", null, nullForm(v), 1);
+  if (v && v.type === "adj" && !isAux(v)) h2 += fsec("mask", "範囲", null, maskForm(v), 1);
+  if (v && v.type === "adj" && !isAux(v)) h2 += fsec("color", "色補正", null, colorForm(v), 1);
   var tq = v && trPairs().filter(function(q2) {
     return q2.b === v;
   })[0];
@@ -22560,7 +22903,22 @@ function init$G() {
     fxMosGo: { min: 0, max: 100, step: 1, unit: "%", def: 50, dec: 0 },
     fxMosaic: { min: 0, max: 120, step: 1, unit: "px", def: 0, dec: 0 },
     fxVig: { min: 0, max: 100, step: 1, unit: "", def: 0, dec: 0 },
-    z: { min: -5e3, max: 5e3, step: 5, unit: "px", def: 0, dec: 0 },
+    z: { min: -5e3, max: 5e3, step: 1, unit: "px", def: 0, dec: 0 },
+    sxp: { min: 0, max: 400, step: 1, unit: "%", def: 100, dec: 0 },
+    syp: { min: 0, max: 400, step: 1, unit: "%", def: 100, dec: 0 },
+    apx: { min: -2e3, max: 2e3, step: 1, unit: "px", def: 0, dec: 0 },
+    apy: { min: -2e3, max: 2e3, step: 1, unit: "px", def: 0, dec: 0 },
+    apz: { min: -2e3, max: 2e3, step: 1, unit: "px", def: 0, dec: 0 },
+    cx: { min: -1e4, max: 1e4, step: 1, unit: "px", def: 0, dec: 0 },
+    cy: { min: -1e4, max: 1e4, step: 1, unit: "px", def: 0, dec: 0 },
+    cz: { min: -1e4, max: 1e4, step: 1, unit: "px", def: 0, dec: 0 },
+    tx: { min: -1e4, max: 1e4, step: 1, unit: "px", def: 0, dec: 0 },
+    ty: { min: -1e4, max: 1e4, step: 1, unit: "px", def: 0, dec: 0 },
+    tz: { min: -1e4, max: 1e4, step: 1, unit: "px", def: 0, dec: 0 },
+    ca: { min: -90, max: 90, step: 0.1, unit: "°", def: 0, dec: 1 },
+    cb: { min: -360, max: 360, step: 0.1, unit: "°", def: 0, dec: 1 },
+    cr: { min: -360, max: 360, step: 1, unit: "°", def: 0, dec: 0 },
+    fl: { min: 8, max: 300, step: 1, unit: "mm", def: 50, dec: 0 },
     rx: { min: -360, max: 360, step: 1, unit: "°", def: 0, dec: 0 },
     ry: { min: -360, max: 360, step: 1, unit: "°", def: 0, dec: 0 },
     exFr: { min: 0, max: 100, step: 1, unit: "%", def: 55, dec: 0 },
@@ -29717,7 +30075,7 @@ function onJob$1(e) {
   toast(cached2 ? "前回作成したマスクを適用しました" : "人物のマスクを作りました");
   changed();
 }
-var CH = 16, CACHE = /* @__PURE__ */ new Map(), WAIT$1 = {}, CVS$1 = /* @__PURE__ */ new Map();
+var CH = 16, CACHE = /* @__PURE__ */ new Map(), WAIT$1 = {}, CVS = /* @__PURE__ */ new Map();
 function fileUrl(f2) {
   if (!HOST) return null;
   var cur2 = HOST && HOST.project && HOST.project.current;
@@ -29789,7 +30147,7 @@ function maskUnpin() {
 function segMask(sg, lt, inv2) {
   if (!sg || !sg.f || !sg.n || !sg.w) return null;
   var i = Math.max(0, Math.min(sg.n - 1, Math.round((lt - (+sg.t0 || 0)) * (+sg.fps || 30)))), k = Math.floor(i / CH);
-  var ck = sg.f + "|" + i + "|" + (inv2 ? 1 : 0), cv = CVS$1.get(ck);
+  var ck = sg.f + "|" + i + "|" + (inv2 ? 1 : 0), cv = CVS.get(ck);
   if (cv) return cv;
   var u = chunk(sg, k);
   if (E.playing && i % CH > CH / 2) chunk(sg, k + 1);
@@ -29805,8 +30163,8 @@ function segMask(sg, lt, inv2) {
     d[p * 4 + 3] = inv2 ? 255 - v : v;
   }
   x.putImageData(im, 0, 0);
-  CVS$1.set(ck, cv);
-  while (CVS$1.size > 24) CVS$1.delete(CVS$1.keys().next().value);
+  CVS.set(ck, cv);
+  while (CVS.size > 24) CVS.delete(CVS.keys().next().value);
   return cv;
 }
 var FACE = { job: null };
@@ -32268,108 +32626,6 @@ function matteReq() {
   });
   return o;
 }
-const FILM = 36;
-const BASE_H = 1080;
-const D3_DEF = {
-  x: 0,
-  y: 0,
-  z: 0,
-  scale: 100,
-  rx: 0,
-  ry: 0,
-  rot: 0,
-  op: 100,
-  // カメラ：位置（cz はなければ標準の距離）・目標・傾き・焦点距離・平行投影
-  cx: 0,
-  cy: 0,
-  tx: 0,
-  ty: 0,
-  tz: 0,
-  cr: 0,
-  fl: 50,
-  co: 0
-};
-const D3_KEYS = ["z", "rx", "ry"];
-function is3d(c) {
-  return !!c && !!c.d3 && (c.type === "media" || c.type === "title");
-}
-function isCam(c) {
-  return !!c && c.type === "adj" && !!c.cam;
-}
-function num3(c, k, T4, def = D3_DEF[k] ?? 0) {
-  const l = c.kf?.[k];
-  if (l && l.length) return interp(l, repTime(c, l, srcTime(c, T4)));
-  const v = c[k];
-  return v == null || v === "" || isNaN(+v) ? def : +v;
-}
-function camDist(aspect, fl = 50) {
-  return BASE_H * aspect / 2 * (fl / (FILM / 2));
-}
-function camAt(c, T4, aspect) {
-  const g2 = (k, d) => c ? num3(c, k, T4, d) : d ?? D3_DEF[k];
-  const fl = Math.max(1, g2("fl"));
-  return {
-    pos: [g2("cx"), g2("cy"), g2("cz", -camDist(aspect))],
-    at: [g2("tx"), g2("ty"), g2("tz")],
-    roll: g2("cr"),
-    fov: 2 * Math.atan(FILM / 2 / fl / aspect) * 180 / Math.PI,
-    ortho: !!g2("co")
-  };
-}
-const rad = (d) => d * Math.PI / 180;
-const norm = (v) => {
-  const l = Math.hypot(...v) || 1;
-  return [v[0] / l, v[1] / l, v[2] / l];
-};
-const cross = (a, b3) => [a[1] * b3[2] - a[2] * b3[1], a[2] * b3[0] - a[0] * b3[2], a[0] * b3[1] - a[1] * b3[0]];
-function camAxes(c) {
-  let f2 = norm([c.at[0] - c.pos[0], c.at[1] - c.pos[1], c.at[2] - c.pos[2]]);
-  if (c.at.every((v, i) => Math.abs(v - c.pos[i]) < 1e-9)) f2 = [0, 0, 1];
-  const down2 = Math.abs(f2[1]) > 0.99999 ? [0, 0, f2[1] > 0 ? -1 : 1] : [0, 1, 0];
-  const r = norm(cross(down2, f2));
-  const d = cross(f2, r);
-  const a = rad(c.roll), co = Math.cos(a), s = Math.sin(a);
-  const mix = (p, q2, u, v) => [p[0] * u + q2[0] * v, p[1] * u + q2[1] * v, p[2] * u + q2[2] * v];
-  return [mix(r, d, co, s), mix(d, r, co, -s), f2];
-}
-function layerMat(c, T4, aspect) {
-  const sc = Math.max(0, num3(c, "scale", T4)) / 100;
-  const [a, b3, g2] = [-rad(num3(c, "rx", T4)), -rad(num3(c, "ry", T4)), rad(num3(c, "rot", T4))];
-  const [ca, sa, cb, sb, cg, sg] = [Math.cos(a), Math.sin(a), Math.cos(b3), Math.sin(b3), Math.cos(g2), Math.sin(g2)];
-  return [
-    cb * cg * sc,
-    -cb * sg * sc,
-    sb * sc,
-    num3(c, "x", T4) / 100 * BASE_H * aspect,
-    (ca * sg + sa * sb * cg) * sc,
-    (ca * cg - sa * sb * sg) * sc,
-    -sa * cb * sc,
-    num3(c, "y", T4) / 100 * BASE_H,
-    (sa * sg - ca * sb * cg) * sc,
-    (sa * cg + ca * sb * sg) * sc,
-    ca * cb * sc,
-    num3(c, "z", T4)
-  ];
-}
-function apply$3(m, p) {
-  return [0, 4, 8].map((i) => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2] + m[i + 3]);
-}
-function orthoDist(cam) {
-  return Math.max(1, Math.hypot(cam.at[0] - cam.pos[0], cam.at[1] - cam.pos[1], cam.at[2] - cam.pos[2]));
-}
-function groups3(shown2, is2) {
-  const out = [];
-  let cur2 = null;
-  shown2.forEach((c) => {
-    if (!is2(c)) {
-      cur2 = null;
-      return;
-    }
-    if (!cur2) out.push(cur2 = []);
-    cur2.push(c);
-  });
-  return out;
-}
 var LIB$2 = null, WAIT = null, BAD$1 = false;
 function three(done2) {
   if (LIB$2 || BAD$1) return LIB$2;
@@ -32524,7 +32780,7 @@ function render3(L2, items2, cam, W2, H) {
       return;
     }
     if (it.op <= 0 || !it.tex) return;
-    var q2 = plane(L2, it.key), t2 = it.keep && q2.tex ? q2.tex : texture(L2, q2, it.tex), M2 = mat4(L2, it.mat, it.w, it.h);
+    var q2 = plane(L2, it.key), fr2 = it.from && POOL[it.from], t2 = fr2 && fr2.tex ? fr2.tex : it.keep && q2.tex ? q2.tex : texture(L2, q2, it.tex), M2 = mat4(L2, it.mat, it.w, it.h);
     q2.used = Date.now();
     [q2.a, q2.b].forEach(function(o, j2) {
       if (!j2 && it.op < 0.998) return;
@@ -32554,6 +32810,10 @@ function render3(L2, items2, cam, W2, H) {
   R.render(SC$1, c);
   sweep();
   return CV;
+}
+function flush3(L2, v, W2, H) {
+  if (v === CV) return;
+  render3(L2, [{ key: "xflush", tex: v, w: BASE_H$1 * W2 / H, h: BASE_H$1, mat: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], op: 1 }], { pos: [0, 0, -1e3], at: [0, 0, 0], roll: 0, fov: 2 * Math.atan(BASE_H$1 / 2e3) * 180 / Math.PI, ortho: true }, W2, H);
 }
 function pixels3(W2, H, out) {
   var g2 = R.getContext(), b3 = new Uint8Array(W2 * H * 4);
@@ -32857,8 +33117,8 @@ const inside = (p, x, y) => {
   for (let i = 0, n = p.length, j2 = n - 2; i < n; j2 = i, i += 2) if (p[i + 1] > y !== p[j2 + 1] > y && x < (p[j2] - p[i]) * (y - p[i + 1]) / (p[j2 + 1] - p[i + 1]) + p[i]) r = !r;
   return r;
 };
-function regions(loops) {
-  const q2 = loops.map((p) => {
+function regions(loops2) {
+  const q2 = loops2.map((p) => {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (let i = 0; i < p.length; i += 2) {
       x0 = Math.min(x0, p[i]);
@@ -32918,7 +33178,7 @@ function buildSolid(f2, o, tri2) {
   });
   const bh = Math.max(1, by1 - by0);
   const X2 = (x) => (x + 0.5 - o.ox) / o.k, Y = (y) => (y + 0.5 - o.oy) / o.k, gy2 = (y) => (y - by0) / bh;
-  const flat = (B2, loops, z, nz) => regions(loops).forEach((r) => {
+  const flat = (B2, loops2, z, nz) => regions(loops2).forEach((r) => {
     const id2 = [], c = (p) => {
       const q2 = [];
       for (let i = 0; i < p.length; i += 2) {
@@ -32961,7 +33221,7 @@ function buildSolid(f2, o, tri2) {
       });
     });
   };
-  const wall = (B2, loops, za, zb2, isSide) => loops.forEach((p) => {
+  const wall = (B2, loops2, za, zb2, isSide) => loops2.forEach((p) => {
     const n = p.length / 2, nx = new Float32Array(n), ny = new Float32Array(n), ln = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const j2 = (i + 1) % n, dx = p[j2 * 2] - p[i * 2], dy = p[j2 * 2 + 1] - p[i * 2 + 1], l = Math.hypot(dx, dy) || 1e-9;
@@ -33053,7 +33313,7 @@ function strip(c) {
 function raster(L2, c, t2, asp, drawFlat) {
   var dk = drawKey(strip(c), t2), th = ev(c, "exT") / 100, k = dk.key + "|" + asp.toFixed(4) + "|" + th, r = RAS.get(k);
   if (r) return keep(RAS, k, r, 10, dropRas);
-  var W2 = Math.round(BASE_H * asp / 2), H = BASE_H / 2, o = strip(c);
+  var W2 = Math.round(BASE_H$1 * asp / 2), H = BASE_H$1 / 2, o = strip(c);
   BOX = BOX || document.createElement("canvas");
   BOX.width = W2;
   BOX.height = H;
@@ -33065,8 +33325,8 @@ function raster(L2, c, t2, asp, drawFlat) {
   var cv = document.createElement("canvas");
   cv.width = w;
   cv.height = h2;
-  var x = cv.getContext("2d", { willReadFrequently: true }), FW = Math.round(BASE_H * asp * f2), FH = Math.round(BASE_H * f2);
-  f2 = FH / BASE_H;
+  var x = cv.getContext("2d", { willReadFrequently: true }), FW = Math.round(BASE_H$1 * asp * f2), FH = Math.round(BASE_H$1 * f2);
+  f2 = FH / BASE_H$1;
   x.setTransform(1, 0, 0, 1, -x0, -y0);
   drawFlat(x, FW, FH, o, t2);
   x.setTransform(1, 0, 0, 1, 0, 0);
@@ -33213,12 +33473,12 @@ function dropNode(q2) {
     });
   });
 }
-function solidItems(L2, c0, t2, W2, H, drawFlat) {
+function solidItems(L2, c0, t2, W2, H, drawFlat, o) {
   var c = fxEval(c0, t2), r = raster(L2, c, t2, W2 / H, drawFlat);
   if (!r) return [];
-  var it = place3(c0, t2, W2, H, null, "s" + c0.id), op = it.op * fadeOp(c0, t2 - c0.start, c0.out - c0.in), D2 = Math.max(0, +ev(c, "exD")), b3 = ev(c, "exB"), z = b3 === "f" ? 0 : b3 === "b" ? -D2 : -D2 / 2, xy = Math.max(1e-3, +ev(c, "exS") / 100);
+  var it = place3(o.c, o.t, W2, H, null, o.key, o.cam), op = it.op * fadeOp(c0, t2 - c0.start, c0.out - c0.in), D2 = Math.max(0, +ev(c, "exD")), b3 = ev(c, "exB"), z = b3 === "f" ? 0 : b3 === "b" ? -D2 : -D2 / 2, xy = Math.max(1e-3, +ev(c, "exS") / 100);
   if (op <= 0) return [];
-  var g2 = solidOf(L2, r, c), q2 = node(L2, c0.id);
+  var g2 = solidOf(L2, r, c), q2 = node(L2, o.key);
   q2.in.scale.set(xy, xy, 1);
   q2.in.position.z = z;
   Object.keys(PART$1).forEach(function(n2) {
@@ -33236,7 +33496,7 @@ function solidItems(L2, c0, t2, W2, H, drawFlat) {
     [0, 4, 8].forEach(function(i) {
       n[i + 3] = m[i] * cx + m[i + 1] * cy + m[i + 2] * cz + m[i + 3];
     });
-    out.unshift({ key: "g" + c0.id, tex: r.cv, w: r.w / r.k * xy, h: r.h / r.k * xy, mat: n, op: op * 0.997 });
+    out.unshift({ key: "g" + o.key, tex: r.cv, w: r.w / r.k * xy, h: r.h / r.k * xy, mat: n, op: op * 0.997 });
   }
   return out;
 }
@@ -33251,23 +33511,90 @@ function flat3(c) {
   }
   return o;
 }
-function camClip(t2) {
+function camClip(t2, view2) {
   var L2 = vTracks();
   for (var i = 0; i < L2.length; i++) {
     if (L2[i].hide) continue;
-    var c = P.clips.filter(function(x) {
-      return x.tr === L2[i].id && isCam(x) && t2 >= x.start - 1e-9 && t2 < cEnd(x);
-    })[0];
-    if (c) return c;
+    for (var j2 = 0; j2 < P.clips.length; j2++) {
+      var c = P.clips[j2];
+      if (c.tr !== L2[i].id || !isCam(c)) continue;
+      if (view2) c = view2(c);
+      if (c && t2 >= c.start - 1e-9 && t2 < cEnd(c)) return c;
+    }
   }
   return null;
 }
-function place3(c, t2, W2, H, tex2, key2) {
-  return { key: key2 || c.id, tex: tex2, w: BASE_H * W2 / H, h: BASE_H, mat: layerMat(c, t2, W2 / H), op: Math.max(0, Math.min(1, num3(c, "op", t2) / 100)) };
+function place3(c, t2, W2, H, tex2, key2, cam) {
+  return { key: key2 || c.id, tex: tex2, w: BASE_H$1 * W2 / H, h: BASE_H$1, mat: worldMat(c, t2, W2 / H, C, cam ? camAxes(cam) : null), op: Math.max(0, Math.min(1, num3(c, "op", t2) / 100)) };
 }
-var CVS = [];
+function plain2(c) {
+  var o = Object.assign({}, c);
+  D3_KEYS.concat(["bbd", "d3s", "par", "pari"]).forEach(function(k) {
+    delete o[k];
+  });
+  return o;
+}
+function subs(c) {
+  return c && +c.mb > 0 && (hasMotionFx(c) || moves3(c, C)) ? Math.max(1, Math.min(MB_SUB, Math.round(MB_SUB * Math.min(360, +c.mb) / 360))) : 1;
+}
+var ACC = null, POOLC = [];
+function scene3(L2, list2, t2, W2, H, src2, drawFlat, o) {
+  var cc = o.std ? null : camClip(t2, o.view), n = subs(cc), fr2 = frameSec(), tex2 = [], out = null;
+  if (o.std) list2 = list2.map(plain2);
+  list2.forEach(function(c) {
+    n = Math.max(n, subs(c));
+  });
+  var at2 = function(c, j22) {
+    return n < 2 ? t2 : t2 + ((j22 + 0.5) / n - 0.5) * subs(c) * fr2 / MB_SUB;
+  };
+  if (n > 1) {
+    ACC = ACC || document.createElement("canvas");
+    if (ACC.width !== W2 || ACC.height !== H) {
+      ACC.width = W2;
+      ACC.height = H;
+    }
+    var ax = ACC.getContext("2d");
+    ax.globalAlpha = 1;
+    ax.globalCompositeOperation = "source-over";
+    ax.clearRect(0, 0, W2, H);
+    ax.globalCompositeOperation = "lighter";
+    ax.globalAlpha = 1 / n;
+  }
+  for (var j2 = 0; j2 < n; j2++) {
+    var cam = worldCam(cc, cc ? at2(cc, j2) : t2, W2 / H, C), items2 = [];
+    list2.forEach(function(c, i) {
+      var tt = subs(c) > 1 ? at2(c, j2) : t2, q2 = hasMotionFx(c) ? motionLayers(c, tt, W2 / H).map(function(m) {
+        return layerClip(c, m);
+      }).reverse() : [c];
+      if (isSolid(c)) {
+        q2.forEach(function(p, k) {
+          items2 = items2.concat(solidItems(L2, c, t2, W2, H, drawFlat, { c: p, t: tt, cam, key: o.pre + c.id + (k ? "." + k : "") }));
+        });
+        return;
+      }
+      var first2 = null;
+      if (!j2) tex2[i] = src2(c, i);
+      if (!tex2[i]) return;
+      q2.forEach(function(p, k) {
+        var it = place3(p, tt, W2, H, tex2[i], o.pre + i + (k ? "." + k : ""), cam);
+        if (it.op <= 0 || c.d3s === "f" && !facing(it.mat, cam)) return;
+        if (first2) it.from = first2;
+        else {
+          first2 = it.key;
+          it.keep = j2 > 0 && tex2[i]._k === it.key;
+          tex2[i]._k = it.key;
+        }
+        items2.push(it);
+      });
+    });
+    out = render3(L2, items2, cam, W2, H);
+    if (!out) return null;
+    if (n > 1) ax.drawImage(out, 0, 0);
+  }
+  return n > 1 ? ACC : out;
+}
 function sheet(i, W2, H) {
-  var v = CVS[i] || (CVS[i] = document.createElement("canvas")), x;
+  var v = POOLC[i] || (POOLC[i] = document.createElement("canvas")), x;
   if (v.width !== W2 || v.height !== H) {
     v.width = W2;
     v.height = H;
@@ -33279,20 +33606,14 @@ function sheet(i, W2, H) {
   x.clearRect(0, 0, W2, H);
   return v;
 }
-function draw3(cx, W2, H, t2, list2, drawFlat, redraw2) {
+function draw3(cx, W2, H, t2, list2, drawFlat, redraw2, view2) {
   var L2 = three(redraw2);
   if (!L2) return false;
-  var items2 = [];
-  list2.forEach(function(c, i) {
-    if (isSolid(c)) {
-      items2 = items2.concat(solidItems(L2, c, t2, W2, H, drawFlat));
-      return;
-    }
+  var out = scene3(L2, list2, t2, W2, H, function(c, i) {
     var v = sheet(i, W2, H);
     drawFlat(v.getContext("2d"), W2, H, flat3(c), t2);
-    items2.push(place3(c, t2, W2, H, v, "p" + i));
-  });
-  var out = render3(L2, items2, camAt(camClip(t2), t2, W2 / H), W2, H);
+    return v;
+  }, drawFlat, { pre: "p", view: view2 });
   if (!out) return false;
   cx.save();
   cx.setTransform(1, 0, 0, 1, 0, 0);
@@ -33302,43 +33623,143 @@ function draw3(cx, W2, H, t2, list2, drawFlat, redraw2) {
   cx.restore();
   return true;
 }
+const TR_EPS = 1e-6;
+function end(c) {
+  return c.start + Math.max(0, c.out - c.in);
+}
+function transView(c, s, e, side) {
+  if (side === "a") {
+    if (!(c.start <= s + TR_EPS && end(c) > s + TR_EPS)) return null;
+    return end(c) < e ? { ...c, out: c.in + (e - c.start) } : c;
+  }
+  if (!(c.start <= e + TR_EPS && end(c) > e + TR_EPS)) return null;
+  return c.start > s ? { ...c, start: s, in: c.in - (c.start - s) } : c;
+}
 function uses3() {
   return P.clips.some(is3d);
 }
 function plan3(from2, to, fps) {
   var f2 = function(s) {
     return Math.round(s * fps);
-  }, a = f2(from2), b3 = f2(to), cut = {}, out = [];
-  var tr = P.tracks.filter(function(x) {
-    return x.kind === "v" && !x.hide;
-  }).reverse(), ok2 = {};
-  tr.forEach(function(x) {
-    ok2[x.id] = 1;
+  }, a = f2(from2), b3 = f2(to), cut = {}, out = [], open2 = {};
+  var vis = {};
+  P.tracks.forEach(function(x) {
+    if (x.kind === "v" && !x.hide) vis[x.id] = 1;
   });
+  var add2 = function(s) {
+    var n = f2(s);
+    if (n > a && n < b3) cut[n] = 1;
+  };
   cut[a] = cut[b3] = 1;
   P.clips.forEach(function(c) {
-    if (ok2[c.tr]) [f2(c.start), f2(cEnd(c))].forEach(function(n) {
-      if (n > a && n < b3) cut[n] = 1;
-    });
+    if (!vis[c.tr]) return;
+    add2(c.start);
+    add2(cEnd(c));
+    if (c.xin) {
+      var q2 = pairAt(c.start, c.tr);
+      if (q2) {
+        add2(q2.w0);
+        add2(q2.w1);
+      }
+    }
   });
   var k = Object.keys(cut).map(Number).sort(function(x, y) {
     return x - y;
   });
   for (var i = 0; i + 1 < k.length; i++) {
-    var mid = (k[i] + k[i + 1]) / 2 / fps, shown2 = [];
-    tr.forEach(function(x) {
-      P.clips.forEach(function(c) {
-        if (c.tr === x.id && !isCam(c) && c.start <= mid && mid < cEnd(c)) shown2.push(c);
+    var A2 = k[i], B2 = k[i + 1], mid = (A2 + B2) / 2 / fps, now2 = {}, obj = transAt(mid), MT2 = mattesAt(mid), L2 = obj ? obj.L : P.tracks.filter(function(x) {
+      return x.kind === "v";
+    });
+    var put2 = function(o) {
+      o.a = A2;
+      o.b = B2;
+      var key2 = [o.tr, o.side || "", o.pair ? "x" : "", o.own ? 1 : 0].concat(o.list.map(function(c) {
+        return c.id;
+      })).join("|"), was2 = open2[key2];
+      if (was2 && was2.b === A2) {
+        was2.b = B2;
+        o = was2;
+      } else out.push(o);
+      now2[key2] = o;
+    };
+    var walk = function(tracks, side) {
+      var view2 = side ? function(c) {
+        return transView(c, obj.c.start, cEnd(obj.c), side);
+      } : null, cur2 = [];
+      var base2 = function(o) {
+        if (side) {
+          o.side = side;
+          o.s = obj.c.start;
+          o.e = cEnd(obj.c);
+        }
+        put2(o);
+      }, flush2 = function() {
+        if (cur2.length) base2({ tr: cur2[0].tr, list: cur2 });
+        cur2 = [];
+      };
+      tracks.slice().reverse().forEach(function(tr) {
+        if (tr.hide) return;
+        var mat = MT2.on[tr.id] || MT2.use[tr.id];
+        if (mat) flush2();
+        var q2 = side ? null : pairAt(mid, tr.id);
+        if (q2) {
+          flush2();
+          if (is3d(q2.a) || is3d(q2.b)) base2({ tr: tr.id, list: [q2.a, q2.b], pair: q2, own: [q2.a, q2.b].filter(function(c) {
+            return mid >= c.start && mid < cEnd(c);
+          })[0] });
+        }
+        P.clips.forEach(function(c0) {
+          if (c0.tr !== tr.id || c0.type === "trans" || q2 && (c0 === q2.a || c0 === q2.b)) return;
+          var c = view2 ? view2(c0) : c0;
+          if (!c || mid < c.start || mid >= cEnd(c) || isAux(c)) return;
+          if (!is3d(c)) {
+            flush2();
+            return;
+          }
+          if (mat || blendOp(c.bm)) {
+            flush2();
+            base2({ tr: tr.id, list: [c0], own: c0 });
+          } else cur2.push(c0);
+        });
+        if (mat) flush2();
       });
-    });
-    groups3(shown2, is3d).forEach(function(g2) {
-      out.push({ a: k[i], b: k[i + 1], list: g2 });
-    });
+      flush2();
+    };
+    if (obj) {
+      walk(L2.slice(obj.ti + 1), "a");
+      walk(L2.slice(obj.ti + 1), "b");
+      walk(L2.slice(0, obj.ti + 1), null);
+    } else walk(L2, null);
+    open2 = now2;
   }
   return out;
 }
+function spanOf(s, fps) {
+  var a = s.a / fps, b3 = s.b / fps, S2 = a, E2 = b3, G2 = 2e-6;
+  if (s.side === "a") {
+    S2 = s.s;
+    E2 = s.e;
+  } else if (s.side === "b") {
+    S2 = s.s + G2;
+    E2 = s.e + 2 * G2;
+  } else P.clips.forEach(function(c) {
+    if (c.type !== "trans") return;
+    var e = cEnd(c);
+    if (Math.round(e * fps) === s.a) S2 = Math.max(S2, e + G2);
+    if (Math.round(c.start * fps) === s.b) E2 = Math.min(E2, c.start);
+  });
+  return { start: S2, in: S2 - a, out: E2 - a };
+}
 async function bake3(req2, fps, io, draw2, each) {
-  var S2 = plan3(req2.from, req2.to, fps), W2 = req2.width, H = req2.height, proj = req2.project;
+  var S2 = plan3(req2.from, req2.to, fps), W2 = req2.width, H = req2.height, proj = req2.project, mixC = {}, sheetOf = function(k) {
+    var v2 = mixC[k] || (mixC[k] = document.createElement("canvas"));
+    v2.width = W2;
+    v2.height = H;
+    var x = v2.getContext("2d");
+    x.fillStyle = "#000";
+    x.fillRect(0, 0, W2, H);
+    return v2;
+  };
   if (!S2.length) return req2;
   var L2 = await threeReady(), total = S2.reduce(function(n, s2) {
     return n + s2.b - s2.a;
@@ -33370,25 +33791,37 @@ async function bake3(req2, fps, io, draw2, each) {
       next2 = fr2 + 1 < s.b ? ask2() : null;
       if (next2) next2.catch(function() {
       });
-      var items2 = [];
-      lay.forEach(function(q2, j2) {
-        if (q2.s) {
-          items2 = items2.concat(solidItems(L2, q2.c, t2, W2, H, draw2));
-          return;
-        }
-        var src2 = q2.v;
+      var src2 = function(c2) {
+        var j2 = lay.findIndex(function(q22) {
+          return q22.c.id === c2.id;
+        }), q2 = lay[j2];
         if (q2.n) {
           if (!got2[j2] || !got2[j2].length) throw new Error("3D に置く映像を読めませんでした");
-          src2 = { data: got2[j2], width: W2, height: H };
-        } else {
-          var x = q2.v.getContext("2d");
-          x.setTransform(1, 0, 0, 1, 0, 0);
-          x.clearRect(0, 0, W2, H);
-          draw2(x, W2, H, flat3(q2.c), t2);
+          return { data: got2[j2], width: W2, height: H };
         }
-        items2.push(place3(q2.c, t2, W2, H, src2, "x" + j2));
-      });
-      if (!render3(L2, items2, camAt(camClip(t2), t2, W2 / H), W2, H)) throw new Error("この環境では 3D を描けません（WebGL が使えません）");
+        var x = q2.v.getContext("2d");
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        x.globalAlpha = 1;
+        x.clearRect(0, 0, W2, H);
+        draw2(x, W2, H, flat3(c2), t2);
+        return q2.v;
+      };
+      var view2 = s.side ? function(c2) {
+        return transView(c2, s.s, s.e, s.side);
+      } : null, shot = function(list2, o) {
+        var r = scene3(L2, view2 ? list2.map(view2) : list2, t2, W2, H, src2, draw2, Object.assign({ pre: "x", view: view2 }, o));
+        if (!r) throw new Error("この環境では 3D を描けません（WebGL が使えません）");
+        return r;
+      };
+      if (s.pair) {
+        var p = s.pair, two2 = [p.a, p.b].map(function(c2, n) {
+          var v2 = sheetOf(n);
+          v2.getContext("2d").drawImage(shot([c2], { pre: "x" + n, std: !is3d(c2) }), 0, 0);
+          return v2;
+        }), mx = sheetOf("m");
+        mixTransition(mx.getContext("2d"), p.k, two2[0], two2[1], Math.max(0, Math.min(1, (t2 - p.w0) / p.d)), W2, H, p.b.xc);
+        flush3(L2, mx, W2, H);
+      } else flush3(L2, shot(s.list, {}), W2, H);
       var px = pixels3(W2, H);
       await wr;
       wr = io.write(si, px);
@@ -33401,17 +33834,32 @@ async function bake3(req2, fps, io, draw2, each) {
     made.push({ s, path: await io.done(si) });
   }
   free3("x");
-  var drop = {};
+  var drop = {}, cutx = {};
   P.clips.forEach(function(c2) {
-    if ((is3d(c2) || isCam(c2)) && T$3(c2.tr)) drop[c2.id] = 1;
+    if ((is3d(c2) || isAux(c2)) && T$3(c2.tr)) drop[c2.id] = 1;
   });
+  S2.forEach(function(s2) {
+    if (s2.pair) cutx[s2.pair.b.id] = 1;
+  });
+  var root = function(c2) {
+    return String(c2.id).split("~")[0];
+  };
   proj.clips = proj.clips.filter(function(c2) {
-    return !drop[String(c2.id).split("~")[0]];
+    return !drop[root(c2)];
+  });
+  proj.clips.forEach(function(c2) {
+    if (cutx[root(c2)]) delete c2.xin;
   });
   made.forEach(function(q2, i2) {
-    var d = (q2.s.b - q2.s.a) / fps, id2 = "three" + i2;
-    proj.media.push({ id: id2, n: "3D", k: "映像", d, path: q2.path, file: 1, w: W2, h: H, col: [] });
-    proj.clips.push({ id: id2, type: "media", m: id2, tr: q2.s.list[0].tr, start: q2.s.a / fps, in: 0, out: d });
+    var s2 = q2.s, id2 = "three" + i2, n = { id: id2, type: "media", m: id2, tr: s2.tr };
+    Object.assign(n, spanOf(s2, fps));
+    if (s2.own && s2.own.bm && !s2.pair) n.bm = s2.own.bm;
+    if (s2.own && req2.mattes && req2.mattes[s2.own.id]) {
+      req2.mattes[id2] = req2.mattes[s2.own.id];
+      if (s2.own.bm) n.bm = s2.own.bm;
+    }
+    proj.media.push({ id: id2, n: "3D", k: "映像", d: (s2.b - s2.a) / fps, path: q2.path, file: 1, w: W2, h: H, col: [] });
+    proj.clips.push(n);
   });
   return req2;
 }
@@ -37917,9 +38365,9 @@ const cleanupTransactions = (transactionCleanups, i) => {
       doc2.emit("beforeObserverCalls", [transaction, doc2]);
       const fs = [];
       transaction.changed.forEach(
-        (subs, itemtype) => fs.push(() => {
+        (subs2, itemtype) => fs.push(() => {
           if (itemtype._item === null || !itemtype._item.deleted) {
-            itemtype._callObserver(transaction, subs);
+            itemtype._callObserver(transaction, subs2);
           }
         })
       );
@@ -39667,9 +40115,9 @@ class YMapEvent extends YEvent {
    * @param {Transaction} transaction
    * @param {Set<any>} subs The keys that changed.
    */
-  constructor(ymap, transaction, subs) {
+  constructor(ymap, transaction, subs2) {
     super(ymap, transaction);
-    this.keysChanged = subs;
+    this.keysChanged = subs2;
   }
 }
 class YMap extends AbstractType {
@@ -40324,11 +40772,11 @@ class YTextEvent extends YEvent {
    * @param {Transaction} transaction
    * @param {Set<any>} subs The keys that changed
    */
-  constructor(ytext, transaction, subs) {
+  constructor(ytext, transaction, subs2) {
     super(ytext, transaction);
     this.childListChanged = false;
     this.keysChanged = /* @__PURE__ */ new Set();
-    subs.forEach((sub2) => {
+    subs2.forEach((sub2) => {
       if (sub2 === null) {
         this.childListChanged = true;
       } else {
@@ -41531,11 +41979,11 @@ class YXmlEvent extends YEvent {
    * @param {Transaction} transaction The transaction instance with which the
    *                                  change was created.
    */
-  constructor(target2, subs, transaction) {
+  constructor(target2, subs2, transaction) {
     super(target2, transaction);
     this.childListChanged = false;
     this.attributesChanged = /* @__PURE__ */ new Set();
-    subs.forEach((sub2) => {
+    subs2.forEach((sub2) => {
       if (sub2 === null) {
         this.childListChanged = true;
       } else {
@@ -44248,6 +44696,13 @@ function delClips(ids2, ripple) {
   });
   if (!L2.length) return toast("削除するクリップを選んでください");
   mark();
+  var gone = {}, wa = seqWH();
+  L2.forEach(function(c) {
+    gone[c.id] = 1;
+  });
+  P.clips.forEach(function(c) {
+    if (c.par && gone[c.par] && !gone[c.id]) release3(c, S.t.edit, wa[0] / wa[1], C);
+  });
   deleteClips(ctx(), L2, ripple);
   S.sel = [];
   changed();
@@ -44334,6 +44789,26 @@ function addTitle(st, t2, tid) {
     ta.focus();
     ta.select();
   }
+}
+function addAux3(k, t2, tid) {
+  mark();
+  t2 = Math.max(0, t2 || 0);
+  var d = 5, wh = seqWH(), L2 = P.tracks.filter(function(x) {
+    return x.kind === "v";
+  }), pr = primary(), base2 = pr && T$3(pr.tr).kind === "v" ? pr.tr : L2[L2.length - 1] && L2[L2.length - 1].id;
+  var tr = tid && T$3(tid) && !T$3(tid).lock && !P.clips.some(function(c2) {
+    return c2.tr === tid && c2.start < t2 + d && cEnd(c2) > t2;
+  }) ? T$3(tid) : freeTrack(k === "cam3" ? null : base2, [[t2, t2 + d]], k === "cam3" ? L2.slice(1).map(function(x) {
+    return x.id;
+  }) : []);
+  var o = { id: uid("c"), tr: tr.id, start: t2, out: d }, c = k === "cam3" ? Object.assign(newCam(o), { label: "カメラ", cz: -Math.round(camDist(wh[0] / wh[1])) }) : newNull(o);
+  P.clips.push(c);
+  S.sel = [c.id];
+  S.open.clip = 1;
+  S.open[k] = 1;
+  if (S.page !== "edit" && S.page !== "fx") go$1("edit");
+  changed();
+  toast((k === "cam3" ? "カメラ" : "ヌル") + "を " + tr.id + " に追加しました。「3D にする」にチェックを入れたクリップに効きます");
 }
 function addTrack(kind) {
   return addTrack$1(P, kind);
@@ -47828,13 +48303,13 @@ function odMedia() {
   var all2 = [];
   function walk(path2, depth) {
     return odChildren(path2).then(function(v) {
-      var subs = [];
+      var subs2 = [];
       v.forEach(function(x) {
         if (x.folder) {
-          if (depth < 2) subs.push(walk(path2 + "/" + x.name, depth + 1));
+          if (depth < 2) subs2.push(walk(path2 + "/" + x.name, depth + 1));
         } else if (x.file) all2.push({ id: x.id, name: x.name, size: x.size, mt: Date.parse(x.lastModifiedDateTime) || 0 });
       });
-      return Promise.all(subs);
+      return Promise.all(subs2);
     });
   }
   return walk(MEDIA_DIR, 0).then(function() {
@@ -51548,18 +52023,6 @@ function init$m() {
     }
   });
 }
-const TR_EPS = 1e-6;
-function end(c) {
-  return c.start + Math.max(0, c.out - c.in);
-}
-function transView(c, s, e, side) {
-  if (side === "a") {
-    if (!(c.start <= s + TR_EPS && end(c) > s + TR_EPS)) return null;
-    return end(c) < e ? { ...c, out: c.in + (e - c.start) } : c;
-  }
-  if (!(c.start <= e + TR_EPS && end(c) > e + TR_EPS)) return null;
-  return c.start > s ? { ...c, start: s, in: c.in - (c.start - s) } : c;
-}
 var BLEND = 0.05;
 var T1, T2;
 function cvs(o, w, h2) {
@@ -52086,31 +52549,34 @@ function drawFrame(cx, W2, H, t2, skip2) {
   }
   drawTracks(cx, W2, H, t2, skip2, L2, null);
 }
+function flat2(x, w, h2, c, t2) {
+  (c.type === "title" ? drawTitleClip : drawClip)(x, w, h2, c, t2);
+}
+function into3(cx, W2, H, t2, g2, view2) {
+  if (!draw3(cx, W2, H, t2, g2, flat2, function() {
+    idleRedraw();
+  }, view2)) g2.forEach(function(c) {
+    flat2(cx, W2, H, c, t2);
+  });
+}
 function drawTracks(cx, W2, H, t2, skip2, L2, view2) {
   var MT2 = mattesAt(t2);
-  var G3 = [], flush3 = function() {
+  var G3 = [], flush32 = function() {
     if (!G3.length) return;
     var g2 = G3;
     G3 = [];
-    var fl = function(x, w, h2, c, tt) {
-      (c.type === "title" ? drawTitleClip : drawClip)(x, w, h2, c, tt);
-    };
-    if (!draw3(cx, W2, H, t2, g2, fl, function() {
-      idleRedraw();
-    })) g2.forEach(function(c) {
-      fl(cx, W2, H, c, t2);
-    });
+    into3(cx, W2, H, t2, g2, view2);
   };
   L2.slice().reverse().forEach(function(tr) {
     if (tr.hide || MT2.use[tr.id]) return;
     var q2 = view2 ? null : pairAt(t2, tr.id);
     if (MT2.on[tr.id]) {
-      flush3();
+      flush32();
       drawMatted(cx, W2, H, t2, tr, MT2.on[tr.id], view2, skip2);
       return;
     }
     if (q2) {
-      flush3();
+      flush32();
       drawPair(cx, W2, H, q2, t2);
     }
     P.clips.forEach(function(c0) {
@@ -52119,12 +52585,24 @@ function drawTracks(cx, W2, H, t2, skip2, L2, view2) {
       if (!c || t2 < c.start - 1e-9 || t2 >= cEnd(c)) return;
       if (q2 && (c0 === q2.a || c0 === q2.b)) return;
       if (skip2 && skip2[c.id]) return;
-      if (isCam(c)) return;
+      if (isAux(c)) return;
       if (is3d(c)) {
-        G3.push(c);
+        if (!blendOp(c.bm)) {
+          G3.push(c);
+          return;
+        }
+        flush32();
+        var b3 = blendLayer(W2, H);
+        into3(b3.getContext("2d"), W2, H, t2, [c], view2);
+        cx.save();
+        cx.setTransform(1, 0, 0, 1, 0, 0);
+        cx.globalAlpha = 1;
+        cx.globalCompositeOperation = blendOp(c.bm);
+        cx.drawImage(b3, 0, 0);
+        cx.restore();
         return;
       }
-      flush3();
+      flush32();
       var bop = c.type !== "adj" && blendOp(c.bm);
       if (bop && hasMotionFx(c)) {
         var nl = motionLayers(c, t2, W2 / H).length, fnL = c.type === "title" ? drawTitleClip : drawClip;
@@ -52162,7 +52640,7 @@ function drawTracks(cx, W2, H, t2, skip2, L2, view2) {
       else mbDraw(drawClip, cx, W2, H, c, t2);
     });
   });
-  flush3();
+  flush32();
 }
 var ONLY = -1;
 function mattesAt(t2) {
@@ -52201,6 +52679,10 @@ function drawOne(x, W2, H, t2, tr, view2, skip2) {
     if (c0.tr !== tr.id || c0.type === "trans" || c0.type === "adj") return;
     var c = view2 ? view2(c0) : c0;
     if (!c || t2 < c.start - 1e-9 || t2 >= cEnd(c) || q2 && (c0 === q2.a || c0 === q2.b) || skip2 && skip2[c.id]) return;
+    if (is3d(c)) {
+      into3(x, W2, H, t2, [c], view2);
+      return;
+    }
     mbDraw(c.type === "title" ? drawTitleClip : drawClip, x, W2, H, c, t2);
   });
 }
@@ -52320,8 +52802,11 @@ function layer(k, W2, H) {
 }
 function drawPair(cx, W2, H, q2, t2) {
   var la = layer("a", W2, H), lb = layer("b", W2, H);
-  drawClip(la.getContext("2d"), W2, H, q2.a, t2);
-  drawClip(lb.getContext("2d"), W2, H, q2.b, t2);
+  [[la, q2.a], [lb, q2.b]].forEach(function(p) {
+    var x = p[0].getContext("2d");
+    if (is3d(p[1])) into3(x, W2, H, t2, [p[1]], null);
+    else drawClip(x, W2, H, p[1], t2);
+  });
   mixTransition(cx, q2.k, la, lb, (t2 - q2.w0) / q2.d, W2, H, q2.b.xc);
 }
 function adjPath(c) {
@@ -52844,7 +53329,7 @@ function drawTitle(cx, W2, H, ti, t2) {
   function outl(l, x, y2) {
     each(l, x, y2, outl0);
   }
-  function plain2(l, x, y2) {
+  function plain3(l, x, y2) {
     var fsty = cx.fillStyle;
     each(l, x, y2, function(a, b3, c2) {
       cx.fillStyle = fsty;
@@ -52854,7 +53339,7 @@ function drawTitle(cx, W2, H, ti, t2) {
   function drawLine(i, x, y2, mode) {
     if (!R2) {
       if (mode === "outl") outl(lines[i], x, y2);
-      else plain2(lines[i], x, y2);
+      else plain3(lines[i], x, y2);
       return;
     }
     var al0 = cx.textAlign, w = lineW(i), x0 = al0 === "center" ? x - w / 2 : al0 === "right" || al0 === "end" ? x - w : x, fsty = cx.fillStyle;
@@ -53935,6 +54420,7 @@ var CATS$1 = [
   ["矢印", ["arR", "arLR", "arU", "arChev", "arPent"]],
   ["線", ["ln", "lnA", "lnAA", "lnD", "lnDD", "lnDA"]]
 ];
+var AUX3 = [["cam3", "カメラ", '<rect x="14" y="34" width="44" height="32" rx="2"/><path d="M58 46l24-12v32L58 54z"/>'], ["null3", "ヌル", '<rect x="22" y="22" width="52" height="52"/><path d="M48 36v24M36 48h24"/>']];
 function shapeGallery() {
   return CATS$1.map(function(g2) {
     return '<h4 class="tsh">' + h(g2[0]) + "</h4>" + oneGallery(g2[1].map(function(k) {
@@ -53942,7 +54428,9 @@ function shapeGallery() {
         return x[0] === k;
       })[0];
     }));
-  }).join("");
+  }).join("") + '<h4 class="tsh">3D</h4><div class="tsg" role="list">' + AUX3.map(function(x) {
+    return '<button class="tsl" role="listitem" title="' + h(x[1]) + 'を追加" aria-label="' + h(x[1]) + 'を追加"' + A("shapeAdd", x[0]) + '><span class="tsb"><svg viewBox="0 0 96 96" width="48" height="48" fill="none" stroke="#9aa4b2" stroke-width="4" aria-hidden="true">' + x[2] + '</svg></span><span class="tsn">' + h(x[1]) + "</span></button>";
+  }).join("") + "</div>";
 }
 function oneGallery(L2) {
   return '<div class="tsg" role="list">' + L2.map(function(x) {
@@ -56581,6 +57069,7 @@ function init$f() {
     },
     /* 図形を再生ヘッドの位置に置く（テロップと同じ置き方） */
     shapeAdd: function(v) {
+      if (v === "cam3" || v === "null3") return addAux3(v, S.t.edit);
       addTitle("shape", S.t.edit);
       var c = C(S.sel[0]);
       if (c && c.st === "shape") {
@@ -57163,7 +57652,7 @@ function init$f() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.55.0（ブラウザ版）"], ["更新日時", "2026/12/23 20:21"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.55.0（ブラウザ版）"], ["更新日時", "2026/12/23 20:52"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -58448,6 +58937,7 @@ function dropShape(e, k) {
   if (g2) g2.hidden = true;
   var i = dropInfo(e);
   if (!i.row || i.row.kind !== "v" || S.dropT == null) return;
+  if (k === "cam3" || k === "null3") return addAux3(k, S.dropT, i.row.id);
   addTitle("shape", S.dropT, i.row.id);
   var c = C(S.sel[0]);
   if (c && c.st === "shape") {
@@ -59037,6 +59527,63 @@ function init$8() {
       }
     } else if (k === "recDev") {
       RC.dev = e.target.value;
+    } else if (k === "d3On") {
+      var dc = C(e.target.dataset.cid);
+      if (dc) {
+        mark();
+        if (e.target.checked) dc.d3 = 1;
+        else {
+          exOff(dc);
+          delete dc.d3;
+        }
+        changed();
+      }
+    } else if (k === "chk3") {
+      var hc = C(e.target.dataset.cid), hk = e.target.dataset.k;
+      if (hc) {
+        mark();
+        if (e.target.checked) hc[hk] = e.target.dataset.on === "1" ? 1 : e.target.dataset.on;
+        else delete hc[hk];
+        changed();
+      }
+    } else if (k === "par3") {
+      var pc = C(e.target.dataset.cid);
+      if (pc) {
+        var wa = seqWH(), as = wa[0] / wa[1];
+        mark();
+        if (e.target.value) {
+          if (!bind3(pc, e.target.value, S.t.edit, as, C)) {
+            HIST.pop();
+            toast("このクリップは親にできません");
+          }
+        } else release3(pc, S.t.edit, as, C);
+        changed();
+      }
+    } else if (k === "lens3") {
+      var lc = C(e.target.dataset.cid);
+      if (lc && e.target.value) {
+        mark();
+        setProp(lc.id, "fl", +e.target.value);
+        changed();
+      }
+    } else if (k === "cam1") {
+      var cc1 = C(e.target.dataset.cid);
+      if (cc1) {
+        mark();
+        var w1 = seqWH(), cm = camAt(cc1, S.t.edit, w1[0] / w1[1]);
+        if (e.target.value) {
+          var am = aimOf(cm.pos, cm.at);
+          cc1.c1 = 1;
+          cc1.ca = +am[0].toFixed(3);
+          cc1.cb = +am[1].toFixed(3);
+        } else {
+          delete cc1.c1;
+          ["tx", "ty", "tz"].forEach(function(q2, n) {
+            cc1[q2] = +cm.at[n].toFixed(1);
+          });
+        }
+        changed();
+      }
     } else if (k === "exOn") {
       var ex = C(e.target.dataset.cid);
       if (ex) {
@@ -63295,7 +63842,7 @@ function requireInftrees() {
   const ENOUGH_LENS = 852;
   const ENOUGH_DISTS = 592;
   const CODES = 0;
-  const LENS = 1;
+  const LENS2 = 1;
   const DISTS = 2;
   const lbase = new Uint16Array([
     /* Length codes 257..285 base */
@@ -63509,7 +64056,7 @@ function requireInftrees() {
     if (type === CODES) {
       base2 = extra = work;
       match2 = 20;
-    } else if (type === LENS) {
+    } else if (type === LENS2) {
       base2 = lbase;
       extra = lext;
       match2 = 257;
@@ -63527,7 +64074,7 @@ function requireInftrees() {
     low2 = -1;
     used = 1 << root;
     mask = used - 1;
-    if (type === LENS && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS) {
+    if (type === LENS2 && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS) {
       return 1;
     }
     for (; ; ) {
@@ -63582,7 +64129,7 @@ function requireInftrees() {
           left <<= 1;
         }
         used += 1 << curr;
-        if (type === LENS && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS) {
+        if (type === LENS2 && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS) {
           return 1;
         }
         low2 = huff & mask;
@@ -63607,7 +64154,7 @@ function requireInflate$1() {
   const inflate_fast = requireInffast();
   const inflate_table = requireInftrees();
   const CODES = 0;
-  const LENS = 1;
+  const LENS2 = 1;
   const DISTS = 2;
   const {
     Z_FINISH,
@@ -63805,7 +64352,7 @@ function requireInflate$1() {
       while (sym < 288) {
         state.lens[sym++] = 8;
       }
-      inflate_table(LENS, state.lens, 0, 288, lenfix, 0, state.work, { bits: 9 });
+      inflate_table(LENS2, state.lens, 0, 288, lenfix, 0, state.work, { bits: 9 });
       sym = 0;
       while (sym < 32) {
         state.lens[sym++] = 5;
@@ -64447,7 +64994,7 @@ function requireInflate$1() {
             }
             state.lenbits = 9;
             opts2 = { bits: state.lenbits };
-            ret = inflate_table(LENS, state.lens, 0, state.nlen, state.lencode, 0, state.work, opts2);
+            ret = inflate_table(LENS2, state.lens, 0, state.nlen, state.lencode, 0, state.work, opts2);
             state.lenbits = opts2.bits;
             if (ret) {
               strm.msg = "invalid literal/lengths set";
@@ -66308,8 +66855,8 @@ function requireHelpers() {
             J2[i][j2] = (f22[i] - f2[i]) / h2;
         }
         const [[a, b_, c], [d, e_, f_], [g_, h_, i_]] = J2;
-        const det = a * (e_ * i_ - f_ * h_) - b_ * (d * i_ - f_ * g_) + c * (d * h_ - e_ * g_);
-        if (Math.abs(det) < 1e-12)
+        const det2 = a * (e_ * i_ - f_ * h_) - b_ * (d * i_ - f_ * g_) + c * (d * h_ - e_ * g_);
+        if (Math.abs(det2) < 1e-12)
           break;
         const inverse = [
           [e_ * i_ - f_ * h_, c * h_ - b_ * i_, b_ * f_ - c * e_],
@@ -66318,7 +66865,7 @@ function requireHelpers() {
         ];
         let changed2 = 0;
         for (let j2 = 0; j2 < 3; j2++) {
-          const delta = -(inverse[j2][0] * e[0] + inverse[j2][1] * e[1] + inverse[j2][2] * e[2]) / det;
+          const delta = -(inverse[j2][0] * e[0] + inverse[j2][1] * e[1] + inverse[j2][2] * e[2]) / det2;
           const value = clamp012(x[j2] + delta);
           changed2 += Math.abs(value - x[j2]);
           x[j2] = value;
