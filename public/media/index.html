@@ -1350,26 +1350,57 @@ async function gSub(pv, name, make) {
   return gMkdir(pv, name, root);
 }
 async function gPut(pv, meta2, blob, id, onp) {
+  if (blob.size && blob.size <= 4 * 1024 * 1024) {
+    const b = "mk" + rnd(24), body = new Blob(["--" + b + "\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify(id ? {} : meta2) + "\r\n--" + b + "\r\ncontent-type: " + (blob.type || "application/octet-stream") + "\r\n\r\n", blob, "\r\n--" + b + "--"]);
+    const j1 = await okJson(await req(pv, GUP + "/files" + (id ? "/" + encodeURIComponent(id) : "") + "?uploadType=multipart&fields=id,name", { method: id ? "PATCH" : "POST", headers: { "content-type": "multipart/related; boundary=" + b }, body }));
+    if (onp) onp(blob.size, blob.size);
+    return j1;
+  }
   const url = id ? GUP + "/files/" + encodeURIComponent(id) + "?uploadType=resumable&fields=id,name" : GUP + "/files?uploadType=resumable&fields=id,name";
   const r0 = await req(pv, url, { method: id ? "PATCH" : "POST", headers: { "content-type": "application/json; charset=UTF-8", "X-Upload-Content-Type": blob.type || "application/octet-stream", "X-Upload-Content-Length": String(blob.size) }, body: JSON.stringify(id ? {} : meta2) });
   if (!r0.ok) await okJson(r0);
   const loc = r0.headers.get(isTm(pv) ? "x-gdr-location" : "location");
   if (!loc) throw new Error("アップロードを始められませんでした");
-  const put = (o) => isTm(pv) ? tmReq(pv, loc, o) : fetch(loc, o);
+  const put = (o2) => isTm(pv) ? tmReq(pv, loc, o2) : fetch(loc, o2);
   if (!blob.size) return okJson(await put({ method: "PUT", body: blob }));
-  const C = 256 * 1024 * 20;
-  let j = null;
-  for (let o = 0; o < blob.size; o += C) {
-    const e = Math.min(blob.size, o + C);
-    const r = await put({ method: "PUT", headers: { "Content-Range": "bytes " + o + "-" + (e - 1) + "/" + blob.size }, body: blob.slice(o, e) });
+  const C = 256 * 1024 * (isTm(pv) ? 80 : 20);
+  let size = C, bad = 0, o = 0;
+  const upto = (r) => {
+    const m = /-(\d+)$/.exec(r.headers.get("range") || "");
+    return m ? +m[1] + 1 : -1;
+  };
+  for (; ; ) {
+    const e = Math.min(blob.size, o + size);
+    let r;
+    try {
+      r = await put({ method: "PUT", headers: { "Content-Range": "bytes " + o + "-" + (e - 1) + "/" + blob.size }, body: blob.slice(o, e) });
+    } catch (er) {
+      if (!(er instanceof TypeError) || ++bad > 4) throw er;
+      size = Math.max(256 * 1024 * 20, Math.floor(size / 2 / 262144) * 262144);
+      await new Promise((ok) => {
+        setTimeout(ok, 1e3 * bad);
+      });
+      try {
+        r = await put({ method: "PUT", headers: { "Content-Range": "bytes */" + blob.size } });
+      } catch (e2) {
+        if (!(e2 instanceof TypeError)) throw e2;
+        continue;
+      }
+      if (r.status === 308) {
+        o = Math.max(0, upto(r));
+        continue;
+      }
+    }
     if (r.status === 308) {
-      if (onp) onp(e, blob.size);
+      const n = upto(r);
+      o = n > 0 ? n : e;
+      if (onp) onp(o, blob.size);
       continue;
     }
-    j = await okJson(r);
-    if (onp) onp(e, blob.size);
+    const j = await okJson(r);
+    if (onp) onp(blob.size, blob.size);
+    return j;
   }
-  return j;
 }
 async function gTrash(pv, id) {
   const r = await req(pv, GAPI + "/files/" + encodeURIComponent(id), { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ trashed: true }) });
