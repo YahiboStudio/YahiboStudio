@@ -2031,7 +2031,11 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 :root[data-skin="default"] .tl:not(.apb),:root[data-skin="default"] .atl-ln,:root[data-skin="default"] .atl-v{background:var(--lane)}
 :root[data-skin="default"] #page>.pc>div[style*="background:var(--bg0)"]{background:var(--lane)!important}
 :root[data-skin="default"] .tl .corner,:root[data-skin="default"] .tl .rul,:root[data-skin="default"] .atl-rul .atl-ln,:root[data-skin="default"] .atl-rul .atl-hd{background:var(--bg2)}
-:root[data-skin="default"] .hrow[data-tk],:root[data-skin="default"] .atl-hd[data-tk]{background:var(--bg1);box-shadow:inset 5px 0 0 var(--tk)}
+/* 差し色は、上のトラックの線のすぐ下（すき間の 4px）から自分の線まで続ける */
+:root[data-skin="default"] .hrow[data-tk]{background:var(--bg2);box-shadow:none;overflow:visible}
+:root[data-skin="default"] .hrow[data-tk]::before{content:'';position:absolute;left:0;top:-4px;bottom:0;width:5px;background:var(--tk);pointer-events:none}
+:root[data-skin="default"] .hrow.tgt[data-tk]{box-shadow:0 -4px 0 var(--bg4)}
+:root[data-skin="default"] .atl-hd[data-tk]{background:var(--bg1);box-shadow:inset 5px 0 0 var(--tk)}
 :root[data-skin="default"] .hrow[data-tk]{padding-left:14px}
 :root[data-skin="default"] .atl-hd[data-tk]{padding-left:13px}
 :root[data-skin="default"] [data-tk="v"]{--tk:var(--tk-v)}
@@ -2073,6 +2077,12 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 :root[data-skin="default"] .atl-c.on{border-color:var(--wt)}
 :root[data-skin="default"] .atl-c.wave{--ck:var(--tk-wave)}:root[data-skin="default"] .atl-c.bgm{--ck:var(--tk-bgm)}:root[data-skin="default"] .atl-c.na{--ck:var(--tk-na)}
 :root[data-skin="default"][data-theme="light"] .atl-time{background:var(--bg0);color:var(--tx)}
+/* オーディオ以外のタイムライン：トラックの面と隙間に明るさの差をつけ、下に見出しと同じ高さの線を引く */
+:root[data-skin="default"][data-theme="dark"]{--tlgap:#191919;--tllane:#282828}:root[data-skin="default"][data-theme="light"]{--tlgap:#bdbdbd;--tllane:#d6d6d6}
+:root[data-skin="default"] .tl:not(.apb){background:var(--tlgap)}
+:root[data-skin="default"] .tl .lane:not(.tgl){background-color:var(--tllane);box-shadow:inset 0 -1px 0 var(--ln)}
+/* スマホ：見出しの幅が狭いので、余白を詰めて鍵のアイコンまで収める */
+:root.phone[data-skin="default"] .hrow[data-tk]{gap:0;padding:0 0 0 9px}:root.phone[data-skin="default"] .hrow[data-tk] b{width:21px}
 
 </style>
 </head>
@@ -53713,7 +53723,7 @@ function init$f() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.55.0（ブラウザ版）"], ["更新日時", "2026/12/23 17:33"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.55.0（ブラウザ版）"], ["更新日時", "2026/12/23 17:47"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
