@@ -61,6 +61,11 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS edthumbs (k TEXT PRIMARY KEY, owner TEXT NOT NULL, img TEXT NOT NULL, at INTEGER NOT NULL)',
   // Scenario Writer の部分（sections）の前の版（履歴からの復元）。変わる前の中身を、30 分に 1 回まで（大きく減るときは毎回）残す。部分ごとに新しい 100 版まで
   'CREATE TABLE IF NOT EXISTS hist (pj TEXT NOT NULL, sec TEXT NOT NULL, at INTEGER NOT NULL, by TEXT, n INTEGER, j TEXT NOT NULL, PRIMARY KEY (pj, sec, at))',
+  // チーム（内部の docs/team-member-plan.md）：1 つのチームに、複数のプロジェクトを入れられる。チームの ID は、もとになるプロジェクトの ID。
+  // teams：チームに付けた名前（行がなければ、もとになるプロジェクトの名前）。teampj：あとから足したプロジェクト → チーム（行がなければ、そのプロジェクトがチーム）
+  'CREATE TABLE IF NOT EXISTS teams (id TEXT PRIMARY KEY, name TEXT NOT NULL, created INTEGER NOT NULL, by TEXT)',
+  'CREATE TABLE IF NOT EXISTS teampj (pj TEXT PRIMARY KEY, team TEXT NOT NULL, at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS teampj_team ON teampj (team)',
   // チームの保存先（docs/team-drive-plan.md）：管理者の Google ドライブを、サーバーが仲立ちして使う。rt：暗号にした更新の鍵（TOKEN_KEY）
   'CREATE TABLE IF NOT EXISTS tstore (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, owner TEXT NOT NULL, email TEXT, rt TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS stores (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, fid TEXT, name TEXT, owner TEXT NOT NULL, email TEXT, saved INTEGER, at INTEGER NOT NULL)',
@@ -69,6 +74,7 @@ let ready = false;
 const PEER_MS = 75000; // 画面（team.js）は 30 秒ごとに知らせる
 const MAX_DOC = 1800000; // D1 の 1 行の上限（約 2MB）より少し小さく
 const MAIN = 'main';
+const MAX_TEAM_PJ = 50; // 1 つのチームのプロジェクトの数
 const MAX_THUMB = 80000; // サムネイル（JPEG の data URL）の上限
 
 const ADMIN = '管理者';
@@ -163,6 +169,25 @@ async function put(db, path, data) {
   return v;
 }
 
+// ---------- チーム ----------
+// メンバーと招待コードは、チームのどのプロジェクトにも同じものを置く（1 つを変えると、ここで全部に書く）。
+// 前の版のアプリは、今までどおりプロジェクトごとの members/{pid} を読むだけでよい
+const teamOf = async (db, pj) => ((await db.prepare('SELECT team FROM teampj WHERE pj = ?').bind(pj).first()) || {}).team || pj;
+async function teamPjs(db, pj) {
+  const t = await teamOf(db, pj);
+  return [t, ...(await db.prepare('SELECT pj FROM teampj WHERE team = ? ORDER BY at').bind(t).all()).results.map((r) => r.pj)];
+}
+// プロジェクトの中の場所 path に、チームの全部のプロジェクトで data を書く（1 回でまとめて書くので、一部だけ変わることはない）
+async function putTeam(db, pj, path, data) {
+  const v = await nextVer(db), L = await teamPjs(db, pj), d = data == null ? null : JSON.stringify(data);
+  await db.batch(L.map((x) => {
+    const full = 'p/' + x + '/' + path;
+    return db.prepare('INSERT INTO docs (path, col, data, ver) VALUES (?, ?, ?, ?) ON CONFLICT(path) DO UPDATE SET data = excluded.data, ver = excluded.ver')
+      .bind(full, full.split('/').slice(0, -1).join('/'), d, v);
+  }));
+  return v;
+}
+
 // メンバーの行は LIKE の後ろに ID を付けずに探す（D1 は長い LIKE の形を受け付けない：LIKE or GLOB pattern too complex）
 // 人を確かめる。初めての pid なら tok を覚える。ログインした pid（ms_…）は sessions で確かめる
 async function who(req, db) {
@@ -213,37 +238,66 @@ function canWrite(me, pid, path, op, data, old) {
 
 // ---------- プロジェクトの一覧・作成・参加・名前・削除 ----------
 
+// h：チームのもとになるプロジェクト。m：チームに付けた名前。s：チームの保存先（Google ドライブ）
+const PJ_SQL = `SELECT p.name, p.created, t.img, t.at, h.id AS team, COALESCE(m.name, h.name) AS tname, s.prov AS store
+  FROM projects p LEFT JOIN thumbs t ON t.id = p.id LEFT JOIN teampj g ON g.pj = p.id JOIN projects h ON h.id = COALESCE(g.team, p.id)
+  LEFT JOIN teams m ON m.id = h.id LEFT JOIN tstore s ON s.pj = h.id WHERE p.id = ?`;
 async function listProjects(db, pid) {
   const rows = (await db.prepare("SELECT path, data FROM docs WHERE path LIKE 'p/%' AND substr(path, -length('/members/' || ?)) = '/members/' || ? AND data IS NOT NULL").bind(pid, pid).all()).results;
   const out = [];
   for (const r of rows) {
     const id = r.path.split('/')[1];
-    const pj = await db.prepare('SELECT p.name, p.created, t.img, t.at FROM projects p LEFT JOIN thumbs t ON t.id = p.id WHERE p.id = ?').bind(id).first();
+    const pj = await db.prepare(PJ_SQL).bind(id).first();
     if (!pj) continue;
     const n = await db.prepare("SELECT COUNT(*) AS n FROM docs WHERE col = ? AND data IS NOT NULL").bind('p/' + id + '/members').first();
     const me = JSON.parse(r.data);
-    const o = { id, name: pj.name, created: pj.created, roles: roles(me), members: n.n };
+    const o = { id, name: pj.name, created: pj.created, roles: roles(me), members: n.n, team: pj.team, teamName: pj.tname };
     if (pj.img) { o.thumb = pj.img; o.edited = pj.at; }
     const lk = await db.prepare('SELECT url FROM links WHERE pj = ?').bind(id).first();
     if (lk) o.folder = lk.url;
     /* チームの保存先（Google ドライブ）がつながっているか */
-    const ts = await db.prepare('SELECT prov FROM tstore WHERE pj = ?').bind(id).first().catch(() => null);
-    if (ts) o.store = ts.prov;
+    if (pj.store) o.store = pj.store;
     out.push(o);
   }
   out.sort((a, b) => b.created - a.created);
   return out;
 }
 
+// b.team：そのチームの中に作る（管理者・企画担当）。b.teamName：新しいチームの名前（なければ、プロジェクトの名前）
 async function createProject(db, pid, b) {
   const name = cleanName(b.name, '新しいプロジェクト');
+  let team = '';
+  if (b.team != null) {
+    if (!isId(b.team)) return { error: 'チームがありません', status: 404 };
+    team = await teamOf(db, b.team);
+    const me = await getDoc(db, 'p/' + team + '/members/' + pid);
+    if (!me) return { error: 'メンバーではありません', status: 403 };
+    if (!has(me, ADMIN) && !has(me, '企画担当')) return { error: 'プロジェクトを作成できるのは、管理者と企画担当です', status: 403 };
+    if ((await teamPjs(db, team)).length >= MAX_TEAM_PJ) return { error: '1 つのチームに作成できるプロジェクトは ' + MAX_TEAM_PJ + ' 個までです', status: 409 };
+  }
   let id;
   do { id = 'pj' + rnd(10).toLowerCase(); } while (await db.prepare('SELECT 1 FROM projects WHERE id = ?').bind(id).first());
   const now = Date.now();
   await db.prepare('INSERT INTO projects (id, name, created, by) VALUES (?, ?, ?, ?)').bind(id, name, now, pid).run();
+  if (team) {
+    // 先にチームに入れてから、メンバーを写す（写している間に参加した人は、putTeam が両方に書く）
+    await db.batch([
+      db.prepare('INSERT INTO teampj (pj, team, at) VALUES (?, ?, ?)').bind(id, team, now),
+      // もとになるプロジェクトの番組名を変えても、チームの名前が変わらないようにする
+      db.prepare('INSERT OR IGNORE INTO teams (id, name, created, by) SELECT id, name, ?, ? FROM projects WHERE id = ?').bind(now, pid, team),
+    ]);
+    const code = ((await getDoc(db, 'p/' + team + '/meta/project')) || {}).code || genCode(), v = await nextVer(db), col = 'p/' + id + '/members';
+    await db.batch([
+      db.prepare('INSERT INTO docs (path, col, data, ver) VALUES (?, ?, ?, ?)').bind('p/' + id + '/meta/project', 'p/' + id + '/meta', JSON.stringify({ code, created: now }), v),
+      db.prepare("INSERT INTO docs (path, col, data, ver) SELECT ? || substr(path, ?), ?, data, ? FROM docs WHERE col = ? AND data IS NOT NULL ON CONFLICT(path) DO NOTHING")
+        .bind(col, ('p/' + team + '/members').length + 1, col, v, 'p/' + team + '/members'),
+    ]);
+    return { id, name, team };
+  }
+  if (typeof b.teamName === 'string' && b.teamName.trim()) await db.prepare('INSERT INTO teams (id, name, created, by) VALUES (?, ?, ?, ?)').bind(id, cleanName(b.teamName, name), now, pid).run();
   await put(db, 'p/' + id + '/meta/project', { code: genCode(), created: now });
   await put(db, 'p/' + id + '/members/' + pid, { uid: newUid(), name: cleanName(b.me, '管理者'), roles: [ADMIN], joined: now });
-  return { id, name };
+  return { id, name, team: id };
 }
 
 // 入力された招待コードをそろえる：全角・小文字・空白・ハイフン・見えない文字。招待文を丸ごと貼り付けたときは、その中のコードを使う
@@ -260,11 +314,11 @@ async function joinProject(db, pid, b) {
   if (!/^[A-Z0-9]{6}$/.test(code)) return json({ error: '招待コードが違います' }, 403);
   const r = await db.prepare("SELECT path FROM docs WHERE path IN (SELECT 'p/' || id || '/meta/project' FROM projects UNION SELECT 'p/" + MAIN + "/meta/project') AND json_extract(data, '$.code') = ?").bind(code).first();
   if (!r) return json({ error: '招待コードが違います' }, 403);
-  const id = r.path.split('/')[1];
+  // どのプロジェクトのコードでも、チームの全部のプロジェクトに参加する
+  const id = await teamOf(db, r.path.split('/')[1]);
   const pj = await db.prepare('SELECT name FROM projects WHERE id = ?').bind(id).first();
   if (!pj && id !== MAIN) return json({ error: '招待コードが違います' }, 403);
-  const path = 'p/' + id + '/members/' + pid;
-  if (!(await getDoc(db, path))) await put(db, path, { uid: newUid(), name: cleanName(b.name, '参加者'), roles: [VIEWER], joined: Date.now() });
+  if (!(await getDoc(db, 'p/' + id + '/members/' + pid))) await putTeam(db, id, 'members/' + pid, { uid: newUid(), name: cleanName(b.name, '参加者'), roles: [VIEWER], joined: Date.now() });
   return json({ ok: true, id, name: pj ? pj.name : 'プロジェクト' });
 }
 
@@ -309,7 +363,12 @@ async function deleteProject(db, id) {
     db.prepare('DELETE FROM stores WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM edcomments WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM edperms WHERE pj = ?').bind(id),
+    db.prepare('DELETE FROM teampj WHERE pj = ?').bind(id),
+    db.prepare('DELETE FROM teams WHERE id = ?').bind(id),
+    // チームの保存先の鍵（Google ドライブのファイルは削除しない）
+    db.prepare('DELETE FROM tstore WHERE pj = ?').bind(id),
   ]);
+  AT.delete(id);
   // 消したことを、開いている画面に届ける（通し番号だけ進める）
   await nextVer(db);
 }
@@ -607,7 +666,17 @@ async function inProject(req, db, pid, id, route) {
     if (b.op === 'update' && !old) return json({ error: 'missing' }, 404);
     const data = b.op === 'delete' ? null : b.op === 'update' ? Object.assign({}, old, b.data) : b.data;
     if (/^sections\/[a-z]+$/.test(path)) await keepHist(db, id, path.slice(9), old, data);
-    const ver = await put(db, pre + path, data);
+    let ver;
+    if (/^members\/[^/]+$/.test(path)) ver = await putTeam(db, id, path, data);
+    else ver = await put(db, pre + path, data);
+    // 招待コードは、チームで 1 つ（閲覧のリンクなど、ほかの項目はプロジェクトごと）
+    if (path === 'meta/project' && data && data.code && (!old || old.code !== data.code)) {
+      for (const x of await teamPjs(db, id)) {
+        if (x === id) continue;
+        const o = await getDoc(db, 'p/' + x + '/meta/project');
+        if (o) await put(db, 'p/' + x + '/meta/project', Object.assign({}, o, { code: data.code }));
+      }
+    }
     // main の最初の 1 人が meta/project を作ったら、一覧にも載せる
     if (open && path === 'meta/project' && data) await db.prepare('INSERT OR IGNORE INTO projects (id, name, created, by) VALUES (?, ?, ?, ?)').bind(MAIN, 'プロジェクト', data.created || Date.now(), pid).run();
     // 企画書の番組名が変わったら、一覧の名前も合わせる
@@ -648,7 +717,8 @@ async function gTokenReq(p) {
   return j;
 }
 const AT = new Map(); // pj → { at, exp }（この Worker の中だけで覚える）
-async function teamToken(db, pj) {
+async function teamToken(db, pj0) {
+  const pj = await teamOf(db, pj0);
   const c = AT.get(pj);
   if (c && c.exp > Date.now() + 60000) return c.at;
   const r = await db.prepare('SELECT rt FROM tstore WHERE pj = ?').bind(pj).first();
@@ -657,7 +727,8 @@ async function teamToken(db, pj) {
   AT.set(pj, { at: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 });
   return j.access_token;
 }
-async function teamStore(req, db, pid, id, me) {
+async function teamStore(req, db, pid, id0, me) {
+  const id = await teamOf(db, id0);
   if (!me) return json({ error: 'メンバーではありません' }, 403);
   if (req.method === 'GET') {
     const r = await db.prepare('SELECT prov, owner, email, at FROM tstore WHERE pj = ?').bind(id).first();
@@ -688,31 +759,40 @@ async function teamStore(req, db, pid, id, me) {
 }
 // チームの保存先にある Matsuko Editor のプロジェクト（Portal の「チームで共有」に出す）
 async function teamFiles(db, pid) {
-  const rows = (await db.prepare("SELECT d.path, d.data, t.pj, p.name AS pname FROM tstore t JOIN projects p ON p.id = t.pj JOIN docs d ON d.path = 'p/' || t.pj || '/members/' || ? WHERE d.data IS NOT NULL").bind(pid).all().catch(() => ({ results: [] }))).results || [];
-  const out = [];
+  const rows = (await db.prepare(`SELECT d.data, p.id AS pj, p.name AS pname, t.pj AS team FROM tstore t
+    JOIN projects p ON p.id = t.pj OR p.id IN (SELECT pj FROM teampj WHERE team = t.pj)
+    JOIN docs d ON d.path = 'p/' || p.id || '/members/' || ? WHERE d.data IS NOT NULL`).bind(pid).all().catch(() => ({ results: [] }))).results || [];
+  const out = [], teams = {};
+  for (const r of rows) (teams[r.team] = teams[r.team] || {})[r.pj] = r;
   const q = (v) => "'" + String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
-  for (const r of rows) {
+  // フォルダーはプロジェクトごとに 1 つ。Google への問い合わせは、チームごとに 2 回（プロジェクトが増えても増えない）
+  for (const team of Object.keys(teams)) {
     try {
-      const at = await teamToken(db, r.pj);
+      const T = teams[team], at = await teamToken(db, team);
       if (!at) continue;
       const G = (u) => fetch('https://www.googleapis.com/drive/v3' + u, { headers: { authorization: 'Bearer ' + at } }).then((x) => (x.ok ? x.json() : null));
-      const find = (qs, f) => G('/files?q=' + encodeURIComponent(qs + ' and trashed=false') + '&fields=' + encodeURIComponent('files(' + f + ')') + '&pageSize=1000&spaces=drive').then((j) => (j && j.files) || []);
-      const dir = (await find("appProperties has { key='yteam' and value=" + q(r.pj) + " } and mimeType='application/vnd.google-apps.folder'", 'id'))[0];
-      if (!dir) continue;
-      const all = await find(q(dir.id) + ' in parents', 'id,name,size,modifiedTime');
-      const locks = {};
-      for (const x of all) if (/\.matsuko-lock$/i.test(x.name)) locks[x.name.slice(0, -5)] = x.id;
-      let rl = [];
-      try { rl = roles(JSON.parse(r.data)); } catch { /* そのまま */ }
-      const pm = await edPermsOf(db, r.pj, pid);
+      const find = (qs, f) => G('/files?q=' + encodeURIComponent('(' + qs + ') and trashed=false') + '&fields=' + encodeURIComponent('files(' + f + ')') + '&pageSize=1000&spaces=drive').then((j) => (j && j.files) || []);
+      const dirs = {};
+      for (const d of await find('(' + Object.keys(T).map((x) => "appProperties has { key='yteam' and value=" + q(x) + ' }').join(' or ') + ") and mimeType='application/vnd.google-apps.folder'", 'id,appProperties')) {
+        const x = (d.appProperties || {}).yteam;
+        if (T[x] && !Object.values(dirs).includes(x)) dirs[d.id] = x;
+      }
+      if (!Object.keys(dirs).length) continue;
+      const all = await find('(' + Object.keys(dirs).map((x) => q(x) + ' in parents').join(' or ') + ')', 'id,name,size,modifiedTime,parents');
+      const locks = {}, dirOf = (x) => (x.parents || []).find((y) => dirs[y]) || '';
+      for (const x of all) if (/\.matsuko-lock$/i.test(x.name)) locks[dirOf(x) + '/' + x.name.slice(0, -5)] = x.id;
+      const pms = {};
       for (const x of all) {
-        if (!/\.matsuko$/i.test(x.name)) continue;
-        let lock = null;
-        if (locks[x.name]) {
-          const o = await fetch('https://www.googleapis.com/drive/v3/files/' + locks[x.name] + '?alt=media', { headers: { authorization: 'Bearer ' + at } }).then((y) => (y.ok ? y.json() : null)).catch(() => null);
+        const dir = dirOf(x), r = T[dirs[dir]];
+        if (!r || !/\.matsuko$/i.test(x.name)) continue;
+        let lock = null, rl = [];
+        if (locks[dir + '/' + x.name]) {
+          const o = await fetch('https://www.googleapis.com/drive/v3/files/' + locks[dir + '/' + x.name] + '?alt=media', { headers: { authorization: 'Bearer ' + at } }).then((y) => (y.ok ? y.json() : null)).catch(() => null);
           // 15 分より古いロックは、もう使われていない（Matsuko Editor の STALE と同じ）
           if (o && Date.now() / 1000 - Math.max(+o.beat || 0, +o.since || 0) < 15 * 60) lock = { user: String(o.user || ''), host: String(o.host || '') };
         }
+        try { rl = roles(JSON.parse(r.data)); } catch { /* そのまま */ }
+        const pm = pms[r.pj] = pms[r.pj] || await edPermsOf(db, r.pj, pid);
         out.push({ pj: r.pj, pjName: r.pname, fid: x.id, name: x.name, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, lock, write: edCan(rl, pm['tm/' + x.id]) });
       }
     } catch { /* このチームは出さない */ }
@@ -731,7 +811,10 @@ async function gdRelay(req, db, pid, id, me) {
   const wid = m === 'GET' ? '' : (/\/files\/([A-Za-z0-9_-]+)/.exec(u) || [])[1] || '';
   let only = false;
   if (m !== 'GET' && !has(me, ADMIN)) {
-    const pm = await edPermsOf(db, id, pid), lv = wid ? pm['tm/' + wid] : '';
+    const pm = {};
+    // チームのほかのプロジェクトを通しても、ファイルごとの権限が変わらないようにする
+    for (const x of await teamPjs(db, id)) { const o = await edPermsOf(db, x, pid); for (const k of Object.keys(o)) if (pm[k] !== 'view') pm[k] = o[k]; }
+    const lv = wid ? pm['tm/' + wid] : '';
     const deny = json({ error: '閲覧者は保存できません' }, 403);
     if (lv === 'view') return deny;
     if (lv !== 'edit' && !roles(me).some((x) => x !== VIEWER)) {
@@ -749,7 +832,7 @@ async function gdRelay(req, db, pid, id, me) {
   const h = new Headers({ authorization: 'Bearer ' + at });
   for (const k of ['content-type', 'content-range', 'range', 'x-upload-content-type', 'x-upload-content-length']) { const v = req.headers.get(k); if (v) h.set(k, v); }
   const r = await fetch('https://www.googleapis.com' + u, { method: m, headers: h, body: m === 'GET' || m === 'HEAD' ? undefined : req.body, redirect: 'manual' });
-  if (r.status === 401) AT.delete(id);
+  if (r.status === 401) AT.delete(await teamOf(db, id));
   const oh = new Headers({ 'cache-control': 'no-store', ...CORS });
   for (const k of ['content-type', 'content-length', 'content-range', 'range']) { const v = r.headers.get(k); if (v) oh.set(k, v); }
   // アップロードの続きの URL は、中継の形（/upload/drive/v3/files?…upload_id=…）にして返す
@@ -831,7 +914,7 @@ async function edTicket(req, db, pid, id, me) {
   ]);
   return json({ ws: true, t, write, adm: has(me, ADMIN), ...cm });
 }
-const edShared = (db, id, prov, fid) => (prov === 'tm' ? db.prepare('SELECT 1 FROM tstore WHERE pj = ?').bind(id)
+const edShared = (db, id, prov, fid) => (prov === 'tm' ? db.prepare('SELECT 1 FROM tstore WHERE pj = COALESCE((SELECT team FROM teampj WHERE pj = ?), ?)').bind(id, id)
   : db.prepare('SELECT 1 FROM edshares WHERE pj = ? AND prov = ? AND fid = ?').bind(id, prov, fid)).first();
 
 // ---------- Matsuko Editor のファイルごとの権限 ----------
@@ -1395,7 +1478,16 @@ async function handle(ctx) {
   // Matsuko Editor のクラウドのプロジェクトのサムネイル：POST edthumb（置く）・POST edthumbs（鍵ごとに読む）
   if ((route === 'edthumb' || route === 'edthumbs') && req.method === 'POST') return edThumbs(req, db, pid, route);
   if (route === 'projects' && req.method === 'GET') return json({ projects: await listProjects(db, pid) });
-  if (route === 'projects' && req.method === 'POST') return json(await createProject(db, pid, await req.json().catch(() => ({}))));
+  if (route === 'projects' && req.method === 'POST') { const r = await createProject(db, pid, await req.json().catch(() => ({}))); return r.error ? json({ error: r.error }, r.status) : json(r); }
+  // チームの名前を変える（管理者だけ）
+  if (seg[0] === 'teams' && isId(seg[1]) && seg.length === 2 && req.method === 'POST') {
+    const team = await teamOf(db, seg[1]);
+    if (!has(await getDoc(db, 'p/' + team + '/members/' + pid), ADMIN)) return json({ error: 'この操作の権限がありません' }, 403);
+    const name = cleanName((await req.json().catch(() => ({}))).name, '');
+    if (!name) return json({ error: 'チームの名前を入力してください' }, 400);
+    await db.prepare('INSERT INTO teams (id, name, created, by) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name').bind(team, name, Date.now(), pid).run();
+    return json({ ok: true, id: team, name });
+  }
   if (route === 'join' && req.method === 'POST') return joinProject(db, pid, await req.json().catch(() => ({})));
   // プロジェクトの名前を変える・削除する（管理者だけ）
   // チームの共有フォルダーのリンクを決める・やめる（管理者だけ。空でやめる）
@@ -1418,6 +1510,8 @@ async function handle(ctx) {
   if (seg[0] === 'projects' && isId(seg[1]) && (seg[2] === 'rename' || seg[2] === 'delete') && req.method === 'POST') {
     const me = await getDoc(db, 'p/' + seg[1] + '/members/' + pid);
     if (!has(me, ADMIN)) return json({ error: 'この操作の権限がありません' }, 403);
+    // もとになるプロジェクトを消すと、チームと保存先もなくなる
+    if (seg[2] === 'delete' && (await teamPjs(db, seg[1])).length > 1 && (await teamOf(db, seg[1])) === seg[1]) return json({ error: 'チームのもとになるプロジェクトです。先に、チームのほかのプロジェクトを削除してください' }, 409);
     if (seg[2] === 'delete') { await deleteProject(db, seg[1]); return json({ ok: true }); }
     const b = await req.json().catch(() => ({}));
     await db.prepare('UPDATE projects SET name = ? WHERE id = ?').bind(cleanName(b.name, 'プロジェクト'), seg[1]).run();
