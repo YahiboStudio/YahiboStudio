@@ -665,6 +665,7 @@ async function inProject(req, db, pid, id, route) {
 
   if (route === 'tstore') return teamStore(req, db, pid, id, open ? { roles: [ADMIN] } : me);
   if (route === 'tmedia' && req.method === 'GET') return me || open ? json({ items: await teamMedia(db, id) }) : json({ error: 'メンバーではありません' }, 403);
+  if (route === 'tuse' && req.method === 'POST') return useMedia(req, db, id, open ? { roles: [ADMIN] } : me);
   if (route === 'tplay' && req.method === 'POST') return playTicket(req, db, id, open ? { roles: [ADMIN] } : me);
   if (route === 'gdr') return gdRelay(req, db, pid, id, open ? { roles: [ADMIN] } : me);
   if (route === 'hist' && req.method === 'GET') {
@@ -927,6 +928,43 @@ async function gFiles(at, q, more = '') {
   if (!r.ok) { const e = new Error('Google ' + r.status); e.status = r.status; throw e; }
   return (await r.json()).files || [];
 }
+const FOLDER_Q = " and mimeType='application/vnd.google-apps.folder'";
+/** チームの「Yahibo Media」フォルダーの ID（なければ ''） */
+async function mediaRoot(at, team) {
+  const d = await gFiles(at, "appProperties has { key='yteam' and value=" + gQ(team) + " } and 'root' in parents" + FOLDER_Q); if (!d.length) return '';
+  const r = await gFiles(at, "name='Yahibo Media' and " + gQ(d[0].id) + ' in parents' + FOLDER_Q); return r.length ? r[0].id : '';
+}
+const gPatch = (at, u, body, method = 'PATCH') => fetch('https://www.googleapis.com/drive/v3' + u, { method, headers: { authorization: 'Bearer ' + at, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+/** プロジェクトのファイルが参照する素材に、使用中の印（yus）を付ける。写しを作らずに保存するため。使えるものの ID を返す */
+async function useMedia(req, db, id, me) {
+  if (!me || !roles(me).some((x) => x !== VIEWER)) return json({ error: '閲覧者は保存できません' }, 403);
+  const b = await req.json().catch(() => ({})), ids = b.ids;
+  // 1 件に 2 回まで問い合わせるので、20 件まで（Workers の 1 回の問い合わせは 50 まで）
+  if (!Array.isArray(ids) || !ids.length || ids.length > 20 || ids.some((x) => typeof x !== 'string' || !/^[A-Za-z0-9_-]{1,120}$/.test(x))) return json({ error: '形が違います' }, 400);
+  let at, team;
+  try { team = await teamOf(db, id); at = await teamToken(db, team); } catch { at = ''; }
+  if (!at) return json({ error: 'チームの保存先に接続できません' }, 502);
+  const one = async (fid) => {
+    const r = await gGet(at, '/files/' + fid + '?fields=trashed,appProperties'); if (!r.ok) return '';
+    const f = await r.json(), a = f.appProperties || {}; if (f.trashed || (a.ytm && a.ytm !== team)) return '';
+    if (a.yus) return fid;
+    return (await gPatch(at, '/files/' + fid + '?fields=id', { appProperties: { yus: '1' } })).ok ? fid : '';
+  };
+  return json({ ok: (await Promise.all(ids.map((x) => one(x).catch(() => '')))).filter(Boolean) });
+}
+/** 使用中の素材の削除：一覧に出ない「.projects」に移す（ファイルは残るので、プロジェクトはそのまま開ける）。使用中でなければ null */
+async function keepUsed(at, team, fid) {
+  const r = await gGet(at, '/files/' + fid + '?fields=parents,appProperties');
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('Google ' + r.status);
+  const f = await r.json(); if (!(f.appProperties || {}).yus) return null;
+  const root = await mediaRoot(at, team); if (!root) throw new Error('フォルダーがありません');
+  const d = await gFiles(at, "name='.projects' and " + gQ(root) + ' in parents' + FOLDER_Q);
+  let to = d.length ? d[0].id : '';
+  if (!to) { const c = await gPatch(at, '/files?fields=id', { name: '.projects', mimeType: 'application/vnd.google-apps.folder', parents: [root] }, 'POST'); if (!c.ok) throw new Error('Google ' + c.status); to = (await c.json()).id; }
+  const P = f.parents || [], old = P.filter((x) => x !== to);
+  return gPatch(at, '/files/' + fid + '?fields=id' + (P.includes(to) ? '' : '&addParents=' + to) + (old.length ? '&removeParents=' + old.join(',') : ''), { appProperties: { ytm: null } });
+}
 const mediaOut = (x) => { const a = x.appProperties || {}; return { id: x.id, name: x.name, size: +x.size || 0, at: Date.parse(x.createdTime) || 0, by: a.ynm || '', kd: a.ykd || '' }; };
 /** 最近の素材（5 件）。読めないときは空 */
 async function recentMedia(db, pj) {
@@ -939,11 +977,9 @@ async function recentMedia(db, pj) {
 async function teamMedia(db, pj) {
   try {
     const team = await teamOf(db, pj), at = await teamToken(db, team); if (!at) return [];
-    const DIR = " and mimeType='application/vnd.google-apps.folder'", all = '&pageSize=1000';
-    const d = await gFiles(at, "appProperties has { key='yteam' and value=" + gQ(team) + " } and 'root' in parents" + DIR); if (!d.length) return [];
-    const root = await gFiles(at, "name='Yahibo Media' and " + gQ(d[0].id) + ' in parents' + DIR); if (!root.length) return [];
+    const all = '&pageSize=1000', root = await mediaRoot(at, team); if (!root) return [];
     const out = [];
-    let dirs = [root[0].id];
+    let dirs = [root];
     for (let depth = 0; depth < 3 && dirs.length; depth++) {
       const next = [];
       for (let i = 0; i < dirs.length && i < 200; i += 50) for (const x of await gFiles(at, dirs.slice(i, i + 50).map((y) => gQ(y) + ' in parents').join(' or '), all)) {
@@ -1026,9 +1062,19 @@ async function gdRelay(req, db, pid, id, me) {
     try { by = await mediaBy(at, wid); } catch { return json({ error: 'チームの保存先に接続できません' }, 502); }
     if (by && by !== pid) return json({ error: 'この素材を変更・削除できるのは、追加したメンバーと管理者だけです' }, 403);
   }
+  let body = m === 'GET' || m === 'HEAD' ? undefined : req.body;
+  // ごみ箱に入れるとき、プロジェクトで使用中の素材なら、ファイルを残して一覧から消す
+  if (m === 'PATCH' && wid && u.startsWith('/drive/')) {
+    body = await req.text();
+    let tr = false; try { tr = JSON.parse(body).trashed === true; } catch { /* JSON でないものは、そのまま送る */ }
+    if (tr) {
+      let k; try { k = await keepUsed(at, await teamOf(db, id), wid); } catch { return json({ error: 'チームの保存先に接続できません' }, 502); }
+      if (k) return k.ok ? json({ id: wid, kept: true }) : json({ error: '素材を削除できませんでした' }, 502);
+    }
+  }
   const h = new Headers({ authorization: 'Bearer ' + at });
   for (const k of ['content-type', 'content-range', 'range', 'x-upload-content-type', 'x-upload-content-length']) { const v = req.headers.get(k); if (v) h.set(k, v); }
-  const r = await fetch('https://www.googleapis.com' + u, { method: m, headers: h, body: m === 'GET' || m === 'HEAD' ? undefined : req.body, redirect: 'manual' });
+  const r = await fetch('https://www.googleapis.com' + u, { method: m, headers: h, body, redirect: 'manual' });
   if (r.status === 401) AT.delete(await teamOf(db, id));
   const oh = new Headers({ 'cache-control': 'no-store', ...CORS });
   for (const k of ['content-type', 'content-length', 'content-range', 'range']) { const v = r.headers.get(k); if (v) oh.set(k, v); }
