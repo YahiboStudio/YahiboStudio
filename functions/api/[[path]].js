@@ -664,6 +664,8 @@ async function inProject(req, db, pid, id, route) {
   }
 
   if (route === 'tstore') return teamStore(req, db, pid, id, open ? { roles: [ADMIN] } : me);
+  if (route === 'tmedia' && req.method === 'GET') return me || open ? json({ items: await teamMedia(db, id) }) : json({ error: 'メンバーではありません' }, 403);
+  if (route === 'tplay' && req.method === 'POST') return playTicket(req, db, id, open ? { roles: [ADMIN] } : me);
   if (route === 'gdr') return gdRelay(req, db, pid, id, open ? { roles: [ADMIN] } : me);
   if (route === 'hist' && req.method === 'GET') {
     // 前の版の一覧・中身（管理者と講師・ディレクター）
@@ -837,7 +839,7 @@ async function teamStore(req, db, pid, id0, me) {
     const o = {};
     if (new URL(req.url).searchParams.get('quota') === '1') {
       // 残りの容量（接続が切れていれば lost）。まだ接続していなければ、管理者に、前に自分が接続した Google ドライブの一覧
-      if (r) o.quota = await driveQuota(db, id);
+      if (r) [o.quota, o.recent] = await Promise.all([driveQuota(db, id), recentMedia(db, id)]);
       else if (has(me, ADMIN)) o.stores = await myStores(db, pid);
     }
     return json({ ...o, store: r ? { prov: r.prov, email: r.email || '', mine: r.owner === pid, at: r.at } : null, ready: !!(ENV.TOKEN_KEY && ENV.GOOGLE_CLIENT_SECRET && googleIdOf()) });
@@ -916,6 +918,79 @@ async function teamFiles(db, pid) {
   out.sort((a, b) => b.mt - a.mt);
   return out;
 }
+// ---------- チームの素材（保存先の「Yahibo Media」。TM5） ----------
+// 素材の appProperties：ytm（チームの ID）・yby（追加した人）・ynm（追加したときの表示名）・ykd（v・m・s・i）。D1 には置かない
+const gGet = (at, u) => fetch('https://www.googleapis.com/drive/v3' + u, { headers: { authorization: 'Bearer ' + at } });
+const gQ = (v) => "'" + String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+async function gFiles(at, q, more = '') {
+  const r = await gGet(at, '/files?q=' + encodeURIComponent('(' + q + ') and trashed=false') + '&fields=' + encodeURIComponent('files(id,name,size,mimeType,createdTime,appProperties)') + '&spaces=drive' + more);
+  if (!r.ok) { const e = new Error('Google ' + r.status); e.status = r.status; throw e; }
+  return (await r.json()).files || [];
+}
+const mediaOut = (x) => { const a = x.appProperties || {}; return { id: x.id, name: x.name, size: +x.size || 0, at: Date.parse(x.createdTime) || 0, by: a.ynm || '', kd: a.ykd || '' }; };
+/** 最近の素材（5 件）。読めないときは空 */
+async function recentMedia(db, pj) {
+  try {
+    const team = await teamOf(db, pj), at = await teamToken(db, team); if (!at) return [];
+    return (await gFiles(at, "appProperties has { key='ytm' and value=" + gQ(team) + ' }', '&orderBy=createdTime%20desc&pageSize=5')).map(mediaOut);
+  } catch { return []; }
+}
+/** 素材の一覧（名前だけを使う画面用。1 回の問い合わせで返す） */
+async function teamMedia(db, pj) {
+  try {
+    const team = await teamOf(db, pj), at = await teamToken(db, team); if (!at) return [];
+    const DIR = " and mimeType='application/vnd.google-apps.folder'", all = '&pageSize=1000';
+    const d = await gFiles(at, "appProperties has { key='yteam' and value=" + gQ(team) + " } and 'root' in parents" + DIR); if (!d.length) return [];
+    const root = await gFiles(at, "name='Yahibo Media' and " + gQ(d[0].id) + ' in parents' + DIR); if (!root.length) return [];
+    const out = [];
+    let dirs = [root[0].id];
+    for (let depth = 0; depth < 3 && dirs.length; depth++) {
+      const next = [];
+      for (let i = 0; i < dirs.length && i < 200; i += 50) for (const x of await gFiles(at, dirs.slice(i, i + 50).map((y) => gQ(y) + ' in parents').join(' or '), all)) {
+        if (x.name[0] === '.' || /\.ymeta\.json$/i.test(x.name)) continue;
+        if (x.mimeType === 'application/vnd.google-apps.folder') next.push(x.id); else out.push(mediaOut(x));
+      }
+      dirs = next;
+    }
+    return out.sort((a, b) => b.at - a.at);
+  } catch { return []; }
+}
+/** ダウンロードする前に再生するための URL（6 時間だけ使える。<video> はヘッダーを付けられないため） */
+async function playTicket(req, db, id, me) {
+  if (!me) return json({ error: 'メンバーではありません' }, 403);
+  const b = await req.json().catch(() => ({}));
+  if (typeof b.id !== 'string' || !/^[A-Za-z0-9_-]{1,120}$/.test(b.id)) return json({ error: '形が違います' }, 400);
+  if (!(await tkey())) return json({ error: 'サーバーの設定（TOKEN_KEY）がありません' }, 501);
+  return json({ u: '/api/tplay?t=' + encodeURIComponent(await seal(JSON.stringify({ k: 'play', pj: await teamOf(db, id), id: b.id, exp: Date.now() + 6 * 3600 * 1000 }))) });
+}
+async function playMedia(req, db) {
+  let t = null;
+  try { t = JSON.parse(await unseal(new URL(req.url).searchParams.get('t') || '')); } catch { /* 下で断る */ }
+  if (!t || t.k !== 'play' || !(t.exp > Date.now())) return json({ error: '有効期限が切れました' }, 403);
+  let at = null;
+  try { at = await teamToken(db, t.pj); } catch { /* 下で断る */ }
+  if (!at) return json({ error: 'チームの保存先がありません' }, 404);
+  const rg = req.headers.get('range'), r = await fetch('https://www.googleapis.com/drive/v3/files/' + t.id + '?alt=media', { headers: rg ? { authorization: 'Bearer ' + at, range: rg } : { authorization: 'Bearer ' + at } });
+  if (r.status === 401) AT.delete(t.pj);
+  if (!r.ok && r.status !== 416) return json({ error: '再生できませんでした' }, r.status === 404 ? 404 : 502);
+  // サイトのページとして開かれないように、動画・音声・画像だけをその形で返す
+  const ty = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  const h = new Headers({ 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox", 'accept-ranges': 'bytes', ...CORS, 'content-type': /^(video|audio)\/[a-z0-9.+-]+$|^image\/(png|jpeg|gif|webp|avif|bmp)$/.test(ty) ? ty : 'application/octet-stream' });
+  for (const k of ['content-length', 'content-range']) { const v = r.headers.get(k); if (v) h.set(k, v); }
+  return new Response(r.body, { status: r.status, headers: h });
+}
+/** 素材を追加した人（appProperties の yby）。変わらないので、この Worker の中で覚える */
+const BY = new Map();
+async function mediaBy(at, fid) {
+  if (BY.has(fid)) return BY.get(fid);
+  const r = await gGet(at, '/files/' + fid + '?fields=appProperties');
+  if (r.status === 404) return '';
+  if (!r.ok) throw new Error('Google ' + r.status);
+  const a = (await r.json()).appProperties || {}, by = a.ytm ? a.yby || '' : '';
+  // 印のないファイルは、あとで素材になることがあるので覚えない
+  if (by) { if (BY.size > 2000) BY.clear(); BY.set(fid, by); }
+  return by;
+}
 // Google ドライブの API の中継。u は /drive/v3/files… か /upload/drive/v3/files…（アップロードの続きの URL も、この形で送る）
 const GDR_OK = /^\/(upload\/)?drive\/v3\/files(\/[A-Za-z0-9_-]+)?(\?[^#]*)?$/;
 async function gdRelay(req, db, pid, id, me) {
@@ -944,6 +1019,12 @@ async function gdRelay(req, db, pid, id, me) {
   if (only) {
     const f = await fetch('https://www.googleapis.com/drive/v3/files/' + wid + '?fields=name,appProperties', { headers: { authorization: 'Bearer ' + at } }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
     if (!f || !(/\.matsuko-lock$/i.test(f.name || '') || (f.appProperties || {}).mhfid)) return json({ error: '閲覧者は保存できません' }, 403);
+  }
+  // チームの素材を変える・ごみ箱に入れるのは、追加した人と管理者だけ
+  if (wid && !has(me, ADMIN)) {
+    let by;
+    try { by = await mediaBy(at, wid); } catch { return json({ error: 'チームの保存先に接続できません' }, 502); }
+    if (by && by !== pid) return json({ error: 'この素材を変更・削除できるのは、追加したメンバーと管理者だけです' }, 403);
   }
   const h = new Headers({ authorization: 'Bearer ' + at });
   for (const k of ['content-type', 'content-range', 'range', 'x-upload-content-type', 'x-upload-content-length']) { const v = req.headers.get(k); if (v) h.set(k, v); }
@@ -1564,6 +1645,7 @@ async function handle(ctx) {
   if (!db) return json({ error: 'D1 のデータベース（DB）に接続できません' }, 503);
   await setup(db);
   // WebSocket：ブラウザーはヘッダーを付けられないので、チケットで確かめる
+  if (seg[0] === 'tplay' && seg.length === 1 && req.method === 'GET') return playMedia(req, db);
   if (seg[0] === 'p' && isId(seg[1]) && seg[2] === 'ws' && seg.length === 3) return toRoom(req, db, seg[1]);
   if (seg[0] === 'p' && isId(seg[1]) && seg[2] === 'edws' && seg.length === 3) return toEditRoom(req, db, seg[1]);
   if (route === 'login' && req.method === 'POST') return login(req, db, { ms: clientId, google: googleId });
