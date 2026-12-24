@@ -4388,6 +4388,7 @@ const en = {
   "ディスクへの書き込みが終わりました": "Finished burning the disc",
   "書き込みを中止しました": "Burning stopped",
   "DVD（片面 1 層）に収まらない長さです": "Too long for a single-layer DVD",
+  "ほかの場所で保存されたため、自動保存を停止しました。「保存」を押して確認してください": "Autosave stopped because the project was saved elsewhere. Press Save to review it",
   "同時編集に参加しました": "Joined the live session",
   "プロジェクトが大きすぎるため、同時編集できません": "This project is too large for live editing",
   "同時編集を続けられませんでした": "Live editing was interrupted",
@@ -4806,7 +4807,7 @@ const en = {
   "環境光を置いていないときは、明るさ 30% の環境光が入ります。": "When there is no ambient light, a 30% ambient light is used.",
   "被写界深度": "Depth of field",
   "手ぶれ": "Camera shake",
-  "文字ごとの 3D": "Per-character 3D",
+  "文字の 3D アニメーション": "3D Text Animation",
   "ピントをぼかす": "Blur out of focus",
   "合わせる所": "Focus on",
   "距離で決める": "Set by distance",
@@ -4817,7 +4818,16 @@ const en = {
   "揺らす": "Shake",
   "向きの揺れ": "Rotation shake",
   "動き": "Motion",
-  "動きの見本": "Motion presets",
+  "上から落ちて弾む": "Drop and bounce",
+  "下から飛び出す": "Jump up",
+  "横から滑り込む": "Slide in",
+  "めくれて現れる": "Flip in",
+  "転がりながら現れる": "Roll in",
+  "渦を巻いて集まる": "Vortex in",
+  "点滅しながら現れる": "Flicker in",
+  "波打つ": "Wave",
+  "ビートで弾む": "Bounce to the beat",
+  "現れて奥へ消える": "Appear, then fly away",
   "通り道": "Path",
   "曲線": "Curved",
   "寄る": "Push in",
@@ -4829,7 +4839,7 @@ const en = {
   "上へなめる": "Track up",
   "下へなめる": "Track down",
   "ドリーズーム": "Dolly zoom",
-  "1 文字ずつ置く": "Place each character",
+  "1 文字ずつ動かす": "Animate each character",
   "時間差": "Stagger",
   "1 文字の遅れ": "Delay per character",
   "順番": "Order",
@@ -4853,7 +4863,35 @@ const en = {
   "文字の不透明度": "Character opacity",
   "プレビューに表示される通り道の四角い点をドラッグすると、キーフレームの位置を変えられます。": "Drag the square points on the motion path in the preview to move keyframes.",
   "動きの通り道を曲線にすると、点から伸びる手をドラッグして形を変えられます。Alt を押しながらドラッグすると、片側の手だけが動きます。": "When a motion path is curved, drag the handles that extend from its points to reshape it. Hold Alt while dragging to move only one handle.",
-  "」の動きを付けました": " motion applied"
+  "」の動きを付けました": " motion applied",
+  "チーム": "Team",
+  "プロジェクトを選ぶ": "Choose a project",
+  "チームの名前": "Team name",
+  "最初のプロジェクトの名前": "Name of the first project",
+  "招待コード…": "Invite code…",
+  "プロジェクトを作成": "Create project",
+  "プロジェクトを作成…": "Create project…",
+  "「{0}」のメンバー全員が使えます。": "Available to everyone in “{0}”.",
+  "拡大表示": "Enlarge",
+  "コードを知っている人は、閲覧者として参加できます。参加したあとで、管理者がロールを設定します。": "Anyone with the code can join as a viewer. An admin then sets their roles.",
+  "（自分）": " (you)",
+  "チームの保存先": "Team storage",
+  "紐づけ中": "Linked",
+  "台本を開く": "Open script",
+  "{0}　紐づけ中": "{0}　Linked",
+  "{0}　メンバー {1} 人　プロジェクト {2} 件": "{0}　{1} members　{2} projects",
+  "このチームのメンバーではありません": "You are not a member of this team",
+  "チームを読み込めませんでした：{0}": "Could not load teams: {0}",
+  "変更できませんでした：{0}": "Could not save the change: {0}",
+  "接続できませんでした：{0}": "Could not connect: {0}",
+  "{0}さんのロールを変更しました": "Changed {0}’s roles",
+  "チームの名前を入力してください": "Enter a team name",
+  "プロジェクトの名前を入力してください": "Enter a project name",
+  "プロジェクトを作成しました": "Project created",
+  "チームの名前を変更しました": "Team name changed",
+  "「{0}」さんは、このチームのプロジェクトをすべて開けなくなります。": "“{0}” will lose access to every project in this team.",
+  "チームの保存先に Google ドライブを接続しました": "Google Drive connected as team storage",
+  "ポップアップを許可してください": "Allow pop-ups to continue"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -5171,14 +5209,14 @@ const __vitePreload = function preload(baseModule, deps, importerUrl) {
       })
     );
   }
-  function handlePreloadError(err) {
+  function handlePreloadError(err2) {
     const e = new Event("vite:preloadError", {
       cancelable: true
     });
-    e.payload = err;
+    e.payload = err2;
     window.dispatchEvent(e);
     if (!e.defaultPrevented) {
-      throw err;
+      throw err2;
     }
   }
   return promise.then((res) => {
@@ -6714,6 +6752,403 @@ function loadFont(font, weight, done2) {
   }
   return requested[key2];
 }
+const css = ".ytm{--y-dv:var(--dv,var(--ln));--y-mu:var(--mu);--y-in:var(--bg0,var(--fld,var(--bg)));--y-er:var(--er,var(--dn));position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}\n.ytm .ytm-d{display:flex;flex-direction:column;gap:0;max-width:calc(100vw - 32px);max-height:calc(100dvh - 48px);margin:0;overflow:hidden;color:var(--tx);line-height:1.6}\n.ytm h2{font-size:16px;margin:0 0 14px;flex:none}\n.ytm-b{overflow:auto;min-height:0;flex:1 1 auto}.ytm .ytm-b p{margin:0 0 10px}\n.ytm-ft{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;flex:none;padding-top:16px}\n.ytm .ytm-mu{color:var(--y-mu);font-size:12px;font-weight:400}.ytm .ytm-er{color:var(--y-er);min-height:20px;margin:8px 0 0}.ytm-c{text-align:center}\n.ytm .ytm-s{height:26px;min-height:0;padding:0 10px;font-size:12px;flex:none;display:inline-flex;align-items:center;text-decoration:none}\n.ytm-l{border:1px solid var(--y-dv);margin-bottom:14px}\n.ytm-r{display:flex;align-items:center;gap:6px 8px;min-height:44px;padding:6px 12px;flex-wrap:wrap}.ytm-r+.ytm-r{border-top:1px solid var(--y-dv)}\n.ytm-n{flex:1 1 160px;min-width:0;display:flex;flex-direction:column}.ytm-n b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.ytm-h{display:flex;align-items:center;gap:10px;min-height:28px;margin:4px 0 6px;font-weight:600}.ytm-h>span:first-child{flex:none}.ytm-h>button{margin-left:auto}\n.ytm-top{display:flex;margin-bottom:12px}.ytm-top>b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.ytm input:not([type=checkbox]){flex:1;width:100%;min-width:0;height:34px;padding:0 10px;border:1px solid var(--bd,var(--y-dv));background:var(--y-in);color:var(--tx);font:inherit;box-sizing:border-box}\n.ytm input:focus-visible,.ytm button:focus-visible,.ytm a:focus-visible{outline:2px solid var(--ac);outline-offset:1px}\n.ytm-f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.ytm-f>span{font-size:12px;color:var(--y-mu)}\n.ytm .ytm-cd{letter-spacing:2px;text-transform:uppercase}\n.ytm-i{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:14px;border:1px solid var(--y-dv)}\n.ytm-i>div{display:flex;align-items:baseline;gap:12px;flex:1 1 200px;white-space:nowrap}.ytm-i>div b{font-size:18px;letter-spacing:3px;user-select:all}.ytm .ytm-i p{flex-basis:100%;margin:0}\n.ytm-av{width:22px;height:22px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}\n.ytm-ro{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 12px;padding:6px 0 8px 30px}\n.ytm-ro label{display:flex;gap:6px;align-items:flex-start;color:var(--tx)}.ytm-ro small{display:block;font-size:11px;line-height:1.4}.ytm-ro input{width:auto;margin-top:4px;flex:none}\n.ytm-big{font-size:clamp(44px,14vw,110px);font-weight:700;letter-spacing:.12em;text-indent:.12em;text-align:center;line-height:1.3;user-select:all}\n@media (max-width:600px){.ytm .ytm-d{max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);padding:16px}.ytm-ro{padding-left:0;grid-template-columns:1fr 1fr}.ytm input:not([type=checkbox]){font-size:16px}}\n#ytmSt{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:210;padding:10px 16px;max-width:calc(100vw - 32px);background:var(--tx);color:var(--bg1,var(--bg));font-size:13px;opacity:0;pointer-events:none}#ytmSt.on{opacity:1}\n.ytm .ytm-n0{animation:none!important}\n";
+const ROLES$1 = ["管理者", "講師・ディレクター", "企画担当", "台本担当", "素材担当", "編集担当", "音声担当", "確認担当", "閲覧者"];
+const DOES = { "管理者": "すべて", "講師・ディレクター": "担当・進捗、メモ", "企画担当": "企画書、構成、キャスト、メモ", "台本担当": "構成、キャスト、絵コンテ、台本、メモ", "素材担当": "メモ", "編集担当": "メモ", "音声担当": "メモ", "確認担当": "担当・進捗、メモ", "閲覧者": "閲覧のみ" };
+const COLORS$4 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
+const h$1 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const msg$1 = (e) => String(e?.message || e).replace(/^Error: /, "");
+function groupTeams(list2) {
+  const o = /* @__PURE__ */ new Map();
+  for (const x of list2 || []) {
+    if (!x || !x.id) continue;
+    const p = { ...x, name: x.name || "無題のプロジェクト", roles: x.roles || [], members: x.members || 1, created: x.created || 0, team: x.team || x.id, teamName: x.teamName || x.name || "無題のチーム" };
+    const t2 = o.get(p.team);
+    if (t2) {
+      t2.pjs.push(p);
+      if (p.store) t2.store = p.store;
+    } else o.set(p.team, { id: p.team, name: p.teamName, roles: p.roles, members: p.members, store: p.store || "", pjs: [p] });
+  }
+  for (const t2 of o.values()) t2.pjs.sort((a, b4) => (b4.edited || b4.created) - (a.edited || a.created));
+  return [...o.values()];
+}
+const pjLabel = (p) => p.teamName && p.teamName !== p.name ? p.teamName + " › " + p.name : p.name;
+const canMake = (t2) => t2.roles.includes("管理者") || t2.roles.includes("企画担当");
+const inviteText = (name, code2, site) => "「" + name + "」に招待します。\n" + site.replace(/\/$/, "") + "/ を開いてログインし、「招待コードで参加」で次のコードを入力してください。\n招待コード：" + code2;
+function copyText(t2) {
+  if (navigator.clipboard) return navigator.clipboard.writeText(t2);
+  return Promise.reject(new Error("copy"));
+}
+let E$1, BOX$1 = null, BACK = null;
+let V$1 = "load", ERR$1 = "", PICK$2 = false, BUSY$2 = false, ED$1 = "", N$1 = 0;
+let L$2 = null, T$2 = null;
+let Q$2 = null;
+const has = (m, r) => !!m && (m.roles || []).includes(r);
+const mine$1 = () => T$2?.mem[E$1.me().pid];
+const ko = (t2) => t2?.pjs || [];
+const cur$3 = () => (L$2 || []).find((t2) => t2.id === T$2?.id) || null;
+const btn$1 = (label2, a, v = "", k = "") => '<button type="button" class="' + E$1.c.b + (k === "pri" ? " " + E$1.c.pri : k === "s" ? " " + E$1.c.s + " ytm-s" : "") + '" data-ytm="' + a + '"' + (v ? ' data-v="' + h$1(v) + '"' : "") + ">" + h$1(label2) + "</button>";
+const field$1 = (id2, label2, v = "", x = "") => '<label class="ytm-f"><span>' + h$1(label2) + '</span><input id="' + id2 + '" maxlength="' + (id2 === "ytmCode" ? 400 : 80) + '" autocomplete="off" value="' + h$1(v) + '"' + x + "></label>";
+const when$2 = (t2) => t2 ? new Date(t2).toLocaleDateString("ja-JP", { year: "numeric", month: "numeric", day: "numeric" }) : "";
+function frame$1(title, body2, foot, w = 600) {
+  if (!BOX$1) return;
+  const a = document.activeElement, key2 = a && BOX$1.contains(a) ? a.dataset.ytm ? '[data-ytm="' + a.dataset.ytm + '"]' + (a.dataset.v ? '[data-v="' + CSS.escape(a.dataset.v) + '"]' : "") : a.id ? "#" + a.id : "" : "";
+  const top = BOX$1.querySelector(".ytm-b")?.scrollTop || 0, same2 = BOX$1.dataset.v === V$1;
+  const moved = !!BOX$1.dataset.v;
+  BOX$1.dataset.v = V$1;
+  BOX$1.innerHTML = '<div class="' + E$1.c.dlg + " ytm-d" + (moved ? " ytm-n0" : "") + '" role="dialog" aria-modal="true" aria-labelledby="ytmT" style="width:' + w + 'px"><h2 id="ytmT">' + h$1(title) + '</h2><div class="ytm-b">' + body2 + '</div><div class="ytm-ft">' + foot + "</div></div>";
+  if (same2) {
+    const b4 = BOX$1.querySelector(".ytm-b");
+    if (b4) b4.scrollTop = top;
+  }
+  const f2 = same2 && key2 && BOX$1.querySelector(key2) || BOX$1.querySelector("input:not([type=checkbox]):not([data-name])") || BOX$1.querySelector(".ytm-ft button:last-child");
+  f2?.focus();
+  if (!same2 && f2 instanceof HTMLInputElement) f2.select();
+}
+const err = () => '<p class="ytm-er" role="alert">' + h$1(ERR$1) + "</p>";
+function draw$3() {
+  if (!BOX$1) return;
+  if (V$1 === "load") return frame$1(PICK$2 ? "プロジェクトを選ぶ" : "チームの管理", '<p class="ytm-mu">読み込んでいます…</p>', btn$1("閉じる", "close"));
+  if (V$1 === "err") return frame$1("チームの管理", '<p class="ytm-er">チームを読み込めませんでした：' + h$1(ERR$1) + "</p>", btn$1("閉じる", "close", "", "pri"));
+  if (V$1 === "list") return list$1();
+  if (V$1 === "team") return team();
+  if (V$1 === "ask" && Q$2) return frame$1(Q$2.t, "<p>" + h$1(Q$2.m) + "</p>", btn$1("キャンセル", "team") + btn$1(Q$2.yes, "yes", "", "pri"), 440);
+  if (V$1 === "code" && T$2) return frame$1("招待コード", '<div class="ytm-big">' + h$1(T$2.code) + '</div><p class="ytm-mu ytm-c">' + h$1(E$1.site.replace(/^https?:\/\//, "").replace(/\/$/, "")) + "</p>", btn$1("閉じる", "team", "", "pri"), 720);
+  const nm = E$1.me().name || "", back = btn$1("キャンセル", V$1 === "pj" || V$1 === "me" ? "team" : "list");
+  if (V$1 === "new") return frame$1("チームを作成", field$1("ytmTeam", "チームの名前", "") + field$1("ytmPj", "最初のプロジェクトの名前", "新しいプロジェクト") + field$1("ytmName", "表示名", nm) + err(), back + btn$1("作成", "go", "", "pri"), 440);
+  if (V$1 === "join") return frame$1("招待コードで参加", field$1("ytmCode", "招待コード", "", ' class="ytm-cd" autocapitalize="characters"') + field$1("ytmName", "表示名", nm) + '<p class="ytm-mu">参加すると、最初は閲覧者になります。</p>' + err(), back + btn$1("参加する", "go", "", "pri"), 440);
+  if (V$1 === "pj") return frame$1("プロジェクトを作成", field$1("ytmPj", "プロジェクトの名前", "新しいプロジェクト") + '<p class="ytm-mu">「' + h$1(T$2?.name) + "」のメンバー全員が使えます。</p>" + err(), back + btn$1("作成", "go", "", "pri"), 440);
+  if (V$1 === "me") return frame$1("表示名を変更", field$1("ytmName", "表示名", mine$1()?.name || nm) + err(), back + btn$1("変更", "go", "", "pri"), 440);
+}
+function pjRow(p) {
+  const on2 = E$1.link && E$1.link.cur() === p.id, href = E$1.href?.(p.id);
+  return '<div class="ytm-r"><div class="ytm-n"><b data-noi18n title="' + h$1(p.name) + '">' + h$1(p.name) + '</b><span class="ytm-mu">' + when$2(p.edited || p.created) + (on2 ? "　紐づけ中" : "") + "</span></div>" + (E$1.link && !on2 ? btn$1("紐づける", "link", p.id, PICK$2 ? "" : "s") : "") + (PICK$2 ? "" : href ? '<a class="' + E$1.c.b + " " + E$1.c.s + ' ytm-s" href="' + h$1(href) + '">台本を開く</a>' : E$1.open ? btn$1("台本を開く", "open", p.id, "s") : "") + "</div>";
+}
+function list$1() {
+  const xs = L$2 || [];
+  const body2 = !xs.length ? '<p class="ytm-mu">チームはまだありません。チームを作成するか、招待コードで参加してください。</p>' : PICK$2 ? xs.map((t2) => '<div class="ytm-h">' + h$1(t2.name) + '</div><div class="ytm-l">' + t2.pjs.map(pjRow).join("") + "</div>").join("") : '<div class="ytm-l">' + xs.map((t2) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n title="' + h$1(t2.name) + '">' + h$1(t2.name) + '</b><span class="ytm-mu">' + h$1(t2.roles.join("・")) + "　メンバー " + t2.members + " 人　プロジェクト " + t2.pjs.length + " 件</span></div>" + btn$1("開く", "team", t2.id) + "</div>").join("") + "</div>";
+  frame$1(PICK$2 ? "プロジェクトを選ぶ" : "チームの管理", body2, btn$1("招待コードで参加…", "join") + btn$1("チームを作成…", "new", "", xs.length ? "" : "pri") + btn$1("閉じる", "close", "", xs.length ? "pri" : ""));
+}
+function team() {
+  if (!T$2) return;
+  const t2 = cur$3(), adm = has(mine$1(), "管理者"), me2 = E$1.me().pid;
+  const ks = Object.keys(T$2.mem).sort((a, b4) => (T$2.mem[a].joined || 0) - (T$2.mem[b4].joined || 0));
+  const store2 = t2?.store ? "Google ドライブ" : "まだありません";
+  frame$1(
+    "チームの管理",
+    '<div class="ytm-top">' + (adm ? '<input data-name maxlength="80" aria-label="チームの名前" value="' + h$1(T$2.name) + '">' : '<b data-noi18n title="' + h$1(T$2.name) + '">' + h$1(T$2.name) + "</b>") + '</div><div class="ytm-i"><div><span class="ytm-mu">招待コード</span><b>' + h$1(T$2.code || "—") + "</b></div>" + (T$2.code ? btn$1("コードをコピー", "copy", "code", "s") + btn$1("招待文をコピー", "copy", "text", "s") + btn$1("拡大表示", "code", "", "s") : "") + (adm ? btn$1("再発行…", "renew", "", "s") : "") + '<p class="ytm-mu">コードを知っている人は、閲覧者として参加できます。参加したあとで、管理者がロールを設定します。</p></div><div class="ytm-h"><span>プロジェクト</span>' + (t2 && canMake(t2) ? btn$1("プロジェクトを作成…", "pj", "", "s") : "") + '</div><div class="ytm-l">' + ko(t2).map(pjRow).join("") + '</div><div class="ytm-h"><span>メンバー</span></div><div class="ytm-l">' + ks.map((k, i) => {
+      const m = T$2.mem[k], n = m.name || "名前なし";
+      return '<div class="ytm-r ytm-m"><span class="ytm-av" style="background:' + COLORS$4[i % COLORS$4.length] + '" aria-hidden="true">' + h$1(Array.from(n)[0]) + '</span><div class="ytm-n"><b><span data-noi18n title="' + h$1(n) + '">' + h$1(n) + "</span>" + (k === me2 ? "（自分）" : "") + '</b><span class="ytm-mu">' + h$1((m.roles || []).join("・")) + "</span></div>" + (k === me2 ? btn$1("表示名を変更", "me", "", "s") : "") + (adm ? btn$1(ED$1 === k ? "閉じる" : "ロールを変更", "role", k, "s") + (k !== me2 ? btn$1("削除", "del", k, "s") : "") : "") + (ED$1 === k ? '<div class="ytm-ro">' + ROLES$1.map((r) => '<label><input type="checkbox" data-role="' + h$1(r) + '"' + (has(m, r) ? " checked" : "") + "><span>" + h$1(r) + '<small class="ytm-mu">' + h$1(DOES[r]) + "</small></span></label>").join("") + "</div>" : "") + "</div>";
+    }).join("") + '</div><div class="ytm-h"><span>チームの保存先</span><span class="ytm-mu">' + store2 + "</span>" + (!t2?.store && adm && E$1.connect ? btn$1("Google ドライブを接続", "conn", "", "s") : "") + "</div>",
+    btn$1("チームの一覧", "list") + btn$1("閉じる", "close", "", "pri"),
+    680
+  );
+}
+async function loadList() {
+  L$2 = groupTeams((await E$1.api("projects")).projects || []);
+}
+async function loadTeam$2() {
+  const t2 = T$2, j2 = await E$1.api("teams/" + encodeURIComponent(t2.id));
+  t2.mem = j2.members || {};
+  t2.code = j2.code || "";
+}
+async function show$2(v, id2 = "") {
+  const n = ++N$1;
+  V$1 = "load";
+  ERR$1 = "";
+  ED$1 = "";
+  draw$3();
+  try {
+    if (v === "list") {
+      T$2 = null;
+      await loadList();
+    } else {
+      if (!L$2) await loadList();
+      const t2 = (L$2 || []).find((x) => x.id === id2 || x.pjs.some((p) => p.id === id2));
+      if (!t2) throw new Error("このチームのメンバーではありません");
+      if (n !== N$1) return;
+      T$2 = { id: t2.id, name: t2.name, code: "", mem: {} };
+      await loadTeam$2();
+    }
+    if (n !== N$1) return;
+    V$1 = v;
+  } catch (e) {
+    if (n !== N$1) return;
+    V$1 = "err";
+    ERR$1 = msg$1(e);
+  }
+  draw$3();
+}
+const write$1 = (op, path2, data) => E$1.api("p/" + encodeURIComponent(T$2.id) + "/write", { op, path: path2, data });
+async function save$3(p, ok2) {
+  const t2 = T$2, n = N$1;
+  try {
+    await p;
+    E$1.toast(ok2);
+    E$1.changed?.(t2.id);
+  } catch (e) {
+    E$1.toast("変更できませんでした：" + msg$1(e));
+    try {
+      await loadList();
+      if (T$2 === t2) {
+        await loadTeam$2();
+        t2.name = cur$3()?.name || t2.name;
+      }
+    } catch {
+    }
+  }
+  if (n === N$1 && T$2 === t2 && V$1 === "team") draw$3();
+}
+function role(r, on2) {
+  const k = ED$1, m = T$2?.mem[k];
+  if (!m) return;
+  let x = (m.roles || []).filter((y) => y !== r);
+  if (on2) x.push(r);
+  if (on2 && r !== "閲覧者") x = x.filter((y) => y !== "閲覧者");
+  if (!x.length) x = ["閲覧者"];
+  if (has(m, "管理者") && !x.includes("管理者") && Object.values(T$2.mem).filter((y) => has(y, "管理者")).length < 2) {
+    E$1.toast("管理者がいなくなるため、変更できません");
+    return draw$3();
+  }
+  m.roles = ROLES$1.filter((y) => x.includes(y)).concat(x.filter((y) => !ROLES$1.includes(y)));
+  draw$3();
+  save$3(write$1("update", "members/" + k, { roles: m.roles }), (m.name || "名前なし") + "さんのロールを変更しました");
+}
+const val = (id2) => (BOX$1?.querySelector("#" + id2)?.value || "").trim();
+function need$1(id2, t2) {
+  if (val(id2)) return false;
+  const p = BOX$1?.querySelector(".ytm-er");
+  if (p) p.textContent = t2;
+  BOX$1?.querySelector("#" + id2)?.focus();
+  return true;
+}
+async function go$1() {
+  if (BUSY$2) return;
+  if (V$1 === "new" && need$1("ytmTeam", "チームの名前を入力してください") || (V$1 === "new" || V$1 === "pj") && need$1("ytmPj", "プロジェクトの名前を入力してください") || V$1 === "join" && need$1("ytmCode", "招待コードを入力してください") || V$1 !== "pj" && need$1("ytmName", "表示名を入力してください")) return;
+  const v = V$1, n = N$1, name = val("ytmName"), er = BOX$1?.querySelector(".ytm-er");
+  if (er) er.textContent = "";
+  if (v === "me") {
+    const m = mine$1();
+    if (m) m.name = name;
+    V$1 = "team";
+    draw$3();
+    await save$3(write$1("update", "members/" + E$1.me().pid, { name }), "表示名を変更しました");
+    return;
+  }
+  BUSY$2 = true;
+  try {
+    const j2 = v === "new" ? await E$1.api("projects", { name: val("ytmPj"), teamName: val("ytmTeam"), me: name, init: true }) : v === "pj" ? await E$1.api("projects", { name: val("ytmPj"), team: T$2.id, init: true }) : await E$1.api("join", { code: val("ytmCode"), name });
+    BUSY$2 = false;
+    L$2 = null;
+    E$1.toast(v === "new" ? "チームを作成しました" : v === "pj" ? "プロジェクトを作成しました" : "チームに参加しました");
+    E$1.changed?.(j2.id);
+    if (n !== N$1 || !BOX$1) return;
+    if (PICK$2 && v === "join") show$2("list");
+    else if (PICK$2) {
+      E$1.link?.set({ id: j2.id, name: j2.name });
+      PICK$2 = false;
+      close$4();
+    } else show$2("team", j2.team || j2.id);
+  } catch (e) {
+    BUSY$2 = false;
+    if (n === N$1 && V$1 === v) {
+      const p = BOX$1?.querySelector(".ytm-er");
+      if (p) p.textContent = msg$1(e);
+    } else E$1.toast(msg$1(e));
+  }
+}
+const newCode = () => {
+  const c = "ABCDEFGHJKMNPQRSTVWXYZ23456789";
+  return Array.from(crypto.getRandomValues(new Uint8Array(6)), (x) => c[x % c.length]).join("");
+};
+function ask$1(t2, m, yes, f2) {
+  Q$2 = { t: t2, m, yes, go: f2 };
+  V$1 = "ask";
+  draw$3();
+}
+function act(a, v) {
+  if (a === "close") return close$4();
+  if (a === "list") {
+    if (T$2 || !L$2) {
+      show$2("list");
+    } else {
+      N$1++;
+      V$1 = "list";
+      ERR$1 = "";
+      draw$3();
+    }
+    return;
+  }
+  if (a === "team") {
+    if (v) show$2("team", v);
+    else {
+      N$1++;
+      V$1 = "team";
+      ERR$1 = "";
+      draw$3();
+    }
+    return;
+  }
+  if (a === "new" || a === "join" || a === "pj" || a === "me" || a === "code") {
+    N$1++;
+    V$1 = a;
+    ERR$1 = "";
+    draw$3();
+    return;
+  }
+  if (a === "go") {
+    go$1();
+    return;
+  }
+  if (a === "yes") {
+    const f2 = Q$2?.go;
+    Q$2 = null;
+    V$1 = "team";
+    draw$3();
+    f2?.();
+    return;
+  }
+  if (a === "open") {
+    E$1.open?.(v);
+    return;
+  }
+  if (a === "link") {
+    const p = (L$2 || []).flatMap((t2) => t2.pjs).find((x) => x.id === v);
+    if (!p) return;
+    E$1.link?.set(p);
+    E$1.toast("台本に紐づけました");
+    if (PICK$2) close$4();
+    else draw$3();
+    return;
+  }
+  if (!T$2) return;
+  if (a === "copy") {
+    copyText(v === "code" ? T$2.code : inviteText(T$2.name, T$2.code, E$1.site)).then(() => E$1.toast(v === "code" ? "招待コードをコピーしました" : "招待文をコピーしました"), () => E$1.toast("コピーできませんでした"));
+    return;
+  }
+  if (a === "role") {
+    ED$1 = ED$1 === v ? "" : v;
+    draw$3();
+    return;
+  }
+  if (a === "renew") ask$1("招待コードを再発行しますか？", "今の招待コードは使えなくなります。参加済みのメンバーには影響しません。", "再発行", () => {
+    const c = newCode();
+    T$2.code = c;
+    draw$3();
+    save$3(write$1("update", "meta/project", { code: c }), "招待コードを再発行しました");
+  });
+  if (a === "del") ask$1("メンバーを削除しますか？", "「" + (T$2.mem[v]?.name || "名前なし") + "」さんは、このチームのプロジェクトをすべて開けなくなります。", "削除", () => {
+    const p = write$1("delete", "members/" + v);
+    delete T$2.mem[v];
+    const t2 = cur$3();
+    if (t2) t2.members--;
+    draw$3();
+    save$3(p, "メンバーを削除しました");
+  });
+  if (a === "conn") {
+    const id2 = T$2.id;
+    E$1.connect?.(id2).then(() => {
+      L$2 = null;
+      E$1.toast("チームの保存先に Google ドライブを接続しました");
+      E$1.changed?.(id2);
+      if (T$2?.id === id2 && V$1 === "team") show$2("team", id2);
+    }, (e) => {
+      const m = msg$1(e);
+      if (m !== "cancel") E$1.toast(m === "popup" ? "ポップアップを許可してください" : "接続できませんでした：" + m);
+    });
+  }
+}
+function key$1(e) {
+  if (!BOX$1) return;
+  const inside2 = BOX$1.contains(e.target);
+  if (e.key === "Escape" && !e.isComposing) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (V$1 === "ask" || V$1 === "code" || V$1 === "me" || V$1 === "pj") act("team", "");
+    else close$4();
+    return;
+  }
+  if (e.key === "Tab") {
+    const f2 = [...BOX$1.querySelectorAll("button,input,a[href]")];
+    if (!f2.length) return;
+    const i = f2.indexOf(document.activeElement);
+    if (i < 0 || (e.shiftKey ? i === 0 : i === f2.length - 1)) {
+      e.preventDefault();
+      f2[e.shiftKey ? f2.length - 1 : 0].focus();
+    }
+    e.stopImmediatePropagation();
+    return;
+  }
+  if (!inside2) {
+    e.stopImmediatePropagation();
+    return;
+  }
+  if (e.key === "Enter" && !e.isComposing && e.target instanceof HTMLInputElement && e.target.type !== "checkbox") {
+    e.preventDefault();
+    if (e.target.dataset.name !== void 0) e.target.blur();
+    else act("go", "");
+  }
+  if (!e.ctrlKey && !e.metaKey) e.stopPropagation();
+}
+function close$4() {
+  if (!BOX$1) return;
+  N$1++;
+  BOX$1.remove();
+  BOX$1 = null;
+  T$2 = null;
+  L$2 = null;
+  PICK$2 = false;
+  BUSY$2 = false;
+  removeEventListener("keydown", key$1, true);
+  BACK?.focus?.();
+}
+function openTeams(env, o = {}) {
+  close$4();
+  E$1 = env;
+  PICK$2 = !!o.pick;
+  L$2 = null;
+  T$2 = null;
+  if (!document.getElementById("ytmCss")) {
+    const s = document.createElement("style");
+    s.id = "ytmCss";
+    s.textContent = css;
+    document.head.appendChild(s);
+  }
+  BACK = document.activeElement;
+  BOX$1 = document.createElement("div");
+  BOX$1.className = E$1.c.ov + " ytm";
+  document.body.appendChild(BOX$1);
+  BOX$1.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const b4 = e.target.closest("[data-ytm]");
+    if (b4) act(b4.dataset.ytm || "", b4.dataset.v || "");
+  });
+  BOX$1.addEventListener("change", (e) => {
+    e.stopPropagation();
+    const t2 = e.target;
+    if (t2.dataset.role) role(t2.dataset.role, t2.checked);
+    else if (t2.dataset.name !== void 0 && T$2) {
+      const v = t2.value.trim();
+      if (!v || v === T$2.name) {
+        t2.value = T$2.name;
+        return;
+      }
+      T$2.name = v;
+      const c = cur$3();
+      if (c) c.name = v;
+      save$3(E$1.api("teams/" + encodeURIComponent(T$2.id), { name: v }), "チームの名前を変更しました");
+    }
+  });
+  for (const k of ["input", "pointerdown", "mousedown", "contextmenu", "dblclick", "submit"]) BOX$1.addEventListener(k, (e) => e.stopPropagation());
+  addEventListener("keydown", key$1, true);
+  if (o.view) {
+    N$1++;
+    V$1 = o.view;
+    ERR$1 = "";
+    draw$3();
+  } else if (o.team) show$2("team", o.team);
+  else show$2("list");
+}
 const SITE$1 = "https://yahibostudio.com";
 const KEY$3 = "matsuko.gd";
 const AUTH$1 = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -6727,7 +7162,7 @@ function gaLoad() {
     return null;
   }
 }
-function save$3(v) {
+function save$2(v) {
   try {
     if (v) localStorage.setItem(KEY$3, JSON.stringify(v));
     else localStorage.removeItem(KEY$3);
@@ -6760,13 +7195,13 @@ function gaReady() {
   return !!(t2 && (t2.at && t2.exp - 60 > now$3() || t2.rt && GA.code));
 }
 function gaClear() {
-  save$3(null);
+  save$2(null);
 }
 function gaExpire() {
   const t2 = gaLoad();
   if (t2) {
     t2.exp = 0;
-    save$3(t2);
+    save$2(t2);
   }
 }
 let refreshing = null;
@@ -6778,11 +7213,11 @@ async function refresh$2(rt) {
     if (r.status === 400 && t2) {
       delete t2.rt;
       t2.exp = 0;
-      save$3(t2);
+      save$2(t2);
     }
     throw new Error("LOGIN");
   }
-  save$3({ at: j2.access_token, exp: now$3() + (+j2.expires_in || 3600), rt: j2.refresh_token || t2 && t2.rt || rt, name: t2 && t2.name || "", email: t2 && t2.email || "" });
+  save$2({ at: j2.access_token, exp: now$3() + (+j2.expires_in || 3600), rt: j2.refresh_token || t2 && t2.rt || rt, name: t2 && t2.name || "", email: t2 && t2.email || "" });
   return j2.access_token;
 }
 async function gaToken() {
@@ -6873,7 +7308,7 @@ function gaLogin(hint) {
     const u = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + at2 } }).then((r) => r.ok ? r.json() : {}).catch(() => ({}));
     const o = gaLoad();
     const same2 = !o || !u.email || o.email === u.email;
-    save$3({ at: at2, exp, rt: rt || same2 && o && o.rt || void 0, name: u.name || same2 && o && o.name || "", email: u.email || same2 && o && o.email || "" });
+    save$2({ at: at2, exp, rt: rt || same2 && o && o.rt || void 0, name: u.name || same2 && o && o.name || "", email: u.email || same2 && o && o.email || "" });
     return gaUser();
   });
 }
@@ -6901,7 +7336,7 @@ async function unseal(k, d) {
 }
 function gaSet(v) {
   if (!v || typeof v.at !== "string" || !v.at || typeof v.email !== "string") return false;
-  save$3({ at: v.at, exp: +(v.exp || 0), rt: typeof v.rt === "string" && v.rt ? v.rt : void 0, name: String(v.name || ""), email: v.email });
+  save$2({ at: v.at, exp: +(v.exp || 0), rt: typeof v.rt === "string" && v.rt ? v.rt : void 0, name: String(v.name || ""), email: v.email });
   return true;
 }
 typeof SuppressedError === "function" ? SuppressedError : function(error, suppressed, message) {
@@ -7495,7 +7930,7 @@ function looksZip(b4) {
 const MAIN = "S1";
 const SEQ_KEYS = ["tracks", "clips", "tgroups", "pin", "pout", "buses", "master", "lufs", "marks"];
 const SEQ_LISTS = ["tracks", "clips", "buses", "tgroups"];
-const copy$3 = (v) => JSON.parse(JSON.stringify(v));
+const copy$2 = (v) => JSON.parse(JSON.stringify(v));
 function seqMeta(s) {
   const o = { ...s };
   for (const k of SEQ_KEYS) delete o[k];
@@ -7533,7 +7968,7 @@ function newName(p) {
 function addSeq(p, id2, name, from2) {
   const L2 = begin(p), i = from2 ? L2.findIndex((s) => s.id === from2) : L2.length - 1;
   const src2 = from2 === p.seq ? take$2(p) : from2 ? take$2(L2[i]) : { tracks: defTracks(0), clips: [] };
-  p.seqs = [...L2.slice(0, i + 1), { id: id2, name, ...copy$3(src2) }, ...L2.slice(i + 1)];
+  p.seqs = [...L2.slice(0, i + 1), { id: id2, name, ...copy$2(src2) }, ...L2.slice(i + 1)];
   openSeq(p, id2);
 }
 function delSeq(p, id2) {
@@ -7566,14 +8001,14 @@ const eachSeq = (p) => [
   ...(p.seqs || []).filter((s) => s.id !== p.seq).map((s) => ({ id: s.id, clips: s.clips || [], tracks: s.tracks || [] }))
 ];
 function mapOthers(p, f2) {
-  if (p.seqs) p.seqs = p.seqs.map((s) => s.id === p.seq || !s.clips ? s : { ...s, clips: f2(copy$3(s.clips)) });
+  if (p.seqs) p.seqs = p.seqs.map((s) => s.id === p.seq || !s.clips ? s : { ...s, clips: f2(copy$2(s.clips)) });
 }
 function seqBody(p, id2) {
   const s = seqList(p).find((x) => x.id === id2);
   return !s ? null : take$2(seqId(p) === id2 ? p : s);
 }
 function putBody(p, meta2, body2) {
-  const L2 = begin(p), top = p, b4 = copy$3(body2);
+  const L2 = begin(p), top = p, b4 = copy$2(body2);
   if (p.seq === meta2.id) {
     for (const k of SEQ_KEYS) delete top[k];
     Object.assign(top, { tracks: [], clips: [] }, b4);
@@ -8019,12 +8454,12 @@ function gotoClip(cid) {
   if (!c) return;
   S.sel = [cid];
   S.t.edit = c.start;
-  go$1("edit");
+  go("edit");
 }
 function gotoRow(rid) {
   S.scrRow = rid;
   S.scrFilter = "all";
-  go$1("script");
+  go("script");
   setTimeout(function() {
     var el2 = document.querySelector('[data-srow="' + rid + '"]');
     if (el2 && el2.scrollIntoView) el2.scrollIntoView({ block: "center" });
@@ -8180,9 +8615,7 @@ function loadGroups() {
     var mine2 = (r[0].sites || []).map(function(x) {
       return clean$1(x.data, x.id);
     }).filter(Boolean);
-    var ps2 = (r[1].projects || []).filter(function(p) {
-      return p && p.id;
-    });
+    var ps2 = groupTeams(r[1].projects || []);
     return Promise.all([latestOf("me")].concat(ps2.map(function(p) {
       return Promise.all([api$2("p/" + encodeURIComponent(p.id) + "/sync?since=0").catch(function() {
         return { docs: [] };
@@ -8670,7 +9103,14 @@ function allowCheck(force) {
     return;
   }
   ALLOW.busy = true;
-  api$2("p/" + encodeURIComponent(team2) + "/sync?since=0").then(function(j2) {
+  api$2("projects").then(function(l) {
+    var t2 = groupTeams(l.projects || []).filter(function(g2) {
+      return g2.pjs.some(function(p) {
+        return p.id === team2;
+      });
+    })[0];
+    return api$2("p/" + encodeURIComponent(t2 ? t2.id : team2) + "/sync?since=0");
+  }).then(function(j2) {
     ALLOW.list = (j2.docs || []).map(function(d) {
       return /^media\/allow\/[A-Za-z0-9_-]+$/.test(d.path || "") && d.data && typeof d.data.name === "string" ? d.data : null;
     }).filter(Boolean);
@@ -9252,6 +9692,8 @@ function init$X() {
       });
       lockBase();
       S.dirty = true;
+      S.edN = (S.edN || 0) + 1;
+      S.edAt = Date.now();
       saveP();
       draw$1();
       toast("「" + n + "」をロックしました。ほかのメンバーは編集できません");
@@ -9263,13 +9705,15 @@ function init$X() {
         });
         lockBase();
         S.dirty = true;
+        S.edN = (S.edN || 0) + 1;
+        S.edAt = Date.now();
         saveP();
         draw$1();
         toast("「" + n + "」のロックを解除しました");
       };
       if (!lk2) return lockMine(id2) ? go2() : null;
       if (!coAdmin()) return toast("ロックを解除できるのは、" + lockName(lk2) + "さんと管理者です");
-      ask$1("ロックを解除しますか", lockName(lk2) + "さんが「" + n + "」をロックしています。解除すると、ほかのメンバーも編集できるようになります。", "ロックを解除", function() {
+      ask("ロックを解除しますか", lockName(lk2) + "さんが「" + n + "」をロックしています。解除すると、ほかのメンバーも編集できるようになります。", "ロックを解除", function() {
         if (seqId(P) === id2 && lockOf(id2)) go2();
       });
     },
@@ -9288,7 +9732,7 @@ function init$X() {
       if (lockHere()) return no();
       if (!seqMulti()) return toast("最後のシーケンスは削除できません");
       var id2 = seqId(P), n = seqName();
-      ask$1("シーケンスを削除しますか", "「" + n + "」のトラックとクリップを削除します。素材は残ります。", "削除", function() {
+      ask("シーケンスを削除しますか", "「" + n + "」のトラックとクリップを削除します。素材は残ります。", "削除", function() {
         if (one$1(id2)) edit(function() {
           delSeq(P, id2);
         }, "「" + n + "」を削除しました");
@@ -9486,7 +9930,7 @@ function creditRoll() {
     c.out = c.in + d;
     changed();
     S.sel = [c.id];
-    go$1("edit");
+    go("edit");
     toast("エンドロールを更新しました");
     return;
   }
@@ -9549,7 +9993,7 @@ function init$W() {
       close$3();
       S.bin = "all";
       S.media = m.id;
-      go$1("media");
+      go("media");
     },
     mrvMb: function() {
       close$3();
@@ -9569,7 +10013,7 @@ function init$W() {
       })[0];
       if (!c) return;
       close$3();
-      go$1("edit");
+      go("edit");
       S.sel = [c.id];
       S.t.edit = c.start;
       draw$1();
@@ -9590,11 +10034,11 @@ function init$W() {
     }
   });
 }
-var L$2 = null;
+var L$1 = null;
 function refresh$1() {
   if (!HOST || !HOST.storeLicense) return Promise.resolve(null);
   return HOST.storeLicense.get().then(function(l) {
-    L$2 = l;
+    L$1 = l;
     return l;
   }).catch(function() {
     return null;
@@ -9609,7 +10053,7 @@ function showEnded() {
   dlg$3('<p>体験期間が終了したため、保存と書き出しはできません。Microsoft Store で購入すると、引き続きすべての機能を使用できます。</p><div class="row" style="justify-content:flex-end;gap:8px">' + btn("閉じる", "dlgNo", "", "sec") + btn("購入する", "storeBuy", "", "pri") + "</div>");
 }
 function canSave() {
-  if (!L$2 || !L$2.store || L$2.active) return true;
+  if (!L$1 || !L$1.store || L$1.active) return true;
   showEnded();
   return false;
 }
@@ -9635,7 +10079,7 @@ function init$V() {
     if (l.trial && l.daysLeft != null && l.daysLeft <= 7) toast("体験期間の残り：" + l.daysLeft + " 日");
   });
   addEventListener("focus", function() {
-    if (L$2 && L$2.store) refresh$1();
+    if (L$1 && L$1.store) refresh$1();
   });
 }
 let DR$1 = null, LOAD = false, MD$2 = { id: null, m: null, err: "", busy: false };
@@ -9710,7 +10154,7 @@ function ready$6(drive, j2, fn) {
     if (m.state === "none") return toast("ディスクが入っていません");
     if (m.state === "used") return toast("書き込めないディスクです。何も書き込まれていない DVD を入れてください");
     if (m.state !== "rewritable") return fn();
-    ask$1("ディスクのデータを消去しますか", "入っている " + (m.kind || "ディスク") + " のデータをすべて消去してから書き込みます。消去したデータは元に戻せません。", "消去して書き込む", function() {
+    ask("ディスクのデータを消去しますか", "入っている " + (m.kind || "ディスク") + " のデータをすべて消去してから書き込みます。消去したデータは元に戻せません。", "消去して書き込む", function() {
       j2.erase = SEQ;
       fn();
     });
@@ -10894,18 +11338,18 @@ function rays(buf, x, p, k, r, title) {
   if (!title) keepShape(x, T2$1);
   x.restore();
 }
-var L$1 = function(dx, dy) {
+var L = function(dx, dy) {
   return "(0.299*R(x+" + dx + ",y+" + dy + ")+0.587*G(x+" + dx + ",y+" + dy + ")+0.114*B(x+" + dx + ",y+" + dy + "))";
 };
 var SOBEL = { pre: true, v: [
-  ["a1", L$1(-1, -1)],
-  ["a2", L$1(0, -1)],
-  ["a3", L$1(1, -1)],
-  ["b1", L$1(-1, 0)],
-  ["b3", L$1(1, 0)],
-  ["c1", L$1(-1, 1)],
-  ["c2", L$1(0, 1)],
-  ["c3", L$1(1, 1)],
+  ["a1", L(-1, -1)],
+  ["a2", L(0, -1)],
+  ["a3", L(1, -1)],
+  ["b1", L(-1, 0)],
+  ["b3", L(1, 0)],
+  ["c1", L(-1, 1)],
+  ["c2", L(0, 1)],
+  ["c3", L(1, 1)],
   ["m", "clamp(zedS/100*hypot(a3+2*b3+c3-a1-2*b1-c1,c1+2*c2+c3-a1-2*a2-a3),0,1)"]
 ], r: "zedC_r*m", g: "zedC_g*m", b: "zedC_b*m", a: "m" };
 function edgeDiv(p, k) {
@@ -12759,8 +13203,8 @@ function aiPrefs() {
       })[0];
       return y ? y.name : id2;
     };
-    var act = !x.available ? '<span class="mu">この PC では使えません</span>' : j2 != null ? '<span class="row" style="gap:8px;min-width:200px"><span class="prog" style="flex:1"><i style="width:' + Math.round(j2 * 100) + '%"></i></span>' + btn("中止", "aiCancel", x.id, "s") + "</span>" : x.installed ? '<span class="row" style="gap:8px"><span class="t-ok">インストール済み</span>' + btn("削除", "aiRemove", x.id, "s") + "</span>" : need2.length ? '<span class="mu">先に「' + h(name(need2[0])) + "」をインストールしてください</span>" : btn("インストール（" + mb$1(x.size) + "）", "aiInstall", x.id, "s");
-    return '<div class="airow"><span><b style="font-weight:500">' + h(x.name) + '</b><br><span class="mu">' + h(x.desc) + "</span></span><span>" + act + "</span></div>";
+    var act2 = !x.available ? '<span class="mu">この PC では使えません</span>' : j2 != null ? '<span class="row" style="gap:8px;min-width:200px"><span class="prog" style="flex:1"><i style="width:' + Math.round(j2 * 100) + '%"></i></span>' + btn("中止", "aiCancel", x.id, "s") + "</span>" : x.installed ? '<span class="row" style="gap:8px"><span class="t-ok">インストール済み</span>' + btn("削除", "aiRemove", x.id, "s") + "</span>" : need2.length ? '<span class="mu">先に「' + h(name(need2[0])) + "」をインストールしてください</span>" : btn("インストール（" + mb$1(x.size) + "）", "aiInstall", x.id, "s");
+    return '<div class="airow"><span><b style="font-weight:500">' + h(x.name) + '</b><br><span class="mu">' + h(x.desc) + "</span></span><span>" + act2 + "</span></div>";
   };
   var used = {}, out = CATS$2.map(function(g2) {
     var L2 = AI.list.filter(function(x) {
@@ -12775,7 +13219,7 @@ function aiPrefs() {
     return !used[x.id];
   });
   var todo = AI.list.filter(function(x) {
-    return x.available && !x.installed && BIG.indexOf(x.id) < 0;
+    return x.available && !x.installed && BIG$1.indexOf(x.id) < 0;
   }), busy2 = Object.keys(AI.job).length || AI.queue.length;
   var all2 = todo.length ? '<div class="row" style="justify-content:flex-end;margin:4px 0 2px">' + (busy2 ? btn("一括ダウンロードを中止", "aiCancelAll", "", "s") : btn("一括ダウンロード（" + mb$1(todo.reduce(function(a, x) {
     return a + x.size;
@@ -12783,7 +13227,7 @@ function aiPrefs() {
   return '<p class="mu" style="margin:0 0 6px">AIによる支援機能を追加します。AIは' + (H.web ? "このブラウザ" : "PC") + "の中だけで動作し、外部にデータが送信されることはありません。</p>" + all2 + out + (rest.length ? '<div class="pgrp">その他</div>' + rest.map(row2).join("") : "");
 }
 var CATS$2 = [["実行環境", ["ort"]], ["トラッキング", ["vit"]], ["人物の切り抜き", ["hseg"]], ["顔", ["yunet"]], ["物体検出", ["yolox_nano", "yolox_tiny", "yolox_s"]], ["文字起こし", ["w_tiny", "w_base", "w_small", "w_medium", "w_turbo"]]];
-var BIG = ["w_medium", "w_turbo"];
+var BIG$1 = ["w_medium", "w_turbo"];
 function aiInstall(id2) {
   var H = aiHost();
   if (!H) return;
@@ -12802,7 +13246,7 @@ function aiCancel(id2) {
 function aiInstallAll() {
   if (!AI.list) return;
   var todo = AI.list.filter(function(x) {
-    return x.available && !x.installed && AI.job[x.id] == null && BIG.indexOf(x.id) < 0;
+    return x.available && !x.installed && AI.job[x.id] == null && BIG$1.indexOf(x.id) < 0;
   });
   todo.sort(function(a, b4) {
     return a.needs.length - b4.needs.length;
@@ -15004,8 +15448,8 @@ function peaksOf(m, f2, el2) {
   var tracks = el2 && el2.audioTracks ? el2.audioTracks.length : null, dec2 = el2 && el2.webkitAudioDecodedByteCount;
   decodeForImport(m, f2).then(function(ab) {
     wfFrom(m, ab);
-  }).catch(function(err) {
-    if (m.k !== "映像" || err && err.message === "skip") return;
+  }).catch(function(err2) {
+    if (m.k !== "映像" || err2 && err2.message === "skip") return;
     if (tracks === 0 || tracks == null && !dec2) {
       m.noAudio = 1;
       saveP();
@@ -15043,7 +15487,7 @@ function openPicker$1() {
   if (HOST) {
     HOST.media.pick(true).then(function(p) {
       importPaths(p);
-      if (p && p.length && S.page !== "media" && S.page !== "edit" && S.page !== "cut" && S.page !== "audio") go$1("media");
+      if (p && p.length && S.page !== "media" && S.page !== "edit" && S.page !== "cut" && S.page !== "audio") go("media");
     }).catch(function(e) {
       toast(String(e));
     });
@@ -15367,8 +15811,8 @@ function openPicker(btn2) {
       }
       pr.then(function(res) {
         if (POP === p && res && res.sRGBHex) apply2(toHex(res.sRGBHex));
-      }).catch(function(err) {
-        if (POP === p && !(err && err.name === "AbortError")) fallback();
+      }).catch(function(err2) {
+        if (POP === p && !(err2 && err2.name === "AbortError")) fallback();
       });
     }
   });
@@ -15430,8 +15874,8 @@ function toggle(b4) {
   });
   try {
     openPicker(b4);
-  } catch (err) {
-    report(err && err.message ? err.message : String(err));
+  } catch (err2) {
+    report(err2 && err2.message ? err2.message : String(err2));
     if (POP && POP.el && !POP.el.isConnected) POP = null;
     return;
   }
@@ -16500,7 +16944,23 @@ function charAt(c, i, n, T4) {
 function charMat(v, o, aspect2) {
   return layerMat({ start: 0, in: 0, out: 1, x: v.p[0] / (BASE_H$1 * aspect2) * 100, y: v.p[1] / BASE_H$1 * 100, z: v.p[2], rx: v.r[0], ry: v.r[1], rot: v.r[2], apx: o[0], apy: o[1] }, 0, aspect2);
 }
-const CHAR_MOVES = [["rise", "起き上がる"], ["turn", "回りながら現れる"], ["far", "奥から現れる"], ["near", "手前から現れる"], ["spin", "1 回転する"]];
+const CHAR_MOVES = [
+  ["rise", "起き上がる"],
+  ["turn", "回りながら現れる"],
+  ["far", "奥から現れる"],
+  ["near", "手前から現れる"],
+  ["spin", "1 回転する"],
+  ["drop", "上から落ちて弾む"],
+  ["jump", "下から飛び出す"],
+  ["slide", "横から滑り込む"],
+  ["flip", "めくれて現れる"],
+  ["roll", "転がりながら現れる"],
+  ["vortex", "渦を巻いて集まる"],
+  ["flick", "点滅しながら現れる"],
+  ["wave", "波打つ"],
+  ["beat", "ビートで弾む"],
+  ["inout", "現れて奥へ消える"]
+];
 function charMove(c, id2) {
   if (!CHAR_MOVES.some((m) => m[0] === id2)) return false;
   const a = c.in, d = Math.min(0.7, Math.max(0.1, c.out - c.in)), at2 = (x) => +(a + x).toFixed(4);
@@ -16531,6 +16991,54 @@ function charMove(c, id2) {
     fade();
   }
   if (id2 === "spin") go2("chB", 0, 360, "ease");
+  if (id2 === "drop") {
+    go2("chY", -700, 0, "n39");
+    kf.chO = [{ t: at2(0), v: 0 }, { t: at2(d * 0.1), v: 100 }];
+  }
+  if (id2 === "jump") {
+    go2("chY", 500, 0, "n35");
+    go2("chA", 60, 0, "n35");
+    fade();
+  }
+  if (id2 === "slide") {
+    go2("chX", 1400, 0, "n23");
+    go2("chB", 60, 0, "n23");
+    fade();
+  }
+  if (id2 === "flip") {
+    go2("chB", 90, 0, "n35");
+    go2("chZ", -200);
+    kf.chO = [{ t: at2(0), v: 0 }, { t: at2(d * 0.1), v: 100 }];
+  }
+  if (id2 === "roll") {
+    go2("chX", -450);
+    go2("chC", -360);
+    fade();
+  }
+  if (id2 === "vortex") {
+    const N2 = 12, L2 = [...Array(N2 + 1).keys()], r = (i) => 800 * (1 - i / N2) ** 2, w = (i) => (1 - i / N2) * Math.PI * 3;
+    kf.chX = L2.map((i) => ({ t: at2(d * i / N2), v: Math.round(r(i) * Math.cos(w(i))) }));
+    kf.chY = L2.map((i) => ({ t: at2(d * i / N2), v: Math.round(r(i) * Math.sin(w(i))) }));
+    go2("chZ", 1500);
+    go2("chC", 540);
+    fade();
+  }
+  if (id2 === "flick") kf.chO = [0, 100, 0, 80, 10, 100].map((v, i) => ({ t: at2(d * i / 5), v, e: "hold" }));
+  const len = Math.max(0.1, c.out - c.in), times = (p) => [...Array(Math.min(100, Math.ceil(len / p))).keys()].map((i) => i * p);
+  if (id2 === "wave") {
+    kf.chY = [{ t: at2(0), v: 0, e: "n20" }, ...times(1.2).flatMap((b4) => [{ t: at2(b4 + 0.3), v: -45, e: "n20" }, { t: at2(b4 + 0.9), v: 45, e: "n20" }])];
+    kf.chC = [{ t: at2(0), v: 0, e: "n20" }, ...times(1.2).flatMap((b4) => [{ t: at2(b4 + 0.6), v: 8, e: "n20" }, { t: at2(b4 + 1.2), v: -8, e: "n20" }])];
+  }
+  if (id2 === "beat") kf.chZ = times(0.5).flatMap((b4) => [{ t: at2(b4), v: 0 }, { t: at2(b4 + 0.06), v: -260, e: "n11" }, { t: at2(b4 + 0.4), v: 0 }]);
+  if (id2 === "inout") {
+    const n = String(c.label || "").replace(/\s/g, "").length, D2 = Math.max(0, +(c.chD ?? CAM_FX_DEF.chD)), e = Math.max(d, len - d - D2 * Math.max(0, n - 1));
+    kf.chZ = [{ t: at2(0), v: -1500, e: "out" }, { t: at2(d), v: 0 }, { t: at2(e), v: 0, e: "in" }, { t: at2(e + d), v: 3e3 }];
+    kf.chO = [{ t: at2(0), v: 0 }, { t: at2(d * 0.4), v: 100 }, { t: at2(e + d * 0.5), v: 100 }, { t: at2(e + d), v: 0 }];
+    if (e === d) {
+      kf.chZ.splice(2, 1);
+      kf.chZ[1].e = "in";
+    }
+  }
   c.kf = { ...c.kf || {}, ...kf };
   return true;
 }
@@ -17149,7 +17657,7 @@ function edt(g2, w, h2) {
     for (let x = 0; x < w; x++) g2[y * w + x] = d[x];
   }
 }
-function field$1(rgba2, w, h2, th = 0.5) {
+function field(rgba2, w, h2, th = 0.5) {
   const N2 = w * h2, a = new Float32Array(N2), o = new Float64Array(N2), i = new Float64Array(N2), d = new Float32Array(N2), t2 = Math.max(0.01, Math.min(0.99, th));
   for (let y = 0, p = 0; y < h2; y++) for (let x = 0; x < w; x++, p++) {
     let v = rgba2[p * 4 + 3] / 255;
@@ -17771,7 +18279,7 @@ function raster(L2, c, t2, asp, drawFlat) {
   x.setTransform(1, 0, 0, 1, -x0, -y0);
   drawFlat(x, FW, FH, o, t2);
   x.setTransform(1, 0, 0, 1, 0, 0);
-  var px = x.getImageData(0, 0, w, h2).data, fd = field$1(px, w, h2, th), soft = false;
+  var px = x.getImageData(0, 0, w, h2).data, fd = field(px, w, h2, th), soft = false;
   for (var i = 0; i < fd.d.length; i += 3) if (fd.d[i] < -3 && px[i * 4 + 3] > 8) {
     soft = true;
     break;
@@ -18543,9 +19051,9 @@ var IC$2 = {
   wire: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.5 8-4.500M12 12v9"/>',
   fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="9" y="9" width="6" height="6"/>'
 };
-function b3(k, lb, act, v, on2, key2) {
+function b3(k, lb, act2, v, on2, key2) {
   var n = lb + (key2 && keyOf(key2) ? "（" + keyOf(key2) + " キー）" : "");
-  return '<button class="v3i" aria-label="' + lb + '" title="' + n + '"' + (on2 == null ? "" : ' aria-pressed="' + !!on2 + '"') + A(act, v) + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC$2[k] + "</svg></button>";
+  return '<button class="v3i" aria-label="' + lb + '" title="' + n + '"' + (on2 == null ? "" : ' aria-pressed="' + !!on2 + '"') + A(act2, v) + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC$2[k] + "</svg></button>";
 }
 function bar3() {
   if (!has3()) return "";
@@ -18787,7 +19295,10 @@ function pathKeys(c) {
   return hasPos(c) ? CPOS : POS;
 }
 function pathOf(c) {
-  var K2 = pathKeys(c), L2 = [];
+  return timesOf(c, pathKeys(c));
+}
+function timesOf(c, K2) {
+  var L2 = [];
   K2.forEach(function(k) {
     if ((kfList(c, k) || []).length > 1) kfTimes(c, k).forEach(function(t2) {
       if (!L2.some(function(u) {
@@ -18850,7 +19361,25 @@ function pick3() {
   }
 }
 function picked() {
-  return !(S.page === "fx" && AUTO$1 && AUTO$1 === S.sel);
+  return !(S.page === "fx" && AUTO$1 && AUTO$1 === S.sel) || !!sel3();
+}
+var PT = null;
+function drawAim(o, c) {
+  if (!hasPos(c) || !hasAt(c)) return;
+  var now2 = Date.now();
+  if (!(E.playing && PT && PT.id === c.id && now2 - PT.at < 500)) {
+    var L2 = timesOf(c, TPOS), f2 = function(t2) {
+      return worldCam(c, t2, aspect(), C).at;
+    }, n = Math.min(120, L2.length * 24), l = [];
+    if (L2.length > 1) for (var i = 0; i <= n; i++) l.push(f2(L2[0] + (L2[L2.length - 1] - L2[0]) * i / n));
+    PT = { id: c.id, at: now2, l, p: L2.length > 1 ? L2.map(f2) : [] };
+  }
+  PT.l.forEach(function(q2, i2) {
+    if (i2) o.seg(PT.l[i2 - 1], q2, "#ffd21f", 1.25);
+  });
+  PT.p.forEach(function(q2) {
+    o.dot(q2, 3, "#ffd21f");
+  });
 }
 function pathShape(c) {
   var now2 = Date.now();
@@ -18864,6 +19393,7 @@ function pathShape(c) {
 }
 function drawPath(o, c) {
   if (!picked()) return;
+  drawAim(o, c);
   var s = pathShape(c), near2 = E.playing ? 0.08 : 0.02;
   if (!s) return;
   s.l.forEach(function(q2, i) {
@@ -19112,7 +19642,7 @@ function marks$2(o, sc, work) {
   });
 }
 function draw3ui() {
-  if (!E.playing) PC = null;
+  if (!E.playing) PC = PT = null;
   var c2 = sel2$1();
   if (!on3() && !c2) return;
   if (on3()) [].forEach.call(document.querySelectorAll("canvas[data-v3b]"), drawWork);
@@ -19673,14 +20203,17 @@ function init$N() {
   addEventListener("pointermove", function(e) {
     if (HOT && !e.buttons && !(e.target.closest && e.target.closest("canvas[data-prog],canvas[data-v3b]"))) hot(null);
   });
+  addEventListener("pointerdown", function(e) {
+    if (S.page === "fx" && e.target.closest && e.target.closest(".pn.r,.kfwrap,.kfrail,[data-fxtl]")) pick3();
+  }, true);
   addEventListener("resize", function() {
     if (workView()) redrawProg();
   });
 }
-var COLORS$4 = ["#c4373b", "#2f7a3d", "#0068bd", "#b3480a", "#7a3aae", "#0b7469", "#b02e80", "#7d5a3a"];
+var COLORS$3 = ["#c4373b", "#2f7a3d", "#0068bd", "#b3480a", "#7a3aae", "#0b7469", "#b02e80", "#7d5a3a"];
 var MAX = 1e3;
 var CM$1 = null;
-var F$2 = "open", ON = "", MODE = null, TEXT = "", BUSY$2 = false;
+var F$2 = "open", ON = "", MODE = null, TEXT = "", BUSY$1 = false;
 function cmLoad(key2, w, j2) {
   if (!Array.isArray(j2.cm)) return;
   var first2 = !CM$1 || CM$1.key !== key2;
@@ -19735,18 +20268,18 @@ function refresh() {
   });
 }
 function post(o) {
-  if (!CM$1 || BUSY$2) return Promise.resolve(false);
+  if (!CM$1 || BUSY$1) return Promise.resolve(false);
   var k = CM$1;
-  BUSY$2 = true;
+  BUSY$1 = true;
   return teamApi("p/" + encodeURIComponent(k.w.pj) + "/edcm", Object.assign({ prov: k.w.prov, fid: k.w.fid }, o)).then(function(j2) {
-    BUSY$2 = false;
+    BUSY$1 = false;
     if (CM$1 !== k) return false;
     if (!j2.c) throw new Error(j2.error || "サーバーに接続できません");
     put$2(j2.c);
     coComment(j2.c);
     return j2.c;
   }).catch(function(e) {
-    BUSY$2 = false;
+    BUSY$1 = false;
     toast("コメントを保存できませんでした：" + e.message);
     return false;
   });
@@ -19764,7 +20297,7 @@ function send() {
     draw$1();
   });
 }
-function me$2() {
+function me$1() {
   return teamWho() || {};
 }
 function one(id2) {
@@ -19779,7 +20312,7 @@ function color$1(pid) {
   }).forEach(function(x) {
     if (L2.indexOf(x.pid) < 0) L2.push(x.pid);
   });
-  return COLORS$4[Math.max(0, L2.indexOf(pid)) % COLORS$4.length];
+  return COLORS$3[Math.max(0, L2.indexOf(pid)) % COLORS$3.length];
 }
 function first(n) {
   return h(Array.from(n || "？")[0]);
@@ -19800,14 +20333,14 @@ function mentions(body2) {
   return out;
 }
 function myName() {
-  var p = me$2().pid, m = CM$1 && CM$1.list.filter(function(x) {
+  var p = me$1().pid, m = CM$1 && CM$1.list.filter(function(x) {
     return x.pid === p && x.name;
   })[0];
-  return m ? m.name : me$2().name || "";
+  return m ? m.name : me$1().name || "";
 }
 function toMe(c) {
   var n = myName();
-  return !!n && c.pid !== me$2().pid && mentions(c.body || "").indexOf(n) >= 0;
+  return !!n && c.pid !== me$1().pid && mentions(c.body || "").indexOf(n) >= 0;
 }
 function replies(id2) {
   return CM$1.list.filter(function(x) {
@@ -19853,7 +20386,7 @@ function who$3(c) {
   return '<span class="cmav" style="background:' + color$1(c.pid) + '" aria-hidden="true">' + first(c.name) + "</span><b>" + h(c.name || "退会したメンバー") + '</b><span class="mu" title="' + h(new Date(c.at).toLocaleString("ja-JP")) + '">' + ago(c.at) + "</span>";
 }
 function acts$1(c) {
-  var own = c.pid === me$2().pid;
+  var own = c.pid === me$1().pid;
   return own ? btn("編集", "cmEd", c.id, "s") + btn("削除", "cmDel", c.id, "s") : "";
 }
 function row$4(x) {
@@ -20639,7 +21172,7 @@ function bars(rev2, y0, y1, x0, x1) {
   }
   return s;
 }
-var T$2 = '<path d="M7 6.5h10M12 6.5v11"/>';
+var T$1 = '<path d="M7 6.5h10M12 6.5v11"/>';
 var tsm = '<path d="M4 6h8M8 6v9"/>';
 var sun = '<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/>';
 var brk = '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>';
@@ -20711,17 +21244,17 @@ var I$1 = {
   "st:grad": F$1 + bars(false),
   "st:bevel": F$1 + '<rect x="8" y="8" width="8" height="8"/><path d="M3.9 3.9 8 8M20.1 3.9 16 8M3.9 20.1 8 16M20.1 20.1 16 16"/>',
   /* テロップの登場・退場：T の字と動き */
-  "ti:fade": T$2 + bars(false, 19, 21, 4, 20),
-  "to:fade": T$2 + bars(true, 19, 21, 4, 20),
+  "ti:fade": T$1 + bars(false, 19, 21, 4, 20),
+  "to:fade": T$1 + bars(true, 19, 21, 4, 20),
   "ti:up": tsm + '<path d="M18 20V8M15 11l3-3 3 3"/>',
   "to:down": tsm + '<path d="M18 4v12M15 13l3 3 3-3"/>',
   "ti:left": '<path d="M11 7h9M15.5 7v10"/><path d="M2 12h7M6 9l3 3-3 3"/>',
   "to:right": '<path d="M4 7h9M8.5 7v10"/><path d="M15 12h7M19 9l3 3-3 3"/>',
-  "ti:zoom": T$2 + '<path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4"/>',
-  "to:zoom": T$2 + '<path d="M3 7h4V3M17 3v4h4M21 17h-4v4M7 21v-4H3"/>',
-  "ti:pop": T$2 + '<path d="M4 4l2 2M20 4l-2 2M4 20l2-2M20 20l-2-2M12 20.5v1"/>',
-  "ti:wipe": T$2 + f("M3 3h6v18H3z") + '<path d="M9 2v20" stroke-width="1"/>',
-  "to:wipe": T$2 + f("M15 3h6v18h-6z") + '<path d="M15 2v20" stroke-width="1"/>',
+  "ti:zoom": T$1 + '<path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4"/>',
+  "to:zoom": T$1 + '<path d="M3 7h4V3M17 3v4h4M21 17h-4v4M7 21v-4H3"/>',
+  "ti:pop": T$1 + '<path d="M4 4l2 2M20 4l-2 2M4 20l2-2M20 20l-2-2M12 20.5v1"/>',
+  "ti:wipe": T$1 + f("M3 3h6v18H3z") + '<path d="M9 2v20" stroke-width="1"/>',
+  "to:wipe": T$1 + f("M15 3h6v18h-6z") + '<path d="M15 2v20" stroke-width="1"/>',
   "ti:type": '<path d="M3 8h8M7 8v9"/><path d="M14 6v12" stroke-width="2.2"/><path d="M17 17h4"/>',
   "ti:charFade": f("M3 6h6v2H6.9v10H5.1V8H3zM10 6h5v1.4h-1.8V18h-1.4V7.4H10zM16 6h4.5v.8h-1.8V18h-.9V6.8H16z"),
   "to:charFade": f("M3.5 6H8v.8H6.2V18h-.9V6.8H3.5zM9 6h5v1.4h-1.8V18h-1.4V7.4H9zM15 6h6v2h-2.1v10h-1.8V8H15z"),
@@ -21721,7 +22254,7 @@ function pickDown(e, ov, c) {
       changed();
       return;
     }
-  } catch (er2) {
+  } catch (er) {
   }
   draw$1();
 }
@@ -21940,7 +22473,7 @@ function selDetail(c, key2, d) {
     draw$1();
     return;
   }
-  if (p.slTk.sig && p.slTk.sig !== sig(c, key2)) return ask$1("キーフレームを置き直しますか？", "追跡した範囲のキーフレームを手で変更しています。置き直すと、その変更は失われます。", "置き直す", go2);
+  if (p.slTk.sig && p.slTk.sig !== sig(c, key2)) return ask("キーフレームを置き直しますか？", "追跡した範囲のキーフレームを手で変更しています。置き直すと、その変更は失われます。", "置き直す", go2);
   go2();
 }
 function selTrackClear(c, key2) {
@@ -23592,8 +24125,8 @@ function bzOf(e) {
 }
 function kfRail(c) {
   var ok2 = canKf(c), p = curProp(c), i = ok2 ? kfIndex(c, p, srcTime(c, S.t.edit)) : -1, k = i >= 0 ? kfList(c, p)[i] : null, e = k ? k.e || "linear" : null;
-  var b4 = function(act, v, icon2, label2, on2, dis2) {
-    return '<button class="kfr' + (on2 ? " on" : "") + '" aria-label="' + label2 + '" title="' + label2 + '"' + (on2 != null ? ' aria-pressed="' + !!on2 + '"' : "") + A(act, v) + (dis2 ? " disabled" : "") + ">" + icon2 + "</button>";
+  var b4 = function(act2, v, icon2, label2, on2, dis2) {
+    return '<button class="kfr' + (on2 ? " on" : "") + '" aria-label="' + label2 + '" title="' + label2 + '"' + (on2 != null ? ' aria-pressed="' + !!on2 + '"' : "") + A(act2, v) + (dis2 ? " disabled" : "") + ">" + icon2 + "</button>";
   };
   var eic = EZ_ICON;
   return '<div class="kfrail">' + b4("kfPrev", "", TRI.l, "前のキーフレーム", null, !ok2) + b4("kfToggle", "", diamond(!!k), "キーフレームを追加／削除", null, !ok2).replace('class="kfr"', 'class="kfr' + (k ? " key" : "") + '"') + b4("kfNext", "", TRI.r, "次のキーフレーム", null, !ok2) + '<span class="hs"></span>' + b4("ezOpen", "", eic, "イージング：リニア・停止・番号（1〜41）・ベジェから選ぶ", !!e && e !== "linear", !ok2) + "</div>";
@@ -23842,7 +24375,7 @@ function unitBody(c, u) {
         return '<option value="' + x[0] + '"' + (bt === x[0] ? " selected" : "") + ">" + x[1] + "</option>";
       }).join("") + "</select></div>" + (bt === "image" ? '<div class="fg"><span>画像</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="bdImg" aria-label="縁取りの画像"><option value="">（選ぶ）</option>' + imgs.map(function(m) {
         return '<option value="' + m.id + '"' + (dv(c, "bdImg") === m.id ? " selected" : "") + ">" + h(m.n) + "</option>";
-      }).join("") + "</select></div>" + (imgs.length ? "" : '<div class="mu" style="padding:2px 0 6px">画像の素材がありません</div>') : bt === "grad" ? colorRow("始まりの色", c, "bdC") + colorRow("終わりの色", c, "bdC2") + numRow("角度", c, "bdAng") : colorRow("色", c, "bdC"));
+      }).join("") + "</select></div>" + pickBtn(c, "bdImg") : bt === "grad" ? colorRow("始まりの色", c, "bdC") + colorRow("終わりの色", c, "bdC2") + numRow("角度", c, "bdAng") : colorRow("色", c, "bdC"));
     case "stShadow":
       return numRow("不透明度", c, "shOp") + numRow("ずれ X", c, "shX") + numRow("ずれ Y", c, "shY") + numRow("ぼかし", c, "shB") + colorRow("色", c, "shC");
     case "stCrop":
@@ -24472,7 +25005,7 @@ function load$4() {
   }
   return { fav: [], hide: [], def: "" };
 }
-function save$2() {
+function save$1() {
   try {
     localStorage.setItem(KEY$2, JSON.stringify(FP));
   } catch (e) {
@@ -24488,20 +25021,20 @@ function toggleFav(id2) {
   var i = FP.fav.indexOf(id2);
   if (i >= 0) FP.fav.splice(i, 1);
   else FP.fav.push(id2);
-  save$2();
+  save$1();
 }
 function toggleHide(id2) {
   var i = FP.hide.indexOf(id2);
   if (i >= 0) FP.hide.splice(i, 1);
   else FP.hide.push(id2);
-  save$2();
+  save$1();
 }
 function defFont() {
   return FP.def;
 }
 function setDefFont(id2) {
   FP.def = id2 || "";
-  save$2();
+  save$1();
 }
 function allFonts() {
   return TITLE_FONTS.map(function(f2) {
@@ -24603,14 +25136,14 @@ function phIc(n, sz) {
   sz = sz || 20;
   return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC$1[n] || "") + "</svg>";
 }
-function ib$1(act, v, icon2, name) {
-  return '<button class="phi" data-a="' + act + '"' + (v != null ? ' data-v="' + v + '"' : "") + ' title="' + name + '" aria-label="' + name + '">' + phIc(icon2) + "</button>";
+function ib$1(act2, v, icon2, name) {
+  return '<button class="phi" data-a="' + act2 + '"' + (v != null ? ' data-v="' + v + '"' : "") + ' title="' + name + '" aria-label="' + name + '">' + phIc(icon2) + "</button>";
 }
 function phoneHead(o) {
   return '<a class="phi" href="' + o.portal + '" title="Yahibo Studio" aria-label="Yahibo Studio">' + phIc("home") + '</a><button class="pjn" data-a="projRename" title="プロジェクト名を変更" aria-label="プロジェクト名を変更"><b>' + h(o.name) + "</b><small data-unsaved>" + (o.unsaved || "") + "</small></button>" + (o.badge || "") + ib$1("phMenu", null, "menu", "メニュー") + (S.page === "export" ? "" : '<button class="phx" data-a="go" data-v="export">書き出し</button>');
 }
-function tool$1(act, v, icon2, name, cls) {
-  return '<button class="pht' + (cls ? " " + cls : "") + '" data-a="' + act + '"' + (v != null ? ' data-v="' + v + '"' : "") + ' aria-label="' + name + '">' + phIc(icon2, 22) + "<span>" + name + "</span></button>";
+function tool$1(act2, v, icon2, name, cls) {
+  return '<button class="pht' + (cls ? " " + cls : "") + '" data-a="' + act2 + '"' + (v != null ? ' data-v="' + v + '"' : "") + ' aria-label="' + name + '">' + phIc(icon2, 22) + "<span>" + name + "</span></button>";
 }
 function editBar() {
   var sh = S.phSheet, et = S.etab || "assets", sel5 = (S.sel || []).filter(function(id2) {
@@ -25239,7 +25772,7 @@ const NAMES = { od: "OneDrive", gd: "Google ドライブ" };
 const TEAM = { api: "", who: () => null, list: [] };
 const isTm = (pv2) => typeof pv2 === "string" && pv2.startsWith("tm:");
 const tmOf = (pv2) => isTm(pv2) && TEAM.who() ? TEAM.list.find((p) => p.id === pv2.slice(3)) || null : null;
-const tmPvs = () => TEAM.who() ? TEAM.list.map((p) => "tm:" + p.id) : [];
+const tmPvs = () => TEAM.who() ? TEAM.list.filter((p) => !p.team || p.team === p.id).map((p) => "tm:" + p.id) : [];
 const cloudWrite = (pv2) => {
   if (!isTm(pv2)) return true;
   const p = tmOf(pv2);
@@ -25531,8 +26064,8 @@ async function gPut(pv2, meta2, blob, id2, onp) {
     let r;
     try {
       r = await put2({ method: "PUT", headers: { "Content-Range": "bytes " + o + "-" + (e - 1) + "/" + blob.size }, body: blob.slice(o, e) });
-    } catch (er2) {
-      if (!(er2 instanceof TypeError) || ++bad > 4) throw er2;
+    } catch (er) {
+      if (!(er instanceof TypeError) || ++bad > 4) throw er;
       size2 = Math.max(256 * 1024 * 20, Math.floor(size2 / 2 / 262144) * 262144);
       await new Promise((ok2) => {
         setTimeout(ok2, 1e3 * bad);
@@ -25735,7 +26268,7 @@ function tmPlaces() {
     }).length, note: "" };
   });
 }
-function list$1(tab2) {
+function list(tab2) {
   var L2 = tab2 === "cloud" ? LIB$2.cloud.concat(LIB$2.web.filter(function(x) {
     return !isT(x);
   })) : tab2 === "team" ? LIB$2.team.concat(LIB$2.web.filter(isT)) : LIB$2.dl, pv2 = S.libPv;
@@ -25781,7 +26314,7 @@ function libPanel(ic2) {
   }).join("") + "</div>";
   var head3 = '<div class="lbh">' + seg2 + '<div class="row" style="gap:6px"><input class="inp grow" type="search" placeholder="素材を検索" aria-label="素材を検索" data-in="libq" value="' + h(S.libq || "") + '" style="height:28px"><button class="b s ico" aria-label="読み込み直す" title="読み込み直す" data-a="libReload">' + ic2("reload", 14) + "</button></div></div>";
   if (tab2 === "sites") return head3 + '<div class="scroll">' + sitesBody() + "</div>";
-  var hv = have(), L2 = libSearch(list$1(tab2), S.libq || ""), now2 = Date.now();
+  var hv = have(), L2 = libSearch(list(tab2), S.libq || ""), now2 = Date.now();
   L2.sort(function(a, b4) {
     return (b4.at || 0) - (a.at || 0);
   });
@@ -26556,8 +27089,8 @@ function cubeBtn(tr) {
   var n = track3(tr), lb = n === 2 ? "2D に戻す" : "3D にする";
   return tbtn("tr3d", tr.id, n === 2, lb, CUBE, "d3" + (n === 1 ? " part" : ""));
 }
-function tbtn(act, id2, on2, label2, inner2, cls) {
-  return '<button class="tb2' + (cls ? " " + cls : "") + '" aria-pressed="' + !!on2 + '" aria-label="' + id2 + " " + label2 + '" title="' + label2 + '"' + A(act, id2) + ">" + inner2 + "</button>";
+function tbtn(act2, id2, on2, label2, inner2, cls) {
+  return '<button class="tb2' + (cls ? " " + cls : "") + '" aria-pressed="' + !!on2 + '" aria-label="' + id2 + " " + label2 + '" title="' + label2 + '"' + A(act2, id2) + ">" + inner2 + "</button>";
 }
 function tickStep(pps) {
   var st = [1 / 30, 2 / 30, 5 / 30, 10 / 30, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
@@ -27092,6 +27625,9 @@ function shapeForm(c) {
     return '<option value="' + x[0] + '"' + (k === x[0] ? " selected" : "") + ">" + x[1] + "</option>";
   }).join("") + "</select></div>" + numRow("サイズ", c, "spSz") + (isLine(k) ? numRow("線の長さ", c, "spW") + numRow("線の太さ", c, "spH") : numRow("幅", c, "spW") + numRow("高さ", c, "spH") + (k !== "circle" ? numRow("角丸", c, "spR") : "")) + (k === "star" ? numRow("先の数", c, "spN") + numRow("内側の大きさ", c, "spIn") : k === "poly" ? numRow("頂点の数", c, "spN") : "") + '<div class="fg"><span>塗りつぶし</span>' + chk2 + "</div>" + colorRow("塗りの色", c, "spFill") + numRow("ストローク", c, "spSW") + strokeRows(c);
 }
+function pickBtn(c, key2) {
+  return '<div class="fg"><span></span>' + btn("画像ファイルを読み込み", "fxPick", key2 + "|" + c.id, "s") + "</div>";
+}
 function strokeRows(c) {
   var t2 = sv(c, "spStT"), imgs = P.media.filter(function(m) {
     return m.k === "画像" && m.url;
@@ -27100,7 +27636,7 @@ function strokeRows(c) {
   };
   return '<div class="fg"><span>ストロークの塗り</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="spStT" aria-label="ストロークの塗り">' + opt("color", "単色", t2) + opt("grad", "グラデーション", t2) + opt("image", "画像", t2) + "</select></div>" + (t2 === "grad" ? colorRow("始まりの色", c, "spStroke") + colorRow("終わりの色", c, "spStroke2") + numRow("角度", c, "spStAng") : t2 === "image" ? '<div class="fg"><span>画像</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="spStImg" aria-label="ストロークの画像">' + opt("", "（選ぶ）", sv(c, "spStImg")) + imgs.map(function(m) {
     return opt(m.id, m.n, sv(c, "spStImg"));
-  }).join("") + "</select></div>" + (imgs.length ? "" : '<div class="mu" style="padding:2px 0 6px">画像の素材がありません</div>') : colorRow("ストロークの色", c, "spStroke"));
+  }).join("") + "</select></div>" + pickBtn(c, "spStImg") : colorRow("ストロークの色", c, "spStroke"));
 }
 function maskForm(c) {
   return '<div class="fg"><span>形</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="maskS" aria-label="範囲の形">' + [["rect", "四角"], ["ellipse", "楕円"], ["path", "パス"]].map(function(x) {
@@ -27165,7 +27701,7 @@ function solidForm(c) {
   if (m === "gr") r += colorRow(p === "S" ? "手前の色" : "上の色", c, k + "c") + colorRow(p === "S" ? "奥の色" : "下の色", c, k + "d");
   if (m === "img") r += exSel(c, "画像", k + "i", [["", "（選ぶ）"]].concat(imgs.map(function(x) {
     return [x.id, x.n];
-  })));
+  }))) + pickBtn(c, k + "i");
   if (m !== "same") r += (m !== "tex" ? numRow("粗さ", c, k + "r") + numRow("金属感", c, k + "t") + numRow("発光", c, k + "e") : "") + numRow("不透明度", c, k + "o");
   return r + sub2("輪郭") + exChk(c, "縁取りを含む", "exOl") + numRow("しきい値", c, "exT") + exChk(c, "影と光を残す", "exG");
 }
@@ -27192,8 +27728,8 @@ function place3Form(c) {
   if (!c.d3) return r;
   return r + parRow(c) + pathRow(c) + chk3(c, "カメラを向く", "bbd", 1) + (isSolid(c) ? "" : chk3(c, "裏側を隠す", "d3s", "f")) + numRow("横の拡大", c, "sxp") + numRow("縦の拡大", c, "syp") + sub3("回転の中心") + numRow("中心 X", c, "apx") + numRow("中心 Y", c, "apy") + numRow("中心 Z", c, "apz") + litRows(c);
 }
-function chk3(c, label2, key2, val) {
-  return '<div class="fg"><span>' + label2 + '</span><input type="checkbox" data-in="chk3" data-cid="' + c.id + '" data-k="' + key2 + '" data-on="' + val + '"' + (c[key2] ? " checked" : "") + ' aria-label="' + label2 + '"></div>';
+function chk3(c, label2, key2, val2) {
+  return '<div class="fg"><span>' + label2 + '</span><input type="checkbox" data-in="chk3" data-cid="' + c.id + '" data-k="' + key2 + '" data-on="' + val2 + '"' + (c[key2] ? " checked" : "") + ' aria-label="' + label2 + '"></div>';
 }
 function pathRow(c) {
   if (pathOf(c).length < 2) return "";
@@ -27225,16 +27761,16 @@ function shakeForm(c) {
   return chk3(c, "揺らす", "sk", 1) + (c.sk ? numRow("位置の揺れ", c, "skP") + numRow("向きの揺れ", c, "skR") + numRow("速さ", c, "skF") : "");
 }
 function charForm(c) {
-  var r = chk3(c, "1 文字ずつ置く", "ch3", 1);
+  var r = chk3(c, "1 文字ずつ動かす", "ch3", 1);
   if (!c.ch3) return r;
-  return r + pickRow(c, "動きの見本", "charMv", CHAR_MOVES) + numRow("位置 X", c, "chX") + numRow("位置 Y", c, "chY") + numRow("位置 Z", c, "chZ") + numRow("回転 X", c, "chA") + numRow("回転 Y", c, "chB") + numRow("回転 Z", c, "chC") + numRow("不透明度", c, "chO") + sub3("時間差") + numRow("1 文字の遅れ", c, "chD") + sel4(c, "順番", "chN", CHAR_ORD);
+  return r + pickRow(c, "プリセット", "charMv", CHAR_MOVES) + numRow("位置 X", c, "chX") + numRow("位置 Y", c, "chY") + numRow("位置 Z", c, "chZ") + numRow("回転 X", c, "chA") + numRow("回転 Y", c, "chB") + numRow("回転 Z", c, "chC") + numRow("不透明度", c, "chO") + sub3("時間差") + numRow("1 文字の遅れ", c, "chD") + sel4(c, "順番", "chN", CHAR_ORD);
 }
 var LENS = [15, 20, 24, 35, 50, 85, 135, 200];
 function camForm(c) {
   var f2 = num3(c, "fl", S.t.edit), fw = Math.round(2 * Math.atan(18 / f2) * 1800 / Math.PI) / 10;
   return '<div class="fg"><span>種類</span><select class="inp" data-in="cam1" data-cid="' + c.id + '" aria-label="カメラの種類"><option value="">目標点を見る</option><option value="1"' + (c.c1 ? " selected" : "") + ">向きを直接決める</option></select></div>" + sub3("カメラの位置") + numRow("位置 X", c, "cx") + numRow("位置 Y", c, "cy") + numRow("位置 Z", c, "cz") + (c.c1 ? sub3("向き") + numRow("上下の向き", c, "ca") + numRow("左右の向き", c, "cb") : sub3("目標点") + numRow("目標点 X", c, "tx") + numRow("目標点 Y", c, "ty") + numRow("目標点 Z", c, "tz")) + numRow("傾き", c, "cr") + sub3("レンズ") + '<div class="fg"><span>レンズの見本</span><select class="inp" data-in="lens3" data-cid="' + c.id + '" aria-label="レンズの見本"><option value="">選ぶ…</option>' + LENS.map(function(x) {
     return '<option value="' + x + '"' + (x === f2 ? " selected" : "") + ">" + x + " mm</option>";
-  }).join("") + "</select></div>" + numRow("焦点距離", c, "fl") + kv("画角（横）", fw + "°") + chk3(c, "平行投影", "co", 1) + numRow("シャッター角", c, "mb") + sub3("動き") + pickRow(c, "動きの見本", "camMv", CAM_MOVES) + pathRow(c) + sub3("親子付け") + parRow(c);
+  }).join("") + "</select></div>" + numRow("焦点距離", c, "fl") + kv("画角（横）", fw + "°") + chk3(c, "平行投影", "co", 1) + numRow("シャッター角", c, "mb") + sub3("動き") + pickRow(c, "プリセット", "camMv", CAM_MOVES) + pathRow(c) + sub3("親子付け") + parRow(c);
 }
 function sel4(c, label2, key2, list2) {
   return '<div class="fg"><span>' + label2 + '</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="' + key2 + '" aria-label="' + label2 + '">' + list2.map(function(x) {
@@ -27324,7 +27860,7 @@ function inspector0() {
   if (c.type === "trans") return { name: "トランジション", html: fsec("trans", "トランジション", null, '<div class="fg"><span>種類</span><select class="inp" data-in="trk" aria-label="トランジションの種類">' + TRANSITIONS.map(function(x) {
     return '<option value="' + x.id + '"' + (x.id === c.tk ? " selected" : "") + ">" + h(x.name) + "</option>";
   }).join("") + "</select></div>" + trColorRow(c, c.tk) + '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(2) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.1" data-in="tdur" value="' + cLen(c).toFixed(2) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px;padding-top:8px">' + btn("再生ヘッドへ移動", "tToHead", "", "s") + btn("削除", "delSel", "", "s") + "</div>") };
-  if (c.type === "title") return { name: "テロップ", html: fsec("clip", "テロップ", null, titleForm(c, 0, titleMotion(c)), 1) + (c.st !== "credit" ? fsec("place3", "3D", null, place3Form(c), 1) + (c.d3 ? fsec("char3", "文字ごとの 3D", null, charForm(c), 1) : "") + fsec("solid", "立体化", null, solidForm(c), 1) + tanimSec(c) : "") };
+  if (c.type === "title") return { name: "テロップ", html: fsec("clip", "テロップ", null, titleForm(c, 0, titleMotion(c)), 1) + (c.st !== "credit" ? fsec("place3", "3D", null, place3Form(c), 1) + (c.d3 ? fsec("char3", "文字の 3D アニメーション", null, charForm(c), 1) : "") + fsec("solid", "立体化", null, solidForm(c), 1) + tanimSec(c) : "") };
   var m = c.m ? M$1(c.m) : null, a = pair2 ? L2.filter(function(x) {
     return T$3(x.tr).kind === "a";
   })[0] : T$3(c.tr).kind === "a" ? c : null, v = T$3(c.tr).kind === "v" ? c : null;
@@ -27746,8 +28282,8 @@ function init$C() {
       return binRow(["t:" + t2[0], t2[0]]);
     }).join("") : "");
     var PI = { cloud: '<path d="M6 15.5h8.5a3 3 0 0 0 .3-6A4.5 4.5 0 0 0 6.2 8.6 3.5 3.5 0 0 0 6 15.5z"/>', team: '<circle cx="7.5" cy="7" r="2.5"/><circle cx="13.5" cy="8" r="2"/><path d="M3 16c.5-2.8 2.3-4 4.5-4s4 1.2 4.5 4M12 12.2c2 0 3.5 1 4 3.3"/>', down: '<path d="M10 3.5v9M6 9l4 4 4-4M4 16.5h12"/>' };
-    var prow = function(on2, act, v, icon2, name, c) {
-      return '<div class="bin li mpl' + (on2 ? " selr" : "") + '" role="button" tabindex="0"' + A(act, v) + '><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PI[icon2] + '</svg><span class="grow">' + h(name) + '</span><span class="mu">' + c + "</span></div>";
+    var prow = function(on2, act2, v, icon2, name, c) {
+      return '<div class="bin li mpl' + (on2 ? " selr" : "") + '" role="button" tabindex="0"' + A(act2, v) + '><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PI[icon2] + '</svg><span class="grow">' + h(name) + '</span><span class="mu">' + c + "</span></div>";
     };
     var CP = cloudPlaces(), places2 = '<div style="padding:12px 16px 6px" class="mu">' + (HOST ? "保存先" : "クラウド") + "</div>" + (HOST ? prow(W2 === "dl", "apSrc", "dl", "down", "ダウンロード", "") : "") + (CP.length ? CP.map(function(p) {
       return prow(W2 === "cloud" && S.libPv === p.id, "libPv", p.tab + "|" + p.id, p.icon, p.name, p.note || p.n || "");
@@ -28700,12 +29236,12 @@ function loadDevPref(pf) {
     } else if (typeof pf[k] === typeof d) PREF[k] = pf[k];
   });
 }
-function open$3() {
+function open$4() {
   var d = document.getElementById("dlg");
   return d && !d.hidden && d.querySelector(".prefs");
 }
 function again$2() {
-  if (open$3()) renderPrefs();
+  if (open$4()) renderPrefs();
 }
 function sel$4(key2, opts2, cur2, w, label2) {
   return '<select class="inp" data-in="' + key2 + '" aria-label="' + h(label2) + '" style="min-width:' + (w || 200) + 'px">' + opts2.map(function(o) {
@@ -28715,9 +29251,9 @@ function sel$4(key2, opts2, cur2, w, label2) {
 function chk(key2, on2, label2, v) {
   return '<label class="row" style="gap:6px"><input type="checkbox" data-in="' + key2 + '"' + (v != null ? ' data-v="' + h(v) + '"' : "") + (on2 ? " checked" : "") + ">" + label2 + "</label>";
 }
-function seg$1(act, opts2, cur2) {
+function seg$1(act2, opts2, cur2) {
   return '<span class="seg">' + opts2.map(function(x) {
-    return btn(x[1], act, x[0], "s" + (String(cur2) === String(x[0]) ? " on" : ""));
+    return btn(x[1], act2, x[0], "s" + (String(cur2) === String(x[0]) ? " on" : ""));
   }).join("") + "</span>";
 }
 function row$2(x) {
@@ -29201,8 +29737,8 @@ function wClip() {
   }
   return c || null;
 }
-function b2(label2, act, on2, dis2, title) {
-  return '<button class="b s' + (on2 ? " on" : "") + '"' + A(act) + (on2 ? ' aria-pressed="true"' : "") + (dis2 ? " disabled" : "") + (title ? ' title="' + h(title) + '"' : "") + ">" + label2 + "</button>";
+function b2(label2, act2, on2, dis2, title) {
+  return '<button class="b s' + (on2 ? " on" : "") + '"' + A(act2) + (on2 ? ' aria-pressed="true"' : "") + (dis2 ? " disabled" : "") + (title ? ' title="' + h(title) + '"' : "") + ">" + label2 + "</button>";
 }
 function sel2(k, cur2, list2, label2, dis2) {
   return '<select class="inp" data-in="' + k + '" aria-label="' + h(label2) + '"' + (dis2 ? " disabled" : "") + ">" + list2.map(function(x) {
@@ -31190,7 +31726,7 @@ function newSeries(n) {
   n = Math.max(0, Math.ceil(n));
   return { n, ms: new Float64Array(n), b: new Float64Array(n * AB_NB), sp: new Uint8Array(n) };
 }
-const ROLES$1 = [["", "自動"], ["v", "声"], ["m", "BGM"], ["s", "効果音"], ["x", "対象外"]];
+const ROLES = [["", "自動"], ["v", "声"], ["m", "BGM"], ["s", "効果音"], ["x", "対象外"]];
 function percentile(a, p) {
   if (!a.length) return NaN;
   const s = a.slice().sort((x, y) => x - y), i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i);
@@ -31215,13 +31751,13 @@ function gatedLufs(ms2, use) {
   return g2.length ? lufsOf$1(g2.reduce((a, b4) => a + b4, 0) / g2.length) : -Infinity;
 }
 function detectSpeech(ms2, bdb, n) {
-  const L2 = new Float64Array(n), act = [], out = new Uint8Array(n);
+  const L2 = new Float64Array(n), act2 = [], out = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
     L2[i] = lufsOf$1(ms2[i]);
-    if (L2[i] > -60) act.push(L2[i]);
+    if (L2[i] > -60) act2.push(L2[i]);
   }
-  if (!act.length) return out;
-  const floor2 = percentile(act, 0.1), cand = new Uint8Array(n);
+  if (!act2.length) return out;
+  const floor2 = percentile(act2, 0.1), cand = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
     if (!(L2[i] > Math.max(floor2 + 10, -50))) continue;
     let all2 = 0, sp = 0;
@@ -31717,7 +32253,7 @@ function autoPanel() {
     return '<button class="b s' + (cls ? " " + cls : "") + '"' + A("auRun", k) + dis2 + ">" + l + "</button>";
   };
   var roles = aTracks$2().map(function(t2) {
-    var g2 = AU.guess[t2.id], L2 = ROLES$1.map(function(r) {
+    var g2 = AU.guess[t2.id], L2 = ROLES.map(function(r) {
       return [r[0], r[0] ? r[1] : "自動" + (g2 ? "（" + RN[g2] + "）" : "")];
     });
     return '<div class="mxf"><span>' + h(t2.id) + (t2.name ? ' <span class="mu">' + h(t2.name) + "</span>" : "") + "</span>" + sel$2("auRole", t2.role || "", L2, t2.id + " の役割").replace('data-in="auRole"', 'data-in="auRole" data-id="' + h(t2.id) + '"') + "</div>";
@@ -33099,8 +33635,8 @@ function toolbar() {
     return '<option value="' + x[0] + '"' + (x[0] === au ? " selected" : "") + ">オートメーション：" + x[1] + "</option>";
   }).join("") + '</select><span class="grow"></span>' + seqBtn() + '<label class="row" style="gap:5px;white-space:nowrap"><input type="checkbox" data-in="countin"' + (S.countin ? " checked" : "") + (lv ? " disabled" : "") + ' style="margin:0">カウントイン</label></div>';
 }
-function slider(k, id2, pos, label2, val, vk) {
-  return '<label class="atl-sl"><span>' + label2 + '</span><input type="range" class="rg" min="0" max="1000" step="1" value="' + pos + '" style="--p:' + pos / 10 + '%" data-in="' + k + '" data-id="' + h(id2) + '" data-atl' + vk + '="' + h(id2) + '" aria-label="' + h(id2) + " " + label2 + '"><b data-' + (vk === "vol" ? "dbv" : "pv") + '="' + h(id2) + '">' + val + "</b></label>";
+function slider(k, id2, pos, label2, val2, vk) {
+  return '<label class="atl-sl"><span>' + label2 + '</span><input type="range" class="rg" min="0" max="1000" step="1" value="' + pos + '" style="--p:' + pos / 10 + '%" data-in="' + k + '" data-id="' + h(id2) + '" data-atl' + vk + '="' + h(id2) + '" aria-label="' + h(id2) + " " + label2 + '"><b data-' + (vk === "vol" ? "dbv" : "pv") + '="' + h(id2) + '">' + val2 + "</b></label>";
 }
 function header(tr) {
   var H = trH(tr), v = stripVal(tr, "vol", S.t.edit), p = stripVal(tr, "pan", S.t.edit), sel5 = S.mxSel === tr.id;
@@ -33597,8 +34133,8 @@ function paintSel() {
     });
   }
 }
-function sbtn(icon2, label2, act, on2) {
-  return '<button class="ib" aria-label="' + label2 + '" title="' + label2 + '"' + A(act) + (on2 ? "" : " disabled") + ">" + ic(icon2) + "</button>";
+function sbtn(icon2, label2, act2, on2) {
+  return '<button class="ib" aria-label="' + label2 + '" title="' + label2 + '"' + A(act2) + (on2 ? "" : " disabled") + ">" + ic(icon2) + "</button>";
 }
 function selBar() {
   var a = atl(), s = a.sel, on2 = !!s, fld2 = function(k, label2, v) {
@@ -34053,7 +34589,7 @@ function init$y() {
   }, imp: function() {
     openPicker$1();
   }, toExport: function() {
-    go$1("export");
+    go("export");
   }, prefs: function() {
     openPrefs();
   } };
@@ -34186,21 +34722,21 @@ function pick$1(page) {
   }
   return null;
 }
-var hideT = 0, seen = {}, box$2 = null;
+var hideT = 0, seen = {}, box$1 = null;
 function hide() {
   clearTimeout(hideT);
-  if (box$2) box$2.hidden = true;
+  if (box$1) box$1.hidden = true;
 }
 function ensure() {
-  if (box$2) return box$2;
-  box$2 = document.createElement("div");
-  box$2.id = "tip";
-  box$2.hidden = true;
-  box$2.setAttribute("role", "status");
-  box$2.setAttribute("data-noi18n", "");
-  box$2.innerHTML = '<div class="tiph"><span class="tipt">' + t("ヒント") + '</span><button class="tipx" data-tip="x" aria-label="' + t("閉じる") + '" title="' + t("閉じる") + '">×</button></div><p class="tipb"></p><div class="tipf"><button data-tip="off">' + t("今後表示しない") + '</button><button data-tip="next">' + t("次のヒント") + "</button></div>";
-  document.body.appendChild(box$2);
-  box$2.addEventListener("click", function(e) {
+  if (box$1) return box$1;
+  box$1 = document.createElement("div");
+  box$1.id = "tip";
+  box$1.hidden = true;
+  box$1.setAttribute("role", "status");
+  box$1.setAttribute("data-noi18n", "");
+  box$1.innerHTML = '<div class="tiph"><span class="tipt">' + t("ヒント") + '</span><button class="tipx" data-tip="x" aria-label="' + t("閉じる") + '" title="' + t("閉じる") + '">×</button></div><p class="tipb"></p><div class="tipf"><button data-tip="off">' + t("今後表示しない") + '</button><button data-tip="next">' + t("次のヒント") + "</button></div>";
+  document.body.appendChild(box$1);
+  box$1.addEventListener("click", function(e) {
     var b4 = e.target.closest("[data-tip]");
     if (!b4) return;
     var a = b4.dataset.tip;
@@ -34208,15 +34744,15 @@ function ensure() {
     else if (a === "off") setTipsOn(false);
     else if (a === "next") show$1(true);
   });
-  drag$1(box$2);
-  box$2.addEventListener("mouseenter", function() {
+  drag$1(box$1);
+  box$1.addEventListener("mouseenter", function() {
     clearTimeout(hideT);
   });
-  box$2.addEventListener("mouseleave", function() {
+  box$1.addEventListener("mouseleave", function() {
     clearTimeout(hideT);
     hideT = setTimeout(hide, 6e3);
   });
-  return box$2;
+  return box$1;
 }
 var PK = "matsuko.tipPos";
 function getPos() {
@@ -34228,11 +34764,11 @@ function getPos() {
   }
 }
 function place$1() {
-  if (!box$2) return;
-  var p = getPos(), st = box$2.style;
+  if (!box$1) return;
+  var p = getPos(), st = box$1.style;
   st.left = st.right = st.top = st.bottom = "";
   if (!p) return;
-  var w = box$2.offsetWidth || 300, hh = box$2.offsetHeight || 120, W2 = innerWidth, H = innerHeight;
+  var w = box$1.offsetWidth || 300, hh = box$1.offsetHeight || 120, W2 = innerWidth, H = innerHeight;
   var x = Math.max(0, Math.min(p.x, W2 - w)), y = Math.max(0, Math.min(p.y, H - hh));
   st.left = p.h === "l" ? x + "px" : "auto";
   st.right = p.h === "l" ? "auto" : x + "px";
@@ -35753,7 +36289,7 @@ function tmList(force) {
       return p && p.id;
     }).map(function(p) {
       var r = p.roles || [];
-      return { id: p.id, name: p.name || "無題のプロジェクト", store: p.store || "", admin: r.indexOf("管理者") >= 0, viewer: !r.some(function(x) {
+      return { id: p.id, team: p.team || p.id, teamName: p.teamName || p.name || "", name: pjLabel(p) || "無題のプロジェクト", store: p.store || "", admin: r.indexOf("管理者") >= 0, viewer: !r.some(function(x) {
         return x !== "閲覧者";
       }) };
     }).filter(function(p) {
@@ -37611,7 +38147,7 @@ function xCancel() {
       HOST.export.cancel(cj.id);
     };
     if (!cj.step) return stopIt();
-    ask$1("書き込みを中止しますか", "途中で中止すると、このディスクは使えなくなることがあります。", "中止する", stopIt);
+    ask("書き込みを中止しますか", "途中で中止すると、このディスクは使えなくなることがあります。", "中止する", stopIt);
     return;
   }
   X.cancel = true;
@@ -37944,8 +38480,8 @@ function deskEvent(e) {
     recordUse();
     if (j2.crTxt && !j2.cloud) {
       var tp = String(d.out).replace(/\.[^.\\/]+$/, "") + "_クレジット.txt";
-      HOST.export.write(tp, new Blob([j2.crTxt], { type: "text/plain" })).catch(function(er2) {
-        toast("クレジットの文を保存できませんでした：" + er2);
+      HOST.export.write(tp, new Blob([j2.crTxt], { type: "text/plain" })).catch(function(er) {
+        toast("クレジットの文を保存できませんでした：" + er);
       });
     }
     if (j2.cloud) {
@@ -38381,7 +38917,7 @@ class CoMedia {
   }
 }
 const create$5 = () => /* @__PURE__ */ new Map();
-const copy$2 = (m) => {
+const copy$1 = (m) => {
   const r = create$5();
   m.forEach((v, k) => {
     r.set(k, v);
@@ -38591,7 +39127,7 @@ const verifyLen = (encoder, len) => {
     encoder.cpos = 0;
   }
 };
-const write$1 = (encoder, num2) => {
+const write = (encoder, num2) => {
   const bufferLen = encoder.cbuf.length;
   if (encoder.cpos === bufferLen) {
     encoder.bufs.push(encoder.cbuf);
@@ -38600,23 +39136,23 @@ const write$1 = (encoder, num2) => {
   }
   encoder.cbuf[encoder.cpos++] = num2;
 };
-const writeUint8 = write$1;
+const writeUint8 = write;
 const writeVarUint = (encoder, num2) => {
   while (num2 > BITS7) {
-    write$1(encoder, BIT8 | BITS7 & num2);
+    write(encoder, BIT8 | BITS7 & num2);
     num2 = floor(num2 / 128);
   }
-  write$1(encoder, BITS7 & num2);
+  write(encoder, BITS7 & num2);
 };
 const writeVarInt = (encoder, num2) => {
   const isNegative = isNegativeZero(num2);
   if (isNegative) {
     num2 = -num2;
   }
-  write$1(encoder, (num2 > BITS6 ? BIT8 : 0) | (isNegative ? BIT7 : 0) | BITS6 & num2);
+  write(encoder, (num2 > BITS6 ? BIT8 : 0) | (isNegative ? BIT7 : 0) | BITS6 & num2);
   num2 = floor(num2 / 64);
   while (num2 > 0) {
-    write$1(encoder, (num2 > BITS7 ? BIT8 : 0) | BITS7 & num2);
+    write(encoder, (num2 > BITS7 ? BIT8 : 0) | BITS7 & num2);
     num2 = floor(num2 / 128);
   }
 };
@@ -38627,7 +39163,7 @@ const _writeVarStringNative = (encoder, str) => {
     const written = utf8TextEncoder.encodeInto(str, _strBuffer).written || 0;
     writeVarUint(encoder, written);
     for (let i = 0; i < written; i++) {
-      write$1(encoder, _strBuffer[i]);
+      write(encoder, _strBuffer[i]);
     }
   } else {
     writeVarUint8Array(encoder, encodeUtf8(str));
@@ -38638,7 +39174,7 @@ const _writeVarStringPolyfill = (encoder, str) => {
   const len = encodedString.length;
   writeVarUint(encoder, len);
   for (let i = 0; i < len; i++) {
-    write$1(
+    write(
       encoder,
       /** @type {number} */
       encodedString.codePointAt(i)
@@ -38685,39 +39221,39 @@ const isFloat32 = (num2) => {
 const writeAny = (encoder, data) => {
   switch (typeof data) {
     case "string":
-      write$1(encoder, 119);
+      write(encoder, 119);
       writeVarString(encoder, data);
       break;
     case "number":
       if (isInteger(data) && abs(data) <= BITS31) {
-        write$1(encoder, 125);
+        write(encoder, 125);
         writeVarInt(encoder, data);
       } else if (isFloat32(data)) {
-        write$1(encoder, 124);
+        write(encoder, 124);
         writeFloat32(encoder, data);
       } else {
-        write$1(encoder, 123);
+        write(encoder, 123);
         writeFloat64(encoder, data);
       }
       break;
     case "bigint":
-      write$1(encoder, 122);
+      write(encoder, 122);
       writeBigInt64(encoder, data);
       break;
     case "object":
       if (data === null) {
-        write$1(encoder, 126);
+        write(encoder, 126);
       } else if (isArray(data)) {
-        write$1(encoder, 117);
+        write(encoder, 117);
         writeVarUint(encoder, data.length);
         for (let i = 0; i < data.length; i++) {
           writeAny(encoder, data[i]);
         }
       } else if (data instanceof Uint8Array) {
-        write$1(encoder, 116);
+        write(encoder, 116);
         writeVarUint8Array(encoder, data);
       } else {
-        write$1(encoder, 118);
+        write(encoder, 118);
         const keys2 = Object.keys(data);
         writeVarUint(encoder, keys2.length);
         for (let i = 0; i < keys2.length; i++) {
@@ -38728,10 +39264,10 @@ const writeAny = (encoder, data) => {
       }
       break;
     case "boolean":
-      write$1(encoder, data ? 120 : 121);
+      write(encoder, data ? 120 : 121);
       break;
     default:
-      write$1(encoder, 127);
+      write(encoder, 127);
   }
 };
 class RleEncoder extends Encoder {
@@ -39191,7 +39727,7 @@ const every = (obj, f2) => {
   return true;
 };
 const hasProperty = (obj, key2) => Object.prototype.hasOwnProperty.call(obj, key2);
-const equalFlat = (a, b4) => a === b4 || size$1(a) === size$1(b4) && every(a, (val, key2) => (val !== void 0 || hasProperty(b4, key2)) && equals(b4[key2], val));
+const equalFlat = (a, b4) => a === b4 || size$1(a) === size$1(b4) && every(a, (val2, key2) => (val2 !== void 0 || hasProperty(b4, key2)) && equals(b4[key2], val2));
 const freeze = Object.freeze;
 const deepFreeze = (o) => {
   for (const key2 in o) {
@@ -39548,9 +40084,9 @@ class $ConstructedBy extends Schema {
    * @param {ValidationError} [err]
    * @return {o is C extends ((...args:any[]) => infer T) ? T : (C extends (new (...args:any[]) => any) ? InstanceType<C> : never)} o
    */
-  check(o, err = void 0) {
+  check(o, err2 = void 0) {
     const c = o?.constructor === this.shape && (this._c == null || this._c(o));
-    !c && err?.extend(null, this.shape.name, o?.constructor.name, o?.constructor !== this.shape ? "Constructor match failed" : "Check failed");
+    !c && err2?.extend(null, this.shape.name, o?.constructor.name, o?.constructor !== this.shape ? "Constructor match failed" : "Check failed");
     return c;
   }
 }
@@ -39569,9 +40105,9 @@ class $Custom extends Schema {
    * @param {ValidationError} err
    * @return {o is any}
    */
-  check(o, err) {
+  check(o, err2) {
     const c = this.shape(o);
-    !c && err?.extend(null, "custom prop", o?.constructor.name, "failed to check custom prop");
+    !c && err2?.extend(null, "custom prop", o?.constructor.name, "failed to check custom prop");
     return c;
   }
 }
@@ -39591,9 +40127,9 @@ class $Literal extends Schema {
    * @param {ValidationError} [err]
    * @return {o is T}
    */
-  check(o, err) {
+  check(o, err2) {
     const c = this.shape.some((a) => a === o);
-    !c && err?.extend(null, this.shape.join(" | "), o.toString());
+    !c && err2?.extend(null, this.shape.join(" | "), o.toString());
     return c;
   }
 }
@@ -39639,9 +40175,9 @@ class $StringTemplate extends Schema {
    * @param {ValidationError} [err]
    * @return {o is CastStringTemplateArgsToTemplate<T>}
    */
-  check(o, err) {
+  check(o, err2) {
     const c = this._r.exec(o) != null;
-    !c && err?.extend(null, this._r.toString(), o.toString(), "String doesn't match string template.");
+    !c && err2?.extend(null, this._r.toString(), o.toString(), "String doesn't match string template.");
     return c;
   }
 }
@@ -39660,9 +40196,9 @@ class $Optional extends Schema {
    * @param {ValidationError} [err]
    * @return {o is (Unwrap<S>|undefined)}
    */
-  check(o, err) {
+  check(o, err2) {
     const c = o === void 0 || this.shape.check(o);
-    !c && err?.extend(null, "undefined (optional)", "()");
+    !c && err2?.extend(null, "undefined (optional)", "()");
     return c;
   }
   get [isOptionalSymbol]() {
@@ -39676,8 +40212,8 @@ class $Never extends Schema {
    * @param {ValidationError} [err]
    * @return {_o is never}
    */
-  check(_o, err) {
-    err?.extend(null, "never", typeof _o);
+  check(_o, err2) {
+    err2?.extend(null, "never", typeof _o);
     return false;
   }
 }
@@ -39703,14 +40239,14 @@ const _$Object = class _$Object extends Schema {
    * @param {ValidationError} err
    * @return {o is $ObjectToType<S>}
    */
-  check(o, err) {
+  check(o, err2) {
     if (o == null) {
-      err?.extend(null, "object", "null");
+      err2?.extend(null, "object", "null");
       return false;
     }
     return every(this.shape, (vv, vk) => {
-      const c = this._isPartial && !hasProperty(o, vk) || vv.check(o[vk], err);
-      !c && err?.extend(vk.toString(), vv.toString(), typeof o[vk], "Object property does not match");
+      const c = this._isPartial && !hasProperty(o, vk) || vv.check(o[vk], err2);
+      !c && err2?.extend(vk.toString(), vv.toString(), typeof o[vk], "Object property does not match");
       return c;
     });
   }
@@ -39740,11 +40276,11 @@ class $Record extends Schema {
    * @param {ValidationError} err
    * @return {o is { [key in Unwrap<Keys>]: Unwrap<Values> }}
    */
-  check(o, err) {
+  check(o, err2) {
     return o != null && every(o, (vv, vk) => {
-      const ck = this.shape.keys.check(vk, err);
-      !ck && err?.extend(vk + "", "Record", typeof o, ck ? "Key doesn't match schema" : "Value doesn't match value");
-      return ck && this.shape.values.check(vv, err);
+      const ck = this.shape.keys.check(vk, err2);
+      !ck && err2?.extend(vk + "", "Record", typeof o, ck ? "Key doesn't match schema" : "Value doesn't match value");
+      return ck && this.shape.values.check(vv, err2);
     });
   }
 }
@@ -39763,13 +40299,13 @@ class $Tuple extends Schema {
    * @param {ValidationError} err
    * @return {o is { [K in keyof S]: S[K] extends Schema<infer Type> ? Type : never }}
    */
-  check(o, err) {
+  check(o, err2) {
     return o != null && every(this.shape, (vv, vk) => {
       const c = (
         /** @type {Schema<any>} */
-        vv.check(o[vk], err)
+        vv.check(o[vk], err2)
       );
-      !c && err?.extend(vk.toString(), "Tuple", typeof vv);
+      !c && err2?.extend(vk.toString(), "Tuple", typeof vv);
       return c;
     });
   }
@@ -39789,9 +40325,9 @@ class $Array extends Schema {
    * @param {ValidationError} [err]
    * @return {o is Array<S extends Schema<infer T> ? T : never>} o
    */
-  check(o, err) {
+  check(o, err2) {
     const c = isArray(o) && every$1(o, (oi) => this.shape.check(oi));
-    !c && err?.extend(null, "Array", "");
+    !c && err2?.extend(null, "Array", "");
     return c;
   }
 }
@@ -39813,9 +40349,9 @@ class $InstanceOf extends Schema {
    * @param {ValidationError} err
    * @return {o is T}
    */
-  check(o, err) {
+  check(o, err2) {
     const c = o instanceof this.shape && (this._c == null || this._c(o));
-    !c && err?.extend(null, this.shape.name, o?.constructor.name);
+    !c && err2?.extend(null, this.shape.name, o?.constructor.name);
     return c;
   }
 }
@@ -39837,9 +40373,9 @@ class $Lambda extends Schema {
    * @param {ValidationError} err
    * @return {f is _LArgsToLambdaDef<Args>}
    */
-  check(f2, err) {
+  check(f2, err2) {
     const c = f2.constructor === Function && f2.length <= this.len;
-    !c && err?.extend(null, "function", typeof f2);
+    !c && err2?.extend(null, "function", typeof f2);
     return c;
   }
 }
@@ -39858,9 +40394,9 @@ class $Intersection extends Schema {
    * @param {ValidationError} [err]
    * @return {o is Intersect<UnwrapArray<T>>}
    */
-  check(o, err) {
-    const c = every$1(this.shape, (check2) => check2.check(o, err));
-    !c && err?.extend(null, "Intersectinon", typeof o);
+  check(o, err2) {
+    const c = every$1(this.shape, (check2) => check2.check(o, err2));
+    !c && err2?.extend(null, "Intersectinon", typeof o);
     return c;
   }
 }
@@ -39878,9 +40414,9 @@ class $Union extends Schema {
    * @param {ValidationError} [err]
    * @return {o is S}
    */
-  check(o, err) {
-    const c = some(this.shape, (vv) => vv.check(o, err));
-    err?.extend(null, "Union", typeof o);
+  check(o, err2) {
+    const c = some(this.shape, (vv) => vv.check(o, err2));
+    err2?.extend(null, "Union", typeof o);
     return c;
   }
 }
@@ -39981,10 +40517,10 @@ const $ = (o) => {
 };
 const assert = production ? () => {
 } : (o, schema) => {
-  const err = new ValidationError();
-  if (!schema.check(o, err)) {
+  const err2 = new ValidationError();
+  if (!schema.check(o, err2)) {
     throw create$3(`Expected value to be of type ${schema.constructor.name}.
-${err.toString()}`);
+${err2.toString()}`);
   }
 };
 class PatternMatcher {
@@ -40083,8 +40619,8 @@ const _random = (
     const keysN = int53(gen, 0, 3);
     for (let i = 0; i < keysN; i++) {
       const key2 = random(gen, o.shape.keys);
-      const val = random(gen, o.shape.values);
-      res[key2] = val;
+      const val2 = random(gen, o.shape.values);
+      res[key2] = val2;
     }
     return res;
   }).done()
@@ -43272,8 +43808,8 @@ const typeMapSet = (transaction, parent, key2, value) => {
 };
 const typeMapGet = (parent, key2) => {
   parent.doc ?? warnPrematureAccess();
-  const val = parent._map.get(key2);
-  return val !== void 0 && !val.deleted ? val.content.getContent()[val.length - 1] : void 0;
+  const val2 = parent._map.get(key2);
+  return val2 !== void 0 && !val2.deleted ? val2.content.getContent()[val2.length - 1] : void 0;
 };
 const typeMapGetAll = (parent) => {
   const res = {};
@@ -43287,8 +43823,8 @@ const typeMapGetAll = (parent) => {
 };
 const typeMapHas = (parent, key2) => {
   parent.doc ?? warnPrematureAccess();
-  const val = parent._map.get(key2);
-  return val !== void 0 && !val.deleted;
+  const val2 = parent._map.get(key2);
+  return val2 !== void 0 && !val2.deleted;
 };
 const typeMapGetAllSnapshot = (parent, snapshot) => {
   const res = {};
@@ -43872,10 +44408,10 @@ const insertNegatedAttributes = (transaction, parent, currPos, negatedAttributes
   }
   const doc2 = transaction.doc;
   const ownClientId = doc2.clientID;
-  negatedAttributes.forEach((val, key2) => {
+  negatedAttributes.forEach((val2, key2) => {
     const left = currPos.left;
     const right = currPos.right;
-    const nextFormat = new Item(createID(ownClientId, getState(doc2.store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, new ContentFormat(key2, val));
+    const nextFormat = new Item(createID(ownClientId, getState(doc2.store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, new ContentFormat(key2, val2));
     nextFormat.integrate(transaction, 0);
     currPos.right = nextFormat;
     currPos.forward();
@@ -43912,12 +44448,12 @@ const insertAttributes = (transaction, parent, currPos, attributes) => {
   const ownClientId = doc2.clientID;
   const negatedAttributes = /* @__PURE__ */ new Map();
   for (const key2 in attributes) {
-    const val = attributes[key2];
+    const val2 = attributes[key2];
     const currentVal = currPos.currentAttributes.get(key2) ?? null;
-    if (!equalAttrs(currentVal, val)) {
+    if (!equalAttrs(currentVal, val2)) {
       negatedAttributes.set(key2, currentVal);
       const { left, right } = currPos;
-      currPos.right = new Item(createID(ownClientId, getState(doc2.store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, new ContentFormat(key2, val));
+      currPos.right = new Item(createID(ownClientId, getState(doc2.store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, new ContentFormat(key2, val2));
       currPos.right.integrate(transaction, 0);
       currPos.forward();
     }
@@ -44086,7 +44622,7 @@ const cleanupYTextFormatting = (type) => {
       );
       let end2 = type._start;
       let startAttributes = create$5();
-      const currentAttributes = copy$2(startAttributes);
+      const currentAttributes = copy$1(startAttributes);
       while (end2) {
         if (end2.deleted === false) {
           switch (end2.content.constructor) {
@@ -44099,7 +44635,7 @@ const cleanupYTextFormatting = (type) => {
               break;
             default:
               res += cleanupFormattingGap(transaction, start2, end2, startAttributes, currentAttributes);
-              startAttributes = copy$2(currentAttributes);
+              startAttributes = copy$1(currentAttributes);
               start2 = end2;
               break;
           }
@@ -44161,7 +44697,7 @@ const cleanupYTextAfterTransaction = (transaction) => {
 };
 const deleteText = (transaction, currPos, length2) => {
   const startLength = length2;
-  const startAttrs = copy$2(currPos.currentAttributes);
+  const startAttrs = copy$1(currPos.currentAttributes);
   const start2 = currPos.right;
   while (length2 > 0 && currPos.right !== null) {
     if (currPos.right.deleted === false) {
@@ -47102,7 +47638,7 @@ const ORD = "~o";
 const MIN_GAP = 1e-7;
 const isLocal = (list2, k) => list2 === "media" && LOCAL$1.indexOf(k) >= 0;
 const same$1 = (a, b4) => a === b4 || JSON.stringify(a) === JSON.stringify(b4);
-const copy$1 = (v) => v !== null && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v;
+const copy = (v) => v !== null && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v;
 const idsOf = (m) => {
   const r = [];
   m.forEach((v, id2) => {
@@ -47150,7 +47686,7 @@ function orders(now2) {
 function putFields(y, o, list2) {
   for (const k of Object.keys(o)) {
     if (o[k] === void 0 || isLocal(list2, k)) continue;
-    if (!y.has(k) || !same$1(y.get(k), o[k])) y.set(k, copy$1(o[k]));
+    if (!y.has(k) || !same$1(y.get(k), o[k])) y.set(k, copy(o[k]));
   }
   for (const k of [...y.keys()]) if (k !== ORD && o[k] === void 0) y.delete(k);
 }
@@ -47178,7 +47714,7 @@ function putList(m, pre, arr, l) {
 const plain = (y) => {
   const o = {};
   y.forEach((v, k) => {
-    if (k !== ORD) o[k] = copy$1(v);
+    if (k !== ORD) o[k] = copy(v);
   });
   return o;
 };
@@ -47213,10 +47749,17 @@ function writeProject(doc2, p, origin) {
   doc2.off("update", seen2);
   return wrote;
 }
+function differs(doc2, p) {
+  const d = new Doc();
+  applyUpdate(d, encodeStateAsUpdate(doc2));
+  const r = writeProject(d, p, "cmp");
+  d.destroy();
+  return r;
+}
 function readProject(doc2, local) {
   const out = {}, lists = doc2.getMap("p").get("~lists") || [];
   doc2.getMap("p").forEach((v, k) => {
-    if (k !== "~lists") out[k] = copy$1(v);
+    if (k !== "~lists") out[k] = copy(v);
   });
   for (const l of LISTS) {
     const L2 = listAt(doc2.getMap(l), "");
@@ -47302,7 +47845,7 @@ class CoRoom {
     this.doc.transact(() => {
       for (const u of q2) applyUpdate(this.doc, u, "remote");
     }, "remote");
-    this.h.apply(false);
+    this.h.apply(false, q2.length);
   }
   receive(d) {
     if (typeof d !== "string") {
@@ -47441,7 +47984,7 @@ class CoRoom {
     this.sock?.send(b4);
   }
 }
-var COLORS$3 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
+var COLORS$2 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
 var TICK = 500, HELD = 8e3, LOCKT = 55e3;
 var K = null;
 var BAD = {};
@@ -47450,14 +47993,20 @@ var down = false, composing = false, typed = 0, applying = false, was = {}, lock
 function coLive() {
   return !!(K && K.room.phase === "live" && K.c.p === P);
 }
+function coJoining() {
+  return !!(K && (K.room.phase === "wait" || K.keep));
+}
 function coLead() {
   return coLive() && K.room.lead();
 }
 function canSend() {
-  return !!(K && K.room.doc && K.room.write && (K.room.phase === "live" || K.room.phase === "off" && K.room.undo) && K.c.p === P);
+  return !!(K && !K.keep && K.room.doc && K.room.write && (K.room.phase === "live" || K.room.phase === "off" && K.room.undo) && K.c.p === P);
+}
+function sent$1() {
+  return navigator.onLine !== false && !(K.ws && K.ws.bufferedAmount);
 }
 function coKept() {
-  return coLive() && people().some(function(p) {
+  return coLive() && sent$1() && people().some(function(p) {
     return p.w;
   });
 }
@@ -47467,7 +48016,7 @@ function people() {
   }) : [];
 }
 function color(id2) {
-  return COLORS$3[id2 % COLORS$3.length];
+  return COLORS$2[id2 % COLORS$2.length];
 }
 function coOld(v) {
   return people().some(function(p) {
@@ -47549,7 +48098,7 @@ function coUndo(re) {
   return true;
 }
 function hold() {
-  return down || !!DRAG$1 || composing || Date.now() - typed < 1200 || !!(X && X.run) || progressOn();
+  return !!(K && K.keep) || down || !!DRAG$1 || composing || Date.now() - typed < 1200 || !!(X && X.run) || progressOn();
 }
 function applyLocal() {
   apply$2(false, true);
@@ -47563,8 +48112,31 @@ function coPutQuiet(f2) {
   f2();
   if (canSend()) writeProject(K.room.doc, P, "lock");
 }
-function apply$2(first2, own) {
+function keepMine() {
+  var k = K, e = webCur();
+  if (k.kept || !(S.dirty || e && e.sd) || !differs(k.room.doc, P)) return false;
+  k.keep = true;
+  webKeepCopy().then(function(name) {
+    k.kept = true;
+    k.keep = false;
+    if (K !== k) return;
+    apply$2(true);
+    toast("ほかのメンバーの内容を開きました。クラウドに保存していなかった変更は、「" + name + "」として" + (HOST ? "この PC" : "このブラウザ") + "に残しました");
+  }, function(er) {
+    k.keep = false;
+    if (K !== k) return;
+    BAD[k.key] = 1;
+    leave();
+    var o = S.od;
+    if (o && !o.ro) coLock(o, false);
+    toast("未保存の変更を残せなかったため、同時編集に参加しませんでした：" + (er && er.message || er));
+    draw$1();
+  });
+  return true;
+}
+function apply$2(first2, own, n1) {
   if (!K || !K.room.doc || K.c.p !== P) return;
+  if (first2 && keepMine()) return;
   applying = true;
   try {
     stash();
@@ -47592,7 +48164,12 @@ function apply$2(first2, own) {
       return C(id2);
     });
     FAN.snap = null;
-    S.dirty = true;
+    if (!(K.svd && n1 === 1)) {
+      S.dirty = true;
+      S.edN = (S.edN || 0) + 1;
+      S.edAt = Date.now();
+    }
+    K.svd = 0;
     seqMoved(was2);
     if (!own) lockBase();
     clampProg();
@@ -47639,7 +48216,9 @@ function start(w, key2) {
     },
     hold,
     flush: flush$1,
-    apply: apply$2,
+    apply: function(first2, n) {
+      apply$2(first2, false, n);
+    },
     seed: function(doc2) {
       writeProject(doc2, P, "seed");
     },
@@ -47696,6 +48275,7 @@ function link$1(k, w) {
     }
     var ws = new WebSocket(teamBase().replace(/^http/, "ws") + "/api/p/" + encodeURIComponent(w.pj) + "/edws?prov=" + w.prov + "&fid=" + encodeURIComponent(w.fid) + "&t=" + encodeURIComponent(j2.t));
     ws.binaryType = "arraybuffer";
+    k.ws = ws;
     ws.onopen = function() {
       if (k.stop) {
         ws.close();
@@ -47940,9 +48520,9 @@ function ready$3(m) {
   drawWhenIdle();
   toast("「" + (m.n || m.f) + "」を受け取りました");
 }
-function coSaved(c) {
+function coSaved(c, auto) {
   if (!coLive() || !K.room.write) return;
-  K.room.doc.getMap("co").set("saved", { e: c.eTag, v: c.sh ? c.sh.ver + 1 : 0, by: K.room.id, n: (teamWho() || {}).name || "" });
+  K.room.doc.getMap("co").set("saved", { e: c.eTag, v: c.sh ? c.sh.ver + 1 : 0, by: K.room.id, n: (teamWho() || {}).name || "", a: auto ? 1 : 0 });
 }
 function watchSaved() {
   var d = K && K.room.doc;
@@ -47951,6 +48531,7 @@ function watchSaved() {
   d.getMap("co").observe(function(e, tr) {
     var v = d.getMap("co").get("saved");
     if (!v || !K || v.by === K.room.id || tr.origin !== "remote") return;
+    K.svd = 1;
     coSavedBy(v);
   });
 }
@@ -48207,7 +48788,7 @@ function addTitle(st, t2, tid) {
   }
   S.sel = [c.id];
   S.open.clip = 1;
-  if (S.page !== "edit" && S.page !== "fx") go$1("edit");
+  if (S.page !== "edit" && S.page !== "fx") go("edit");
   changed();
   toast(st === "shape" ? "図形を " + tr.id + " に追加しました" : TST[st] + "を " + tr.id + " に追加しました。右側のインスペクタでテキストを入力してください");
   var ta = document.getElementById("ttext");
@@ -48282,7 +48863,7 @@ function addAux3(k, t2, tid) {
   S.sel = [c.id];
   S.open.clip = 1;
   S.open[c.lgt ? "lgt3" : k] = 1;
-  if (S.page !== "edit" && S.page !== "fx") go$1("edit");
+  if (S.page !== "edit" && S.page !== "fx") go("edit");
   changed();
   toast(nm + "を " + tr.id + " に追加しました。「3D にする」にチェックを入れたクリップに効きます");
 }
@@ -48444,7 +49025,7 @@ function nameDlg$1(title, value, okLabel, fn, max2) {
   d.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">' + h(title) + '</h2><input class="inp" id="tplName" aria-label="' + h(title) + '" maxlength="' + (max2 || 40) + '" style="width:100%;height:32px;margin:4px 0 16px" value="' + h(value) + '"><div class="row" style="gap:8px;justify-content:flex-end">' + btn("キャンセル", "dlgNo", "", "sec") + btn(okLabel, "dlgOk", "", "pri") + "</div></div>";
   d.hidden = false;
   var inp2 = document.getElementById("tplName");
-  ask$1.fn = function() {
+  ask.fn = function() {
     var v = inp2.value.trim();
     if (v) fn(v);
   };
@@ -48452,8 +49033,8 @@ function nameDlg$1(title, value, okLabel, fn, max2) {
     if (e.key === "Enter") {
       e.preventDefault();
       d.hidden = true;
-      var f2 = ask$1.fn;
-      ask$1.fn = null;
+      var f2 = ask.fn;
+      ask.fn = null;
       if (f2) f2();
     }
   });
@@ -48538,7 +49119,7 @@ function renameTemplate(id2) {
 function deleteTemplate(id2) {
   var tp = byId(id2);
   if (!tp) return;
-  ask$1("テンプレートを削除", "「" + tp.name + "」を削除します。使っているテロップは変わりません。", "削除", function() {
+  ask("テンプレートを削除", "「" + tp.name + "」を削除します。使っているテロップは変わりません。", "削除", function() {
     store$2(myTemplates().filter(function(x) {
       return x.id !== id2;
     }));
@@ -48666,8 +49247,8 @@ function takeDesk() {
         return null;
       }, function(e) {
         return String(e && e.message || e);
-      }).then(function(err) {
-        return HOST.pmDone(x.id, err);
+      }).then(function(err2) {
+        return HOST.pmDone(x.id, err2);
       });
     }, Promise.resolve());
   }).catch(function() {
@@ -48919,7 +49500,7 @@ function webDelete(id2) {
     return x.id === id2;
   })[0];
   if (!e || id2 === LIB$1.cur) return;
-  ask$1("プロジェクトを削除", "「" + (e.name || "無題のプロジェクト") + "」と、このブラウザに保存した素材を削除します。", "削除", function() {
+  ask("プロジェクトを削除", "「" + (e.name || "無題のプロジェクト") + "」と、このブラウザに保存した素材を削除します。", "削除", function() {
     LIB$1 = removeEntry(LIB$1, id2);
     writeLib();
     try {
@@ -48985,6 +49566,74 @@ function webMark(src2, sv2) {
     webDrop(e.id);
   });
   if (r.kept.length) toast("クラウドのファイルを開きました。クラウドに保存していなかった変更は、「" + r.kept[0].name + "」としてこのブラウザに残しました");
+}
+function webKeepCopy() {
+  if (HOST) return saveNow().then(function() {
+    return window.__TAURI_INTERNALS__.invoke("project_copy", { dir: dir() });
+  }).then(function() {
+    refreshRecent();
+    return (P.name || "無題のプロジェクト") + " のコピー";
+  });
+  if (!LIB$1) readLib();
+  var name = (P.name || "無題のプロジェクト") + "（未保存の変更）", o = JSON.parse(JSON.stringify(P, function(k, v) {
+    return k === "url" || k === "loading" ? void 0 : v;
+  })), id2 = newId(), e = addEntry(LIB$1, id2, name, Date.now()).list[0], to = null;
+  o.name = name;
+  return new Promise(function(ok2, no2) {
+    var q2 = indexedDB.open(e.db, 3);
+    q2.onupgradeneeded = function() {
+      ["files", "kv"].forEach(function(n) {
+        if (!q2.result.objectStoreNames.contains(n)) q2.result.createObjectStore(n);
+      });
+    };
+    q2.onsuccess = function() {
+      to = q2.result;
+      ok2();
+    };
+    q2.onerror = function() {
+      no2(q2.error);
+    };
+  }).then(function() {
+    var put2 = function(s, k, v) {
+      return new Promise(function(ok2, no2) {
+        var tx2 = to.transaction(s, "readwrite");
+        tx2.objectStore(s).put(v, k);
+        tx2.oncomplete = ok2;
+        tx2.onerror = tx2.onabort = function() {
+          no2(tx2.error || new Error("store"));
+        };
+      });
+    };
+    return o.media.filter(function(m) {
+      return m.file;
+    }).reduce(function(q2, m) {
+      return q2.then(function() {
+        return IDB.get("files", m.id);
+      }).then(function(b4) {
+        if (b4 && b4.arrayBuffer) return put2("files", m.id, b4);
+      });
+    }, Promise.resolve()).then(function() {
+      return put2("kv", "project", o);
+    });
+  }).then(function() {
+    to.close();
+    readLib();
+    var c = LIB$1.cur, t2 = current(LIB$1).thumb;
+    if (t2) e.thumb = t2;
+    LIB$1 = select$2(addEntry(LIB$1, id2, name, Date.now()), c);
+    LIB$1.list = LIB$1.list.map(function(x) {
+      return x.id === id2 ? e : x;
+    });
+    writeLib();
+    return name;
+  }, function(er) {
+    if (to) to.close();
+    try {
+      indexedDB.deleteDatabase(e.db);
+    } catch (x) {
+    }
+    throw er;
+  });
 }
 function webCur() {
   if (HOST) return deskMap()[dir()] || null;
@@ -49447,7 +50096,7 @@ function openRemote(o, after) {
   progressShow("プロジェクトを読んでいます", o.name);
   progressSet(null);
   var HEAD = o.size <= 8 * 1048576 ? 0 : o.size - 1048576, tailP = null;
-  function read2(a, b4) {
+  function read(a, b4) {
     if (a < HEAD) return o.range(a, b4);
     if (!tailP) tailP = o.range(HEAD, o.size);
     return tailP.then(function(ab) {
@@ -49455,13 +50104,13 @@ function openRemote(o, after) {
     });
   }
   function part(a, b4) {
-    return a < HEAD ? o.part(a, b4) : read2(a, b4).then(function(ab) {
+    return a < HEAD ? o.part(a, b4) : read(a, b4).then(function(ab) {
       return new Blob([ab]);
     });
   }
   var R2 = { size: o.size, lazy: true, slice: function(a, b4) {
     return { arrayBuffer: function() {
-      return read2(a, b4 == null ? o.size : Math.min(b4, o.size));
+      return read(a, b4 == null ? o.size : Math.min(b4, o.size));
     } };
   } };
   function dataAt(ab, at2) {
@@ -49474,7 +50123,7 @@ function openRemote(o, after) {
     var x = z.map["project.json"];
     if (!x) throw new Error("Matsuko Editor のプロジェクトファイルではありません");
     if (x.method !== 0) throw new Error("圧縮されたファイルは開けません");
-    return read2(x.lo, x.end).then(function(ab) {
+    return read(x.lo, x.end).then(function(ab) {
       var p = dataAt(ab, 0);
       return ab.slice(p, p + x.size);
     });
@@ -49590,7 +50239,7 @@ function loadFile(f2, handle, after, quiet) {
         });
       };
       if (quiet) go2();
-      else ask$1("プロジェクトを開く", "「" + f2.name + "」を、このブラウザの新しいプロジェクトとして開きます。", "開く", go2);
+      else ask("プロジェクトを開く", "「" + f2.name + "」を、このブラウザの新しいプロジェクトとして開きます。", "開く", go2);
     });
   }).catch(function(e) {
     progressHide();
@@ -49957,13 +50606,13 @@ function odListRaw(re) {
     });
   });
 }
-function me$1(b4) {
+function me(b4) {
   var u = (b4 || B()).user() || {};
   return { user: u.name || u.email || "", host: HOST ? "デスクトップ版" : "ブラウザ", run: RUN, app: "Matsuko Editor" };
 }
 function other(o, b4) {
   if (!o) return null;
-  var m = me$1(b4);
+  var m = me(b4);
   if (o.run === m.run || o.user === m.user && String(o.host).toLowerCase() === m.host.toLowerCase()) return null;
   if (now() - Math.max(o.beat || 0, o.since || 0) > STALE) return null;
   return o;
@@ -50054,7 +50703,7 @@ function odDeskUpload(base2, path2, eTag, force) {
   });
 }
 function writeLock(b4, name, since) {
-  var o = me$1(b4);
+  var o = me(b4);
   o.since = since || now();
   o.beat = now();
   return b4.putLock(name, o).then(function() {
@@ -50241,6 +50890,9 @@ function who$1(o) {
   return (o.user || "") + (o.host ? "（" + o.host + "）" : "");
 }
 function odSave(asNew, force, nameIn) {
+  if (AUTO_S) return AUTO_S.then(function() {
+    return odSave(asNew, force, nameIn);
+  });
   if (P.media.some(function(m) {
     return m.loading;
   })) return toast("素材の読み込みが完了してから保存してください");
@@ -50305,6 +50957,9 @@ function odSave(asNew, force, nameIn) {
       if (!byId2 && (!coLive() || coLead())) take(it.name);
       afterCfg();
       if (!S.od.sh && b4.id !== "tm") attachShare();
+      AS.off = null;
+      AS.bad = 0;
+      AS.at = Date.now();
       toast(b4.id === "tm" ? "「" + TM.title() + "」のチームの保存先に「" + it.name + "」を保存しました" : J(b4.name) + "の「" + DIR + "」に「" + it.name + "」を保存しました");
     }).catch(function(e) {
       GDP = null;
@@ -50377,11 +51032,11 @@ function odOpen() {
     });
   });
 }
-function listDlg(err) {
+function listDlg(err2) {
   var L2 = OD.files || [], u = B().user() || {};
-  var body2 = '<div class="row" style="gap:8px;justify-content:space-between;margin-bottom:8px"><span class="mu">' + J(NM()) + "› " + h(DIR) + '</span><span class="mu">' + h(u.name || u.email || "") + "</span></div>" + (err ? '<p class="t-er">' + h(err) + "</p>" : "") + (L2.length ? '<div class="odl">' + L2.map(function(x, i) {
+  var body2 = '<div class="row" style="gap:8px;justify-content:space-between;margin-bottom:8px"><span class="mu">' + J(NM()) + "› " + h(DIR) + '</span><span class="mu">' + h(u.name || u.email || "") + "</span></div>" + (err2 ? '<p class="t-er">' + h(err2) + "</p>" : "") + (L2.length ? '<div class="odl">' + L2.map(function(x, i) {
     return '<div class="odr"><div class="odn"><b title="' + h(x.name) + '">' + h(x.name.replace(/\.matsuko$/i, "")) + '</b><span class="mu">' + new Date(x.mt).toLocaleString() + "・" + bytes$1(x.size) + (x.lockedBy ? '・<span class="t-wn">' + h(who$1(x.lockedBy)) + " が編集中</span>" : "") + "</span></div>" + btn("開く", "odOpenItem", String(i), "s") + "</div>";
-  }).join("") + "</div>" : err ? "" : '<p class="mu">まだありません</p>');
+  }).join("") + "</div>" : err2 ? "" : '<p class="mu">まだありません</p>');
   dlg$2(J(NM()) + "から開く", body2, btn("再読み込み", "odReload", "", "sec") + btn("閉じる", "dlgNo", "", "pri"), 560);
 }
 function fromPortal() {
@@ -50574,7 +51229,7 @@ function deskPack(name, cm) {
   return saveNow().then(function() {
     return window.__TAURI_INTERNALS__.invoke("gd_path", { name, pv: B().id === "tm" ? "tm:" + TM.pj : null });
   }).then(function(path2) {
-    progressShow("プロジェクトをまとめています", name);
+    pShow("プロジェクトをまとめています", name);
     progressSet(null);
     var pj = forDisk();
     (pj.media || []).forEach(function(m) {
@@ -50751,7 +51406,7 @@ function coSavedBy(v) {
     c.sh.ver = Math.max(c.sh.ver, v.v);
     SHSEEN = c.sh.ver;
   }
-  toast((v.n || "メンバー") + "さんが保存しました");
+  if (!v.a) toast((v.n || "メンバー") + "さんが保存しました");
 }
 function shRelease(keep2) {
   clearInterval(SHT);
@@ -50838,7 +51493,7 @@ function shareStart() {
   if (!shareOk()) return toast(HOST ? "Yahibo Studio でログインしてください" : "Yahibo Studio にログインしてください");
   if (c && c.sh && !c.sh.mine) return toast("ほかのメンバーのファイルは共有できません");
   if (c && c.pv === "tm") {
-    dlg$2("チームに共有", "<p>「" + h(TM.titleOf(c.tm)) + "」のチームで共有しています。</p>", btn("閉じる", "dlgNo", "", "pri"), 460);
+    dlg$2("チームに共有", "<p>「" + h(TM.titleOf(c.tm)) + "」のチームで共有しています。</p>", btn("招待コード…", "teamMng", c.tm, "sec") + btn("閉じる", "dlgNo", "", "pri"), 460);
     return;
   }
   if (c) PV$1 = c.pv;
@@ -50852,8 +51507,8 @@ function shareStart() {
     var def = c && c.sh && c.sh.pj || (P.settings && P.settings.script || {}).team;
     dlg$2("チームに共有", '<p class="mu">' + (c ? J(NM()) + "› " + h(DIR) + " › " + h(c.name) : h(projName() || "無題のプロジェクト")) + "</p>" + (SHL.length ? '<div class="odl">' + SHL.map(function(p, i) {
       var on2 = c && c.sh && c.sh.pj === p.id;
-      return '<div class="odr"><div class="odn"><b title="' + h(p.name || p.id) + '">' + h(p.name || "無題のプロジェクト") + '</b><span class="mu">' + h((p.roles || []).join("・")) + "・" + (p.members || 1) + "人" + (on2 ? "・共有中" : p.store ? "・チームの保存先に保存" : "") + "</span></div>" + (on2 ? btn("共有をやめる", "shareStop", String(i), "s") : "") + btn(on2 ? "もう一度共有" : "共有", "shareTo", String(i), p.id === def ? "pri" : "sec") + "</div>";
-    }).join("") + "</div>" : '<p class="mu">チームのプロジェクトがありません</p>'), btn("閉じる", "dlgNo", "", SHL.length ? "sec" : "pri"), 520);
+      return '<div class="odr"><div class="odn"><b title="' + h(pjLabel(p)) + '">' + h(pjLabel(p) || "無題のプロジェクト") + '</b><span class="mu">' + h((p.roles || []).join("・")) + "・" + (p.members || 1) + "人" + (on2 ? "・共有中" : p.store ? "・チームの保存先に保存" : "") + "</span></div>" + (on2 ? btn("共有をやめる", "shareStop", String(i), "s") : "") + btn(on2 ? "もう一度共有" : "共有", "shareTo", String(i), p.id === def ? "pri" : "sec") + "</div>";
+    }).join("") + "</div>" : '<p class="mu">チームのプロジェクトがありません</p>'), btn("チームの管理…", "teamMng", "", "sec") + btn("閉じる", "dlgNo", "", SHL.length ? "sec" : "pri"), 520);
   }).catch(function(e) {
     dlg$2("チームに共有", '<p class="t-er">' + h(e.message) + "</p>", btn("閉じる", "dlgNo", "", "pri"), 480);
   });
@@ -51295,9 +51950,9 @@ function link(e, save2) {
       var sh = x ? { pj: x.pj, pjName: x.pjName || "", pv: pv2, fid: x.fid, drive: x.drive, ver: x.ver, mine: x.mine, editorName: x.editorName } : null, ro = null;
       return (sh ? shOp(sh, "take").then(function(r) {
         if (r.busy) ro = { user: shName(r.share), host: "" };
-      }, function(er2) {
-        if (er2.status === 403) ro = { user: "", host: "", viewer: true };
-        else throw er2;
+      }, function(er) {
+        if (er.status === 403) ro = { user: "", host: "", viewer: true };
+        else throw er;
       }) : pv2 === "tm" && !TM.canWrite() ? Promise.resolve(ro = { user: "", host: "", viewer: true }) : b4.readLock(info.name).then(function(o) {
         ro = other(o, b4);
       }, function() {
@@ -51346,8 +52001,9 @@ function cloudRelink(tries) {
     return;
   }
   link(e, false).then(function(r) {
-    if (n === RLN && r === "ok" && HOST && e.sd && S.od && S.od.p === P) {
+    if (n === RLN && r === "ok" && e.sd && S.od && S.od.p === P) {
       S.dirty = true;
+      S.edAt = Date.now();
       draw$1();
     }
     if (n !== RLN || r === "ok" || !r) return;
@@ -51363,14 +52019,14 @@ function cloudRelink(tries) {
         else openAny(e.pv, e.id);
       });
     });
-  }, function(er2) {
+  }, function(er) {
     if (n !== RLN || P !== p || cur$2()) return;
-    if (isLoginErr(er2)) return whenFree(n, function() {
+    if (isLoginErr(er)) return whenFree(n, function() {
       relogin(e.pv, function() {
         cloudRelink();
       });
     });
-    if (er2 && (er2.status === 404 || er2.status === 403)) return toast("クラウドのファイルが見つからないため、" + HERE + "に保存した内容を開きました");
+    if (er && (er.status === 404 || er.status === 403)) return toast("クラウドのファイルが見つからないため、" + HERE + "に保存した内容を開きました");
     if (tries === 1) toast("クラウドに接続できないため、" + HERE + "に保存した内容を開きました。接続すると、自動で接続し直します");
     setTimeout(function() {
       if (n === RLN && P === p) cloudRelink(tries + 1);
@@ -51502,6 +52158,80 @@ function cloudSaveAs(pv2, name, force) {
   setPv$1(pv2);
   return odSave(true, !!force, name);
 }
+var AUTO_S = null, AS = { at: 0, bad: 0, off: null, live: false }, QUIET = 2e4, GAP$1 = 12e4, BIG = 100 * 1048576;
+function pShow(a, b4) {
+  if (!AUTO_S) progressShow(a, b4);
+}
+function autoOk(c) {
+  var now2 = Date.now(), live2 = coLive();
+  if (AS.live && !live2) AS.at = 0;
+  AS.live = live2;
+  if (!c || c.p !== P || c.ro || AS.off === c || !coTeam() || !S.dirty || AUTO_S || !P.media) return false;
+  if (now2 - (S.edAt || 0) < QUIET || now2 - AS.at < (AS.bad ? GAP$1 * Math.min(8, AS.bad * 2) : GAP$1)) return false;
+  if (live2 && !coLead() || coJoining() || coLack()) return false;
+  if (E.playing || DRAG$1 || X && X.run || progressOn() || !document.getElementById("dlg").hidden) return false;
+  if (P.media.some(function(m) {
+    return m.loading;
+  })) return false;
+  return !c.sh || P.media.reduce(function(a, m) {
+    return a + (m.file ? +m.size || 0 : 0);
+  }, 0) <= BIG;
+}
+function autoTick() {
+  var c = S.od;
+  if (!autoOk(c)) return;
+  setPv$1(pvOf(c));
+  var b4 = B(), n0 = S.edN, tj = TM.pj, sh = c.sh || null, byId2 = sh && !sh.mine;
+  if (!b4.ready()) return;
+  var hs = b4.id === "tm" && OD.before ? OD.before() : null, chk2 = function() {
+    if (S.od !== c || c.p !== P || c.ro) throw new Error("STOP");
+  };
+  AS.at = Date.now();
+  GDP = null;
+  AUTO_S = shCheck(sh ? c : null).then(function() {
+    return sh ? null : cmPrep(b4.id === "tm" ? "tm:" + tj : b4.id).catch(function(e) {
+      if (b4.id === "tm" && e.status === 403) return null;
+      throw e;
+    });
+  }).then(function(cm) {
+    chk2();
+    n0 = S.edN;
+    if (b4.id === "tm") TM.use(tj);
+    return HOST && b4.deskUpload ? deskPack(c.name, cm).then(function(path2) {
+      chk2();
+      return byId2 ? b4.deskUploadById(c.id, path2, c.eTag) : b4.deskUpload(c.name, path2, c.eTag);
+    }) : buildProjectFile(cm).then(function(r) {
+      chk2();
+      if (b4.id === "tm") TM.use(tj);
+      return byId2 ? b4.id === "gd" ? b4.uploadById(c.id, r.blob, c.eTag) : odUploadTo("/drives/" + encodeURIComponent(sh.drive) + "/items/" + encodeURIComponent(c.id), r.blob, c.eTag) : b4.upload(c.name, r.blob, c.eTag);
+    });
+  }).then(function(it) {
+    AS.bad = 0;
+    c.eTag = it.eTag;
+    if (S.od !== c || c.p !== P) return;
+    var more2 = S.edN !== n0;
+    if (b4.id === "tm") TM.use(tj);
+    webMark(srcOf(b4, c.id), it.eTag);
+    if (more2) {
+      S.dirty = true;
+      webUnsaved(true);
+    }
+    coSaved(c, true);
+    if (hs) OD.saved(c, hs);
+    if (sh) shSaved(c);
+    syncUnsaved();
+  }).catch(function(e) {
+    var m = String(e && e.message || e);
+    AS.bad++;
+    if (m === "STOP" || S.od !== c) return;
+    if (m === "CHANGED" || m === "RO") {
+      AS.off = c;
+      toast("ほかの場所で保存されたため、自動保存を停止しました。「保存」を押して確認してください");
+    } else if (AS.bad === 1) toast("自動保存できませんでした：" + (m === "LOGIN" ? J(b4.name) + "の接続が切れています" : m));
+  }).then(function() {
+    AUTO_S = null;
+  });
+}
 function cloudDetach() {
   if (!S.od) {
     if (HOST) webUnmark();
@@ -51521,7 +52251,7 @@ function lockWho(o) {
 function teamList$1() {
   return tapi("edshares").then(function(j2) {
     return (j2.shares || []).concat((j2.tfiles || []).map(function(t2) {
-      var m = me$1(TM), k = t2.lock;
+      var m = me(TM), k = t2.lock;
       if (k && k.user === m.user && String(k.host).toLowerCase() === m.host.toLowerCase()) k = null;
       return { pj: t2.pj, pjName: t2.pjName, prov: "tm", fid: t2.fid, name: t2.name, size: t2.size, saved: t2.mt, at: t2.mt, mine: false, editor: k ? "lock" : "", editorName: k ? k.user : "" };
     }));
@@ -51554,6 +52284,14 @@ function init$q(rerender) {
   addEventListener("pagehide", function() {
     shRelease(true);
     releaseNow();
+  });
+  setInterval(autoTick, 2e3);
+  if (!HOST) addEventListener("beforeunload", function(e) {
+    var c = S.od;
+    if (S.dirty && c && c.p === P && !c.ro && coTeam() && !coKept()) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
   });
   if (HOST) {
     listen("gd-progress", function(e) {
@@ -52509,7 +53247,7 @@ function init$p() {
           return HOST.webDropTake();
         }).then(function(ps3) {
           importPaths(ps3);
-          if (ps3.length && S.page !== "media" && S.page !== "edit" && S.page !== "cut" && S.page !== "audio") go$1("media");
+          if (ps3.length && S.page !== "media" && S.page !== "edit" && S.page !== "cut" && S.page !== "audio") go("media");
         }).catch(function(x) {
           toast("画像を取り込めませんでした：" + (x && x.message || x));
         });
@@ -52519,7 +53257,7 @@ function init$p() {
         var ps2 = e.paths || [];
         setTimeout(function() {
           importPaths(ps2);
-          if (ps2.length && S.page !== "media" && S.page !== "edit" && S.page !== "cut" && S.page !== "audio") go$1("media");
+          if (ps2.length && S.page !== "media" && S.page !== "edit" && S.page !== "cut" && S.page !== "audio") go("media");
         }, 0);
       }
     });
@@ -52658,7 +53396,7 @@ function watchClose() {
   if (!HOST || !HOST.window) return;
   HOST.window.onCloseRequested(function() {
     if (X && X.run && X.j && X.j.step) {
-      ask$1("ディスクに書き込んでいます", "今閉じると、このディスクは使えなくなることがあります。", "閉じる", function() {
+      ask("ディスクに書き込んでいます", "今閉じると、このディスクは使えなくなることがあります。", "閉じる", function() {
         HOST.window.close();
       });
       return true;
@@ -52919,23 +53657,23 @@ function historyTick(kind) {
   });
 }
 var HX = { team: null };
-var T$1 = null, TL = [], MORE = "";
+var T = null, TL = [], MORE = "";
 var MINE = function() {
   return HOST ? "この PC の履歴" : "このブラウザの履歴";
 };
-var COLORS$2 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
+var COLORS$1 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
 function openHistory(tab2) {
-  T$1 = HX.team ? HX.team() : null;
+  T = HX.team ? HX.team() : null;
   TL = [];
   MORE = "";
-  if (tab2 !== "mine" && T$1) return frame("team", loadTeam$1);
+  if (tab2 !== "mine" && T) return frame("team", loadTeam$1);
   if (!ready$2()) return toast(HOST ? "プロジェクトを開くと、変更履歴が記録されるようになります" : "このブラウザでは変更履歴を使えません");
   frame("mine", loadMine);
 }
-function box$1() {
+function box() {
   return document.querySelector("#dlg [data-hlist]");
 }
-function msg$1(s, c) {
+function msg(s, c) {
   return '<div class="' + (c || "mu") + '" style="padding:16px">' + s + "</div>";
 }
 function frame(tab2, load2) {
@@ -52943,21 +53681,21 @@ function frame(tab2, load2) {
   function tb(k, n) {
     return '<button role="tab" data-a="histTab" data-v="' + k + '" aria-selected="' + (tab2 === k) + '">' + n + "</button>";
   }
-  d.innerHTML = '<div class="dlg hist' + (T$1 ? " tm" : "") + '" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">変更履歴・復元</h2>' + (T$1 ? '<div class="tabs" role="tablist">' + tb("team", "チームの履歴") + tb("mine", MINE()) + "</div>" : "") + '<div class="hlist" data-hlist>' + msg$1("読み込んでいます…") + '</div><div class="row" style="justify-content:flex-end;margin-top:16px">' + btn("閉じる", "dlgNo", "", "pri") + "</div></div>";
+  d.innerHTML = '<div class="dlg hist' + (T ? " tm" : "") + '" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">変更履歴・復元</h2>' + (T ? '<div class="tabs" role="tablist">' + tb("team", "チームの履歴") + tb("mine", MINE()) + "</div>" : "") + '<div class="hlist" data-hlist>' + msg("読み込んでいます…") + '</div><div class="row" style="justify-content:flex-end;margin-top:16px">' + btn("閉じる", "dlgNo", "", "pri") + "</div></div>";
   d.hidden = false;
   d.querySelector('[data-a="dlgNo"]').focus();
   load2();
 }
 function loadMine() {
   Promise.resolve(store.list()).then(function(L2) {
-    var b4 = box$1();
+    var b4 = box();
     if (!b4) return;
     b4.innerHTML = L2.length ? L2.map(function(r) {
       return '<div class="hsnap"><span>' + h(formatTime(r.at)) + '</span><span class="chip ' + (r.kind === "auto" ? "c-mu" : "c-in") + '">' + h(KIND_LABEL[r.kind] || r.kind) + '</span><span class="t2">' + h(r.summary) + "</span>" + btn("復元", "hRestore", r.id + "|" + r.at, "s") + "</div>";
-    }).join("") : msg$1("まだ履歴がありません");
+    }).join("") : msg("まだ履歴がありません");
   }).catch(function(e) {
-    var b4 = box$1();
-    if (b4) b4.innerHTML = msg$1("変更履歴を読み込めませんでした：" + h(String(e)), "t-wn");
+    var b4 = box();
+    if (b4) b4.innerHTML = msg("変更履歴を読み込めませんでした：" + h(String(e)), "t-wn");
   });
 }
 function size(n) {
@@ -52969,29 +53707,29 @@ function teamHtml() {
     var k = r.pid || r.by;
     if (who2.indexOf(k) < 0) who2.push(k);
   });
-  return (T$1.err ? msg$1("前回の保存では、変更履歴を残せませんでした：" + h(T$1.err), "t-wn") : "") + (T$1.note ? msg$1(h(T$1.note)) : "") + (TL.length ? TL.map(function(r, i) {
+  return (T.err ? msg("前回の保存では、変更履歴を残せませんでした：" + h(T.err), "t-wn") : "") + (T.note ? msg(h(T.note)) : "") + (TL.length ? TL.map(function(r, i) {
     var n = r.by || "名前なし";
-    return '<div class="hsnap ht' + (r.name ? " nm" : "") + '"><span>' + h(formatTime(r.at)) + '</span><span class="hwho"><span class="cmav" style="background:' + COLORS$2[who2.indexOf(r.pid || r.by) % COLORS$2.length] + '" aria-hidden="true">' + h(Array.from(n)[0]) + '</span><span title="' + h(n) + '">' + h(n) + '</span></span><span class="hds"><b>' + (r.name ? h(r.name) : r.now ? "現在のバージョン" : r.kind === "restore" ? "復元する前" : "保存") + '</b><span class="t2">' + h(r.sum || (r.size ? size(r.size) : "")) + '</span></span><span class="row" style="gap:6px;justify-content:flex-end">' + (T$1.ro ? "" : (T$1.name ? btn(r.name ? "名前を変更" : "名前を付ける", "histName", String(i), "s") : "") + (r.now ? "" : btn("復元", "histTeam", String(i), "s"))) + "</span></div>";
-  }).join("") + (MORE ? '<div style="padding:10px;text-align:center">' + btn("さらに表示", "histMore", "", "s") + "</div>" : "") : msg$1("まだ履歴がありません。保存すると、ここに表示されます。"));
+    return '<div class="hsnap ht' + (r.name ? " nm" : "") + '"><span>' + h(formatTime(r.at)) + '</span><span class="hwho"><span class="cmav" style="background:' + COLORS$1[who2.indexOf(r.pid || r.by) % COLORS$1.length] + '" aria-hidden="true">' + h(Array.from(n)[0]) + '</span><span title="' + h(n) + '">' + h(n) + '</span></span><span class="hds"><b>' + (r.name ? h(r.name) : r.now ? "現在のバージョン" : r.kind === "restore" ? "復元する前" : "保存") + '</b><span class="t2">' + h(r.sum || (r.size ? size(r.size) : "")) + '</span></span><span class="row" style="gap:6px;justify-content:flex-end">' + (T.ro ? "" : (T.name ? btn(r.name ? "名前を変更" : "名前を付ける", "histName", String(i), "s") : "") + (r.now ? "" : btn("復元", "histTeam", String(i), "s"))) + "</span></div>";
+  }).join("") + (MORE ? '<div style="padding:10px;text-align:center">' + btn("さらに表示", "histMore", "", "s") + "</div>" : "") : msg("まだ履歴がありません。保存すると、ここに表示されます。"));
 }
 function loadTeam$1(add2) {
-  var t2 = T$1;
+  var t2 = T;
   return t2.list(add2 ? MORE : "").then(function(o) {
-    if (t2 !== T$1) return;
+    if (t2 !== T) return;
     TL = add2 ? TL.concat(o.L) : o.L;
     MORE = o.more;
-    var b4 = box$1();
+    var b4 = box();
     if (b4) b4.innerHTML = teamHtml();
   }).catch(function(e) {
-    var b4 = box$1();
-    if (b4 && t2 === T$1) b4.innerHTML = msg$1("変更履歴を読み込めませんでした：" + h(String(e && e.message || e)), "t-wn");
+    var b4 = box();
+    if (b4 && t2 === T) b4.innerHTML = msg("変更履歴を読み込めませんでした：" + h(String(e && e.message || e)), "t-wn");
   });
 }
 function historyMore() {
-  if (T$1 && MORE) loadTeam$1(true);
+  if (T && MORE) loadTeam$1(true);
 }
 function historyName(i) {
-  var r = TL[+i], t2 = T$1;
+  var r = TL[+i], t2 = T;
   if (!r || !t2) return;
   var d = document.getElementById("dlg");
   d.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT" style="width:420px"><h2 id="dlgT">' + (r.name ? "名前を変更" : "名前を付ける") + '</h2><p class="mu">' + h(formatTime(r.at)) + "・" + h(r.by || "名前なし") + '</p><input class="inp" id="histNm" style="width:100%" maxlength="60" aria-label="履歴の名前" placeholder="例：初稿" value="' + h(r.name || "") + '"><div class="row" style="gap:8px;justify-content:flex-end;margin-top:16px">' + btn("キャンセル", "histTab", "team", "sec") + btn("保存", "histNameOk", String(i), "pri") + "</div></div>";
@@ -53007,7 +53745,7 @@ function historyName(i) {
   });
 }
 function historyNameOk(i) {
-  var r = TL[+i], n = document.getElementById("histNm"), t2 = T$1;
+  var r = TL[+i], n = document.getElementById("histNm"), t2 = T;
   if (!r || !n || !t2) return;
   var v = n.value.trim();
   t2.rename(r, v).then(function() {
@@ -53038,16 +53776,16 @@ function failed(e) {
 }
 function restoreHistory(v) {
   var p = String(v).split("|"), id2 = +p[0], at2 = +p[1];
-  ask$1("この時点に戻す", "「" + formatTime(at2) + "」の状態に戻します。現在の状態は「復元する前」として履歴に残り、Ctrl+Z でも元に戻せます。", "復元", function() {
+  ask("この時点に戻す", "「" + formatTime(at2) + "」の状態に戻します。現在の状態は「復元する前」として履歴に残り、Ctrl+Z でも元に戻せます。", "復元", function() {
     Promise.resolve(store.get(id2)).then(function(snap2) {
       return put$1(snap2, at2);
     }).catch(failed);
   });
 }
 function restoreTeam(i) {
-  var r = TL[+i], t2 = T$1;
+  var r = TL[+i], t2 = T;
   if (!r || !t2) return;
-  ask$1("この時点に戻す", "「" + formatTime(r.at) + "」に" + (r.by ? r.by + "さんが保存した" : "保存した") + "状態に戻します。現在の状態は「復元する前」として履歴に残り、Ctrl+Z でも元に戻せます。同時に編集しているメンバーの画面にも反映されます。", "復元", function() {
+  ask("この時点に戻す", "「" + formatTime(r.at) + "」に" + (r.by ? r.by + "さんが保存した" : "保存した") + "状態に戻します。現在の状態は「復元する前」として履歴に残り、Ctrl+Z でも元に戻せます。同時に編集しているメンバーの画面にも反映されます。", "復元", function() {
     var p0 = P;
     toast("変更履歴を読み込んでいます…");
     t2.get(r.id).then(function(snap2) {
@@ -53160,7 +53898,7 @@ function menuAct(a) {
   } else if (a.indexOf("ac:") === 0) {
     S.accent = a.slice(3);
     applyDesign();
-  } else if (a.indexOf("go:") === 0) go$1(a.slice(3));
+  } else if (a.indexOf("go:") === 0) go(a.slice(3));
   else if (a.indexOf("kfm:") === 0) {
     S.kfMode = a.slice(4);
     draw$1();
@@ -53227,11 +53965,11 @@ function toast(m) {
     t2.hidden = true;
   }, 2600);
 }
-function ask$1(title, msg2, ok2, fn) {
+function ask(title, msg2, ok2, fn) {
   var d = document.getElementById("dlg");
   d.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">' + h(title) + "</h2><p>" + h(msg2) + '</p><div class="row" style="gap:8px;justify-content:flex-end">' + btn("キャンセル", "dlgNo", "", "sec") + btn(ok2, "dlgOk", "", "pri") + "</div></div>";
   d.hidden = false;
-  ask$1.fn = fn;
+  ask.fn = fn;
   d.querySelector('[data-a="dlgOk"]').focus();
 }
 function memReset() {
@@ -53762,12 +54500,12 @@ function enhance(sel5) {
     e.preventDefault();
     e.stopPropagation();
     if (OPEN && OPEN.sel === sel5) close();
-    else open$2(sel5);
+    else open$3(sel5);
   });
   b4.addEventListener("keydown", function(e) {
     if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      open$2(sel5);
+      open$3(sel5);
     }
   });
   sel5.addEventListener("change", function() {
@@ -53795,7 +54533,7 @@ function choose(sel5, i) {
   sync$1(sel5);
   close(true);
 }
-function open$2(sel5) {
+function open$3(sel5) {
   close();
   var b4 = sel5._spk;
   if (!b4 || b4.disabled) return;
@@ -53924,7 +54662,7 @@ function hidden() {
 function path(x) {
   return "p/" + encodeURIComponent(W$1.id) + "/" + x;
 }
-function open$1(id2) {
+function open$2(id2) {
   shut();
   var w = W$1 = { id: id2, st: "load", mem: {}, me: null, dirty: {}, timer: 0, wait: 1e3, away: 0, logAt: {}, denied: 0 };
   teamApi(path("sync?since=0")).then(function(j2) {
@@ -53952,7 +54690,7 @@ function open$1(id2) {
   });
 }
 function initTeam(id2, title, uid2) {
-  var o = blankSecs(title || scriptSettings().teamName || "新しい番組");
+  var o = blankSecs(scriptSettings().teamName || "新しい番組");
   return Promise.all(SECS$1.map(function(k) {
     return teamApi("p/" + encodeURIComponent(id2) + "/write", { op: "set", path: "sections/" + k, data: { j: JSON.stringify(o[k]), by: uid2 || "", ts: Date.now() } });
   }));
@@ -54265,7 +55003,7 @@ function swPage(link2) {
   if (t2 === "link") return wrap(link2());
   if (!teamOk()) return wrap(none(HOST ? "Yahibo Studio でログインしてください" : "Yahibo Studio にログインしてください"));
   if (!st.team) return wrap('<div style="margin:auto;text-align:center;padding:24px"><div style="font-size:16px;font-weight:500;margin-bottom:8px">チームのプロジェクトと紐づけると、Scenario Writer の情報を表示・編集できます</div><div class="row" style="gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap">' + btn("チームのプロジェクトを選ぶ…", "teamMng", "link", "pri") + btn("チームを作成…", "tmNew", "link", "sec") + "</div></div>");
-  if (!W$1 || W$1.id !== st.team) open$1(st.team);
+  if (!W$1 || W$1.id !== st.team) open$2(st.team);
   W$1.away = 0;
   return wrap('<div class="swbar"><b title="' + h(st.teamName || "") + '">' + h(st.teamName || "チームのプロジェクト") + '</b><span class="mu" id="swSt">' + stTxt() + '</span><span class="grow"></span>' + btn("Scenario Writer で開く", "swOpen", "", "s") + '</div><div class="scroll" id="swBody">' + body$1(t2) + "</div>", W$1.st === "on" ? asideBox() : "");
 }
@@ -54785,6 +55523,8 @@ function changed() {
   mirrorSel();
   settleSel();
   S.dirty = true;
+  S.edN = (S.edN || 0) + 1;
+  S.edAt = Date.now();
   clampProg();
   saveP();
   draw$1();
@@ -57398,8 +58138,8 @@ function h(s) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
-function A(act, v) {
-  return ' data-a="' + act + '"' + (v !== void 0 ? ' data-v="' + h(v) + '"' : "");
+function A(act2, v) {
+  return ' data-a="' + act2 + '"' + (v !== void 0 ? ' data-v="' + h(v) + '"' : "");
 }
 function hms(s) {
   s = Math.round(s);
@@ -57621,11 +58361,11 @@ function filmStyle(m) {
 function ph(t2, x) {
   return '<div class="ph"><span class="t">' + t2 + "</span>" + (x || "") + "</div>";
 }
-function btn(label2, act, v, cls, aria, style) {
-  return '<button class="b' + (cls ? " " + cls : "") + '"' + (act ? A(act, v) : "") + (aria ? ' aria-label="' + h(aria) + '"' : "") + (style ? ' style="' + style + '"' : "") + ">" + label2 + "</button>";
+function btn(label2, act2, v, cls, aria, style) {
+  return '<button class="b' + (cls ? " " + cls : "") + '"' + (act2 ? A(act2, v) : "") + (aria ? ' aria-label="' + h(aria) + '"' : "") + (style ? ' style="' + style + '"' : "") + ">" + label2 + "</button>";
 }
-function ibtn(icon2, label2, act, cls) {
-  return '<button class="ib' + (cls ? " " + cls : "") + '" aria-label="' + label2 + '" title="' + label2 + '"' + (act ? A(act) : "") + ">" + ic(icon2) + "</button>";
+function ibtn(icon2, label2, act2, cls) {
+  return '<button class="ib' + (cls ? " " + cls : "") + '" aria-label="' + label2 + '" title="' + label2 + '"' + (act2 ? A(act2) : "") + ">" + ic(icon2) + "</button>";
 }
 function chip(t2, c) {
   return '<span class="chip ' + c + '">' + h(t2) + "</span>";
@@ -57633,9 +58373,9 @@ function chip(t2, c) {
 function stl(t2, c) {
   return '<span class="stl ' + c.replace("c-", "s-") + '">' + h(t2) + "</span>";
 }
-function tabs(items2, cur2, act, label2) {
+function tabs(items2, cur2, act2, label2) {
   return '<div class="tabs" role="tablist" aria-label="' + label2 + '">' + items2.map(function(t2) {
-    return '<button role="tab" aria-selected="' + (t2[0] === cur2) + '"' + A(act, t2[0]) + ">" + h(t2[1]) + "</button>";
+    return '<button role="tab" aria-selected="' + (t2[0] === cur2) + '"' + A(act2, t2[0]) + ">" + h(t2[1]) + "</button>";
   }).join("") + "</div>";
 }
 function kv(k, v, cls) {
@@ -58074,7 +58814,7 @@ function splitChars(c) {
 }
 var U = null;
 var AV = null;
-var BUSY$1 = false;
+var BUSY = false;
 function dlgHtml(inner2) {
   var d = document.getElementById("dlg");
   d.innerHTML = '<div class="dlg upd" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="ph2"><h2 id="dlgT">更新</h2></div>' + inner2 + "</div>";
@@ -58090,7 +58830,7 @@ function render$2(state, extra) {
   if (state === "installing") return dlgHtml("<p>" + h(AV.version) + ' をインストール中…</p><div class="prog" style="width:100%"><i data-updp style="width:' + Math.round((extra || 0) * 100) + '%"></i></div>');
 }
 function checkUpdate(quiet) {
-  if (!HOST || !HOST.update || BUSY$1) return;
+  if (!HOST || !HOST.update || BUSY) return;
   var go2 = function() {
     if (!U.enabled) {
       if (!quiet) render$2("off");
@@ -58115,11 +58855,11 @@ function checkUpdate(quiet) {
   });
 }
 function installUpdate() {
-  if (!AV || BUSY$1) return;
-  BUSY$1 = true;
+  if (!AV || BUSY) return;
+  BUSY = true;
   render$2("installing", 0);
   HOST.update.install().catch(function(e) {
-    BUSY$1 = false;
+    BUSY = false;
     render$2("error", String(e));
   });
 }
@@ -58619,8 +59359,8 @@ function stem(n) {
 function nameFrom(n) {
   if (!NP.named && n) NP.name = stem(n);
 }
-function card(act, v, on2, pic2, title, sub2, desc) {
-  return '<button class="npc' + (on2 ? " on" : "") + '"' + A(act, v) + ' aria-pressed="' + on2 + '"><span class="npp">' + SV(PIC[pic2], 56) + "</span><b>" + h(title) + '</b><span class="npz">' + h(sub2) + "</span></button>";
+function card(act2, v, on2, pic2, title, sub2, desc) {
+  return '<button class="npc' + (on2 ? " on" : "") + '"' + A(act2, v) + ' aria-pressed="' + on2 + '"><span class="npp">' + SV(PIC[pic2], 56) + "</span><b>" + h(title) + '</b><span class="npz">' + h(sub2) + "</span></button>";
 }
 function render$1() {
   var d = document.getElementById("dlg"), grid = "";
@@ -58826,13 +59566,13 @@ function npCreate() {
     return HOST.project.create(name, null, np);
   }).then(function(o) {
     loadOpened(o);
-    go$1("media");
+    go("media");
     done2();
   }).catch(function(e) {
     toast(String(e));
   });
   else webCreate(name, np).then(function() {
-    go$1("media");
+    go("media");
     done2();
   });
 }
@@ -58880,7 +59620,7 @@ function jump(dir2) {
 }
 function init$f() {
   ACT = {
-    go: go$1,
+    go,
     bin: function(v) {
       S.bin = v;
       S.asrc = "proj";
@@ -58904,7 +59644,7 @@ function init$f() {
       var m = M$1(v);
       if (!m) return;
       if (isUsed(m)) return toast("タイムラインで使用中のため削除できません。先にクリップを削除してください");
-      ask$1("素材を削除", "「" + m.n + "」をプロジェクトから削除します。元のファイルはパソコンに残ります。", "削除", function() {
+      ask("素材を削除", "「" + m.n + "」をプロジェクトから削除します。元のファイルはパソコンに残ります。", "削除", function() {
         if (HOST) {
           HOST.media.cancel([m.id]);
           delete JOBS[m.id];
@@ -59124,7 +59864,7 @@ function init$f() {
       delClips(S.sel.slice(), true);
     },
     split: function() {
-      if (S.page !== "edit" && S.page !== "fx") go$1("edit");
+      if (S.page !== "edit" && S.page !== "fx") go("edit");
       var ids2 = S.sel.filter(function(id2) {
         var c = C(id2);
         return c && S.t.edit > c.start && S.t.edit < cEnd(c);
@@ -59555,14 +60295,14 @@ function init$f() {
       var a = String(v).split("|"), id2 = a[0], c = C(id2.split("::")[0]);
       if (c) selDetail(c, id2.split("::")[1] || "sel", a[1]);
     },
-    /* 画像・動画合成とスタンプ：外のファイルを読み込み、素材に追加して、そのまま選ぶ（v：'icM|クリップ' か 'stamp'） */
+    /* 素材を選ぶ欄：外のファイルを読み込み、素材に追加して、そのまま選ぶ（v：'icM|クリップ'・'stamp'・'画像を入れる項目|クリップ'） */
     fxPick: function(v) {
-      var a = String(v).split("|"), img = a[0] === "stamp", ok2 = function(m) {
+      var a = String(v).split("|"), img = a[0] !== "icM", ok2 = function(m) {
         return m && (m.k === "画像" || !img && m.k === "映像");
       };
       var use = function(m) {
         if (!ok2(m)) return toast(img ? "画像ファイルを選んでください" : "画像か動画のファイルを選んでください");
-        if (img) {
+        if (a[0] === "stamp") {
           S.stampM = m.id;
           draw$1();
           return;
@@ -59570,7 +60310,7 @@ function init$f() {
         var c = hostById(a[1]);
         if (!c) return;
         mark();
-        c.icM = m.id;
+        c[a[0]] = m.id;
         changed();
       };
       if (HOST) {
@@ -59991,7 +60731,7 @@ function init$f() {
         return m.r === "wn";
       })[0];
       if (w) S.media = w.id;
-      go$1("media");
+      go("media");
     },
     link: function() {
       pickScriptFile();
@@ -60109,7 +60849,7 @@ function init$f() {
     },
     scrOrphan: function() {
       S.scrFilter = "orphan";
-      go$1("script");
+      go("script");
     },
     scrLink: function(v) {
       linkClips(v, S.sel.slice());
@@ -60247,7 +60987,7 @@ function init$f() {
       if (!HOST) return webCreate(D$3.title, sampleProject()).then(function() {
         toast("サンプルプロジェクトを開きました");
       });
-      ask$1("サンプルプロジェクトを開く", "現在のプロジェクトを破棄して、サンプルプロジェクトに戻します。", "開く", function() {
+      ask("サンプルプロジェクトを開く", "現在のプロジェクトを破棄して、サンプルプロジェクトに戻します。", "開く", function() {
         resetProject(sampleProject());
       });
     },
@@ -60265,7 +61005,7 @@ function init$f() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.56.0（ブラウザ版）"], ["更新日時", "2026/12/23 23:31"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.56.0（ブラウザ版）"], ["更新日時", "2026/12/24 18:28"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -60287,8 +61027,8 @@ function init$f() {
     },
     dlgOk: function() {
       document.getElementById("dlg").hidden = true;
-      var f2 = ask$1.fn;
-      ask$1.fn = null;
+      var f2 = ask.fn;
+      ask.fn = null;
       if (f2) f2();
     },
     dlgNo: function() {
@@ -60297,7 +61037,7 @@ function init$f() {
         return;
       }
       document.getElementById("dlg").hidden = true;
-      ask$1.fn = null;
+      ask.fn = null;
       S.capture = null;
       if (S.page === "edit") draw$1();
     },
@@ -60642,10 +61382,10 @@ const BZ_PRESETS = [
 ];
 function fitBz(n) {
   const U2 = Array.from({ length: 25 }, (_, i) => i / 24), W2 = U2.map((u) => easeNum(n, u));
-  const err = (q22) => U2.reduce((a, u, i) => a + (easeBz(q22, u) - W2[i]) ** 2, 0);
-  let q2 = [0.42, 0, 0.58, 1], best = err(q2);
+  const err2 = (q22) => U2.reduce((a, u, i) => a + (easeBz(q22, u) - W2[i]) ** 2, 0);
+  let q2 = [0.42, 0, 0.58, 1], best = err2(q2);
   for (const [, pq] of BZ_PRESETS) {
-    const e = err(pq);
+    const e = err2(pq);
     if (e < best) {
       best = e;
       q2 = pq.slice();
@@ -60658,7 +61398,7 @@ function fitBz(n) {
         for (const d of [st, -st]) {
           const t2 = q2.slice();
           t2[i] = i % 2 ? Math.max(-2, Math.min(3, t2[i] + d)) : Math.max(0, Math.min(1, t2[i] + d));
-          const e = err(t2);
+          const e = err2(t2);
           if (e < best) {
             best = e;
             q2 = t2;
@@ -61013,7 +61753,7 @@ function draw$1() {
   syncNativeMenu();
   easeRefresh();
 }
-function go$1(p) {
+function go(p) {
   if (!R[p]) return;
   onPage$1(p);
   stopAll(true);
@@ -61066,7 +61806,7 @@ function splitter(k, side) {
 function setPw(k, v) {
   if (v) PW[k] = v;
   else delete PW[k];
-  save$1();
+  save();
 }
 function pvd(k) {
   return PW[k] || 0;
@@ -61099,7 +61839,7 @@ function clamp(k, w) {
   var app = document.getElementById("app"), aw = app ? app.clientWidth : 1180, min2 = /L$/.test(k) ? 240 : 280;
   return Math.round(Math.max(min2, Math.min(w, Math.max(min2, Math.min(560, aw * 0.36)))));
 }
-function save$1() {
+function save() {
   try {
     localStorage.setItem("matsuko.panels", JSON.stringify(PW));
   } catch (e) {
@@ -61124,7 +61864,7 @@ function init$c() {
     if (LAST$1 && LAST$1.k === h2.dataset.split && now2 - LAST$1.t < 400) {
       LAST$1 = null;
       delete PW[h2.dataset.split];
-      save$1();
+      save();
       draw$1();
       return;
     }
@@ -61159,7 +61899,7 @@ function init$c() {
     document.body.classList.remove("resizing");
     if (moved) {
       LAST$1 = null;
-      save$1();
+      save();
       draw$1();
     }
   }
@@ -61272,7 +62012,7 @@ function init$a() {
       }).map(function(m2) {
         var rt = m2.rate || "未確認", c = { "採用": "c-ok", "保留": "c-wn", "不採用": "c-er" }[rt] || "c-mu";
         return '<div class="li' + (S.src === m2.id ? " selr" : "") + '" role="button" tabindex="0"' + A("csrc", m2.id) + ' style="display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;height:60px;padding:0 16px;border-bottom:1px solid var(--dv)">' + mthumb(m2, 64, 36) + '<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(m2.n) + '</span><span class="row" style="gap:8px"><span class="mu">' + (m2.k === "画像" ? "画像" : mmss(m2.d)) + "</span>" + chip(rt, c) + "</span></div></div>";
-      }).join("") + (vids.length ? "" : '<div class="mu" style="padding:20px 14px">映像の素材がありません</div>') + "</div>";
+      }).join("") + (vids.length ? "" : '<div class="mu" style="padding:20px 14px">映像の素材がありません</div>') + '<div style="padding:10px 12px">' + btn("＋ 読み込み", "imp", "", "s") + "</div></div>";
     }
     var m = M$1(S.src) || vids[0], main = "";
     if (!m) main = ph("ソース") + '<div class="mon" style="height:calc(240px + var(--xh,0px)*.5);color:#9a9a9a">素材を選んでください</div>';
@@ -61835,7 +62575,7 @@ function init$8() {
     if (HOST) return;
     if (e.dataTransfer.files && e.dataTransfer.files.length) {
       importFiles(e.dataTransfer.files);
-      if (S.page !== "media" && S.page !== "edit" && S.page !== "cut" && S.page !== "audio") go$1("media");
+      if (S.page !== "media" && S.page !== "edit" && S.page !== "cut" && S.page !== "audio") go("media");
     }
   });
   document.addEventListener("click", function(e) {
@@ -62400,7 +63140,7 @@ function init$8() {
     }
     if (e.altKey && !e.ctrlKey && !e.metaKey && /^Digit[1-7]$/.test(e.code || "")) {
       e.preventDefault();
-      go$1(D$3.pages[+e.code.slice(-1) - 1][0]);
+      go(D$3.pages[+e.code.slice(-1) - 1][0]);
       return;
     }
     var c = comboOf(e), a = c && actionFor(c);
@@ -62907,12 +63647,12 @@ function init$5() {
       openPlayer(v);
     },
     cxSrc: function(v) {
-      go$1("cut");
+      go("cut");
       ACT.csrc(v);
     },
     cxMedia: function(v) {
       S.media = v;
-      go$1("media");
+      go("media");
     },
     cxAssign: function(v) {
       ACT.csrc(v);
@@ -63424,7 +64164,7 @@ function saved(c, s) {
   });
 }
 function headJson(get2) {
-  function read2(n) {
+  function read(n) {
     return get2(n).then(function(r) {
       if (!r.ok) return j(r);
       if (!r.body) return r.arrayBuffer().then(function(a) {
@@ -63456,11 +64196,11 @@ function headJson(get2) {
   function parse2(u, a) {
     return JSON.parse(new TextDecoder().decode(u.subarray(a.from, a.from + a.size))).project;
   }
-  return read2(1024 * 1024).then(function(u) {
+  return read(1024 * 1024).then(function(u) {
     var a = pick2(u);
     if (!a) throw new Error("このバージョンは読み込めません");
     if (u.length >= a.from + a.size) return parse2(u, a);
-    return read2(a.from + a.size).then(function(v) {
+    return read(a.from + a.size).then(function(v) {
       if (v.length < a.from + a.size) throw new Error("このバージョンは読み込めません");
       return parse2(v, a);
     });
@@ -63512,7 +64252,7 @@ function odVers(c) {
     }
   };
 }
-function open() {
+function open$1() {
   var c = cur$1();
   if (!c || !teamWho()) return null;
   var tm = c.pv === "tm", H = tm ? tmHist(c.tm) : null, V2 = tm ? null : c.pv === "gd" ? gdVers(c) : odVers(c);
@@ -63548,11 +64288,11 @@ function open() {
   };
 }
 function init$2() {
-  HX.team = open;
+  HX.team = open$1;
   OD.before = before;
   OD.saved = saved;
 }
-var COLORS$1 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
+var COLORS = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
 var M = null;
 function cur() {
   var c = S.od;
@@ -63572,7 +64312,7 @@ function rows() {
     else ed = '<select class="sel" data-mperm="' + h(m.pid) + '" aria-label="' + h(n) + 'さんのロール">' + [["", "チームのロールに従う（" + can(m.base) + "）"], ["edit", "編集"], ["view", "閲覧とコメント"]].map(function(o) {
       return '<option value="' + o[0] + '"' + (m.lv === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
     }).join("") + "</select>";
-    return '<div class="hsnap mrow"><span class="hwho"><span class="cmav" style="background:' + COLORS$1[i % COLORS$1.length] + '" aria-hidden="true">' + h(Array.from(n)[0]) + '</span><span title="' + h(n) + '">' + h(n) + (m.pid === me2 ? "（自分）" : "") + '</span></span><span class="mu">' + h(m.roles.join("・")) + "</span>" + ed + "</div>";
+    return '<div class="hsnap mrow"><span class="hwho"><span class="cmav" style="background:' + COLORS[i % COLORS.length] + '" aria-hidden="true">' + h(Array.from(n)[0]) + '</span><span title="' + h(n) + '">' + h(n) + (m.pid === me2 ? "（自分）" : "") + '</span></span><span class="mu">' + h(m.roles.join("・")) + "</span>" + ed + "</div>";
   }).join("") + "</div>";
 }
 function show(body2) {
@@ -63580,7 +64320,7 @@ function show(body2) {
 }
 function draw() {
   var c = M.c;
-  show('<p class="mu">「' + h(c.name.replace(/\.matsuko$/i, "")) + "」を編集できるメンバーを" + (M.admin ? "設定します。変更はすぐに反映されます。" : "表示しています。変更できるのは管理者です。") + "</p>" + rows() + (c.pv === "tm" ? "" : '<p class="mu" style="margin-top:10px">' + (c.pv === "gd" ? "Google ドライブ" : "OneDrive ") + "の共有設定は変わりません。</p>") + '<div style="height:14px"></div>');
+  show('<p class="mu">「' + h(c.name.replace(/\.matsuko$/i, "")) + "」を編集できるメンバーを" + (M.admin ? "設定します。変更はすぐに反映されます。" : "表示しています。変更できるのは管理者です。") + "</p>" + rows() + (M.code ? '<div class="tmi" style="margin-top:14px"><div><span class="mu">招待コード</span><b>' + h(M.code) + "</b></div>" + btn("コードをコピー", "mbCode", "code", "s") + btn("招待文をコピー", "mbCode", "text", "s") + "</div>" : "") + (c.pv === "tm" ? "" : '<p class="mu" style="margin-top:10px">' + (c.pv === "gd" ? "Google ドライブ" : "OneDrive ") + "の共有設定は変わりません。</p>") + '<div style="height:14px"></div>');
 }
 function openMembers() {
   var c = cur();
@@ -63589,14 +64329,28 @@ function openMembers() {
   var w = where(c);
   teamApi("p/" + encodeURIComponent(w.pj) + "/edperm?prov=" + w.prov + "&fid=" + encodeURIComponent(w.fid)).then(function(j2) {
     if (S.od !== c || document.getElementById("dlg").hidden) return;
-    M = { c, L: j2.members, admin: j2.admin };
+    var m = M = { c, L: j2.members, admin: j2.admin, code: "" };
     draw();
+    teamApi("teams/" + encodeURIComponent(w.pj)).then(function(t2) {
+      m.code = t2.code || "";
+      m.team = t2.name || "";
+      if (M === m && !document.getElementById("dlg").hidden && document.querySelector("#dlg .mrow")) draw();
+    }).catch(function() {
+    });
   }).catch(function(e) {
     if (S.od === c) show('<p class="t-wn">メンバーを読み込めませんでした：' + h(String(e && e.message || e)) + "</p>");
   });
 }
 function init$1() {
   ACT.members = openMembers;
+  ACT.mbCode = function(v) {
+    if (!M || !M.code) return;
+    copyText(v === "code" ? M.code : inviteText(M.team || "チーム", M.code, SITE$1)).then(function() {
+      toast(v === "code" ? "招待コードをコピーしました" : "招待文をコピーしました");
+    }, function() {
+      toast("コピーできませんでした");
+    });
+  };
   document.addEventListener("change", function(e) {
     var t2 = e.target, pid = t2 && t2.dataset && t2.dataset.mperm;
     if (!pid || !M) return;
@@ -63612,324 +64366,64 @@ function init$1() {
       })[0];
       toast((who2.name || "名前なし") + "さんのロールを「" + can(x && x.write) + "」にしました");
       if (M === m && document.querySelector("[data-mperm]")) draw();
-    }).catch(function(er2) {
-      toast("ロールを変更できませんでした：" + (er2 && er2.message || er2));
+    }).catch(function(er) {
+      toast("ロールを変更できませんでした：" + (er && er.message || er));
       if (M === m && document.querySelector("[data-mperm]")) draw();
     });
   });
 }
-var ROLES = ["管理者", "講師・ディレクター", "企画担当", "台本担当", "素材担当", "編集担当", "音声担当", "確認担当", "閲覧者"];
-var DOES = { "管理者": "すべて", "講師・ディレクター": "担当・進捗、メモ", "企画担当": "企画書、構成、キャスト、メモ", "台本担当": "構成、キャスト、絵コンテ、台本、メモ", "素材担当": "メモ", "編集担当": "メモ", "音声担当": "メモ", "確認担当": "担当・進捗、メモ", "閲覧者": "閲覧のみ" };
-var COLORS = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
-var L = null;
-var T = null;
-var LINK = false;
-var BUSY = false;
-function has(m, r) {
-  return (m && m.roles || []).indexOf(r) >= 0;
-}
-function msg(e) {
-  return String(e && e.message || e);
-}
-function me() {
-  return T && T.mem[teamWho().pid];
-}
-function isOpen(k) {
-  var d = document.getElementById("dlg");
-  return !d.hidden && !!d.querySelector('[data-tm="' + k + '"]');
-}
-function box(k, t2, b4, bs, w) {
-  dlg$4(t2, '<div data-tm="' + k + '">' + b4 + "</div>", bs, w);
-}
-function er() {
-  return '<p class="t-er" id="tmE" role="alert" style="min-height:20px;margin:8px 0"></p>';
-}
-function field(id2, l, v, x) {
-  return '<label class="swf"><span>' + l + '</span><input class="inp" id="' + id2 + '" value="' + h(v || "") + '" maxlength="80" autocomplete="off"' + (x || "") + "></label>";
-}
-function openList() {
-  T = null;
-  box("list", LINK ? "チームのプロジェクトを選ぶ" : "チームの管理", '<p class="mu">読み込んでいます…</p>', btn("閉じる", "dlgNo", "", "sec"), 600);
-  teamApi("projects").then(function(j2) {
-    L = (j2.projects || []).filter(function(p) {
-      return p && p.id;
-    });
-    if (isOpen("list")) list();
-  }).catch(function(e) {
-    if (isOpen("list")) box("list", "チームの管理", '<p class="t-wn">チームを読み込めませんでした：' + h(msg(e)) + "</p>", btn("閉じる", "dlgNo", "", "pri"), 600);
-  });
-}
-function list() {
-  var cur2 = scriptSettings().team;
-  box(
-    "list",
-    LINK ? "チームのプロジェクトを選ぶ" : "チームの管理",
-    L.length ? '<div class="odl">' + L.map(function(p) {
-      return '<div class="odr"><div class="odn"><b title="' + h(p.name || "") + '">' + h(p.name || "無題のプロジェクト") + '</b><span class="mu">' + h((p.roles || []).join("・")) + "　メンバー " + p.members + " 人" + (p.id === cur2 ? "　紐づけ中" : "") + "</span></div>" + (LINK ? btn("紐づける", "tmLink", p.id, "sec") : btn("開く", "teamMng", p.id, "sec")) + "</div>";
-    }).join("") + "</div>" : '<p class="mu">チームはまだありません。チームを作成するか、招待コードで参加してください。</p>',
-    btn("招待コードで参加…", "tmJoin", "", "sec") + btn("チームを作成…", "tmNew", "", L.length ? "sec" : "pri") + btn("閉じる", "dlgNo", "", L.length ? "pri" : "sec"),
-    600
-  );
-}
-function form(kind) {
-  var nm = (teamWho() || {}).name || "", n = kind === "new";
-  box(
-    kind,
-    n ? "チームを作成" : "招待コードで参加",
-    (n ? field("tmA", "チームのプロジェクト名", "新しい番組") : field("tmA", "招待コード", "", ' style="letter-spacing:2px;text-transform:uppercase"')) + field("tmB", "表示名", nm) + '<p class="mu" style="margin:8px 0 0">' + (n ? "Scenario Writer の台本も、このプロジェクトに作成されます。" : "参加すると、最初は閲覧者になります。") + "</p>" + er(),
-    btn("キャンセル", LINK || L ? "tmBack" : "dlgNo", "", "sec") + btn(n ? "作成" : "参加する", "tmGo", kind, "pri"),
-    440
-  );
-  var a = document.getElementById("tmA");
-  a.focus();
-  a.select();
-}
-function go(kind) {
-  var a = document.getElementById("tmA"), b4 = document.getElementById("tmB"), e = document.getElementById("tmE");
-  if (!a || BUSY) return;
-  var x = a.value.trim(), nm = b4.value.trim(), n = kind === "new", link2 = LINK;
-  if (!x) {
-    e.textContent = n ? "プロジェクト名を入力してください" : "招待コードを入力してください";
-    return a.focus();
-  }
-  if (!nm) {
-    e.textContent = "表示名を入力してください";
-    return b4.focus();
-  }
-  BUSY = true;
-  e.textContent = "";
-  (n ? teamApi("projects", { name: x, me: nm }) : teamApi("join", { code: x.toUpperCase(), name: nm })).then(function(j2) {
-    BUSY = false;
-    L = null;
-    return (n ? initTeam(j2.id, j2.name).catch(function() {
-    }) : Promise.resolve()).then(function() {
-      toast(n ? "チームを作成しました" : "チームに参加しました");
-      if (link2) linkTo(j2.id, j2.name);
-      if (isOpen(kind)) openTeam(j2.id);
-    });
-  }).catch(function(x2) {
-    BUSY = false;
-    var e2 = document.getElementById("tmE");
-    if (e2) e2.textContent = msg(x2);
-    else toast(msg(x2));
-  });
-}
-function linkTo(id2, name) {
-  LINK = false;
-  setScriptSetting("team", id2);
-  setScriptSetting("teamName", name || "");
+function linkTo(p) {
+  setScriptSetting("team", p.id);
+  setScriptSetting("teamName", p.name || "");
   setScriptSetting("path");
-  setScriptSetting("name", name || "");
+  setScriptSetting("name", p.name || "");
   if (S.page === "script" && (S.swTab || "link") === "link") S.swTab = "plan";
   draw$1();
 }
-function openTeam(id2) {
-  T = { id: id2, name: "", mem: {}, code: "", ed: "" };
-  box("team", "チームの管理", '<p class="mu">読み込んでいます…</p>', btn("閉じる", "dlgNo", "", "sec"), 680);
-  read().then(function() {
-    if (T && T.id === id2 && isOpen("team")) team();
-  }).catch(function(e) {
-    if (T && T.id === id2 && isOpen("team")) box("team", "チームの管理", '<p class="t-wn">チームを読み込めませんでした：' + h(msg(e)) + "</p>", btn("閉じる", "dlgNo", "", "pri"), 680);
-  });
-}
-function read() {
-  var t2 = T;
-  return Promise.all([teamApi("p/" + encodeURIComponent(t2.id) + "/sync?since=0"), L ? null : teamApi("projects")]).then(function(a) {
-    if (!a[0].member) throw new Error("このチームのメンバーではありません");
-    if (a[1]) L = (a[1].projects || []).filter(function(p22) {
-      return p22 && p22.id;
-    });
-    var p = L.filter(function(x) {
-      return x.id === t2.id;
-    })[0];
-    t2.name = p && p.name || t2.name || "無題のプロジェクト";
-    t2.mem = {};
-    t2.code = "";
-    (a[0].docs || []).forEach(function(d) {
-      if (!d.data) return;
-      if (d.path.indexOf("members/") === 0) t2.mem[d.path.slice(8)] = d.data;
-      else if (d.path === "meta/project") t2.code = d.data.code || "";
-    });
-  });
-}
-function team() {
-  var adm = has(me(), "管理者"), mine2 = teamWho().pid, ks = Object.keys(T.mem).sort(function(a, b22) {
-    return (T.mem[a].joined || 0) - (T.mem[b22].joined || 0);
-  });
-  var linked2 = scriptSettings().team === T.id;
-  var b4 = '<div class="tmh">' + (adm ? '<input class="inp" id="tmN" data-tmname maxlength="80" aria-label="チームのプロジェクト名" value="' + h(T.name) + '">' : '<b title="' + h(T.name) + '">' + h(T.name) + "</b>") + (linked2 ? '<span class="chip c-mu">台本に紐づけ中</span>' : btn("このプロジェクトの台本に紐づける", "tmLink", T.id, "s")) + "</div>" + (adm ? '<div class="tmi"><div><span class="mu">招待コード</span><b>' + h(T.code) + "</b></div>" + btn("コードをコピー", "tmCopy", "code", "s") + btn("招待文をコピー", "tmCopy", "text", "s") + btn("再発行…", "tmRe", "", "s") + '<p class="mu">コードを知っている人は、閲覧者として参加できます。参加したあとで、ロールを設定してください。</p></div>' : "") + '<div class="hlist">' + ks.map(function(k, i) {
-    var m = T.mem[k], n = m.name || "名前なし";
-    return '<div class="tmm"><span class="hwho"><span class="cmav" style="background:' + COLORS[i % COLORS.length] + '" aria-hidden="true">' + h(Array.from(n)[0]) + '</span><span title="' + h(n) + '">' + h(n) + (k === mine2 ? "（自分）" : "") + '</span></span><span class="mu">' + h((m.roles || []).join("・")) + '</span><span class="tmb">' + (k === mine2 ? btn("表示名を変更", "tmMe", "", "s") : "") + (adm ? btn(T.ed === k ? "閉じる" : "ロールを変更", "tmEd", k, "s") + (k !== mine2 ? btn("削除", "tmDel", k, "s") : "") : "") + "</span>" + (T.ed === k ? '<div class="tmr">' + ROLES.map(function(r) {
-      return '<label><input type="checkbox" data-tmr="' + h(r) + '"' + (has(m, r) ? " checked" : "") + "><span>" + h(r) + '<small class="mu">' + h(DOES[r]) + "</small></span></label>";
-    }).join("") + "</div>" : "") + "</div>";
-  }).join("") + '</div><div style="height:14px"></div>';
-  var sc = document.querySelector("#dlg .hlist"), top = sc ? sc.scrollTop : 0;
-  box("team", "チームの管理", b4, btn("チームの一覧", "tmBack", "", "sec") + btn("閉じる", "dlgNo", "", "pri"), 680);
-  sc = document.querySelector("#dlg .hlist");
-  if (sc) sc.scrollTop = top;
-}
-function write(op, path2, data) {
-  return teamApi("p/" + encodeURIComponent(T.id) + "/write", { op, path: path2, data });
-}
-function save(p, ok2, mem2) {
-  var t2 = T;
-  return p.then(function() {
-    if (ok2) toast(ok2);
-    if (mem2) swReload(t2.id);
-    if (T === t2 && isOpen("team")) team();
-  }).catch(function(e) {
-    toast("変更できませんでした：" + msg(e));
-    if (T === t2) return read().catch(function() {
-    }).then(function() {
-      if (T === t2 && isOpen("team")) team();
-    });
-  });
-}
-function role(r, on2) {
-  var k = T.ed, m = T.mem[k];
-  if (!m) return;
-  var x = (m.roles || []).filter(function(y) {
-    return y !== r;
-  });
-  if (on2) x.push(r);
-  if (on2 && r !== "閲覧者") x = x.filter(function(y) {
-    return y !== "閲覧者";
-  });
-  if (!x.length) x = ["閲覧者"];
-  if (has(m, "管理者") && x.indexOf("管理者") < 0 && Object.keys(T.mem).filter(function(y) {
-    return has(T.mem[y], "管理者");
-  }).length < 2) {
-    toast("管理者がいなくなるため、変更できません");
-    return team();
-  }
-  x = ROLES.filter(function(y) {
-    return x.indexOf(y) >= 0;
-  }).concat(x.filter(function(y) {
-    return ROLES.indexOf(y) < 0;
-  }));
-  m.roles = x;
-  save(write("update", "members/" + k, { roles: x }), (m.name || "名前なし") + "さんのロールを変更しました", true);
-}
-function copy(v) {
-  var t2 = v === "code" ? T.code : "「" + T.name + "」に招待します。\n" + SITE$1.replace(/\/$/, "") + "/ を開いてログインし、「招待コードで参加」で次のコードを入力してください。\n招待コード：" + T.code;
-  (navigator.clipboard ? navigator.clipboard.writeText(t2) : Promise.reject()).then(function() {
-    toast(v === "code" ? "招待コードをコピーしました" : "招待文をコピーしました");
-  }, function() {
-    toast("コピーできませんでした");
-  });
-}
-function ask(title, text2, yes, act, v) {
-  box("ask", title, "<p>" + text2 + "</p>", btn("キャンセル", "tmShow", "", "sec") + btn(yes, act, v || "", "pri"), 440);
-}
-function newCode() {
-  var c = "ABCDEFGHJKMNPQRSTVWXYZ23456789";
-  return Array.from(crypto.getRandomValues(new Uint8Array(6)), function(x) {
-    return c[x % c.length];
-  }).join("");
+function open(o) {
+  if (!teamOk()) return toast(HOST ? "Yahibo Studio でログインしてください" : "Yahibo Studio にログインしてください");
+  document.getElementById("dlg").hidden = true;
+  openTeams({
+    api: function(p, b4) {
+      return teamApi(p, b4);
+    },
+    me: function() {
+      var t2 = teamWho() || {};
+      return { pid: t2.pid || "", name: t2.name || "" };
+    },
+    site: SITE$1,
+    c: { ov: "ov", dlg: "dlg", b: "b", pri: "pri", s: "s" },
+    toast,
+    open: function(id2) {
+      var u = (teamBase() || SITE$1.replace(/\/$/, "")) + "/scenario/?p=" + encodeURIComponent(id2);
+      if (HOST) HOST.openScenario(u).catch(function(e) {
+        toast(String(e && e.message || e));
+      });
+      else window.open(u, "_blank", "noopener");
+    },
+    link: { cur: function() {
+      return scriptSettings().team || "";
+    }, set: linkTo },
+    /* 接続の画面（ポップアップ）は、ブラウザ版だけで開ける */
+    connect: HOST ? void 0 : function(id2) {
+      return tmConnect(id2).then(function() {
+        return tmList(true);
+      });
+    },
+    changed: function(id2) {
+      swReload(id2);
+      tmList(true).catch(function() {
+      });
+    }
+  }, o);
 }
 function init() {
   ACT.teamMng = function(v) {
-    if (!teamOk()) return toast(HOST ? "Yahibo Studio でログインしてください" : "Yahibo Studio にログインしてください");
-    LINK = v === "link";
-    L = null;
-    v && v !== "link" ? openTeam(v) : openList();
+    open(v === "link" ? { pick: true } : v ? { team: v } : {});
   };
-  ACT.tmNew = function(v) {
-    if (v === "link") {
-      LINK = true;
-      L = null;
-    }
-    form("new");
+  ACT.tmNew = function() {
+    open({ pick: true, view: "new" });
   };
-  ACT.tmJoin = function() {
-    form("join");
-  };
-  ACT.tmGo = go;
-  ACT.tmBack = function() {
-    if (L) {
-      T = null;
-      list();
-    } else openList();
-  };
-  ACT.tmShow = function() {
-    if (T) team();
-  };
-  ACT.tmLink = function(id2) {
-    var p = (L || []).filter(function(x) {
-      return x.id === id2;
-    })[0], keep2 = T;
-    linkTo(id2, keep2 ? keep2.name : p && p.name);
-    toast("台本に紐づけました");
-    if (keep2) team();
-    else document.getElementById("dlg").hidden = true;
-  };
-  ACT.tmEd = function(k) {
-    T.ed = T.ed === k ? "" : k;
-    team();
-  };
-  ACT.tmCopy = copy;
-  ACT.tmRe = function() {
-    ask("招待コードを再発行しますか？", "今の招待コードは使えなくなります。参加済みのメンバーには影響しません。", "再発行", "tmReGo");
-  };
-  ACT.tmReGo = function() {
-    var c = newCode(), old2 = T.code;
-    T.code = c;
-    team();
-    save(write("update", "meta/project", { code: c }).catch(function(e) {
-      T.code = old2;
-      throw e;
-    }), "招待コードを再発行しました");
-  };
-  ACT.tmDel = function(k) {
-    ask("メンバーを削除しますか？", "「" + h(T.mem[k] && T.mem[k].name || "名前なし") + "」さんは、このチームのプロジェクトを開けなくなります。", "削除", "tmDelGo", k);
-  };
-  ACT.tmDelGo = function(k) {
-    var p = write("delete", "members/" + k);
-    delete T.mem[k];
-    team();
-    save(p, "メンバーを削除しました", true);
-  };
-  ACT.tmMe = function() {
-    box("me", "表示名を変更", field("tmB", "表示名", me() && me().name) + er(), btn("キャンセル", "tmShow", "", "sec") + btn("変更", "tmMeGo", "", "pri"), 440);
-    var b4 = document.getElementById("tmB");
-    b4.focus();
-    b4.select();
-  };
-  ACT.tmMeGo = function() {
-    var v = document.getElementById("tmB").value.trim();
-    if (!v) {
-      document.getElementById("tmE").textContent = "表示名を入力してください";
-      return;
-    }
-    var m = me();
-    m.name = v;
-    team();
-    save(write("update", "members/" + teamWho().pid, { name: v }), "表示名を変更しました", true);
-  };
-  document.addEventListener("change", function(e) {
-    var x = e.target && e.target.dataset;
-    if (!x || !T) return;
-    if (x.tmr) role(x.tmr, e.target.checked);
-    else if (x.tmname !== void 0) {
-      var v = e.target.value.trim(), t2 = T;
-      if (!v || v === t2.name) {
-        e.target.value = t2.name;
-        return;
-      }
-      t2.name = v;
-      L = null;
-      if (scriptSettings().team === t2.id) setScriptSetting("teamName", v);
-      save(teamApi("projects/" + encodeURIComponent(t2.id) + "/rename", { name: v }), "プロジェクト名を変更しました");
-    }
-  });
-  document.addEventListener("keydown", function(e) {
-    if (e.key !== "Enter" || e.isComposing || !e.target || !/^tm[AB]$/.test(e.target.id)) return;
-    var b4 = document.querySelector("#dlg .pri");
-    if (b4) {
-      e.preventDefault();
-      b4.click();
-    }
-  });
 }
 init$12();
 init$c();
@@ -64835,7 +65329,7 @@ function requireDeflate$1() {
   const BS_FINISH_STARTED = 3;
   const BS_FINISH_DONE = 4;
   const OS_CODE = 3;
-  const err = (strm, errorCode) => {
+  const err2 = (strm, errorCode) => {
     strm.msg = msg2[errorCode];
     return errorCode;
   };
@@ -65496,7 +65990,7 @@ function requireDeflate$1() {
   };
   const deflateResetKeep = (strm) => {
     if (deflateStateCheck(strm)) {
-      return err(strm, Z_STREAM_ERROR);
+      return err2(strm, Z_STREAM_ERROR);
     }
     strm.total_in = strm.total_out = 0;
     strm.data_type = Z_UNKNOWN;
@@ -65546,7 +66040,7 @@ function requireDeflate$1() {
       windowBits -= 16;
     }
     if (memLevel < 1 || memLevel > MAX_MEM_LEVEL || method !== Z_DEFLATED || windowBits < 8 || windowBits > 15 || level2 < 0 || level2 > 9 || strategy < 0 || strategy > Z_FIXED || windowBits === 8 && wrap !== 1) {
-      return err(strm, Z_STREAM_ERROR);
+      return err2(strm, Z_STREAM_ERROR);
     }
     if (windowBits === 8) {
       windowBits = 9;
@@ -65582,11 +66076,11 @@ function requireDeflate$1() {
   };
   const deflate$12 = (strm, flush2) => {
     if (deflateStateCheck(strm) || flush2 > Z_BLOCK || flush2 < 0) {
-      return strm ? err(strm, Z_STREAM_ERROR) : Z_STREAM_ERROR;
+      return strm ? err2(strm, Z_STREAM_ERROR) : Z_STREAM_ERROR;
     }
     const s = strm.state;
     if (!strm.output || strm.avail_in !== 0 && !strm.input || s.status === FINISH_STATE && flush2 !== Z_FINISH) {
-      return err(strm, strm.avail_out === 0 ? Z_BUF_ERROR : Z_STREAM_ERROR);
+      return err2(strm, strm.avail_out === 0 ? Z_BUF_ERROR : Z_STREAM_ERROR);
     }
     const old_flush = s.last_flush;
     s.last_flush = flush2;
@@ -65597,10 +66091,10 @@ function requireDeflate$1() {
         return Z_OK;
       }
     } else if (strm.avail_in === 0 && rank(flush2) <= rank(old_flush) && flush2 !== Z_FINISH) {
-      return err(strm, Z_BUF_ERROR);
+      return err2(strm, Z_BUF_ERROR);
     }
     if (s.status === FINISH_STATE && strm.avail_in !== 0) {
-      return err(strm, Z_BUF_ERROR);
+      return err2(strm, Z_BUF_ERROR);
     }
     if (s.status === INIT_STATE && s.wrap === 0) {
       s.status = BUSY_STATE;
@@ -65709,7 +66203,7 @@ function requireDeflate$1() {
     if (s.status === NAME_STATE) {
       if (s.gzhead.name) {
         let beg = s.pending;
-        let val;
+        let val2;
         do {
           if (s.pending === s.pending_buf_size) {
             if (s.gzhead.hcrc && s.pending > beg) {
@@ -65723,12 +66217,12 @@ function requireDeflate$1() {
             beg = 0;
           }
           if (s.gzindex < s.gzhead.name.length) {
-            val = s.gzhead.name.charCodeAt(s.gzindex++) & 255;
+            val2 = s.gzhead.name.charCodeAt(s.gzindex++) & 255;
           } else {
-            val = 0;
+            val2 = 0;
           }
-          put_byte(s, val);
-        } while (val !== 0);
+          put_byte(s, val2);
+        } while (val2 !== 0);
         if (s.gzhead.hcrc && s.pending > beg) {
           strm.adler = crc32(strm.adler, s.pending_buf, s.pending - beg, beg);
         }
@@ -65739,7 +66233,7 @@ function requireDeflate$1() {
     if (s.status === COMMENT_STATE) {
       if (s.gzhead.comment) {
         let beg = s.pending;
-        let val;
+        let val2;
         do {
           if (s.pending === s.pending_buf_size) {
             if (s.gzhead.hcrc && s.pending > beg) {
@@ -65753,12 +66247,12 @@ function requireDeflate$1() {
             beg = 0;
           }
           if (s.gzindex < s.gzhead.comment.length) {
-            val = s.gzhead.comment.charCodeAt(s.gzindex++) & 255;
+            val2 = s.gzhead.comment.charCodeAt(s.gzindex++) & 255;
           } else {
-            val = 0;
+            val2 = 0;
           }
-          put_byte(s, val);
-        } while (val !== 0);
+          put_byte(s, val2);
+        } while (val2 !== 0);
         if (s.gzhead.hcrc && s.pending > beg) {
           strm.adler = crc32(strm.adler, s.pending_buf, s.pending - beg, beg);
         }
@@ -65848,7 +66342,7 @@ function requireDeflate$1() {
     }
     const status2 = strm.state.status;
     strm.state = null;
-    return status2 === BUSY_STATE ? err(strm, Z_DATA_ERROR) : Z_OK;
+    return status2 === BUSY_STATE ? err2(strm, Z_DATA_ERROR) : Z_OK;
   };
   const deflateSetDictionary = (strm, dictionary) => {
     let dictLength = dictionary.length;
@@ -69413,8 +69907,8 @@ function requireHelpers() {
       const rev2 = /* @__PURE__ */ new Map();
       for (const key2 of Object.keys(map2))
         rev2.set(map2[key2], key2);
-      const decode = (val) => {
-        const value = val.split(".")[1];
+      const decode = (val2) => {
+        const value = val2.split(".")[1];
         const mapped = value ? rev2.get(value) : void 0;
         if (value && !mapped) {
           if (Object.prototype.hasOwnProperty.call(map2, value))
@@ -69422,14 +69916,14 @@ function requireHelpers() {
           const spaced = value.replace(/([A-Z])/g, " $1").toLowerCase();
           if (Object.prototype.hasOwnProperty.call(map2, spaced))
             return spaced;
-          console.log(`[ag-psd] Unrecognized value for enum: '${val}', using '${def}' instead`);
+          console.log(`[ag-psd] Unrecognized value for enum: '${val2}', using '${def}' instead`);
         }
         return mapped || def;
       };
-      const encode = (val) => {
-        if (val && !map2[val])
-          throw new Error(`Invalid value for enum: '${val}'`);
-        return `${prefix}.${val ? map2[val] : map2[def]}`;
+      const encode = (val2) => {
+        if (val2 && !map2[val2])
+          throw new Error(`Invalid value for enum: '${val2}'`);
+        return `${prefix}.${val2 ? map2[val2] : map2[def]}`;
       };
       return { decode, encode };
     }
@@ -71702,9 +72196,9 @@ function requireDescriptor() {
         case "enum": {
           if (typeof value !== "string")
             throw new Error(`Invalid enum value: ${JSON.stringify(value)}, key: ${key2}`);
-          const [_type, val] = value.split(".");
+          const [_type, val2] = value.split(".");
           writeAsciiStringOrClassId(writer, _type);
-          writeAsciiStringOrClassId(writer, val);
+          writeAsciiStringOrClassId(writer, val2);
           break;
         }
         case "long":
@@ -72205,132 +72699,132 @@ function requireDescriptor() {
     function parseEffectObject(obj, reader, objName) {
       const result = {};
       for (const key2 of Object.keys(obj)) {
-        const val = obj[key2];
+        const val2 = obj[key2];
         switch (key2) {
           case "enab":
-            result.enabled = !!val;
+            result.enabled = !!val2;
             break;
           case "uglg":
-            result.useGlobalLight = !!val;
+            result.useGlobalLight = !!val2;
             break;
           case "AntA":
-            result.antialiased = !!val;
+            result.antialiased = !!val2;
             break;
           case "Algn":
-            result.align = !!val;
+            result.align = !!val2;
             break;
           case "Dthr":
-            result.dither = !!val;
+            result.dither = !!val2;
             break;
           case "Invr":
-            result.invert = !!val;
+            result.invert = !!val2;
             break;
           case "Rvrs":
-            result.reverse = !!val;
+            result.reverse = !!val2;
             break;
           case "Clr ":
-            result.color = parseColor(val);
+            result.color = parseColor(val2);
             break;
           case "hglC":
-            result.highlightColor = parseColor(val);
+            result.highlightColor = parseColor(val2);
             break;
           case "sdwC":
-            result.shadowColor = parseColor(val);
+            result.shadowColor = parseColor(val2);
             break;
           case "Styl":
-            result.position = exports.FStl.decode(val);
+            result.position = exports.FStl.decode(val2);
             break;
           case "Md  ":
-            result.blendMode = exports.BlnM.decode(val);
+            result.blendMode = exports.BlnM.decode(val2);
             break;
           case "hglM":
-            result.highlightBlendMode = exports.BlnM.decode(val);
+            result.highlightBlendMode = exports.BlnM.decode(val2);
             break;
           case "sdwM":
-            result.shadowBlendMode = exports.BlnM.decode(val);
+            result.shadowBlendMode = exports.BlnM.decode(val2);
             break;
           case "bvlS":
-            result.style = exports.BESl.decode(val);
+            result.style = exports.BESl.decode(val2);
             break;
           case "bvlD":
-            result.direction = exports.BESs.decode(val);
+            result.direction = exports.BESs.decode(val2);
             break;
           case "bvlT":
-            result.technique = exports.bvlT.decode(val);
+            result.technique = exports.bvlT.decode(val2);
             break;
           case "GlwT":
-            result.technique = exports.BETE.decode(val);
+            result.technique = exports.BETE.decode(val2);
             break;
           case "glwS":
-            result.source = exports.IGSr.decode(val);
+            result.source = exports.IGSr.decode(val2);
             break;
           case "Type":
-            result.type = exports.GrdT.decode(val);
+            result.type = exports.GrdT.decode(val2);
             break;
           case "gs99":
           // gradient overlay
           case "gradientsInterpolationMethod":
-            result.interpolationMethod = exports.gradientInterpolationMethodType.decode(val);
+            result.interpolationMethod = exports.gradientInterpolationMethodType.decode(val2);
             break;
           case "Opct":
-            result.opacity = parsePercent(val);
+            result.opacity = parsePercent(val2);
             break;
           case "hglO":
-            result.highlightOpacity = parsePercent(val);
+            result.highlightOpacity = parsePercent(val2);
             break;
           case "sdwO":
-            result.shadowOpacity = parsePercent(val);
+            result.shadowOpacity = parsePercent(val2);
             break;
           case "lagl":
-            result.angle = parseAngle(val);
+            result.angle = parseAngle(val2);
             break;
           case "Angl":
-            result.angle = parseAngle(val);
+            result.angle = parseAngle(val2);
             break;
           case "Lald":
-            result.altitude = parseAngle(val);
+            result.altitude = parseAngle(val2);
             break;
           case "Sftn":
-            result.soften = parseUnits(val);
+            result.soften = parseUnits(val2);
             break;
           case "srgR":
-            result.strength = parsePercent(val);
+            result.strength = parsePercent(val2);
             break;
           case "blur":
-            result.size = parseUnits(val);
+            result.size = parseUnits(val2);
             break;
           case "Nose":
-            result.noise = parsePercent(val);
+            result.noise = parsePercent(val2);
             break;
           case "Inpr":
-            result.range = parsePercent(val);
+            result.range = parsePercent(val2);
             break;
           case "Ckmt":
-            result.choke = parseUnits(val);
+            result.choke = parseUnits(val2);
             break;
           case "ShdN":
-            result.jitter = parsePercent(val);
+            result.jitter = parsePercent(val2);
             break;
           case "Dstn":
-            result.distance = parseUnits(val);
+            result.distance = parseUnits(val2);
             break;
           case "Scl ":
-            result.scale = parsePercent(val);
+            result.scale = parsePercent(val2);
             break;
           case "Ptrn":
-            result.pattern = { name: val["Nm  "], id: val.Idnt };
+            result.pattern = { name: val2["Nm  "], id: val2.Idnt };
             break;
           case "phase":
-            result.phase = parsePhase(val);
+            result.phase = parsePhase(val2);
             break;
           case "Ofst":
-            result.offset = { x: parsePercent(val.Hrzn), y: parsePercent(val.Vrtc) };
+            result.offset = { x: parsePercent(val2.Hrzn), y: parsePercent(val2.Vrtc) };
             break;
           case "MpgS":
           case "TrnS": {
             const contour = {
-              name: val["Nm  "],
-              curve: val["Crv "].map((p) => p.Cnty !== void 0 ? { x: p.Hrzn, y: p.Vrtc, curved: p.Cnty } : { x: p.Hrzn, y: p.Vrtc })
+              name: val2["Nm  "],
+              curve: val2["Crv "].map((p) => p.Cnty !== void 0 ? { x: p.Hrzn, y: p.Vrtc, curved: p.Cnty } : { x: p.Hrzn, y: p.Vrtc })
             };
             if (objName === "bevel" && key2 === "MpgS") {
               result.shapeContour = contour;
@@ -72340,7 +72834,7 @@ function requireDescriptor() {
             break;
           }
           case "Grad":
-            result.gradient = parseGradient(val);
+            result.gradient = parseGradient(val2);
             break;
           case "useTexture":
           case "useShape":
@@ -72348,13 +72842,13 @@ function requireDescriptor() {
           case "present":
           case "showInDialog":
           case "antialiasGloss":
-            result[key2] = val;
+            result[key2] = val2;
             break;
           case "_name":
           case "_classID":
             break;
           default:
-            reader.logMissingFeatures && reader.log(`Invalid effect key: '${key2}', value:`, val);
+            reader.logMissingFeatures && reader.log(`Invalid effect key: '${key2}', value:`, val2);
         }
       }
       return result;
@@ -72368,135 +72862,135 @@ function requireDescriptor() {
       }
       for (const objKey of Object.keys(obj)) {
         const key2 = objKey;
-        const val = obj[key2];
+        const val2 = obj[key2];
         switch (key2) {
           case "enabled":
-            result.enab = !!val;
+            result.enab = !!val2;
             break;
           case "useGlobalLight":
-            result.uglg = !!val;
+            result.uglg = !!val2;
             break;
           case "antialiased":
-            result.AntA = !!val;
+            result.AntA = !!val2;
             break;
           case "align":
-            result.Algn = !!val;
+            result.Algn = !!val2;
             break;
           case "dither":
-            result.Dthr = !!val;
+            result.Dthr = !!val2;
             break;
           case "invert":
-            result.Invr = !!val;
+            result.Invr = !!val2;
             break;
           case "reverse":
-            result.Rvrs = !!val;
+            result.Rvrs = !!val2;
             break;
           case "color":
-            result["Clr "] = serializeColor(val);
+            result["Clr "] = serializeColor(val2);
             break;
           case "highlightColor":
-            result.hglC = serializeColor(val);
+            result.hglC = serializeColor(val2);
             break;
           case "shadowColor":
-            result.sdwC = serializeColor(val);
+            result.sdwC = serializeColor(val2);
             break;
           case "position":
-            result.Styl = exports.FStl.encode(val);
+            result.Styl = exports.FStl.encode(val2);
             break;
           case "blendMode":
-            result["Md  "] = exports.BlnM.encode(val);
+            result["Md  "] = exports.BlnM.encode(val2);
             break;
           case "highlightBlendMode":
-            result.hglM = exports.BlnM.encode(val);
+            result.hglM = exports.BlnM.encode(val2);
             break;
           case "shadowBlendMode":
-            result.sdwM = exports.BlnM.encode(val);
+            result.sdwM = exports.BlnM.encode(val2);
             break;
           case "style":
-            result.bvlS = exports.BESl.encode(val);
+            result.bvlS = exports.BESl.encode(val2);
             break;
           case "direction":
-            result.bvlD = exports.BESs.encode(val);
+            result.bvlD = exports.BESs.encode(val2);
             break;
           case "technique":
             if (objName === "bevel") {
-              result.bvlT = exports.bvlT.encode(val);
+              result.bvlT = exports.bvlT.encode(val2);
             } else {
-              result.GlwT = exports.BETE.encode(val);
+              result.GlwT = exports.BETE.encode(val2);
             }
             break;
           case "source":
-            result.glwS = exports.IGSr.encode(val);
+            result.glwS = exports.IGSr.encode(val2);
             break;
           case "type":
-            result.Type = exports.GrdT.encode(val);
+            result.Type = exports.GrdT.encode(val2);
             break;
           case "interpolationMethod":
-            result[objName === "outerGlow" || objName === "innerGlow" ? "gradientsInterpolationMethod" : "gs99"] = exports.gradientInterpolationMethodType.encode(val);
+            result[objName === "outerGlow" || objName === "innerGlow" ? "gradientsInterpolationMethod" : "gs99"] = exports.gradientInterpolationMethodType.encode(val2);
             break;
           case "opacity":
-            result.Opct = unitsPercent(val);
+            result.Opct = unitsPercent(val2);
             break;
           case "highlightOpacity":
-            result.hglO = unitsPercent(val);
+            result.hglO = unitsPercent(val2);
             break;
           case "shadowOpacity":
-            result.sdwO = unitsPercent(val);
+            result.sdwO = unitsPercent(val2);
             break;
           case "angle":
             if (objName === "gradientOverlay" || objName === "patternOverlay") {
-              result.Angl = unitsAngle(val);
+              result.Angl = unitsAngle(val2);
             } else {
-              result.lagl = unitsAngle(val);
+              result.lagl = unitsAngle(val2);
             }
             break;
           case "altitude":
-            result.Lald = unitsAngle(val);
+            result.Lald = unitsAngle(val2);
             break;
           case "soften":
-            result.Sftn = unitsValue(val, key2);
+            result.Sftn = unitsValue(val2, key2);
             break;
           case "strength":
-            result.srgR = unitsPercent(val);
+            result.srgR = unitsPercent(val2);
             break;
           case "size":
-            result.blur = unitsValue(val, key2);
+            result.blur = unitsValue(val2, key2);
             break;
           case "noise":
-            result.Nose = unitsPercent(val);
+            result.Nose = unitsPercent(val2);
             break;
           case "range":
-            result.Inpr = unitsPercent(val);
+            result.Inpr = unitsPercent(val2);
             break;
           case "choke":
-            result.Ckmt = unitsValue(val, key2);
+            result.Ckmt = unitsValue(val2, key2);
             break;
           case "jitter":
-            result.ShdN = unitsPercent(val);
+            result.ShdN = unitsPercent(val2);
             break;
           case "distance":
-            result.Dstn = unitsValue(val, key2);
+            result.Dstn = unitsValue(val2, key2);
             break;
           case "scale":
-            result["Scl "] = unitsPercent(val);
+            result["Scl "] = unitsPercent(val2);
             break;
           case "pattern":
-            result.Ptrn = { "Nm  ": val.name, Idnt: val.id };
+            result.Ptrn = { "Nm  ": val2.name, Idnt: val2.id };
             break;
           case "phase":
-            result.phase = { Hrzn: val.x, Vrtc: val.y };
+            result.phase = { Hrzn: val2.x, Vrtc: val2.y };
             break;
           case "offset":
-            result.Ofst = { Hrzn: unitsPercentF(val.x), Vrtc: unitsPercentF(val.y) };
+            result.Ofst = { Hrzn: unitsPercentF(val2.x), Vrtc: unitsPercentF(val2.y) };
             break;
           case "contour":
-            result[objName === "satin" ? "MpgS" : "TrnS"] = serializeContour(val);
+            result[objName === "satin" ? "MpgS" : "TrnS"] = serializeContour(val2);
             break;
           case "shapeContour":
-            result.MpgS = serializeContour(val);
+            result.MpgS = serializeContour(val2);
             break;
           case "gradient":
-            result.Grad = serializeGradient(val);
+            result.Grad = serializeGradient(val2);
             break;
           case "useTexture":
           case "useShape":
@@ -72504,10 +72998,10 @@ function requireDescriptor() {
           case "present":
           case "showInDialog":
           case "antialiasGloss":
-            result[key2] = val;
+            result[key2] = val2;
             break;
           default:
-            writer.logMissingFeatures && writer.log(`Invalid effect key: '${key2}', value:`, val);
+            writer.logMissingFeatures && writer.log(`Invalid effect key: '${key2}', value:`, val2);
         }
       }
       return result;
@@ -72979,9 +73473,9 @@ function requireDescriptor() {
     exports.BlnM = {
       // some files store the 4-char blend mode key used in layer records instead of the descriptor value
       // (e.g. 'BlnM.lddg' instead of 'BlnM.linearDodge'), the keys don't overlap with descriptor values
-      decode: (val) => {
+      decode: (val2) => {
         var _a, _b;
-        return (_b = (0, helpers_1.ownValue)(helpers_1.toBlendMode, (_a = val.split(".")[1]) !== null && _a !== void 0 ? _a : "")) !== null && _b !== void 0 ? _b : blendModeEnum.decode(val);
+        return (_b = (0, helpers_1.ownValue)(helpers_1.toBlendMode, (_a = val2.split(".")[1]) !== null && _a !== void 0 ? _a : "")) !== null && _b !== void 0 ? _b : blendModeEnum.decode(val2);
       },
       encode: blendModeEnum.encode
     };
@@ -73273,11 +73767,11 @@ function requireImageResources() {
       return fields;
     }
     const requiredFields = /* @__PURE__ */ new Set(["layersGroup", "layerGroupsEnabledId", "alphaChannelNames", "transparencyIndex"]);
-    function addHandler(key2, has2, read2, write2, options = {}) {
+    function addHandler(key2, has2, read, write2, options = {}) {
       var _a, _b;
       const fields = (_a = options.fields) !== null && _a !== void 0 ? _a : fieldsCheckedBy(has2);
       const required = fields.some((field2) => requiredFields.has(field2));
-      const handler = { key: key2, keyCount: (_b = options.keyCount) !== null && _b !== void 0 ? _b : 1, has: has2, read: read2, write: write2, name: options.name, fields, required };
+      const handler = { key: key2, keyCount: (_b = options.keyCount) !== null && _b !== void 0 ? _b : 1, has: has2, read, write: write2, name: options.name, fields, required };
       exports.resourceHandlers.push(handler);
       for (let i = 0; i < handler.keyCount; i++)
         exports.resourceHandlersMap[handler.key + i] = handler;
@@ -75846,7 +76340,7 @@ function requirePsdReader() {
       LayerDataType2[LayerDataType2["Mask"] = 1] = "Mask";
       LayerDataType2[LayerDataType2["RealMask"] = 2] = "RealMask";
     })(LayerDataType || (LayerDataType = {}));
-    function getDataFromLayer(layer2, read2, throwForMissingFeatures, memoryLimit, logOptions) {
+    function getDataFromLayer(layer2, read, throwForMissingFeatures, memoryLimit, logOptions) {
       var _a;
       if (!layer2.rawData)
         return void 0;
@@ -75857,7 +76351,7 @@ function requirePsdReader() {
       let imageData;
       let maskData;
       let initializedAlpha = false;
-      if (layerWidth && layerHeight && read2 === LayerDataType.Layer) {
+      if (layerWidth && layerHeight && read === LayerDataType.Layer) {
         if (cmyk) {
           if (bitsPerChannel !== 8 && bitsPerChannel !== 16)
             throw new Error("bitsPerChannel not supported");
@@ -75876,9 +76370,9 @@ function requirePsdReader() {
         if (memoryLimit !== void 0)
           dataReader.totalMemoryLimit = Math.max(0, memoryLimit - ((_a = imageData === null || imageData === void 0 ? void 0 : imageData.data.byteLength) !== null && _a !== void 0 ? _a : 0));
         if (id2 === -2 || id2 === -3) {
-          if (id2 === -2 && read2 !== LayerDataType.Mask)
+          if (id2 === -2 && read !== LayerDataType.Mask)
             continue;
-          if (id2 === -3 && read2 !== LayerDataType.RealMask)
+          if (id2 === -3 && read !== LayerDataType.RealMask)
             continue;
           const mask = id2 === -2 ? layer2.mask : layer2.realMask;
           if (!mask)
@@ -75894,7 +76388,7 @@ function requirePsdReader() {
             resetAlpha(maskData, false);
           }
         } else {
-          if (read2 !== LayerDataType.Layer)
+          if (read !== LayerDataType.Layer)
             continue;
           const offset = (0, helpers_1.offsetForChannel)(id2, cmyk);
           let targetData = imageData;
@@ -75922,7 +76416,7 @@ function requirePsdReader() {
           cmykToRgb(cmykData, imageData, false);
         }
       }
-      return read2 === LayerDataType.Layer ? imageData : maskData;
+      return read === LayerDataType.Layer ? imageData : maskData;
     }
     function readData(reader, length2, pixels2, compression, width, height, bitDepth, offset, large, step) {
       if (!length2)
@@ -78450,8 +78944,8 @@ function requireAdditionalInfo() {
     const fromAtoZ = "abcdefghijklmnopqrstuvwxyz";
     exports.infoHandlers = [];
     exports.infoHandlersMap = {};
-    function addHandler(key2, has2, read2, write2) {
-      const handler = { key: key2, has: has2, read: read2, write: write2 };
+    function addHandler(key2, has2, read, write2) {
+      const handler = { key: key2, has: has2, read, write: write2 };
       exports.infoHandlers.push(handler);
       exports.infoHandlersMap[handler.key] = handler;
     }
@@ -83419,13 +83913,13 @@ function requirePsdWriter() {
         cache2.set(key2, i);
     }
     for (let i = 0, p = 0; i < size2; i++, p += 4) {
-      const read2 = (v) => data instanceof Float32Array ? Math.round(Math.pow((0, helpers_1.clamp)(v, 0, 1), 1 / 2.2) * 255) : v >>> shift2;
+      const read = (v) => data instanceof Float32Array ? Math.round(Math.pow((0, helpers_1.clamp)(v, 0, 1), 1 / 2.2) * 255) : v >>> shift2;
       const a = data instanceof Float32Array ? data[p + 3] * 255 : data[p + 3] >>> shift2;
       if (transparencyIndex !== void 0 && transparencyIndex >= 0 && a < 128) {
         result[i] = transparencyIndex;
         continue;
       }
-      const r = read2(data[p]), g2 = read2(data[p + 1]), b4 = read2(data[p + 2]);
+      const r = read(data[p]), g2 = read(data[p + 1]), b4 = read(data[p + 2]);
       const key2 = r << 16 | g2 << 8 | b4;
       let index2 = cache2.get(key2);
       if (index2 === void 0) {
