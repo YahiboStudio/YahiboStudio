@@ -814,12 +814,33 @@ async function teamToken(db, pj0) {
   AT.set(pj, { at: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 });
   return j.access_token;
 }
+/** 自分が接続したことのある、今も使っている Google ドライブ（メールアドレス） */
+async function myStores(db, pid) {
+  return (await db.prepare("SELECT email FROM tstore WHERE owner = ? AND email <> '' GROUP BY email ORDER BY MAX(at) DESC").bind(pid).all()).results.map((r) => r.email);
+}
+/** 残りの容量。{ limit（無制限なら 0）, used }・{ lost: true }（鍵が使えない）・null（一時的に読めない） */
+async function driveQuota(db, id) {
+  try {
+    const at = await teamToken(db, id); if (!at) return null;
+    const r = await fetch('https://www.googleapis.com/drive/v3/about?fields=storageQuota(limit,usage)', { headers: { authorization: 'Bearer ' + at } });
+    if (r.status === 401) { AT.delete(id); return { lost: true }; }
+    if (!r.ok) return null;
+    const q = (await r.json()).storageQuota || {};
+    return { limit: +q.limit || 0, used: +q.usage || 0 };
+  } catch (e) { return e.code === 'invalid_grant' ? { lost: true } : null; }
+}
 async function teamStore(req, db, pid, id0, me) {
   const id = await teamOf(db, id0);
   if (!me) return json({ error: 'メンバーではありません' }, 403);
   if (req.method === 'GET') {
     const r = await db.prepare('SELECT prov, owner, email, at FROM tstore WHERE pj = ?').bind(id).first();
-    return json({ store: r ? { prov: r.prov, email: r.email || '', mine: r.owner === pid, at: r.at } : null, ready: !!(ENV.TOKEN_KEY && ENV.GOOGLE_CLIENT_SECRET && googleIdOf()) });
+    const o = {};
+    if (new URL(req.url).searchParams.get('quota') === '1') {
+      // 残りの容量（接続が切れていれば lost）。まだ接続していなければ、管理者に、前に自分が接続した Google ドライブの一覧
+      if (r) o.quota = await driveQuota(db, id);
+      else if (has(me, ADMIN)) o.stores = await myStores(db, pid);
+    }
+    return json({ ...o, store: r ? { prov: r.prov, email: r.email || '', mine: r.owner === pid, at: r.at } : null, ready: !!(ENV.TOKEN_KEY && ENV.GOOGLE_CLIENT_SECRET && googleIdOf()) });
   }
   if (!has(me, ADMIN)) return json({ error: 'チームの保存先は、管理者が決めます' }, 403);
   const b = await req.json().catch(() => ({}));
@@ -828,6 +849,14 @@ async function teamStore(req, db, pid, id0, me) {
     await db.prepare('DELETE FROM tstore WHERE pj = ?').bind(id).run();
     AT.delete(id);
     return json({ ok: true });
+  }
+  if (b.op === 'use') {
+    // 前に自分がほかのチームで接続した Google ドライブを、このチームでも使う（自分が接続したものだけ。鍵は暗号のまま写す）
+    const r = await db.prepare(`INSERT INTO tstore (pj, prov, owner, email, rt, at) SELECT ?, prov, owner, email, rt, ? FROM tstore WHERE owner = ? AND email = ? ORDER BY at DESC LIMIT 1
+      ON CONFLICT(pj) DO NOTHING RETURNING email`).bind(id, Date.now(), pid, String(b.email || '')).first();
+    AT.delete(id);
+    if (!r) return json({ error: 'この Google ドライブは使えません。もう一度接続してください' }, 409);
+    return json({ ok: true, store: { prov: 'gd', email: r.email, mine: true } });
   }
   if (!(await tkey()) || !ENV.GOOGLE_CLIENT_SECRET) return json({ error: 'サーバーの設定（TOKEN_KEY・GOOGLE_CLIENT_SECRET）がありません' }, 501);
   const str = (v) => typeof v === 'string' && v.length > 0 && v.length < 4096;
@@ -1625,6 +1654,8 @@ async function handle(ctx) {
   // 招待への返事・招待する相手の候補
   if (route === 'invites' && req.method === 'POST') return answerInvite(db, pid, await req.json().catch(() => ({})));
   if (route === 'mates' && req.method === 'GET') return mates(db, pid);
+  // チームの作成の画面：前に接続した Google ドライブ
+  if (route === 'stores' && req.method === 'GET') return json({ stores: await myStores(db, pid) });
   // チームの名前を変える（管理者だけ）
   if (seg[0] === 'teams' && isId(seg[1]) && seg.length === 2 && req.method === 'POST') {
     const team = await teamOf(db, seg[1]);
