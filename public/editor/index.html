@@ -4956,7 +4956,8 @@ const en = {
   "最近の素材": "Recent media",
   "チームの素材を選ぶ": "Choose team media",
   "チームの素材はありません": "No team media",
-  "読み込めませんでした：{0}": "Could not load: {0}"
+  "読み込めませんでした：{0}": "Could not load: {0}",
+  "「{0}」を、チームの素材の一覧から削除します。プロジェクトで使用中のため、ファイルは Google ドライブに残ります。メンバー全員が、この素材を新しく使えなくなります。すでにプロジェクトに読み込んだ素材には影響しません。": '"{0}" will be removed from the team media list. Because it is used in a project, the file stays in Google Drive. No member will be able to use it in new work. Media already imported into projects is not affected.'
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -9205,7 +9206,7 @@ function setRoot(id2) {
 }
 const tmInfoOf = (x) => {
   const a = x.appProperties || {};
-  return x.createdTime ? { by: a.ynm || "", byId: a.yby || "", kd: a.ykd || "", added: Date.parse(x.createdTime) || 0 } : {};
+  return x.createdTime ? { by: a.ynm || "", byId: a.yby || "", kd: a.ykd || "", used: !!a.yus, added: Date.parse(x.createdTime) || 0 } : {};
 };
 const cut = (s, n) => {
   let o = "";
@@ -9250,6 +9251,20 @@ const tmCanDel = (pv2, x) => {
   const p = tmOf(pv2), t2 = TEAM.who();
   return cloudWrite(pv2) && (!!p.admin || !x.byId || !!t2 && x.byId === t2.pid);
 };
+const tmSame = (a, b4) => {
+  const x = tmOf(a), y = tmOf(b4);
+  return a === b4 || !!x && !!y && (x.team || x.id) === (y.team || y.id);
+};
+const USED = /* @__PURE__ */ new Set();
+async function tmUse(pv2, ids2) {
+  const t2 = TEAM.who(), L2 = ids2.filter((x) => !USED.has(x));
+  if (!t2) return ids2.filter((x) => USED.has(x));
+  for (let i = 0; i < L2.length; i += 20) {
+    const j2 = await okJson(await fetch(TEAM.api + "p/" + encodeURIComponent(pv2.slice(3)) + "/tuse", { method: "POST", headers: { "content-type": "application/json", "x-pid": t2.pid, "x-tok": t2.tok }, body: JSON.stringify({ ids: L2.slice(i, i + 20) }) }));
+    (j2.ok || []).forEach((x) => USED.add(x));
+  }
+  return ids2.filter((x) => USED.has(x));
+}
 async function tmPlayUrl(pv2, id2) {
   const t2 = TEAM.who();
   if (!t2) throw new Error("Yahibo Studio にログインしてください");
@@ -9413,7 +9428,7 @@ async function cloudLib(pv2) {
   const f2 = await gLibFile(pv2);
   return parseLib$1(f2 ? await (await gBlob(pv2, f2.id)).text() : "");
 }
-async function cloudUpload(pv2, folder2, file, meta2, onp, kd) {
+async function cloudUpload(pv2, folder2, file, meta2, onp, kd, each) {
   let name2 = file.name;
   if (pv2 === "od") {
     const j22 = await odPut(folder2 + "/" + file.name, file, onp);
@@ -9426,6 +9441,7 @@ async function cloudUpload(pv2, folder2, file, meta2, onp, kd) {
     const m = { name: name2, parents: [dir2], appProperties: tmMark(pv2, kd || await guessKd(file)) };
     if (meta2) m.description = JSON.stringify(meta2);
     const j22 = await gPut(pv2, m, file, "", onp);
+    if (each && j22 && j22.id) each(j22.id);
     return j22 && j22.name || name2;
   }
   const j2 = await gPut(pv2, { name: name2, parents: [dir2] }, file, "", onp);
@@ -9780,6 +9796,7 @@ function applyOps(p, ops) {
       delete m.missing;
       delete m.rel;
       delete m.cm;
+      delete m.tmf;
       r.linked.push(m.id);
     } else if (o.t === "swap") {
       const to = by(o.to);
@@ -52303,6 +52320,7 @@ function cloudReattach() {
 function cmKey(m, size2) {
   return (m.id + "_" + size2 + "_" + String(m.f || m.n || "media").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_")).slice(0, 180);
 }
+var SLIM = 512 * 1024;
 function cmPrep(pv2, onp) {
   clOk(pv2);
   progressSet(null, "素材を確かめています…");
@@ -52310,7 +52328,24 @@ function cmPrep(pv2, onp) {
     var L2 = P.media.filter(function(m) {
       return m.file && (!HOST || m.path && !m.missing);
     });
-    var out = {}, seq = Promise.resolve(), tm = isTm(pv2), slim = 0;
+    var out = {}, tm = isTm(pv2), slim = 0, ids2 = {}, use = {};
+    Object.keys(have2).forEach(function(k) {
+      ids2[have2[k].id] = 1;
+    });
+    var ref = function(m) {
+      return tm && m.tmf && m.tmf.id && isTm(m.tmf.pv) && tmSame(m.tmf.pv, pv2) ? m.tmf.id : "";
+    };
+    var ask2 = L2.filter(function(m) {
+      return ref(m) && !ids2[ref(m)] && +m.tmf.size > SLIM;
+    }).map(ref).filter(function(x, i, a) {
+      return a.indexOf(x) === i;
+    });
+    var seq = ask2.length ? tmUse(pv2, ask2).then(function(r) {
+      r.forEach(function(x) {
+        use[x] = 1;
+      });
+    }, function() {
+    }) : Promise.resolve();
     L2.forEach(function(m, i) {
       seq = seq.then(function() {
         return (HOST ? Promise.resolve({ size: m.size || 0 }) : IDB.get("files", m.id).then(function(b4) {
@@ -52322,7 +52357,12 @@ function cmPrep(pv2, onp) {
             out[m.id] = { pv: pv2, id: o.id, n: key2, size: x.size };
             return;
           }
-          if (tm && x.size && x.size <= 512 * 1024 && slim + x.size <= 3 * 1048576) {
+          var rf = ref(m);
+          if (rf && x.size === +m.tmf.size && (ids2[rf] || use[rf])) {
+            out[m.id] = { pv: pv2, id: rf, n: key2, size: x.size };
+            return;
+          }
+          if (tm && x.size && x.size <= SLIM && slim + x.size <= 3 * 1048576) {
             slim += x.size;
             return;
           }
@@ -52702,7 +52742,11 @@ function webItem(pv2, x, meta2, where2) {
     cred: c,
     kind: kindOfName(x.name),
     thumb: x.thumb || "",
-    web: function(each, done2) {
+    web: function(each0, done2) {
+      var each = function(m) {
+        if (isTm(pv2) && x.size && +m.size === +x.size) m.tmf = { pv: pv2, id: x.id, size: +x.size };
+        if (each0) each0(m);
+      };
       toast("「" + x.name + "」を読み込んでいます");
       if (HOST) {
         var tw = isTm(pv2) ? tmWho() : null;
@@ -52813,6 +52857,7 @@ function libAuto(force) {
             it.by = x.by || "";
             it.byId = x.byId || "";
             it.kd = kdOf(x.name, x.kd);
+            it.used = !!x.used;
             if (x.added) it.at = x.added;
           }
           return it;
@@ -52893,7 +52938,7 @@ function libConnPick() {
   }
   dlg$2("クラウドに接続", "", btn("キャンセル", "dlgNo", "", "sec") + (st.od === "login" ? btn("OneDrive", "libConnTo", "od", "sec") : "") + (st.gd === "login" ? btn("Google ドライブ", "libConnTo", "gd", "pri") : ""), 420);
 }
-function libUp(pv2, files, meta2) {
+function libUp(pv2, files, meta2, each) {
   if (!isTm(pv2) && !clOk(pv2)) {
     libConnect(pv2);
     return;
@@ -52919,14 +52964,14 @@ function libUp(pv2, files, meta2) {
       progressSet(0, f2.name + "（" + i + "/" + L2.length + "）");
       cloudUpload(pv2, "Matsuko Editor", f2, isTm(pv2) ? meta2 || null : { name: f2.name, at: Date.now(), site: "Matsuko Editor" }, function(d, t2) {
         progressSet(t2 ? d / t2 : null);
-      }, isTm(pv2) ? curKd(pv2) && kdOf(f2.name, curKd(pv2)) : "").then(function() {
+      }, isTm(pv2) ? curKd(pv2) && kdOf(f2.name, curKd(pv2)) : "", each).then(function() {
         ok2++;
         next2();
       }, function(e) {
         progressHide();
         var m = String(e && e.message || e);
         if (m === "LOGIN") relogin(pv2, function() {
-          libUp(pv2, L2.slice(i - 1));
+          libUp(pv2, L2.slice(i - 1), meta2, each);
         });
         else toast("追加できませんでした：" + m);
       });
@@ -53408,6 +53453,7 @@ function sendPaths(pv2, L2) {
     if (i >= L2.length) return done2();
     var x = L2[i++], kd = kdOf(x.name, curKd(pv2) || (x.d > 0 && x.d < 20 ? "s" : ""));
     return window.__TAURI_INTERNALS__.invoke("gd_upload", { at: t2.tok, pid: t2.pid, tm: pv2.slice(3), path: x.path, id: null, parent: dir2, name: x.name }).then(function(j2) {
+      if (x.each) x.each(j2.id);
       return tmMarkFile(pv2, j2.id, kd, x.meta);
     }).then(function() {
       ok2++;
@@ -53442,11 +53488,17 @@ function addTo(pv2, id2) {
   if (!m) return;
   var n = m.f || m.n, x = { name: n, size: m.size || 0, path: m.path, d: m.d, meta: metaOf(m) };
   if (x.size && !fresh(pv2, [x]).length) return toast("すでにチームの素材にあります");
+  x.each = function(fid) {
+    if (x.size) {
+      m.tmf = { pv: pv2, id: fid, size: x.size };
+    }
+  };
   if (HOST) return sendPaths(pv2, [x]);
   fetch(m.url).then(function(r) {
     return r.blob();
   }).then(function(b4) {
-    libUp(pv2, [new File([b4], n, { type: b4.type })], x.meta);
+    x.size = b4.size;
+    libUp(pv2, [new File([b4], n, { type: b4.type })], x.meta, x.each);
   }, function(e) {
     toast("追加できませんでした：" + err(e));
   });
@@ -53510,7 +53562,7 @@ function init$p() {
     tmDel: function(key2) {
       var x = libItem(key2);
       if (!x) return;
-      dlg$4("チームの素材から削除しますか？", "<p>「" + h(x.name) + "」を、Google ドライブのごみ箱に移します。メンバー全員が、この素材を新しく使えなくなります。すでにプロジェクトに読み込んだ素材には影響しません。</p>", btn("キャンセル", "dlgNo", "", "sec") + btn("削除", "tmDelGo", key2, "pri"), 460);
+      dlg$4("チームの素材から削除しますか？", "<p>「" + h(x.name) + "」を" + (x.used ? "、チームの素材の一覧から削除します。プロジェクトで使用中のため、ファイルは Google ドライブに残ります。" : "、Google ドライブのごみ箱に移します。") + "メンバー全員が、この素材を新しく使えなくなります。すでにプロジェクトに読み込んだ素材には影響しません。</p>", btn("キャンセル", "dlgNo", "", "sec") + btn("削除", "tmDelGo", key2, "pri"), 460);
     },
     tmDelGo: function(key2) {
       close$3();
@@ -53964,6 +54016,7 @@ function relink(m) {
       m.res = i.res;
       m.np = i.needsProxy ? 1 : 0;
       m.pl = i.playable ? 1 : 0;
+      delete m.tmf;
       delete m.missing;
       delete m.proxyPath;
       m.px = m.np ? 0 : -1;
@@ -61839,7 +61892,7 @@ function init$e() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.56.0（ブラウザ版）"], ["更新日時", "2026/12/24 20:21"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.56.0（ブラウザ版）"], ["更新日時", "2026/12/24 21:01"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {

@@ -2057,7 +2057,7 @@ function setRoot(id) {
 }
 const tmInfoOf = (x) => {
   const a = x.appProperties || {};
-  return x.createdTime ? { by: a.ynm || "", byId: a.yby || "", kd: a.ykd || "", added: Date.parse(x.createdTime) || 0 } : {};
+  return x.createdTime ? { by: a.ynm || "", byId: a.yby || "", kd: a.ykd || "", used: !!a.yus, added: Date.parse(x.createdTime) || 0 } : {};
 };
 const cut = (s, n) => {
   let o = "";
@@ -2309,7 +2309,7 @@ async function cloudLibSave(pv, lib) {
   }
   return m;
 }
-async function cloudUpload(pv, folder, file, meta2, onp, kd) {
+async function cloudUpload(pv, folder, file, meta2, onp, kd, each) {
   let name = file.name;
   if (pv === "od") {
     const j2 = await odPut(folder + "/" + file.name, file, onp);
@@ -2752,6 +2752,7 @@ function applyOps(p, ops) {
       delete m.missing;
       delete m.rel;
       delete m.cm;
+      delete m.tmf;
       r.linked.push(m.id);
     } else if (o.t === "swap") {
       const to = by(o.to);
@@ -5164,7 +5165,7 @@ function dlg() {
     const x = mats().find((m) => m.key === st.cdel);
     return sheet(
       "素材を削除",
-      "<p>「" + h(x ? x.name : "") + "」を" + h(x ? tmX(x) ? "Google ドライブ" : cloudName(x.cloud.pv) : "") + "のごみ箱に移します。" + (x && tmX(x) ? "メンバー全員が使えなくなります。" : "") + "</p>" + (st.err ? '<p class="er">' + h(st.err) + "</p>" : ""),
+      "<p>「" + h(x ? x.name : "") + "」を" + (x && tmX(x) && x.cloud.used ? "チームの素材の一覧から削除します。プロジェクトで使用中のため、ファイルは Google ドライブに残ります。" : h(x ? tmX(x) ? "Google ドライブ" : cloudName(x.cloud.pv) : "") + "のごみ箱に移します。") + (x && tmX(x) ? "メンバー全員が使えなくなります。" : "") + "</p>" + (st.err ? '<p class="er">' + h(st.err) + "</p>" : ""),
       btn("close", null, "キャンセル") + '<button class="btn dngp" data-a="cDelOk"' + (st.busy ? " disabled" : "") + ">削除する</button>"
     );
   }
