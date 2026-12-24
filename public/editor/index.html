@@ -1983,6 +1983,9 @@ body.mdeon #page{display:none}
 .mdth{flex:none;padding:0;border:0;background:none;color:var(--tx);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;max-width:96px}.mdth canvas{width:96px;height:60px;background:#3a3d42;border:2px solid transparent}.mdth.on canvas{border-color:var(--ac)}.mdth span{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mdck{display:flex;align-items:center;gap:8px;min-height:30px;cursor:pointer}
 @media (max-width:820px){.mdbody{flex-direction:column;overflow:auto}.mdc{order:-1;flex:none;height:46vh}.mdl,.mdr2{width:100%;flex:none}.mdl .scroll{max-height:220px}.mdhint,.mdbar .mu{display:none}}
+
+/* ボーンのまとまりの行：開く・閉じる印 */
+[data-fxtl] .kfgt{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:-4px;margin-right:2px;flex:none;cursor:pointer}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -5249,7 +5252,20 @@ const en = {
   "右小指 1": "Right little 1",
   "右小指 2": "Right little 2",
   "右小指 3": "Right little 3",
-  "前後": "Fwd/back"
+  "前後": "Fwd/back",
+  "前後の姿勢": "Adjacent poses",
+  "プレビューに表示": "Show in preview",
+  "今の姿勢にキーフレームを追加／削除": "Add/remove a keyframe for the current pose",
+  "ポーズ全体": "Whole pose",
+  "体・頭": "Body",
+  "左腕全体": "L arm",
+  "右腕全体": "R arm",
+  "左手の指": "L fingers",
+  "右手の指": "R fingers",
+  "左足全体": "L leg",
+  "右足全体": "R leg",
+  "腰の移動": "Hip move",
+  "{0}のボーンを表示": "Show bones in {0}"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -5663,6 +5679,25 @@ function interp(list2, s) {
   const d = b4.v - a.v, p = a.v + (a.o ?? d / 3), q2 = b4.v + (b4.i ?? -d / 3), r = 1 - w;
   return r * r * r * a.v + 3 * r * r * w * p + 3 * r * w * w * q2 + w * w * w * b4.v;
 }
+function mixQ(a, b4, w) {
+  if (a.length !== 4) return a.map((v, i) => v + ((b4[i] || 0) - v) * w);
+  let d = a[0] * b4[0] + a[1] * b4[1] + a[2] * b4[2] + a[3] * b4[3];
+  const s = d < 0 ? -1 : 1;
+  d = Math.min(1, Math.abs(d));
+  const th = Math.acos(d), sn = Math.sin(th), k = sn > 1e-5 ? Math.sin((1 - w) * th) / sn : 1 - w, m = (sn > 1e-5 ? Math.sin(w * th) / sn : w) * s;
+  const q2 = a.map((v, i) => v * k + b4[i] * m), l = Math.hypot(...q2) || 1;
+  return q2.map((v) => v / l);
+}
+function interpQ(list2, s) {
+  const last2 = list2[list2.length - 1], at2 = (k) => k.q || [0, 0, 0, 1];
+  if (s <= list2[0].t) return at2(list2[0]).slice();
+  if (s >= last2.t) return at2(last2).slice();
+  let i = 0;
+  while (i < list2.length - 2 && s >= list2[i + 1].t) i++;
+  const a = list2[i], b4 = list2[i + 1], span2 = b4.t - a.t;
+  return mixQ(at2(a), at2(b4), ease(a.e, span2 > 0 ? (s - a.t) / span2 : 1));
+}
+const kfVal = (k) => k.q ? k.q.slice() : k.v;
 function kfList(c, p) {
   const l = c.kf && c.kf[p];
   return l && l.length ? l : null;
@@ -5680,6 +5715,7 @@ function repTime(c, l, s) {
 }
 function valueAt(c, p, T4) {
   const l = kfList(c, p);
+  if (l && l[0].q) return interpQ(l, repTime(c, l, srcTime(c, T4)));
   if (l) return interp(l, repTime(c, l, srcTime(c, T4)));
   const v = c[p];
   return v == null ? KF_DEF[p] : v;
@@ -5704,15 +5740,16 @@ function splitCurve(l, k) {
   k.i = f2(k0 - at2);
   k.o = f2(k1 - at2);
 }
-function setKf(c, p, T4, v, e) {
+function setKf(c, p, T4, val2, e) {
+  const q2 = Array.isArray(val2) ? val2.map((x) => +x.toFixed(5)) : null, v = q2 ? 0 : val2;
   const s = +srcTime(c, T4).toFixed(4), l = (kfList(c, p) || []).slice(), i = l.findIndex((k) => Math.abs(k.t - s) < KF_EPS);
-  if (i >= 0) l[i] = { ...l[i], v, ...e ? { e } : {} };
+  if (i >= 0) l[i] = { ...l[i], v, ...q2 ? { q: q2 } : {}, ...e ? { e } : {} };
   else {
     const prev = l.filter((k2) => k2.t < s).pop();
-    const k = { t: s, v };
+    const k = q2 ? { t: s, v, q: q2 } : { t: s, v };
     const ee = e || prev?.e;
     if (ee && ee !== "linear") k.e = ee;
-    splitCurve(l, k);
+    if (!q2) splitCurve(l, k);
     l.push(k);
   }
   put$8(c, p, l);
@@ -5723,7 +5760,7 @@ function delKf(c, p, T4) {
   const keep2 = l.filter((k) => Math.abs(k.t - s) >= KF_EPS);
   if (keep2.length === l.length) return;
   if (!keep2.length) {
-    c[p] = l[0].v;
+    c[p] = kfVal(l[0]);
     clearKf(c, p);
   } else put$8(c, p, keep2);
 }
@@ -5838,15 +5875,15 @@ function easeOf(e, u) {
   return ease(e, u);
 }
 const clampR = (v) => Math.max(SPD_MIN, Math.min(SPD_MAX, v || 100)) / 100;
-function list$2(c) {
+function list$3(c) {
   const l = c.kf && c.kf.spd;
   return l && l.length ? l : null;
 }
 function hasSpeed(c) {
-  return !!list$2(c) || c.spd != null && Math.abs(c.spd - 100) > 1e-9;
+  return !!list$3(c) || c.spd != null && Math.abs(c.spd - 100) > 1e-9;
 }
 function rateAt(c, s) {
-  const l = list$2(c);
+  const l = list$3(c);
   if (!l) return clampR(c.spd ?? 100);
   if (s <= l[0].t) return clampR(l[0].v);
   const last2 = l[l.length - 1];
@@ -5878,7 +5915,7 @@ function table(l) {
   return tb;
 }
 function F$3(c, s) {
-  const l = list$2(c);
+  const l = list$3(c);
   if (!l) return s * clampR(c.spd ?? 100);
   const tb = table(l), t0 = tb.t[0], tn = tb.t[tb.t.length - 1];
   if (s <= t0) return (s - t0) * clampR(l[0].v);
@@ -5899,7 +5936,7 @@ function mediaAt(c, s) {
 }
 function clipAt(c, m) {
   if (!hasSpeed(c) && !c.sa) return m;
-  if (!list$2(c)) {
+  if (!list$3(c)) {
     const a = c.sa || [0, 0];
     return a[0] + (m - a[1]) / clampR(c.spd ?? 100);
   }
@@ -5934,11 +5971,11 @@ function setConstSpeed(c, v, maxLen = Infinity) {
     }
   if (Math.abs(r2 - 1) < 1e-9) delete c.spd;
   else c.spd = +(r2 * 100).toFixed(3);
-  if (!c.spd && !list$2(c) && c.sa && Math.abs(c.sa[0] - c.sa[1]) < 1e-6) delete c.sa;
+  if (!c.spd && !list$3(c) && c.sa && Math.abs(c.sa[0] - c.sa[1]) < 1e-6) delete c.sa;
 }
 function speedSegments(c, fps, maxSeg = 150) {
   const a = c.in, b4 = c.out;
-  if (!list$2(c)) return [[a, b4, mediaAt(c, a), clampR(c.spd ?? 100)]];
+  if (!list$3(c)) return [[a, b4, mediaAt(c, a), clampR(c.spd ?? 100)]];
   const n = Math.max(1, Math.round((b4 - a) * fps)), step2 = Math.max(1, Math.ceil(n / maxSeg)), out = [];
   for (let q2 = 0; q2 < n; q2 += step2) {
     const s0 = a + q2 / n * (b4 - a), s1 = q2 + step2 >= n ? b4 : a + (q2 + step2) / n * (b4 - a), m0 = mediaAt(c, s0), m1 = mediaAt(c, s1), r = (m1 - m0) / Math.max(1e-9, s1 - s0);
@@ -6774,7 +6811,7 @@ const LUFS_TARGETS = [
   [-16, "ポッドキャスト −16"],
   [-23, "放送 −23"]
 ];
-const eq = { "n": "EQ", "p": { "lc": [0, 0, 500], "lsf": [120, 20, 1e3], "lsg": [0, -18, 18], "p1f": [400, 40, 1e4], "p1g": [0, -18, 18], "p1q": [1, 0.2, 10], "p2f": [2500, 200, 16e3], "p2g": [0, -18, 18], "p2q": [1, 0.2, 10], "hsf": [8e3, 1e3, 18e3], "hsg": [0, -18, 18], "hc": [0, 0, 2e4] } };
+const eq$1 = { "n": "EQ", "p": { "lc": [0, 0, 500], "lsf": [120, 20, 1e3], "lsg": [0, -18, 18], "p1f": [400, 40, 1e4], "p1g": [0, -18, 18], "p1q": [1, 0.2, 10], "p2f": [2500, 200, 16e3], "p2g": [0, -18, 18], "p2q": [1, 0.2, 10], "hsf": [8e3, 1e3, 18e3], "hsg": [0, -18, 18], "hc": [0, 0, 2e4] } };
 const comp = { "n": "コンプレッサー", "p": { "th": [-20, -60, 0], "ra": [3, 1, 20], "kn": [6, 0, 24], "at": [10, 0.1, 200], "re": [120, 10, 2e3], "mu": [0, 0, 24] } };
 const lim = { "n": "リミッター", "p": { "gn": [0, 0, 24], "ce": [-1, -12, 0], "re": [80, 1, 1e3] } };
 const gate = { "n": "ゲート", "p": { "th": [-45, -80, 0], "rg": [40, 0, 80], "at": [2, 0.1, 50], "ho": [80, 0, 500], "re": [150, 5, 2e3] } };
@@ -6784,7 +6821,7 @@ const dly = { "n": "ディレイ", "p": { "tm": [300, 1, 2e3], "fb": [30, 0, 90]
 const dn = { "n": "ノイズ除去", "p": { "st": [100, 0, 100] } };
 const duck = { "n": "ダッキング", "p": { "am": [-12, -40, 0], "th": [-40, -70, 0], "at": [30, 1, 500], "re": [400, 20, 3e3] } };
 const DEFS = {
-  eq,
+  eq: eq$1,
   comp,
   lim,
   gate,
@@ -8422,7 +8459,7 @@ function draw$3() {
   if (V$1 === "load") return frame$1(PICK$2 ? "プロジェクトを選ぶ" : "チームの管理", '<p class="ytm-mu">読み込んでいます…</p>', PG$1 ? "" : btn$1("閉じる", "close"));
   if (V$1 === "err") return frame$1("チームの管理", '<p class="ytm-er">チームを読み込めませんでした：' + h$1(ERR$1) + "</p>", PG$1 ? btn$1("チームの一覧", "list") : btn$1("閉じる", "close", "", "pri"));
   if (V$1 === "mat") return frame$1("チームの素材を選ぶ", '<label class="ytm-f"><span>素材を検索</span><input id="ytmMq" type="search" autocomplete="off" value="' + h$1(MQ) + '"></label><div class="ytm-ml">' + matList() + "</div>" + err$1(), btn$1("キャンセル", "close"), 520);
-  if (V$1 === "list") return list$1();
+  if (V$1 === "list") return list$2();
   if (V$1 === "team") return team();
   if (V$1 === "ask" && Q$1) return frame$1(Q$1.t, "<p>" + h$1(Q$1.m) + "</p>", btn$1("キャンセル", "team") + btn$1(Q$1.yes, "yes", "", "pri"), 440);
   if (V$1 === "code" && T$2) return frame$1("招待コード", '<div class="ytm-big">' + h$1(T$2.code) + '</div><p class="ytm-mu ytm-c">' + h$1(E$1.site.replace(/^https?:\/\//, "").replace(/\/$/, "")) + "</p>", btn$1("閉じる", "team", "", "pri"), 720);
@@ -8581,7 +8618,7 @@ const uidRow = () => {
   const u = PICK$2 ? "" : myUid();
   return u ? '<div class="ytm-u"><span class="ytm-mu">自分のユーザー ID</span><b data-noi18n>' + h$1(u) + "</b>" + btn$1("コピー", "uid", u, "s") + "</div>" : "";
 };
-function list$1() {
+function list$2() {
   const xs = L$2 || [];
   const body2 = !xs.length ? '<p class="ytm-mu">チームはまだありません。チームを作成するか、招待コードで参加してください。</p>' : PICK$2 ? xs.map((t2) => '<div class="ytm-h">' + h$1(t2.name) + '</div><div class="ytm-l">' + t2.pjs.map(pjRow).join("") + "</div>").join("") : '<div class="ytm-l">' + xs.map((t2) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n title="' + h$1(t2.name) + '">' + h$1(t2.name) + '</b><span class="ytm-mu">' + h$1(t2.roles.join("・")) + "　メンバー " + t2.members + " 人　プロジェクト " + t2.pjs.length + " 件</span></div>" + btn$1("開く", "team", t2.id) + "</div>").join("") + "</div>";
   frame$1(PICK$2 ? "プロジェクトを選ぶ" : "チームの管理", (INV.length ? '<div class="ytm-h"><span>届いている招待</span></div><div class="ytm-l">' + INV.map(invRow).join("") + "</div>" : "") + body2 + uidRow(), btn$1("招待コードで参加…", "join") + btn$1("チームを作成…", "new", "", PG$1 || !xs.length ? "pri" : "") + (PG$1 ? "" : btn$1("閉じる", "close", "", xs.length ? "pri" : "")));
@@ -11005,7 +11042,7 @@ function animOf(c, g2) {
 }
 function modelMoves(c, g2) {
   if (!isModel(c)) return false;
-  return !!(animOf(c, g2) && +mv$1(c, "mdV")) || ["mdW", "mdH", "mdD", "mdK", "mdS"].some((k) => c.kf && c.kf[k] && c.kf[k].length > 1);
+  return !!(animOf(c, g2) && +mv$1(c, "mdV")) || ["mdW", "mdH", "mdD", "mdK", "mdS"].some((k) => c.kf && c.kf[k] && c.kf[k].length > 1) || !!c.kf && Object.keys(c.kf).some((k) => /^b[qp]_/.test(k) && c.kf[k].length > 1);
 }
 const LEGACY_DB = "matsuko-editor";
 const FIRST_ID = "p0";
@@ -12355,6 +12392,10 @@ function fxEval(c, T4) {
 }
 function kfTarget(host2, key2) {
   var id2 = String(host2 && host2.id || ""), i = id2.indexOf("::");
+  if (id2.slice(0, 3) === "bn:") {
+    var j2 = id2.lastIndexOf(":");
+    return { clip: C(id2.slice(3, j2)), k: /^bn[XYZ]$/.test(key2) ? "bp_hips" : "bq_" + id2.slice(j2 + 1) };
+  }
   if (i < 0) return { clip: host2, k: key2 };
   return { clip: C(id2.slice(0, i)), k: id2.slice(i + 2) + "/" + key2 };
 }
@@ -13512,7 +13553,7 @@ const KEY$3 = "matsuko.gd";
 const AUTH$1 = "https://accounts.google.com/o/oauth2/v2/auth";
 const GSCOPE = "openid email profile https://www.googleapis.com/auth/drive.file";
 const GA = { id: "", code: false, api: "/api/", redir: () => location.origin + "/auth/" };
-const now$3 = () => Math.floor(Date.now() / 1e3);
+const now$4 = () => Math.floor(Date.now() / 1e3);
 function gaLoad() {
   try {
     return JSON.parse(localStorage.getItem(KEY$3) || "null");
@@ -13550,7 +13591,7 @@ function gaUser() {
 }
 function gaReady() {
   const t2 = gaLoad();
-  return !!(t2 && (t2.at && t2.exp - 60 > now$3() || t2.rt && GA.code));
+  return !!(t2 && (t2.at && t2.exp - 60 > now$4() || t2.rt && GA.code));
 }
 function gaClear() {
   save$3(null);
@@ -13575,12 +13616,12 @@ async function refresh$1(rt) {
     }
     throw new Error("LOGIN");
   }
-  save$3({ at: j2.access_token, exp: now$3() + (+j2.expires_in || 3600), rt: j2.refresh_token || t2 && t2.rt || rt, name: t2 && t2.name || "", email: t2 && t2.email || "" });
+  save$3({ at: j2.access_token, exp: now$4() + (+j2.expires_in || 3600), rt: j2.refresh_token || t2 && t2.rt || rt, name: t2 && t2.name || "", email: t2 && t2.email || "" });
   return j2.access_token;
 }
 async function gaToken() {
   const t2 = gaLoad();
-  if (t2 && t2.at && t2.exp - 60 > now$3()) return t2.at;
+  if (t2 && t2.at && t2.exp - 60 > now$4()) return t2.at;
   if (t2 && t2.rt && GA.code) {
     if (!refreshing) refreshing = refresh$1(t2.rt).finally(() => {
       refreshing = null;
@@ -13654,12 +13695,12 @@ function gaLogin(hint) {
       const j2 = await r.json().catch(() => ({}));
       if (!r.ok || !j2.access_token) throw new Error(j2.desc || j2.error || "ログインできませんでした");
       at2 = j2.access_token;
-      exp = now$3() + (+j2.expires_in || 3600);
+      exp = now$4() + (+j2.expires_in || 3600);
       rt = j2.refresh_token || "";
       scope2 = j2.scope || "";
     } else {
       at2 = hs.get("access_token") || "";
-      exp = now$3() + (+(hs.get("expires_in") || 0) || 3600);
+      exp = now$4() + (+(hs.get("expires_in") || 0) || 3600);
       scope2 = hs.get("scope") || "";
     }
     if (!/drive\.file/.test(scope2)) throw new Error("Google ドライブへのアクセスが許可されていません");
@@ -14380,7 +14421,7 @@ var DIR$2 = "Matsuko Editor";
 var FOLDER$1 = "application/vnd.google-apps.folder";
 var CHUNK$1 = 256 * 1024 * 20;
 var SMALL = 4 * 1024 * 1024;
-function now$2() {
+function now$3() {
   return Math.floor(Date.now() / 1e3);
 }
 function q$1(v) {
@@ -14717,7 +14758,7 @@ var ME = driveCore({
   },
   delNow: function(path2) {
     var t2 = gaLoad();
-    if (!t2 || !t2.at || t2.exp <= now$2()) return;
+    if (!t2 || !t2.at || t2.exp <= now$3()) return;
     try {
       fetch(API + path2, { method: "DELETE", keepalive: true, headers: { Authorization: "Bearer " + t2.at } });
     } catch (e) {
@@ -14955,7 +14996,7 @@ async function tmReq(pv2, url, o) {
   return r;
 }
 const CL = { cfg: null };
-const now$1 = () => Math.floor(Date.now() / 1e3);
+const now$2 = () => Math.floor(Date.now() / 1e3);
 function load$6(pv2) {
   try {
     return JSON.parse(localStorage.getItem(KEYS$2[pv2]) || "null");
@@ -15005,12 +15046,12 @@ async function odToken(p) {
     if (j2.id_token) id2 = JSON.parse(decodeURIComponent(escape(atob(j2.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))));
   } catch (e) {
   }
-  store$3("od", { at: j2.access_token, rt: j2.refresh_token || old2.rt, exp: now$1() + (j2.expires_in || 3600), name: id2.name || old2.name || "", email: id2.preferred_username || old2.email || "", all: old2.all || void 0 });
+  store$3("od", { at: j2.access_token, rt: j2.refresh_token || old2.rt, exp: now$2() + (j2.expires_in || 3600), name: id2.name || old2.name || "", email: id2.preferred_username || old2.email || "", all: old2.all || void 0 });
   return j2.access_token;
 }
 async function token$1(pv2) {
   const t2 = pv2 === "gd" ? gaLoad() : load$6(pv2);
-  if (t2 && t2.at && t2.exp - 60 > now$1()) return t2.at;
+  if (t2 && t2.at && t2.exp - 60 > now$2()) return t2.at;
   if (pv2 === "od" && t2 && t2.rt) {
     try {
       return await odToken({ grant_type: "refresh_token", refresh_token: t2.rt });
@@ -15344,14 +15385,14 @@ function pair$1(files) {
 }
 async function cloudList$1(pv2) {
   try {
-    return await listOf(pv2);
+    return await listOf$1(pv2);
   } catch (e) {
     if (!isTm(pv2) || !G$2[pv2] || e.status !== 404) throw e;
     delete G$2[pv2];
-    return listOf(pv2);
+    return listOf$1(pv2);
   }
 }
-async function listOf(pv2) {
+async function listOf$1(pv2) {
   const lib2 = await cloudLib(pv2);
   const files = pv2 === "od" ? await odList() : await gList(pv2, lib2);
   const L2 = pair$1(files);
@@ -15463,14 +15504,14 @@ function base$1() {
 function tmOn() {
   return !!(base$1() && who$3());
 }
-var LIST$1 = null, LAT = 0;
+var LIST$2 = null, LAT = 0;
 var LGO = null;
 function tmList(force) {
   if (!tmOn()) return Promise.resolve([]);
-  if (LIST$1 && !force && Date.now() - LAT < 3e4) return Promise.resolve(LIST$1);
+  if (LIST$2 && !force && Date.now() - LAT < 3e4) return Promise.resolve(LIST$2);
   if (LGO) return LGO;
   return LGO = api$1("projects").then(function(j2) {
-    LIST$1 = (j2.projects || []).filter(function(p) {
+    LIST$2 = (j2.projects || []).filter(function(p) {
       return p && p.id;
     }).map(function(p) {
       var r = p.roles || [];
@@ -15483,10 +15524,10 @@ function tmList(force) {
     LAT = Date.now();
     TEAM.api = base$1() + "/api/";
     TEAM.who = who$3;
-    TEAM.list = LIST$1.filter(function(p) {
+    TEAM.list = LIST$2.filter(function(p) {
       return p.store;
     });
-    return LIST$1;
+    return LIST$2;
   }).finally(function() {
     LGO = null;
   });
@@ -15495,7 +15536,7 @@ function tmWho() {
   return who$3();
 }
 function tmCached() {
-  return LIST$1 || [];
+  return LIST$2 || [];
 }
 function api$1(path2, body2) {
   var t2 = who$3();
@@ -15520,7 +15561,7 @@ function api$1(path2, body2) {
 }
 var CUR$1 = { pj: "", name: "" };
 function cp(p) {
-  return (LIST$1 || []).filter(function(x) {
+  return (LIST$2 || []).filter(function(x) {
     return x.id === p;
   })[0] || null;
 }
@@ -15600,7 +15641,7 @@ function tmConnect(pj) {
     if (p) p.store = "gd";
     core(pj).reset();
     delete HDIR[pj];
-    TEAM.list = (LIST$1 || []).filter(function(x) {
+    TEAM.list = (LIST$2 || []).filter(function(x) {
       return x.store;
     });
     return j2.store;
@@ -15883,7 +15924,7 @@ function tmPlaces() {
     }).length, note: "" };
   });
 }
-function list(tab2) {
+function list$1(tab2) {
   var L2 = tab2 === "cloud" ? LIB$4.cloud.concat(LIB$4.web.filter(function(x) {
     return !isT(x);
   })) : tab2 === "team" ? LIB$4.team.concat(LIB$4.web.filter(isT)) : LIB$4.dl, pv2 = S.libPv;
@@ -15942,9 +15983,9 @@ function libPanel$1(ic2) {
   }).join("") + "</div>";
   var head3 = '<div class="lbh">' + seg2 + '<div class="row" style="gap:6px"><input class="inp grow" type="search" placeholder="素材を検索" aria-label="素材を検索" data-in="libq" value="' + h(S.libq || "") + '" style="height:28px"><button class="b s ico" aria-label="読み込み直す" title="読み込み直す" data-a="libReload">' + ic2("reload", 14) + "</button></div></div>";
   if (tab2 === "sites") return head3 + '<div class="scroll">' + sitesBody() + "</div>";
-  var T0 = tab2 === "team" ? list(tab2) : [], kd = tab2 === "team" && T0.some(isT) ? S.libKd || "" : "";
+  var T0 = tab2 === "team" ? list$1(tab2) : [], kd = tab2 === "team" && T0.some(isT) ? S.libKd || "" : "";
   if (T0.some(isT)) head3 = head3.replace("</div></div>", "</div>" + kinds(T0, kd) + "</div>");
-  var hv = have(), L2 = libSearch(list(tab2), S.libq || "").filter(function(x) {
+  var hv = have(), L2 = libSearch(list$1(tab2), S.libq || "").filter(function(x) {
     return !kd || x.kd === kd;
   }), now2 = Date.now();
   L2.sort(function(a, b4) {
@@ -16963,12 +17004,12 @@ function snapPts(skip2) {
   p.hard = hard;
   return p;
 }
-function snapBy$1(times, pts) {
+function snapBy$1(times2, pts) {
   if (!S.snap) return null;
   var thr = 10 / (S.pps || 10), hard = pts.hard == null ? pts.length : pts.hard;
   var pick2 = function(a, b4) {
     var best = null;
-    times.forEach(function(t2) {
+    times2.forEach(function(t2) {
       for (var i = a; i < b4; i++) {
         var d = pts[i] - t2;
         if (Math.abs(d) <= thr && (!best || Math.abs(d) < Math.abs(best.d))) best = { d, p: pts[i] };
@@ -17553,7 +17594,7 @@ function b64u(buf) {
   for (var i = 0; i < b4.length; i++) s += String.fromCharCode(b4[i]);
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-function now() {
+function now$1() {
   return Math.floor(Date.now() / 1e3);
 }
 function load$5() {
@@ -17734,14 +17775,14 @@ function tokenReq(p, all2) {
       if (j2.id_token) id2 = JSON.parse(decodeURIComponent(escape(atob(j2.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))));
     } catch (e) {
     }
-    store$2({ at: j2.access_token, rt: j2.refresh_token || old2.rt, exp: now() + (j2.expires_in || 3600), name: id2.name || old2.name || "", email: id2.preferred_username || old2.email || "", all: all2 === void 0 ? !!old2.all || void 0 : all2 || void 0 });
+    store$2({ at: j2.access_token, rt: j2.refresh_token || old2.rt, exp: now$1() + (j2.expires_in || 3600), name: id2.name || old2.name || "", email: id2.preferred_username || old2.email || "", all: all2 === void 0 ? !!old2.all || void 0 : all2 || void 0 });
     return j2.access_token;
   });
 }
 function token() {
   var t2 = load$5();
   if (!t2 || !t2.rt) return Promise.reject(new Error("LOGIN"));
-  if (t2.at && t2.exp - 60 > now()) return Promise.resolve(t2.at);
+  if (t2.at && t2.exp - 60 > now$1()) return Promise.resolve(t2.at);
   return tokenReq({ grant_type: "refresh_token", refresh_token: t2.rt }).catch(function() {
     store$2(null);
     throw new Error("LOGIN");
@@ -17816,7 +17857,7 @@ function other(o, b4) {
   if (!o) return null;
   var m = me$1(b4);
   if (o.run === m.run || o.user === m.user && String(o.host).toLowerCase() === m.host.toLowerCase()) return null;
-  if (now() - Math.max(o.beat || 0, o.since || 0) > STALE) return null;
+  if (now$1() - Math.max(o.beat || 0, o.since || 0) > STALE) return null;
   return o;
 }
 function odReadLock(name2) {
@@ -17836,7 +17877,7 @@ function odDelLock(name2) {
 }
 function odDelLockNow(name2) {
   var t2 = load$5();
-  if (!t2 || !t2.at || t2.exp <= now()) return;
+  if (!t2 || !t2.at || t2.exp <= now$1()) return;
   try {
     fetch(GRAPH + itemPath(name2 + "-lock"), { method: "DELETE", keepalive: true, headers: { Authorization: "Bearer " + t2.at } });
   } catch (e) {
@@ -17906,8 +17947,8 @@ function odDeskUpload(base2, path2, eTag, force) {
 }
 function writeLock(b4, name2, since) {
   var o = me$1(b4);
-  o.since = since || now();
-  o.beat = now();
+  o.since = since || now$1();
+  o.beat = now$1();
   return b4.putLock(name2, o).then(function() {
     if (LOCK$1 && LOCK$1.b === b4 && LOCK$1.name === name2) LOCK$1.at = Date.now();
     return o;
@@ -21738,8 +21779,259 @@ function matteReq() {
   });
   return o;
 }
-const add$4 = (a, b4, k) => [a[0] + b4[0] * k, a[1] + b4[1] * k, a[2] + b4[2] * k];
+const listOf = (r) => r.list || BONES;
+const FG = [["Thumb", "親指"], ["Index", "人差し指"], ["Middle", "中指"], ["Ring", "薬指"], ["Little", "小指"]];
+const seg$1 = (f2) => f2 === "Thumb" ? ["Metacarpal", "Proximal", "Distal"] : ["Proximal", "Intermediate", "Distal"];
+const BONES = [
+  ["hips", "腰", ""],
+  ["lowerBody", "下半身", "hips"],
+  ["spine", "上半身", "hips"],
+  ["chest", "胸", "spine"],
+  ["upperChest", "胸（上）", "chest"],
+  ["neck", "首", "upperChest"],
+  ["head", "頭", "neck"]
+];
+for (const [s, n] of [["left", "左"], ["right", "右"]]) {
+  BONES.push(
+    [s + "Shoulder", n + "肩", "upperChest"],
+    [s + "UpperArm", n + "腕", s + "Shoulder"],
+    [s + "LowerArm", n + "ひじ", s + "UpperArm"],
+    [s + "Hand", n + "手首", s + "LowerArm"],
+    [s + "UpperLeg", n + "足", "lowerBody"],
+    [s + "LowerLeg", n + "ひざ", s + "UpperLeg"],
+    [s + "Foot", n + "足首", s + "LowerLeg"],
+    [s + "Toes", n + "つま先", s + "Foot"]
+  );
+}
+for (const [s, n] of [["left", "左"], ["right", "右"]]) for (const [f2, l] of FG) seg$1(f2).forEach((p, i) => BONES.push([s + f2 + p, n + l + " " + (i + 1), i ? s + f2 + seg$1(f2)[i - 1] : s + "Hand"]));
+const PAR = {}, LBL = {};
+BONES.forEach((b4) => {
+  PAR[b4[0]] = b4[2];
+  LBL[b4[0]] = b4[1];
+});
+const boneLabel = (n) => LBL[n] || n;
+const isFinger = (n) => /(Thumb|Index|Middle|Ring|Little)/.test(n);
+function parentIn(has2, n) {
+  let p = PAR[n];
+  while (p && !has2(p)) p = PAR[p];
+  return p || "";
+}
+const I$2 = [0, 0, 0, 1];
+const qm = (a, b4) => [a[3] * b4[0] + a[0] * b4[3] + a[1] * b4[2] - a[2] * b4[1], a[3] * b4[1] - a[0] * b4[2] + a[1] * b4[3] + a[2] * b4[0], a[3] * b4[2] + a[0] * b4[1] - a[1] * b4[0] + a[2] * b4[3], a[3] * b4[3] - a[0] * b4[0] - a[1] * b4[1] - a[2] * b4[2]];
+const qi = (q2) => [-q2[0], -q2[1], -q2[2], q2[3]];
+const qn = (q2) => {
+  const l = Math.hypot(...q2);
+  return l > 1e-9 ? [q2[0] / l, q2[1] / l, q2[2] / l, q2[3] / l] : [0, 0, 0, 1];
+};
+const add$4 = (a, b4, k = 1) => [a[0] + b4[0] * k, a[1] + b4[1] * k, a[2] + b4[2] * k];
+const sub$2 = (a, b4) => add$4(a, b4, -1);
 const dot$5 = (a, b4) => a[0] * b4[0] + a[1] * b4[1] + a[2] * b4[2];
+const cross$3 = (a, b4) => [a[1] * b4[2] - a[2] * b4[1], a[2] * b4[0] - a[0] * b4[2], a[0] * b4[1] - a[1] * b4[0]];
+const len = (a) => Math.hypot(...a);
+const unit$2 = (a) => {
+  const l = len(a) || 1;
+  return [a[0] / l, a[1] / l, a[2] / l];
+};
+function rot(q2, v) {
+  const u = [q2[0], q2[1], q2[2]], t2 = cross$3(u, v), w = add$4(t2, t2);
+  return add$4(add$4(v, w, q2[3]), cross$3(u, w));
+}
+function axisQ(a, rad2) {
+  const s = Math.sin(rad2 / 2);
+  return [a[0] * s, a[1] * s, a[2] * s, Math.cos(rad2 / 2)];
+}
+function between(a, b4) {
+  const u = unit$2(a), v = unit$2(b4), d = dot$5(u, v);
+  if (d < -0.999999) {
+    const x = Math.abs(u[0]) < 0.9 ? cross$3(u, [1, 0, 0]) : cross$3(u, [0, 1, 0]);
+    return axisQ(unit$2(x), Math.PI);
+  }
+  const c = cross$3(u, v);
+  return qn([c[0], c[1], c[2], 1 + d]);
+}
+function axesFor(n) {
+  const r = n.slice(0, 5) === "right" ? -1 : 1;
+  if (/Index|Middle|Ring|Little|Hand/.test(n)) return { b: [2, -r], t: [0, 1], o: [1, -r] };
+  if (/Shoulder|Arm|Thumb/.test(n)) return { b: [1, -r], t: [0, 1], o: [2, r] };
+  if (/UpperLeg/.test(n)) return { b: [0, -1], t: [1, r], o: [2, r] };
+  if (/Leg|Foot|Toes/.test(n)) return { b: [0, 1], t: [1, r], o: [2, r] };
+  return { b: [0, 1], t: [1, 1], o: [2, -1] };
+}
+const D$1 = Math.PI / 180, AX = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+function fromAngles(n, a) {
+  const x = axesFor(n), q2 = (p, v) => axisQ(AX[p[0]], (v || 0) * p[1] * D$1);
+  return qm(qm(q2(x.o, a[2]), q2(x.b, a[0])), q2(x.t, a[1]));
+}
+function toAngles(n, q2) {
+  const x = axesFor(n), i = x.o[0], j2 = x.b[0], k = x.t[0], e = (j2 - i + 3) % 3 === 1 ? 1 : -1;
+  const K2 = rot(q2, AX[k]), I0 = rot(q2, AX[i]), J0 = rot(q2, AX[j2]), sj = Math.max(-1, Math.min(1, e * K2[i]));
+  let a, c;
+  const b4 = Math.asin(sj);
+  if (Math.abs(sj) < 0.99999) {
+    a = Math.atan2(-e * K2[j2], K2[k]);
+    c = Math.atan2(-e * J0[i], I0[i]);
+  } else {
+    a = Math.atan2(e * J0[k], J0[j2]);
+    c = 0;
+  }
+  return [b4 / D$1 * x.b[1], c / D$1 * x.t[1], a / D$1 * x.o[1]].map((v) => Math.abs(v) < 1e-6 ? 0 : v);
+}
+const STAND = {};
+for (const s of ["left", "right"]) {
+  STAND[s + "UpperArm"] = fromAngles(s + "UpperArm", [0, 0, -71]);
+  STAND[s + "LowerArm"] = fromAngles(s + "LowerArm", [9, 0, -3.4]);
+  ["Index", "Middle", "Ring", "Little"].forEach((f2, i) => seg$1(f2).forEach((p) => {
+    STAND[s + f2 + p] = fromAngles(s + f2 + p, [9 + i * 2.3, 0, 0]);
+  }));
+}
+const poseKey = (n) => "bq_" + n;
+const isPk = (k) => k.slice(0, 3) === "bq_" || k === "bp_hips";
+const okQ = (v) => Array.isArray(v) && v.length === 4 && v.every((x) => Number.isFinite(x)) && Math.hypot(...v) > 1e-6;
+const poseKeys = (c) => Object.keys(c || {}).filter(isPk).sort();
+const hasPose = (c) => !!c && poseKeys(c).length > 0;
+const poseSig = (c) => {
+  const k = poseKeys(c);
+  return k.length ? JSON.stringify(k.map((x) => [x, c[x]])) : "";
+};
+function setBone(c, n, q2) {
+  c[poseKey(n)] = qn(q2).map((v) => +v.toFixed(5));
+}
+function boneOf(c, r, n) {
+  const v = c[poseKey(n)];
+  return okQ(v) ? qn(v) : (c.vrP === "t" ? r.raw : r.std)[n] || I$2;
+}
+function hipsOf(c) {
+  const v = c.bp_hips;
+  return Array.isArray(v) && v.length === 3 && v.every((x) => Number.isFinite(x)) ? v : [0, 0, 0];
+}
+function setHips(c, v) {
+  const w = v.map((x) => +Math.max(-5, Math.min(5, x)).toFixed(5));
+  if (w.some(Boolean)) c.bp_hips = w;
+  else delete c.bp_hips;
+}
+const legsFree = (c) => poseKeys(c).some((k) => k === "bp_hips" || /hips|lowerBody|Leg|Foot/.test(k));
+function takePose(c) {
+  const b4 = {};
+  poseKeys(c).forEach((k) => {
+    b4[k] = c[k].slice();
+  });
+  return c.vrP ? { p: c.vrP, b: b4 } : { b: b4 };
+}
+function putPose(c, d) {
+  poseKeys(c).forEach((k) => {
+    delete c[k];
+  });
+  if (d.p) c.vrP = d.p;
+  else delete c.vrP;
+  Object.keys(d.b || {}).forEach((k) => {
+    const v = d.b[k];
+    if (isPk(k) && Array.isArray(v)) c[k] = v.slice();
+  });
+}
+const swap$1 = (n) => n.slice(0, 4) === "left" ? "right" + n.slice(4) : n.slice(0, 5) === "right" ? "left" + n.slice(5) : n;
+function flipPose(c) {
+  const d = takePose(c), b4 = {};
+  Object.keys(d.b).forEach((k) => {
+    const v = d.b[k];
+    if (k === "bp_hips") b4[k] = [-v[0], v[1], v[2]];
+    else b4[poseKey(swap$1(k.slice(3)))] = [v[0], -v[1], -v[2], v[3]];
+  });
+  putPose(c, { p: d.p, b: b4 });
+}
+function solve(c, r) {
+  const o = {};
+  listOf(r).forEach(([n]) => {
+    const j2 = r.j[n];
+    if (!j2) return;
+    const q2 = boneOf(c, r, n), P2 = j2.par && o[j2.par];
+    if (!P2) o[n] = { p: add$4(j2.off, hipsOf(c), n === "hips" ? r.H : 0), q: q2 };
+    else o[n] = { p: add$4(P2.p, rot(P2.q, j2.off)), q: qm(P2.q, q2) };
+  });
+  return o;
+}
+function setWorld(c, r, n, g2) {
+  const j2 = r.j[n], P2 = j2 && j2.par ? solve(c, r)[j2.par] : null;
+  setBone(c, n, P2 ? qm(qi(P2.q), g2) : g2);
+}
+function aimBone(c, r, n, to) {
+  const p = r.j[n] && r.j[n].par;
+  if (!p) return "";
+  const B2 = solve(c, r), a = sub$2(B2[n].p, B2[p].p), b4 = sub$2(to, B2[p].p);
+  if (len(a) < 1e-6 || len(b4) < 1e-6) return "";
+  setWorld(c, r, p, qm(between(a, b4), B2[p].q));
+  return p;
+}
+const LIMB = { leftHand: ["leftUpperArm", "leftLowerArm"], rightHand: ["rightUpperArm", "rightLowerArm"], leftFoot: ["leftUpperLeg", "leftLowerLeg"], rightFoot: ["rightUpperLeg", "rightLowerLeg"] };
+const isLimb = (r, n) => !!LIMB[n] && !!r.j[n] && LIMB[n].every((x) => !!r.j[x]);
+function pull(c, r, n, to, keep2) {
+  const [u, l] = LIMB[n], B2 = solve(c, r), A2 = B2[u].p, M2 = B2[l].p, E2 = B2[n].p, a = len(sub$2(M2, A2)), b4 = len(sub$2(E2, M2)), d0 = sub$2(to, A2);
+  if (a < 1e-6 || b4 < 1e-6 || len(d0) < 1e-6) return;
+  const L2 = Math.max(Math.abs(a - b4) * 1.001 + 1e-4 * (a + b4), Math.min((a + b4) * 0.9999, len(d0))), dir2 = unit$2(d0), e0 = unit$2(sub$2(E2, A2)), m = sub$2(M2, A2), arm = /Hand/.test(n);
+  const off = (v) => sub$2(v, [e0[0] * dot$5(v, e0), e0[1] * dot$5(v, e0), e0[2] * dot$5(v, e0)]), f2 = off(rot(arm ? B2[u].q : (B2.lowerBody || B2.hips).q, arm ? [0, 0, -1] : [0, 0, 1]));
+  let w = off(m);
+  w = add$4(w, f2, 0.3 * a * Math.max(0, 1 - len(w) / (0.3 * a)));
+  if (len(w) < 1e-4 * a) w = cross$3(e0, [1, 0, 0]);
+  let p = rot(between(e0, dir2), w);
+  p = unit$2(sub$2(p, [dir2[0] * dot$5(p, dir2), dir2[1] * dot$5(p, dir2), dir2[2] * dot$5(p, dir2)]));
+  const cs = Math.max(-1, Math.min(1, (a * a + L2 * L2 - b4 * b4) / (2 * a * L2))), M22 = add$4(add$4(A2, dir2, a * cs), p, a * Math.sqrt(1 - cs * cs)), E22 = add$4(A2, dir2, L2);
+  setWorld(c, r, u, qm(between(m, sub$2(M22, A2)), B2[u].q));
+  const C2 = solve(c, r);
+  setWorld(c, r, l, qm(between(sub$2(C2[n].p, C2[l].p), sub$2(E22, C2[l].p)), C2[l].q));
+  if (keep2) setWorld(c, r, n, keep2);
+}
+function moveHips(c, r, to, feet) {
+  const B2 = solve(c, r), b4 = r.j.hips;
+  setHips(c, sub$2(to, b4.off).map((v) => v / (r.H || 1)));
+  if (feet) ["leftFoot", "rightFoot"].forEach((n) => {
+    if (isLimb(r, n)) pull(c, r, n, B2[n].p, B2[n].q);
+  });
+}
+const FIST = 78;
+function build(o, hand, hips) {
+  const b4 = {}, put2 = (n, a) => {
+    const t2 = {};
+    setBone(t2, n, fromAngles(n, a));
+    b4[poseKey(n)] = t2[poseKey(n)];
+  };
+  Object.keys(o).forEach((k) => {
+    const s = k.slice(0, 2);
+    if (s === "L:" || s === "B:") put2("left" + k.slice(2), o[k]);
+    if (s === "R:" || s === "B:") put2("right" + k.slice(2), o[k]);
+    if (k[1] !== ":") put2(k, o[k]);
+  });
+  for (const s of ["l", "r"]) {
+    const h2 = hand && hand[s];
+    if (!h2) continue;
+    const S2 = s === "l" ? "left" : "right";
+    ["Index", "Middle", "Ring", "Little"].forEach((f2, i) => {
+      const on2 = h2 === "open" || h2 === "point" && i === 0 || h2 === "peace" && i < 2;
+      seg$1(f2).forEach((p, q2) => put2(S2 + f2 + p, on2 ? [2, 0, q2 ? 0 : h2 === "point" ? 0 : [-7, 4, 2, 8][i] * (h2 === "peace" ? 1.4 : 1) * (i === 0 ? 1 : i === 1 ? 1 : 1)] : [FIST, 0, 0]));
+    });
+    if (h2 !== "open") {
+      put2(S2 + "ThumbMetacarpal", [18, 0, -8]);
+      put2(S2 + "ThumbProximal", [32, 0, 0]);
+      put2(S2 + "ThumbDistal", [40, 0, 0]);
+    }
+  }
+  if (hips) b4.bp_hips = hips;
+  return { b: b4 };
+}
+const POSES = [
+  { k: "stand", n: "自然に立つ", d: { b: {} } },
+  { k: "wave", n: "手を振る", d: build({ "L:UpperArm": [15, 0, 8], "L:LowerArm": [12, -80, 88], "L:Hand": [0, 0, 0], head: [0, 4, -7], spine: [0, 0, -2] }, { l: "open" }) },
+  { k: "hip", n: "腰に手", d: build({ "B:UpperArm": [-15, -7, -41], "B:LowerArm": [25, 32, -105], "B:Hand": [35, 0, 10], head: [0, 0, 4] }) },
+  { k: "point", n: "指さし", d: build({ "L:UpperArm": [78, 0, 4], "L:LowerArm": [6, 0, 0], "L:Hand": [0, 0, 0], "R:UpperArm": [-15, -7, -41], "R:LowerArm": [25, 32, -105], "R:Hand": [35, 0, 10], spine: [2, -8, 0], head: [0, 8, 0] }, { l: "point" }) },
+  { k: "cheer", n: "ばんざい", d: build({ "B:UpperArm": [8, 0, 58], "B:LowerArm": [8, 0, 12], "B:Hand": [0, 0, 0], head: [-10, 0, 0], spine: [-3, 0, 0] }, { l: "open", r: "open" }) },
+  { k: "peace", n: "ピース", d: build({ "R:UpperArm": [38, 0, -48], "R:LowerArm": [10, -84, 118], "R:Hand": [0, 0, 0], head: [0, -5, 8], spine: [0, 0, 2] }, { r: "peace" }) },
+  { k: "think", n: "考える", d: build({ "R:UpperArm": [23, 23, -75], "R:LowerArm": [39, 161, -173], "R:Hand": [0, 0, 0], "L:UpperArm": [25, 16, -85], "L:LowerArm": [44, 34, -73], head: [9, -8, 5], spine: [3, 0, 0] }, { r: "fist" }) },
+  { k: "bow", n: "おじぎ", d: build({ hips: [22, 0, 0], spine: [16, 0, 0], chest: [6, 0, 0], neck: [6, 0, 0], head: [8, 0, 0], "B:UpperLeg": [22, 0, 0], "B:UpperArm": [30, 0, -72], "B:LowerArm": [22, 0, 0] }, void 0, [0, 0, -0.1]) },
+  { k: "walk", n: "歩く", d: build({ "L:UpperLeg": [28, 0, 0], "L:LowerLeg": [8, 0, 0], "L:Foot": [-12, 0, 0], "R:UpperLeg": [-20, 0, 0], "R:LowerLeg": [22, 0, 0], "R:Foot": [22, 0, 0], "L:UpperArm": [-28, 0, -70], "L:LowerArm": [18, 0, 0], "R:UpperArm": [30, 0, -70], "R:LowerArm": [28, 0, 0], spine: [2, 5, 0], hips: [0, -5, 0] }, void 0, [0, -0.045, 0]) },
+  { k: "run", n: "走る", d: build({ hips: [10, 0, 0], spine: [6, 8, 0], head: [-10, -6, 0], "L:UpperLeg": [72, 0, 0], "L:LowerLeg": [82, 0, 0], "L:Foot": [-6, 0, 0], "R:UpperLeg": [-22, 0, 0], "R:LowerLeg": [48, 0, 0], "R:Foot": [30, 0, 0], "L:UpperArm": [-52, 0, -62], "L:LowerArm": [88, 0, 0], "R:UpperArm": [48, 0, -66], "R:LowerArm": [92, 0, 0] }, { l: "fist", r: "fist" }, [0, 0.02, 0]) },
+  { k: "sit", n: "座る", d: build({ "B:UpperLeg": [86, 0, 4], "B:LowerLeg": [84, 0, 0], "B:UpperArm": [34, 0, -68], "B:LowerArm": [34, 0, 0], spine: [2, 0, 0] }, void 0, [0, -0.46, 0]) },
+  { k: "t", n: "T ポーズ", d: { p: "t", b: Object.fromEntries(["left", "right"].flatMap((s) => ["UpperArm", "LowerArm", "Hand"].map((x) => [poseKey(s + x), [0, 0, 0, 1]]))) } }
+];
+const add$3 = (a, b4, k) => [a[0] + b4[0] * k, a[1] + b4[1] * k, a[2] + b4[2] * k];
+const dot$4 = (a, b4) => a[0] * b4[0] + a[1] * b4[1] + a[2] * b4[2];
 const rad$1 = (d) => d * Math.PI / 180;
 const CAM_FX_DEF = { dfD: 2667, dfA: 40, dfB: 100, skP: 12, skR: 0.6, skF: 0.8, chX: 0, chY: 0, chZ: 0, chA: 0, chB: 0, chC: 0, chO: 100, chD: 0.06 };
 const CHAR_KEYS = ["chX", "chY", "chZ", "chA", "chB", "chC", "chO"];
@@ -21756,17 +22048,17 @@ function shaken(c, cam, T4) {
     const l = Math.hypot(...v) || 1;
     return [v[0] / l, v[1] / l, v[2] / l];
   };
-  const F2 = nrm(add$4(add$4(f2, r, Math.tan(b4)), d, Math.tan(a))), r12 = nrm(add$4(r, F2, -dot$5(r, F2)));
+  const F2 = nrm(add$3(add$3(f2, r, Math.tan(b4)), d, Math.tan(a))), r12 = nrm(add$3(r, F2, -dot$4(r, F2)));
   const d1 = [F2[1] * r12[2] - F2[2] * r12[1], F2[2] * r12[0] - F2[0] * r12[2], F2[0] * r12[1] - F2[1] * r12[0]];
-  const pos = add$4(add$4(cam.pos, r, sway$1(s, 4) * P2), d, sway$1(s, 5) * P2);
+  const pos = add$3(add$3(cam.pos, r, sway$1(s, 4) * P2), d, sway$1(s, 5) * P2);
   const D2 = Math.hypot(...[0, 1, 2].map((i) => cam.at[i] - cam.pos[i]));
-  return { ...cam, pos, at: add$4(pos, F2, D2), ax: [add$4([0, 0, 0], add$4([r12[0] * Math.cos(g2), r12[1] * Math.cos(g2), r12[2] * Math.cos(g2)], d1, Math.sin(g2)), 1), add$4([d1[0] * Math.cos(g2), d1[1] * Math.cos(g2), d1[2] * Math.cos(g2)], r12, -Math.sin(g2)), F2] };
+  return { ...cam, pos, at: add$3(pos, F2, D2), ax: [add$3([0, 0, 0], add$3([r12[0] * Math.cos(g2), r12[1] * Math.cos(g2), r12[2] * Math.cos(g2)], d1, Math.sin(g2)), 1), add$3([d1[0] * Math.cos(g2), d1[1] * Math.cos(g2), d1[2] * Math.cos(g2)], r12, -Math.sin(g2)), F2] };
 }
 function shotCam(c, T4, aspect2, get2) {
   return shaken(c, worldCam(c, T4, aspect2, get2), T4);
 }
 function focusDist(c, cam, T4, aspect2, get2) {
-  const f2 = camAxes(cam)[2], to = (p) => dot$5(add$4(p, cam.pos, -1), f2);
+  const f2 = camAxes(cam)[2], to = (p) => dot$4(add$3(p, cam.pos, -1), f2);
   let d = 0;
   if (c.dfT === "at") d = to(cam.at);
   else {
@@ -21791,14 +22083,14 @@ const CAM_MOVES = [["in", "寄る"], ["out", "引く"], ["orbR", "右へ回り�
 const MOVE_KEYS = ["cx", "cy", "cz", "tx", "ty", "tz", "ca", "cb", "fl"];
 function camMove(c, id2, aspect2) {
   if (!CAM_MOVES.some((m) => m[0] === id2)) return false;
-  const q2 = camAt(c, c.start, aspect2), fl = num3(c, "fl", c.start), [r, d] = camAxes(q2), off = add$4(q2.pos, q2.at, -1), D2 = Math.hypot(...off);
+  const q2 = camAt(c, c.start, aspect2), fl = num3(c, "fl", c.start), [r, d] = camAxes(q2), off = add$3(q2.pos, q2.at, -1), D2 = Math.hypot(...off);
   let L2 = [];
   const s0 = { pos: q2.pos, at: q2.at, e: "ease" };
-  if (id2 === "in" || id2 === "out") L2 = [s0, { pos: add$4(q2.at, off, id2 === "in" ? 0.6 : 1.5), at: q2.at }];
-  if (id2 === "dz") L2 = [{ ...s0, fl }, { pos: add$4(q2.at, off, 0.45), at: q2.at, fl: fl * 0.45 }];
+  if (id2 === "in" || id2 === "out") L2 = [s0, { pos: add$3(q2.at, off, id2 === "in" ? 0.6 : 1.5), at: q2.at }];
+  if (id2 === "dz") L2 = [{ ...s0, fl }, { pos: add$3(q2.at, off, 0.45), at: q2.at, fl: fl * 0.45 }];
   if (id2.startsWith("pan")) {
-    const w = 2 * D2 * Math.tan(rad$1(q2.fov) / 2) * 0.35, v = id2 === "panR" ? r : id2 === "panL" ? add$4([0, 0, 0], r, -1) : id2 === "panU" ? add$4([0, 0, 0], d, -1) : d;
-    L2 = [s0, { pos: add$4(q2.pos, v, w), at: add$4(q2.at, v, w) }];
+    const w = 2 * D2 * Math.tan(rad$1(q2.fov) / 2) * 0.35, v = id2 === "panR" ? r : id2 === "panL" ? add$3([0, 0, 0], r, -1) : id2 === "panU" ? add$3([0, 0, 0], d, -1) : d;
+    L2 = [s0, { pos: add$3(q2.pos, v, w), at: add$3(q2.at, v, w) }];
   }
   if (id2.startsWith("orb")) {
     const sg = id2 === "orbR" ? 1 : -1, k = 4 / 3 * Math.tan(rad$1(30) / 4);
@@ -21944,12 +22236,12 @@ function charMove(c, id2) {
     fade();
   }
   if (id2 === "flick") kf.chO = [0, 100, 0, 80, 10, 100].map((v, i) => ({ t: at2(d * i / 5), v, e: "hold" }));
-  const len2 = Math.max(0.1, c.out - c.in), times = (p) => [...Array(Math.min(100, Math.ceil(len2 / p))).keys()].map((i) => i * p);
+  const len2 = Math.max(0.1, c.out - c.in), times2 = (p) => [...Array(Math.min(100, Math.ceil(len2 / p))).keys()].map((i) => i * p);
   if (id2 === "wave") {
-    kf.chY = [{ t: at2(0), v: 0, e: "n20" }, ...times(1.2).flatMap((b4) => [{ t: at2(b4 + 0.3), v: -45, e: "n20" }, { t: at2(b4 + 0.9), v: 45, e: "n20" }])];
-    kf.chC = [{ t: at2(0), v: 0, e: "n20" }, ...times(1.2).flatMap((b4) => [{ t: at2(b4 + 0.6), v: 8, e: "n20" }, { t: at2(b4 + 1.2), v: -8, e: "n20" }])];
+    kf.chY = [{ t: at2(0), v: 0, e: "n20" }, ...times2(1.2).flatMap((b4) => [{ t: at2(b4 + 0.3), v: -45, e: "n20" }, { t: at2(b4 + 0.9), v: 45, e: "n20" }])];
+    kf.chC = [{ t: at2(0), v: 0, e: "n20" }, ...times2(1.2).flatMap((b4) => [{ t: at2(b4 + 0.6), v: 8, e: "n20" }, { t: at2(b4 + 1.2), v: -8, e: "n20" }])];
   }
-  if (id2 === "beat") kf.chZ = times(0.5).flatMap((b4) => [{ t: at2(b4), v: 0 }, { t: at2(b4 + 0.06), v: -260, e: "n11" }, { t: at2(b4 + 0.4), v: 0 }]);
+  if (id2 === "beat") kf.chZ = times2(0.5).flatMap((b4) => [{ t: at2(b4), v: 0 }, { t: at2(b4 + 0.06), v: -260, e: "n11" }, { t: at2(b4 + 0.4), v: 0 }]);
   if (id2 === "inout") {
     const n = String(c.label || "").replace(/\s/g, "").length, D2 = Math.max(0, +(c.chD ?? CAM_FX_DEF.chD)), e = Math.max(d, len2 - d - D2 * Math.max(0, n - 1));
     kf.chZ = [{ t: at2(0), v: -1500, e: "out" }, { t: at2(d), v: 0 }, { t: at2(e), v: 0, e: "in" }, { t: at2(e + d), v: 3e3 }];
@@ -22549,12 +22841,12 @@ function boxPts(m, w, h2, z0 = 0, z1 = 0) {
   (z0 === z1 ? [z0] : [z0, z1]).forEach((z) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b4]) => o.push(apply$3(m, [a * w / 2, b4 * h2 / 2, z]))));
   return o;
 }
-const dot$4 = (a, b4) => a[0] * b4[0] + a[1] * b4[1] + a[2] * b4[2];
-const unit$2 = (v) => {
+const dot$3 = (a, b4) => a[0] * b4[0] + a[1] * b4[1] + a[2] * b4[2];
+const unit$1 = (v) => {
   const l = Math.hypot(...v) || 1;
   return [v[0] / l, v[1] / l, v[2] / l];
 };
-const cross$3 = (a, b4) => [a[1] * b4[2] - a[2] * b4[1], a[2] * b4[0] - a[0] * b4[2], a[0] * b4[1] - a[1] * b4[0]];
+const cross$2 = (a, b4) => [a[1] * b4[2] - a[2] * b4[1], a[2] * b4[0] - a[0] * b4[2], a[0] * b4[1] - a[1] * b4[0]];
 const stepUp = (v) => 2 ** (Math.ceil(Math.log2(Math.max(1, v)) * 2 - 1e-9) / 2);
 function mapSize(reach, blur2, max2 = 2048, wide = 6) {
   let n = max2;
@@ -22563,16 +22855,16 @@ function mapSize(reach, blur2, max2 = 2048, wide = 6) {
   return [n, Math.max(1.5, Math.min(wide, blur2 / reach * n))];
 }
 function dirBox(L2, casters, all2, blur2 = L2.blur) {
-  const f2 = unit$2([L2.at[0] - L2.pos[0], L2.at[1] - L2.pos[1], L2.at[2] - L2.pos[2]]), F2 = Math.hypot(...f2) < 0.5 ? [0, 0, 1] : f2;
-  let r = cross$3(F2, [0, -1, 0]);
-  r = Math.hypot(...r) < 1e-4 ? [1, 0, 0] : unit$2(r);
-  const d = cross$3(F2, r), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-  casters.forEach((p) => [dot$4(p, r), dot$4(p, d)].forEach((v2, i) => {
+  const f2 = unit$1([L2.at[0] - L2.pos[0], L2.at[1] - L2.pos[1], L2.at[2] - L2.pos[2]]), F2 = Math.hypot(...f2) < 0.5 ? [0, 0, 1] : f2;
+  let r = cross$2(F2, [0, -1, 0]);
+  r = Math.hypot(...r) < 1e-4 ? [1, 0, 0] : unit$1(r);
+  const d = cross$2(F2, r), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  casters.forEach((p) => [dot$3(p, r), dot$3(p, d)].forEach((v2, i) => {
     lo[i] = Math.min(lo[i], v2);
     hi[i] = Math.max(hi[i], v2);
   }));
   all2.concat(casters).forEach((p) => {
-    const v2 = dot$4(p, F2);
+    const v2 = dot$3(p, F2);
     lo[2] = Math.min(lo[2], v2);
     hi[2] = Math.max(hi[2], v2);
   });
@@ -23404,255 +23696,86 @@ function free3(prefix) {
     }
   });
 }
-const FG = [["Thumb", "親指"], ["Index", "人差し指"], ["Middle", "中指"], ["Ring", "薬指"], ["Little", "小指"]];
-const seg$1 = (f2) => f2 === "Thumb" ? ["Metacarpal", "Proximal", "Distal"] : ["Proximal", "Intermediate", "Distal"];
-const BONES = [
-  ["hips", "腰", ""],
-  ["lowerBody", "下半身", "hips"],
-  ["spine", "上半身", "hips"],
-  ["chest", "胸", "spine"],
-  ["upperChest", "胸（上）", "chest"],
-  ["neck", "首", "upperChest"],
-  ["head", "頭", "neck"]
-];
-for (const [s, n] of [["left", "左"], ["right", "右"]]) {
-  BONES.push(
-    [s + "Shoulder", n + "肩", "upperChest"],
-    [s + "UpperArm", n + "腕", s + "Shoulder"],
-    [s + "LowerArm", n + "ひじ", s + "UpperArm"],
-    [s + "Hand", n + "手首", s + "LowerArm"],
-    [s + "UpperLeg", n + "足", "lowerBody"],
-    [s + "LowerLeg", n + "ひざ", s + "UpperLeg"],
-    [s + "Foot", n + "足首", s + "LowerLeg"],
-    [s + "Toes", n + "つま先", s + "Foot"]
-  );
-}
-for (const [s, n] of [["left", "左"], ["right", "右"]]) for (const [f2, l] of FG) seg$1(f2).forEach((p, i) => BONES.push([s + f2 + p, n + l + " " + (i + 1), i ? s + f2 + seg$1(f2)[i - 1] : s + "Hand"]));
-const PAR = {}, LBL = {};
-BONES.forEach((b4) => {
-  PAR[b4[0]] = b4[2];
-  LBL[b4[0]] = b4[1];
-});
-const isFinger = (n) => /(Thumb|Index|Middle|Ring|Little)/.test(n);
-function parentIn(has2, n) {
-  let p = PAR[n];
-  while (p && !has2(p)) p = PAR[p];
-  return p || "";
-}
-const I$2 = [0, 0, 0, 1];
-const qm = (a, b4) => [a[3] * b4[0] + a[0] * b4[3] + a[1] * b4[2] - a[2] * b4[1], a[3] * b4[1] - a[0] * b4[2] + a[1] * b4[3] + a[2] * b4[0], a[3] * b4[2] + a[0] * b4[1] - a[1] * b4[0] + a[2] * b4[3], a[3] * b4[3] - a[0] * b4[0] - a[1] * b4[1] - a[2] * b4[2]];
-const qi = (q2) => [-q2[0], -q2[1], -q2[2], q2[3]];
-const qn = (q2) => {
-  const l = Math.hypot(...q2);
-  return l > 1e-9 ? [q2[0] / l, q2[1] / l, q2[2] / l, q2[3] / l] : [0, 0, 0, 1];
-};
-const add$3 = (a, b4, k = 1) => [a[0] + b4[0] * k, a[1] + b4[1] * k, a[2] + b4[2] * k];
-const sub$2 = (a, b4) => add$3(a, b4, -1);
-const dot$3 = (a, b4) => a[0] * b4[0] + a[1] * b4[1] + a[2] * b4[2];
-const cross$2 = (a, b4) => [a[1] * b4[2] - a[2] * b4[1], a[2] * b4[0] - a[0] * b4[2], a[0] * b4[1] - a[1] * b4[0]];
-const len = (a) => Math.hypot(...a);
-const unit$1 = (a) => {
-  const l = len(a) || 1;
-  return [a[0] / l, a[1] / l, a[2] / l];
-};
-function rot(q2, v) {
-  const u = [q2[0], q2[1], q2[2]], t2 = cross$2(u, v), w = add$3(t2, t2);
-  return add$3(add$3(v, w, q2[3]), cross$2(u, w));
-}
-function axisQ(a, rad2) {
-  const s = Math.sin(rad2 / 2);
-  return [a[0] * s, a[1] * s, a[2] * s, Math.cos(rad2 / 2)];
-}
-function between(a, b4) {
-  const u = unit$1(a), v = unit$1(b4), d = dot$3(u, v);
-  if (d < -0.999999) {
-    const x = Math.abs(u[0]) < 0.9 ? cross$2(u, [1, 0, 0]) : cross$2(u, [0, 1, 0]);
-    return axisQ(unit$1(x), Math.PI);
-  }
-  const c = cross$2(u, v);
-  return qn([c[0], c[1], c[2], 1 + d]);
-}
-function axesFor(n) {
-  const r = n.slice(0, 5) === "right" ? -1 : 1;
-  if (/Index|Middle|Ring|Little|Hand/.test(n)) return { b: [2, -r], t: [0, 1], o: [1, -r] };
-  if (/Shoulder|Arm|Thumb/.test(n)) return { b: [1, -r], t: [0, 1], o: [2, r] };
-  if (/UpperLeg/.test(n)) return { b: [0, -1], t: [1, r], o: [2, r] };
-  if (/Leg|Foot|Toes/.test(n)) return { b: [0, 1], t: [1, r], o: [2, r] };
-  return { b: [0, 1], t: [1, 1], o: [2, -1] };
-}
-const D$1 = Math.PI / 180, AX = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-function fromAngles(n, a) {
-  const x = axesFor(n), q2 = (p, v) => axisQ(AX[p[0]], (v || 0) * p[1] * D$1);
-  return qm(qm(q2(x.o, a[2]), q2(x.b, a[0])), q2(x.t, a[1]));
-}
-function toAngles(n, q2) {
-  const x = axesFor(n), i = x.o[0], j2 = x.b[0], k = x.t[0], e = (j2 - i + 3) % 3 === 1 ? 1 : -1;
-  const K2 = rot(q2, AX[k]), I0 = rot(q2, AX[i]), J0 = rot(q2, AX[j2]), sj = Math.max(-1, Math.min(1, e * K2[i]));
-  let a, c;
-  const b4 = Math.asin(sj);
-  if (Math.abs(sj) < 0.99999) {
-    a = Math.atan2(-e * K2[j2], K2[k]);
-    c = Math.atan2(-e * J0[i], I0[i]);
-  } else {
-    a = Math.atan2(e * J0[k], J0[j2]);
-    c = 0;
-  }
-  return [b4 / D$1 * x.b[1], c / D$1 * x.t[1], a / D$1 * x.o[1]].map((v) => Math.abs(v) < 1e-6 ? 0 : v);
-}
-const STAND = {};
-for (const s of ["left", "right"]) {
-  STAND[s + "UpperArm"] = fromAngles(s + "UpperArm", [0, 0, -71]);
-  STAND[s + "LowerArm"] = fromAngles(s + "LowerArm", [9, 0, -3.4]);
-  ["Index", "Middle", "Ring", "Little"].forEach((f2, i) => seg$1(f2).forEach((p) => {
-    STAND[s + f2 + p] = fromAngles(s + f2 + p, [9 + i * 2.3, 0, 0]);
-  }));
-}
-const poseKey = (n) => "bq_" + n;
-const isPk = (k) => k.slice(0, 3) === "bq_" || k === "bp_hips";
-const okQ = (v) => Array.isArray(v) && v.length === 4 && v.every((x) => Number.isFinite(x)) && Math.hypot(...v) > 1e-6;
-const poseKeys = (c) => Object.keys(c || {}).filter(isPk).sort();
-const hasPose = (c) => !!c && poseKeys(c).length > 0;
-const poseSig = (c) => {
-  const k = poseKeys(c);
-  return k.length ? JSON.stringify(k.map((x) => [x, c[x]])) : "";
-};
-function setBone(c, n, q2) {
-  c[poseKey(n)] = qn(q2).map((v) => +v.toFixed(5));
-}
-function boneOf(c, r, n) {
-  const v = c[poseKey(n)];
-  return okQ(v) ? qn(v) : (c.vrP === "t" ? r.raw : r.std)[n] || I$2;
-}
-function hipsOf(c) {
-  const v = c.bp_hips;
-  return Array.isArray(v) && v.length === 3 && v.every((x) => Number.isFinite(x)) ? v : [0, 0, 0];
-}
-function setHips(c, v) {
-  const w = v.map((x) => +Math.max(-5, Math.min(5, x)).toFixed(5));
-  if (w.some(Boolean)) c.bp_hips = w;
-  else delete c.bp_hips;
-}
-const legsFree = (c) => poseKeys(c).some((k) => k === "bp_hips" || /hips|lowerBody|Leg|Foot/.test(k));
-function takePose(c) {
-  const b4 = {};
-  poseKeys(c).forEach((k) => {
-    b4[k] = c[k].slice();
-  });
-  return c.vrP ? { p: c.vrP, b: b4 } : { b: b4 };
-}
-function putPose(c, d) {
-  poseKeys(c).forEach((k) => {
-    delete c[k];
-  });
-  if (d.p) c.vrP = d.p;
-  else delete c.vrP;
-  Object.keys(d.b || {}).forEach((k) => {
-    const v = d.b[k];
-    if (isPk(k) && Array.isArray(v)) c[k] = v.slice();
-  });
-}
-const swap$1 = (n) => n.slice(0, 4) === "left" ? "right" + n.slice(4) : n.slice(0, 5) === "right" ? "left" + n.slice(5) : n;
-function flipPose(c) {
-  const d = takePose(c), b4 = {};
-  Object.keys(d.b).forEach((k) => {
-    const v = d.b[k];
-    if (k === "bp_hips") b4[k] = [-v[0], v[1], v[2]];
-    else b4[poseKey(swap$1(k.slice(3)))] = [v[0], -v[1], -v[2], v[3]];
-  });
-  putPose(c, { p: d.p, b: b4 });
-}
-function solve(c, r) {
-  const o = {};
-  BONES.forEach(([n]) => {
-    const j2 = r.j[n];
-    if (!j2) return;
-    const q2 = boneOf(c, r, n), P2 = j2.par && o[j2.par];
-    if (!P2) o[n] = { p: add$3(j2.off, hipsOf(c), n === "hips" ? r.H : 0), q: q2 };
-    else o[n] = { p: add$3(P2.p, rot(P2.q, j2.off)), q: qm(P2.q, q2) };
+const boneKeys = (c) => c && c.kf ? Object.keys(c.kf).filter((k) => isPk(k) && c.kf[k] && c.kf[k].length).sort() : [];
+function evalPose(c, T4) {
+  const o = { ...c };
+  boneKeys(c).forEach((k) => {
+    o[k] = valueAt(c, k, T4);
   });
   return o;
 }
-function setWorld(c, r, n, g2) {
-  const j2 = r.j[n], P2 = j2 && j2.par ? solve(c, r)[j2.par] : null;
-  setBone(c, n, P2 ? qm(qi(P2.q), g2) : g2);
-}
-function aimBone(c, r, n, to) {
-  const p = r.j[n] && r.j[n].par;
-  if (!p) return "";
-  const B2 = solve(c, r), a = sub$2(B2[n].p, B2[p].p), b4 = sub$2(to, B2[p].p);
-  if (len(a) < 1e-6 || len(b4) < 1e-6) return "";
-  setWorld(c, r, p, qm(between(a, b4), B2[p].q));
-  return p;
-}
-const LIMB = { leftHand: ["leftUpperArm", "leftLowerArm"], rightHand: ["rightUpperArm", "rightLowerArm"], leftFoot: ["leftUpperLeg", "leftLowerLeg"], rightFoot: ["rightUpperLeg", "rightLowerLeg"] };
-const isLimb = (r, n) => !!LIMB[n] && !!r.j[n] && LIMB[n].every((x) => !!r.j[x]);
-function pull(c, r, n, to, keep2) {
-  const [u, l] = LIMB[n], B2 = solve(c, r), A2 = B2[u].p, M2 = B2[l].p, E2 = B2[n].p, a = len(sub$2(M2, A2)), b4 = len(sub$2(E2, M2)), d0 = sub$2(to, A2);
-  if (a < 1e-6 || b4 < 1e-6 || len(d0) < 1e-6) return;
-  const L2 = Math.max(Math.abs(a - b4) * 1.001 + 1e-4 * (a + b4), Math.min((a + b4) * 0.9999, len(d0))), dir2 = unit$1(d0), e0 = unit$1(sub$2(E2, A2)), m = sub$2(M2, A2), arm = /Hand/.test(n);
-  const off = (v) => sub$2(v, [e0[0] * dot$3(v, e0), e0[1] * dot$3(v, e0), e0[2] * dot$3(v, e0)]), f2 = off(rot(arm ? B2[u].q : (B2.lowerBody || B2.hips).q, arm ? [0, 0, -1] : [0, 0, 1]));
-  let w = off(m);
-  w = add$3(w, f2, 0.3 * a * Math.max(0, 1 - len(w) / (0.3 * a)));
-  if (len(w) < 1e-4 * a) w = cross$2(e0, [1, 0, 0]);
-  let p = rot(between(e0, dir2), w);
-  p = unit$1(sub$2(p, [dir2[0] * dot$3(p, dir2), dir2[1] * dot$3(p, dir2), dir2[2] * dot$3(p, dir2)]));
-  const cs = Math.max(-1, Math.min(1, (a * a + L2 * L2 - b4 * b4) / (2 * a * L2))), M22 = add$3(add$3(A2, dir2, a * cs), p, a * Math.sqrt(1 - cs * cs)), E22 = add$3(A2, dir2, L2);
-  setWorld(c, r, u, qm(between(m, sub$2(M22, A2)), B2[u].q));
-  const C2 = solve(c, r);
-  setWorld(c, r, l, qm(between(sub$2(C2[n].p, C2[l].p), sub$2(E22, C2[l].p)), C2[l].q));
-  if (keep2) setWorld(c, r, n, keep2);
-}
-function moveHips(c, r, to, feet) {
-  const B2 = solve(c, r), b4 = r.j.hips;
-  setHips(c, sub$2(to, b4.off).map((v) => v / (r.H || 1)));
-  if (feet) ["leftFoot", "rightFoot"].forEach((n) => {
-    if (isLimb(r, n)) pull(c, r, n, B2[n].p, B2[n].q);
+function snap$1(c) {
+  const s = {};
+  poseKeys(c).forEach((k) => {
+    s[k] = c[k];
   });
+  return { s, kf: c.kf ? { ...c.kf } : null, p: c.vrP };
 }
-const FIST = 78;
-function build(o, hand, hips) {
-  const b4 = {}, put2 = (n, a) => {
-    const t2 = {};
-    setBone(t2, n, fromAngles(n, a));
-    b4[poseKey(n)] = t2[poseKey(n)];
-  };
-  Object.keys(o).forEach((k) => {
-    const s = k.slice(0, 2);
-    if (s === "L:" || s === "B:") put2("left" + k.slice(2), o[k]);
-    if (s === "R:" || s === "B:") put2("right" + k.slice(2), o[k]);
-    if (k[1] !== ":") put2(k, o[k]);
+function restore$1(c, a) {
+  poseKeys(c).forEach((k) => {
+    if (!(k in a.s)) delete c[k];
   });
-  for (const s of ["l", "r"]) {
-    const h2 = hand && hand[s];
-    if (!h2) continue;
-    const S2 = s === "l" ? "left" : "right";
-    ["Index", "Middle", "Ring", "Little"].forEach((f2, i) => {
-      const on2 = h2 === "open" || h2 === "point" && i === 0 || h2 === "peace" && i < 2;
-      seg$1(f2).forEach((p, q2) => put2(S2 + f2 + p, on2 ? [2, 0, q2 ? 0 : h2 === "point" ? 0 : [-7, 4, 2, 8][i] * (h2 === "peace" ? 1.4 : 1) * (i === 0 ? 1 : i === 1 ? 1 : 1)] : [FIST, 0, 0]));
-    });
-    if (h2 !== "open") {
-      put2(S2 + "ThumbMetacarpal", [18, 0, -8]);
-      put2(S2 + "ThumbProximal", [32, 0, 0]);
-      put2(S2 + "ThumbDistal", [40, 0, 0]);
+  Object.assign(c, a.s);
+  if (a.kf) c.kf = { ...a.kf };
+  else delete c.kf;
+  if (a.p == null) delete c.vrP;
+  else c.vrP = a.p;
+}
+const eq = (a, b4) => JSON.stringify(a) === JSON.stringify(b4);
+function times(c, keys2) {
+  const o = [];
+  keys2.forEach((k) => (kfList(c, k) || []).forEach((q2) => {
+    if (!o.some((x) => Math.abs(x - q2.t) < KF_EPS)) o.push(q2.t);
+  }));
+  return o.sort((a, b4) => a - b4);
+}
+function commitPose(c, was2, now2, T4, base2) {
+  const all2 = boneKeys(c), ts = times(c, all2), s = srcTime(c, T4);
+  (/* @__PURE__ */ new Set([...poseKeys(was2), ...poseKeys(now2)])).forEach((k) => {
+    if (eq(was2[k], now2[k])) return;
+    if (kfList(c, k)) return setKf(c, k, T4, now2[k] || base2(k));
+    if (!all2.length) {
+      if (now2[k]) c[k] = now2[k];
+      else delete c[k];
+      return;
     }
-  }
-  if (hips) b4.bp_hips = hips;
-  return { b: b4 };
+    const old2 = was2[k] || base2(k), p = ts.filter((t2) => t2 < s - KF_EPS).pop(), n = ts.filter((t2) => t2 > s + KF_EPS)[0];
+    for (const t2 of [p, n]) if (t2 != null) setKf(c, k, c.start + (t2 - c.in), old2);
+    setKf(c, k, T4, now2[k] || base2(k));
+    delete c[k];
+  });
 }
-const POSES = [
-  { k: "stand", n: "自然に立つ", d: { b: {} } },
-  { k: "wave", n: "手を振る", d: build({ "L:UpperArm": [15, 0, 8], "L:LowerArm": [12, -80, 88], "L:Hand": [0, 0, 0], head: [0, 4, -7], spine: [0, 0, -2] }, { l: "open" }) },
-  { k: "hip", n: "腰に手", d: build({ "B:UpperArm": [-15, -7, -41], "B:LowerArm": [25, 32, -105], "B:Hand": [35, 0, 10], head: [0, 0, 4] }) },
-  { k: "point", n: "指さし", d: build({ "L:UpperArm": [78, 0, 4], "L:LowerArm": [6, 0, 0], "L:Hand": [0, 0, 0], "R:UpperArm": [-15, -7, -41], "R:LowerArm": [25, 32, -105], "R:Hand": [35, 0, 10], spine: [2, -8, 0], head: [0, 8, 0] }, { l: "point" }) },
-  { k: "cheer", n: "ばんざい", d: build({ "B:UpperArm": [8, 0, 58], "B:LowerArm": [8, 0, 12], "B:Hand": [0, 0, 0], head: [-10, 0, 0], spine: [-3, 0, 0] }, { l: "open", r: "open" }) },
-  { k: "peace", n: "ピース", d: build({ "R:UpperArm": [38, 0, -48], "R:LowerArm": [10, -84, 118], "R:Hand": [0, 0, 0], head: [0, -5, 8], spine: [0, 0, 2] }, { r: "peace" }) },
-  { k: "think", n: "考える", d: build({ "R:UpperArm": [23, 23, -75], "R:LowerArm": [39, 161, -173], "R:Hand": [0, 0, 0], "L:UpperArm": [25, 16, -85], "L:LowerArm": [44, 34, -73], head: [9, -8, 5], spine: [3, 0, 0] }, { r: "fist" }) },
-  { k: "bow", n: "おじぎ", d: build({ hips: [22, 0, 0], spine: [16, 0, 0], chest: [6, 0, 0], neck: [6, 0, 0], head: [8, 0, 0], "B:UpperLeg": [22, 0, 0], "B:UpperArm": [30, 0, -72], "B:LowerArm": [22, 0, 0] }, void 0, [0, 0, -0.1]) },
-  { k: "walk", n: "歩く", d: build({ "L:UpperLeg": [28, 0, 0], "L:LowerLeg": [8, 0, 0], "L:Foot": [-12, 0, 0], "R:UpperLeg": [-20, 0, 0], "R:LowerLeg": [22, 0, 0], "R:Foot": [22, 0, 0], "L:UpperArm": [-28, 0, -70], "L:LowerArm": [18, 0, 0], "R:UpperArm": [30, 0, -70], "R:LowerArm": [28, 0, 0], spine: [2, 5, 0], hips: [0, -5, 0] }, void 0, [0, -0.045, 0]) },
-  { k: "run", n: "走る", d: build({ hips: [10, 0, 0], spine: [6, 8, 0], head: [-10, -6, 0], "L:UpperLeg": [72, 0, 0], "L:LowerLeg": [82, 0, 0], "L:Foot": [-6, 0, 0], "R:UpperLeg": [-22, 0, 0], "R:LowerLeg": [48, 0, 0], "R:Foot": [30, 0, 0], "L:UpperArm": [-52, 0, -62], "L:LowerArm": [88, 0, 0], "R:UpperArm": [48, 0, -66], "R:LowerArm": [92, 0, 0] }, { l: "fist", r: "fist" }, [0, 0.02, 0]) },
-  { k: "sit", n: "座る", d: build({ "B:UpperLeg": [86, 0, 4], "B:LowerLeg": [84, 0, 0], "B:UpperArm": [34, 0, -68], "B:LowerArm": [34, 0, 0], spine: [2, 0, 0] }, void 0, [0, -0.46, 0]) },
-  { k: "t", n: "T ポーズ", d: { p: "t", b: Object.fromEntries(["left", "right"].flatMap((s) => ["UpperArm", "LowerArm", "Hand"].map((x) => [poseKey(s + x), [0, 0, 0, 1]]))) } }
-];
+const POSE_ALL = "@pose";
+const GROUPS = [["@body", "体・頭"], ["@la", "左腕全体"], ["@ra", "右腕全体"], ["@lf", "左手の指"], ["@rf", "右手の指"], ["@ll", "左足全体"], ["@rl", "右足全体"], ["@bone", "ボーン"]];
+const isGroup = (p) => typeof p === "string" && p[0] === "@";
+function groupOf(k) {
+  const n = k.slice(3), s = n.slice(0, 4) === "left" ? "l" : n.slice(0, 5) === "right" ? "r" : "";
+  if (/^g\d+$/.test(n)) return "@bone";
+  return !s ? "@body" : isFinger(n) ? "@" + s + "f" : /Leg|Foot|Toes/.test(n) ? "@" + s + "l" : "@" + s + "a";
+}
+const groupKeys = (c, g2) => isGroup(g2) ? boneKeys(c).filter((k) => g2 === POSE_ALL || groupOf(k) === g2) : kfList(c, g2) ? [g2] : [];
+const groupTimes = (c, g2) => times(c, groupKeys(c, g2));
+const keysAt = (c, g2, t2) => groupKeys(c, g2).flatMap((k) => (kfList(c, k) || []).filter((q2) => Math.abs(q2.t - t2) < KF_EPS).map((q2) => [k, q2.t]));
+function graphOf(l) {
+  const a = l[0].q || [0, 0, 0, 1], turn2 = (q2) => {
+    if (a.length !== 4) return a.map((v, i) => (q2[i] - v) * 100);
+    const [x, y, z, w] = a, r = [w * q2[0] - x * q2[3] - y * q2[2] + z * q2[1], w * q2[1] + x * q2[2] - y * q2[3] - z * q2[0], w * q2[2] - x * q2[1] + y * q2[0] - z * q2[3]], c = w * q2[3] + x * q2[0] + y * q2[1] + z * q2[2], s = Math.hypot(...r), g2 = c < 0 ? -1 : 1;
+    const deg = 2 * Math.atan2(s, Math.abs(c)) * 180 / Math.PI;
+    return s > 1e-9 ? r.map((v) => v * g2 / s * deg) : [0, 0, 0];
+  };
+  let m = [1, 0, 0], d = 1e-6;
+  l.forEach((k) => {
+    const v = turn2(k.q || a), e = Math.hypot(...v);
+    if (e > d) {
+      d = e;
+      m = v.map((x) => x / e);
+    }
+  });
+  return (v) => {
+    const t2 = turn2(v);
+    return t2[0] * m[0] + t2[1] * m[1] + t2[2] * m[2];
+  };
+}
 function hasVrm(js2) {
   var e = js2.extensions || {};
   return !!(e.VRMC_vrm || e.VRM);
@@ -23771,7 +23894,7 @@ function sigOf(c, k) {
       s.push(q2[x]);
     });
     if (q2.kf) Object.keys(q2.kf).forEach(function(x) {
-      if (SIG.indexOf(x) >= 0 || n) s.push(x, q2.kf[x]);
+      if (SIG.indexOf(x) >= 0 || n || isPk(x)) s.push(x, q2.kf[x]);
     });
   }
   return JSON.stringify(s);
@@ -23780,7 +23903,9 @@ function tOf(c, n) {
   return c.start + Math.max(-(c.in || 0), n * DT);
 }
 function step(L2, ms2, c, k, asp, n) {
-  var T4 = tOf(c, n), w = windAt(c, T4), kk = Math.max(0, vrNum(c, "vrK", T4)) / 100;
+  var T4 = tOf(c, n);
+  if (ms2.bk) ms2.bk(T4);
+  var w = windAt(c, T4), kk = Math.max(0, vrNum(c, "vrK", T4)) / 100;
   setOut(L2, ms2, worldMat(c, T4, asp, C, null), k);
   ms2.J.forEach(function(j2, i) {
     var b4 = ms2.set[i], g2 = ms2.q.copy(b4.g);
@@ -23801,7 +23926,10 @@ function step(L2, ms2, c, k, asp, n) {
   });
   ms2.v.springBoneManager.update(DT);
 }
-function sway(L2, ms2, c, k, asp, T4, exact) {
+function sway(L2, ms2, c, k, asp, T4, exact, put2) {
+  ms2.bk = put2 && boneKeys(c).length ? function(t2) {
+    put2(evalPose(c, t2));
+  } : null;
   if (!ms2.J.length) return;
   var n = Math.max(0, Math.floor((T4 - c.start) / DT + 1e-3)), s = ms2.sim[c.id], sig2 = sigOf(c, k);
   if (!s || s.sig !== sig2 || exact && s.rough) {
@@ -23825,6 +23953,7 @@ function sway(L2, ms2, c, k, asp, T4, exact) {
     s.rough = true;
     s.cp = {};
   } else if (!from2) at2 = first2;
+  if (ms2.bk) ms2.bk(tOf(c, at2));
   setOut(L2, ms2, worldMat(c, tOf(c, at2), asp, C, null), k);
   if (from2) load$4(ms2, from2);
   ms2.out.updateMatrixWorld(true);
@@ -23847,8 +23976,12 @@ function driveVrm(L2, q2, r, c0, c, T4, o) {
     stand(v, r.rig, c);
     ms2.pose = p;
   }
-  if (vr(c, "vrS") !== "off" && c0.id) sway(L2, ms2, c0, o.k, o.asp, T4, o.exact);
-  else if (ms2.J.length) {
+  if (vr(c, "vrS") !== "off" && c0.id) {
+    sway(L2, ms2, c0, o.k, o.asp, T4, o.exact, function(w) {
+      stand(v, r.rig, w);
+    });
+    if (ms2.bk) stand(v, r.rig, c);
+  } else if (ms2.J.length) {
     ms2.out.matrix.identity();
     v.springBoneManager.reset();
   }
@@ -23911,7 +24044,7 @@ function driveVrm(L2, q2, r, c0, c, T4, o) {
   });
 }
 function vrmMoves(c, g2) {
-  return !!(g2 && g2.vrm && g2.vrm.sp && vr(c, "vrS") !== "off" && (+vr(c, "vrW") > 0 || c.kf));
+  return !!(g2 && g2.vrm && boneKeys(c).length) || !!(g2 && g2.vrm && g2.vrm.sp && vr(c, "vrS") !== "off" && (+vr(c, "vrW") > 0 || c.kf));
 }
 var MOVE = ["x", "y", "scale", "rot", "op"];
 function flat3(c) {
@@ -27381,7 +27514,7 @@ function seqBtn(cls) {
   var n = seqName(), t2 = lkText(seqId(P)), nm = n + (t2 ? "（" + t2 + "）" : "");
   return '<button class="b s seqb' + (cls ? " " + cls : "") + '" aria-haspopup="menu" aria-label="シーケンス：' + h(nm) + '" title="シーケンス：' + h(nm) + '"' + A("seqMenu") + ">" + (t2 ? LK : "") + "<span>" + h(n) + "</span><small>▾</small></button>";
 }
-function edit(f2, msg2) {
+function edit$1(f2, msg2) {
   if (busy$1()) return;
   stopAll();
   keep$1();
@@ -27416,14 +27549,14 @@ function init$N() {
     seqAdd: function() {
       if (old()) return;
       var n = newName(P);
-      edit(function() {
+      edit$1(function() {
         addSeq(P, uid$1("S"), n);
       }, "「" + n + "」を追加しました");
     },
     seqDup: function() {
       if (old()) return;
       var n = seqName() + " のコピー";
-      edit(function() {
+      edit$1(function() {
         addSeq(P, uid$1("S"), n, seqId(P));
       }, "「" + n + "」を追加しました");
     },
@@ -27480,7 +27613,7 @@ function init$N() {
       if (!seqMulti()) return toast("最後のシーケンスは削除できません");
       var id2 = seqId(P), n = seqName();
       ask("シーケンスを削除しますか", "「" + n + "」のトラックとクリップを削除します。素材は残ります。", "削除", function() {
-        if (one$1(id2)) edit(function() {
+        if (one$1(id2)) edit$1(function() {
           delSeq(P, id2);
         }, "「" + n + "」を削除しました");
       });
@@ -27923,7 +28056,7 @@ function splitFxClips(clips, fps) {
   var f2 = fpsNum(fps), out = [];
   clips.forEach(function(c) {
     var keys2 = c.type === "media" ? fxKfKeys(c).filter(function(k) {
-      return !/^tr[XYSR]$/.test(k) && k !== "spd" && !smoothKey(k) && !(c.d3 && D3_KEYS.indexOf(k) >= 0);
+      return !/^tr[XYSR]$/.test(k) && k !== "spd" && !isPk(k) && !smoothKey(k) && !(c.d3 && D3_KEYS.indexOf(k) >= 0);
     }) : [];
     if (!keys2.length) {
       out.push(c);
@@ -29039,8 +29172,8 @@ function fadeOp(c, lt, len2) {
 const isMmdFile = (n) => /\.(pmx|pmd)$/i.test(String(n || ""));
 const isZipFile = (n) => /\.zip$/i.test(String(n || ""));
 const isMmdPart = (n) => /\.(pmx|pmd|png|jpe?g|bmp|tga|gif|webp|dds|sph|spa|txt|md|rtf|pdf|html?)$/i.test(n) || isReadme(n);
-const isReadme = (n) => /(read ?me|お?読み|はじめに|規約|利用|説明|licen[sc]e|terms|copyright)/i.test(baseOf$1(n)) && !/\.(png|jpe?g|bmp|tga|pmx|pmd|vmd|exe|zip)$/i.test(n);
-const baseOf$1 = (p) => String(p).split(/[\\/]/).pop() || "";
+const isReadme = (n) => /(read ?me|お?読み|はじめに|規約|利用|説明|licen[sc]e|terms|copyright)/i.test(baseOf$2(n)) && !/\.(png|jpe?g|bmp|tga|pmx|pmd|vmd|exe|zip)$/i.test(n);
+const baseOf$2 = (p) => String(p).split(/[\\/]/).pop() || "";
 const dirOf = (p) => {
   const i = p.lastIndexOf("/");
   return i < 0 ? "" : p.slice(0, i + 1);
@@ -29070,14 +29203,14 @@ function finder(files, model2) {
   files.forEach((f2) => {
     const n = normPath(f2.p);
     if (!by[n]) by[n] = f2;
-    const b4 = baseOf$1(n);
+    const b4 = baseOf$2(n);
     (base2[b4] = base2[b4] || []).push(f2);
   });
   const dir2 = dirOf(normPath(model2));
   return (ref) => {
     const r = normPath(ref);
     if (!r) return null;
-    const b4 = base2[baseOf$1(r)] || [];
+    const b4 = base2[baseOf$2(r)] || [];
     return by[normPath(dir2 + String(ref).normalize("NFC").replace(/\\/g, "/"))] || by[r] || b4.filter((x) => normPath(x.p).indexOf(dir2) === 0)[0] || b4[0] || null;
   };
 }
@@ -29257,7 +29390,7 @@ function parseMmd(L2, buf, pick2) {
       if (!used[i] || !t2) return;
       var f2 = find2(t2);
       if (!f2) {
-        miss.push(baseOf$1(t2));
+        miss.push(baseOf$2(t2));
         return;
       }
       var k = i + (/\.tga$/i.test(f2.p) ? ".tga" : ".img");
@@ -29278,7 +29411,7 @@ function parseMmd(L2, buf, pick2) {
         return unpack$1(f2.e);
       }).then(function(b4) {
         var t2 = decodeJa(b4).replace(/\r\n?/g, "\n").trim();
-        if (t2) txt.push({ n: baseOf$1(f2.p), t: t2.slice(0, 6e3) + (t2.length > 6e3 ? "…" : "") });
+        if (t2) txt.push({ n: baseOf$2(f2.p), t: t2.slice(0, 6e3) + (t2.length > 6e3 ? "…" : "") });
       });
     });
     return seq.then(function() {
@@ -29445,7 +29578,7 @@ function finish(L2, d, p, name2, miss, txt) {
   if (note) txt.push({ n: "モデルの説明", t: note.slice(0, 3e3) });
   var lim2 = limitsOf(txt.map(function(x) {
     return x.t;
-  }).join("。\n")), lic = [["モデル名", String(p.header.modelName || baseOf$1(name2)).slice(0, 200)]];
+  }).join("。\n")), lic = [["モデル名", String(p.header.modelName || baseOf$2(name2)).slice(0, 200)]];
   if (lim2.length) lic.push(["制限の記載", lim2.join("、"), 1]);
   var v = /\.pmd$/i.test(name2) ? "pmd" : "pmx", bl = blinkOf(li.ex);
   p.vertices = [];
@@ -29482,11 +29615,11 @@ function rigMmd(L2, mm, bi, p) {
   var ct = bi["センター"], lg = [no2.leftUpperLeg, no2.rightUpperLeg];
   if (ct == null || lg[0] == null || lg[1] == null) return null;
   no2.hips = ct;
-  r.pv = sub$2(add$3(P2[lg[0]], sub$2(P2[lg[1]], P2[lg[0]]), 0.5), P2[ct]);
+  r.pv = sub$2(add$4(P2[lg[0]], sub$2(P2[lg[1]], P2[lg[0]]), 0.5), P2[ct]);
   Object.keys(no2).forEach(function(n) {
     at2[n] = P2[no2[n]];
   });
-  at2.hips = add$3(P2[ct], r.pv);
+  at2.hips = add$4(P2[ct], r.pv);
   r.H = Math.max(1e-3, at2.hips[1]);
   [["left", 1], ["right", -1]].forEach(function(s) {
     var A2 = at2[s[0] + "UpperArm"], M2 = at2[s[0] + "LowerArm"], E2 = at2[s[0] + "Hand"], X2 = [s[1], 0, 0];
@@ -29604,7 +29737,9 @@ function driveMmd(L2, q2, r, c0, c, T4, o) {
   W2.fill(0);
   if (ms2.J.length && vr(c, "vrS") !== "off" && c0.id) {
     put$5(mm, c);
-    sway(L2, ms2, c0, o.k, o.asp, T4, o.exact);
+    sway(L2, ms2, c0, o.k, o.asp, T4, o.exact, function(w) {
+      put$5(mm, w);
+    });
     sv2 = ms2.J.map(function(j2) {
       return j2.bone.quaternion.clone();
     });
@@ -29679,6 +29814,78 @@ function driveMmd(L2, q2, r, c0, c, T4, o) {
       m.userData.o = a.opacity;
       m.userData.glass = a.transparent;
     });
+  });
+}
+function list(o) {
+  var L2 = [];
+  o.traverse(function(x) {
+    if (x.isBone) L2.push(x);
+  });
+  return L2;
+}
+function prepBones(L2, r) {
+  var B2 = list(r.root);
+  if (!B2.length) return null;
+  r.root.updateMatrixWorld(true);
+  var q2 = new L2.Quaternion(), p = new L2.Vector3(), s = new L2.Vector3();
+  var wq = function(o) {
+    o.matrixWorld.decompose(p, q2, s);
+    return qn(q2.toArray());
+  };
+  return { b: B2.map(function(o, i) {
+    var a = o.parent;
+    while (a && B2.indexOf(a) < 0) a = a.parent;
+    return { n: "g" + i, l: o.name || "ボーン " + (i + 1), p: a ? "g" + B2.indexOf(a) : "", w: wq(o), wp: o.parent ? wq(o.parent) : [0, 0, 0, 1], q: o.quaternion.toArray() };
+  }), one: null };
+}
+function rigBones(L2, r, c, T4, a) {
+  var g2 = r.gb, k = g2.one;
+  if (!k) {
+    var o = L2.cloneSkinned(r.root);
+    k = g2.one = { o, B: list(o), mix: r.clips.length ? new L2.AnimationMixer(o) : null, i: -1, now: null, key: "", rig: null };
+  }
+  var i = a ? a.i : -1, t2 = a ? Math.min(animAt$1(c, T4, a.d), a.d - 1e-5) : 0, key2 = i + "|" + t2.toFixed(4);
+  if (k.key === key2) return k.rig;
+  if (k.i !== i) {
+    if (k.mix) k.mix.stopAllAction();
+    k.B.forEach(function(b4, j2) {
+      b4.quaternion.fromArray(g2.b[j2].q);
+    });
+    k.i = i;
+    k.now = i >= 0 && r.clips[i] ? k.mix.clipAction(r.clips[i]).play() : null;
+  }
+  if (k.now) {
+    k.now.time = t2;
+    k.mix.update(0);
+  }
+  k.o.updateMatrixWorld(true);
+  var q2 = new L2.Quaternion(), p = new L2.Vector3(), s = new L2.Vector3(), W2 = {}, R2 = { H: 1, j: {}, z: {}, std: {}, raw: null, list: [], g: 1 };
+  g2.b.forEach(function(b4, j2) {
+    k.B[j2].matrixWorld.decompose(p, q2, s);
+    var w = { p: p.toArray(), q: qn(qm(qn(q2.toArray()), qi(b4.w))) }, P2 = W2[b4.p];
+    W2[b4.n] = w;
+    R2.j[b4.n] = { par: b4.p, off: P2 ? rot(qi(P2.q), sub$2(w.p, P2.p)) : w.p };
+    R2.std[b4.n] = P2 ? qm(qi(P2.q), w.q) : w.q;
+    R2.list.push([b4.n, b4.l, b4.p]);
+  });
+  R2.raw = R2.std;
+  k.key = key2;
+  return k.rig = R2;
+}
+function driveBones(q2, r, c, f2) {
+  var g2 = r.gb;
+  if (!g2) return f2();
+  if (!q2.gb) q2.gb = { B: list(q2.obj), own: {} };
+  Object.keys(q2.gb.own).forEach(function(i) {
+    q2.gb.B[i].quaternion.copy(q2.gb.own[i]);
+  });
+  q2.gb.own = {};
+  f2();
+  poseKeys(c).forEach(function(k) {
+    var m = /^bq_g(\d+)$/.exec(k), i = m ? +m[1] : -1, b4 = g2.b[i], o = q2.gb.B[i];
+    if (!b4 || !o) return;
+    q2.gb.own[i] = o.quaternion.clone();
+    o.quaternion.fromArray(qm(qm(qi(b4.wp), boneOf(c, { std: {}, raw: {} }, b4.n)), b4.w));
   });
 }
 var hex = function(c) {
@@ -30067,10 +30274,11 @@ function parseModel(L2, buf, name2, pick2) {
       tri2 += Math.floor((g2.index ? g2.index.count : g2.attributes.position ? g2.attributes.position.count : 0) / 3) * (o.isInstancedMesh ? o.count : 1);
     });
     if (r.fin) r.fin();
+    var gb2 = r.vx ? null : prepBones(L2, { root: box2 });
     var clips = (r.animations || []).filter(function(a) {
       return a.duration > 0;
     });
-    return { root: box2, clips, flip: e === "obj" || e === "stl", vrm: r.vx && r.userData ? r.userData.vrm : null, mm: r.mm, rig: r.rig || null, vx: r.vx, meta: Object.assign({ x: +sz.x.toPrecision(6), y: +sz.y.toPrecision(6), z: +sz.z.toPrecision(6), tri: tri2, an: clips.map(function(a, i) {
+    return { root: box2, clips, flip: e === "obj" || e === "stl", vrm: r.vx && r.userData ? r.userData.vrm : null, mm: r.mm, rig: r.rig || null, gb: gb2, vx: r.vx, meta: Object.assign({ x: +sz.x.toPrecision(6), y: +sz.y.toPrecision(6), z: +sz.z.toPrecision(6), tri: tri2, an: clips.map(function(a, i) {
       return { n: a.name || "動き " + (i + 1), d: +a.duration.toFixed(4) };
     }) }, r.vx ? { vrm: r.vx } : {}) };
   });
@@ -30113,10 +30321,15 @@ function modelParts(L2, m) {
   var f2 = file(L2, m);
   return f2.st === "ok" ? partsOf(L2, f2.r) : null;
 }
-function modelRig(L2, m, done2) {
+function hasBones(m) {
+  var f2 = m && FILES[m.id];
+  return !!(f2 && f2.st === "ok" && f2.r.gb);
+}
+function modelRig(L2, m, done2, c, T4) {
   var f2 = file(L2, m);
   if (f2.st === "load" && done2) f2.wait.then(done2, function() {
   });
+  if (f2.st === "ok" && f2.r.gb) return rigBones(L2, f2.r, c, T4, animOf(c, m.glb));
   return f2.st === "ok" && f2.r.rig && f2.r.rig.j.hips ? f2.r.rig : null;
 }
 function prim(L2, c, s) {
@@ -30326,17 +30539,19 @@ function modelItems(L2, c0, t2, W2, H2, o) {
     var k = s[0] / g2.x || s[1] / g2.y || s[2] / g2.z || 1;
     q2.in.scale.setScalar(k);
     if (r.vrm || r.mm) (r.mm ? driveMmd : driveVrm)(L2, q2, r, c0, c, o.t, { mat: it.mat, cam: o.cam, k, asp: W2 / H2, exact: o.key[0] === "x" || o.exact });
-    else pose(q2, r, c, g2, o.t);
+    else driveBones(q2, r, c, function() {
+      pose(q2, r, c, g2, o.t);
+    });
   }
   if (!p) applyParts(L2, q2, r, m, o.solo);
   if (o.ids != null && !p) idDress(L2, q2, r, o.ids, function(n) {
     return idMat(L2, n);
   });
   else dress(L2, q2, c, op, o.lit);
-  var pad = q2.now || r && (r.vrm || r.mm) ? 1.6 : 1;
+  var pad = q2.now || r && (r.vrm || r.mm || r.gb) ? 1.6 : 1;
   return [Object.assign({ node: q2.root, mat: it.mat, op, box: [s[0] * pad, s[1] * pad, -s[2] / 2 * pad, s[2] / 2 * pad] }, o.lit)];
 }
-var PIC$1 = {}, ASK$1 = false, W$1 = 320, H = 200, ASP = W$1 / H, LIT = { lit: true, cast: true, recv: true, gloss: 0 };
+var PIC$1 = {}, ASK$2 = false, W$1 = 320, H = 200, ASP = W$1 / H, LIT = { lit: true, cast: true, recv: true, gloss: 0 };
 var CAM = { pos: [0, 0, -camDist(16 / 9)], at: [0, 0, 0], roll: 0, fov: 2 * Math.atan(BASE_H$1 / 2 / camDist(16 / 9)) * 180 / Math.PI };
 function part(L2, n, md, size2, pos, col, o) {
   var c = Object.assign({ id: "pic", type: "title", st: "shape", md, start: 0, in: 0, out: 9e5, mdW: size2[0], mdH: size2[1], mdD: size2[2], mdK: size2[2], mdC: col || "#c9ced6" }, o), it = modelItems(L2, c, 0, W$1, H, { c, t: 0, cam: CAM, lit: o && o.L ? LIT : null, key: "pic/" + n })[0];
@@ -30429,12 +30644,12 @@ function copy$2(cv, to) {
 }
 function pic3(id2) {
   if (PIC$1[id2]) return PIC$1[id2];
-  if (!ASK$1) {
-    ASK$1 = true;
+  if (!ASK$2) {
+    ASK$2 = true;
     setTimeout(function() {
       threeReady().then(fill$1, function() {
       }).then(function() {
-        ASK$1 = false;
+        ASK$2 = false;
       });
     }, 0);
   }
@@ -30608,12 +30823,35 @@ function fitTo(v, s, pts, aspect2) {
 function isChara(c) {
   return !!(c && c.type === "media" && isModel(c) && ((M$1(c.m) || {}).glb || {}).vrm);
 }
+function canPose(c) {
+  return isChara(c) || !!(c && c.type === "media" && isModel(c) && hasBones(M$1(c.m)));
+}
 function rig(c, done2) {
   var L2 = three(done2);
-  return L2 && isChara(c) ? modelRig(L2, M$1(c.m), done2) : null;
+  return L2 && canPose(c) ? modelRig(L2, M$1(c.m), done2, c, now(c)) : null;
+}
+function now(c) {
+  return Math.max(c.start, Math.min(cEnd(c) - 1e-3, S.t.edit));
+}
+function at0(c) {
+  return evalPose(c, now(c));
+}
+function baseOf$1(c, r) {
+  return function(k) {
+    return k === "bp_hips" ? [0, 0, 0] : r && (c.vrP === "t" ? r.raw : r.std)[k.slice(3)] || [0, 0, 0, 1];
+  };
+}
+function edit(c, r, f2) {
+  var was2 = at0(c), w = Object.assign({}, was2);
+  f2(w);
+  commitPose(c, was2, w, now(c), baseOf$1(c, r));
+  if (w.vrP !== c.vrP && !boneKeys(c).length) {
+    if (w.vrP) c.vrP = w.vrP;
+    else delete c.vrP;
+  }
 }
 function poseOn(c) {
-  return !!v3s().pose && isChara(c);
+  return !!v3s().pose && canPose(c);
 }
 function bone(r) {
   var n = v3s().bone;
@@ -30621,7 +30859,7 @@ function bone(r) {
 }
 function shown$2(r) {
   var b4 = bone(r), s = b4 && (/Hand/.test(b4) || isFinger(b4)) ? b4.replace(/^(left|right).*/, "$1") : "";
-  return BONES.map(function(x) {
+  return listOf(r).map(function(x) {
     return x[0];
   }).filter(function(n) {
     return r.j[n] && (!isFinger(n) || s && n.indexOf(s) === 0);
@@ -30669,7 +30907,8 @@ function drawPose(x, o, p, c, hot2) {
     redrawProg();
   });
   if (!r) return;
-  var B2 = solve(c, r), sp = space(c, p.cam), L2 = shown$2(r), at2 = {}, b4 = bone(r);
+  var B2 = solve(at0(c), r), sp = space(c, p.cam), L2 = shown$2(r), at2 = {}, b4 = bone(r);
+  if (!E.playing) around(o, c, r, sp, L2, b4);
   L2.forEach(function(n) {
     at2[n] = sp.to(B2[n].p);
   });
@@ -30708,7 +30947,7 @@ function near(pt, a, b4) {
 function posePart(p, pt, slack, c) {
   var r = rig(c);
   if (!r) return null;
-  var B2 = solve(c, r), sp = space(c, p.cam), tol = slack / p.k, L2 = shown$2(r), best = null, d = tol * 1.1, at2 = {};
+  var B2 = solve(at0(c), r), sp = space(c, p.cam), tol = slack / p.k, L2 = shown$2(r), best = null, d = tol * 1.1, at2 = {};
   L2.forEach(function(n) {
     at2[n] = project(p.cam, sp.to(B2[n].p));
   });
@@ -30752,39 +30991,45 @@ function posePart(p, pt, slack, c) {
   });
   return best ? { k: "pb:" + best, n: best, c, pose: 1, sel: 1, cur: "pointer" } : null;
 }
-function pick$3(n) {
+function pick$3(n, c) {
   v3s().bone = n;
+  if (c && boneKeys(c).length) {
+    var k = poseKey(n);
+    S.kfProp = kfList(c, k) && (S.kfG || {})[groupOf(k)] ? k : groupKeys(c, groupOf(k)).length ? groupOf(k) : POSE_ALL;
+  }
   draw$1();
 }
 function poseDrag(p, e, a) {
   var c = a.c, r = rig(c);
   if (!r) return;
-  var sp = space(c, p.cam), was2 = takePose(c), n = a.n, sel5 = function() {
-    pick$3(n);
-  }, back = function() {
-    putPose(c, was2);
+  var sp = space(c, p.cam), was2 = snap$1(c), n = a.n, w0 = at0(c), sel5 = function() {
+    pick$3(n, c);
+  }, move2 = function(f2) {
+    restore$1(c, was2);
+    edit(c, r, f2);
+    sync$2(c);
   };
   if (a.sel) return sel5();
   if (a.g) {
-    var G2 = solve(c, r)[n].q, ax = [0, 0, 0];
+    var G2 = solve(w0, r)[n].q, ax = [0, 0, 0];
     ax[a.i] = 1;
     ax = rot(G2, ax);
     return spin(p, e, a.g.O, a.g.ax[a.i], a.g.R, function(deg) {
-      back();
-      setWorld(c, r, n, qm(axisQ(ax, deg * Math.PI / 180), G2));
-      sync$2(c);
+      move2(function(w) {
+        setWorld(w, r, n, qm(axisQ(ax, deg * Math.PI / 180), G2));
+      });
     });
   }
-  var ik = v3s().ik !== false, B2 = solve(c, r), O = sp.to(B2[n].p);
+  var ik = v3s().ik !== false, B2 = solve(w0, r), O = sp.to(B2[n].p);
   v3s().bone = n;
   redrawProg();
   dragPlane(p, e, O, function(d) {
-    back();
     var to = sp.from(plus(O, d));
-    if (n === "hips") moveHips(c, r, to, ik);
-    else if (ik && isLimb(r, n)) pull(c, r, n, to, /Foot/.test(n) ? B2[n].q : null);
-    else if (!/UpperLeg|lowerBody|spine/.test(n)) aimBone(c, r, n, to);
-    sync$2(c);
+    move2(function(w) {
+      if (n === "hips") moveHips(w, r, to, ik);
+      else if (ik && isLimb(r, n)) pull(w, r, n, to, /Foot/.test(n) ? B2[n].q : null);
+      else if (!/UpperLeg|lowerBody|spine/.test(n)) aimBone(w, r, n, to);
+    });
   }, "grabbing", { click: sel5 });
 }
 function boneHost(id2) {
@@ -30793,7 +31038,7 @@ function boneHost(id2) {
 }
 var KS = ["bnB", "bnT", "bnO"], HS = ["bnX", "bnY", "bnZ"], ANG = { id: "" };
 function angles(c, r, n) {
-  var q2 = boneOf(c, r, n), s = c.id + "|" + n + "|" + q2.map(function(v) {
+  var q2 = boneOf(at0(c), r, n), s = c.id + "|" + n + "|" + q2.map(function(v) {
     return v.toFixed(4);
   }).join();
   return ANG.id === s ? ANG.a : toAngles(n, q2);
@@ -30803,23 +31048,26 @@ function host(c, r, n) {
     get: function(_, k) {
       if (k === "id") return "bn:" + c.id + ":" + n;
       var i = KS.indexOf(k), j2 = HS.indexOf(k);
-      return i >= 0 ? +angles(c, r, n)[i].toFixed(1) : j2 >= 0 ? +(hipsOf(c)[j2] * 100).toFixed(1) : void 0;
+      return i >= 0 ? +angles(c, r, n)[i].toFixed(1) : j2 >= 0 ? +(hipsOf(at0(c))[j2] * 100).toFixed(1) : void 0;
     },
     set: function(_, k, v) {
       var i = KS.indexOf(k), j2 = HS.indexOf(k);
       if (i >= 0) {
         var a = angles(c, r, n).slice();
         a[i] = +v;
-        setBone(c, n, fromAngles(n, a));
-        ANG = { id: c.id + "|" + n + "|" + boneOf(c, r, n).map(function(w2) {
-          return w2.toFixed(4);
+        edit(c, r, function(w) {
+          setBone(w, n, fromAngles(n, a));
+        });
+        ANG = { id: c.id + "|" + n + "|" + boneOf(at0(c), r, n).map(function(w) {
+          return w.toFixed(4);
         }).join(), a };
       }
-      if (j2 >= 0) {
-        var w = hipsOf(c).slice();
-        w[j2] = +v / 100;
-        setHips(c, w);
-      }
+      if (j2 >= 0) edit(c, r, function(w) {
+        var u = hipsOf(w).slice();
+        u[j2] = +v / 100;
+        setHips(w, u);
+        if (!w.bp_hips) w.bp_hips = [0, 0, 0];
+      });
       return true;
     }
   });
@@ -30840,21 +31088,30 @@ function sync$2(c) {
   });
 }
 function poseForm(c) {
-  var on2 = poseOn(c), r = rig(c, function() {
+  var man = isChara(c), on2 = poseOn(c), r = rig(c, function() {
     draw$1();
-  }), base2 = '<div class="fg"><span>もとの姿勢</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="vrP" aria-label="もとの姿勢"><option value="">自然に立つ</option><option value="t"' + (c.vrP === "t" ? " selected" : "") + ">" + (String(((M$1(c.m).glb || {}).vrm || {}).v).indexOf("pm") ? "T ポーズ" : "モデルのまま") + "</option></select></div>";
+  }), base2 = !man ? "" : '<div class="fg"><span>もとの姿勢</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="vrP" aria-label="もとの姿勢"><option value="">自然に立つ</option><option value="t"' + (c.vrP === "t" ? " selected" : "") + ">" + (String(((M$1(c.m).glb || {}).vrm || {}).v).indexOf("pm") ? "T ポーズ" : "モデルのまま") + "</option></select></div>";
   if (!r) return base2 + '<p class="mu" style="margin:0">ポーズは、モデルの読み込みが終わると付けられます。</p>';
-  var n = bone(r), L2 = BONES.filter(function(b4) {
+  var n = bone(r), L2 = listOf(r).filter(function(b4) {
     return r.j[b4[0]];
-  }), out = base2 + '<div class="fg"><span>プレビュー</span><button class="b s"' + A("poseOn") + ' aria-pressed="' + on2 + '" style="justify-self:start">' + (on2 ? "編集を終了" : "ポーズを編集") + '</button></div><div class="fg"><span>ボーン</span><select class="inp" data-in="poseBone" aria-label="ボーン"><option value="">選んでいません</option>' + L2.map(function(b4) {
+  }), kf = boneKeys(c), T4 = groupTimes(c, POSE_ALL), s = srcTime(c, now(c)), out = base2 + '<div class="fg"><span>プレビュー</span><button class="b s"' + A("poseOn") + ' aria-pressed="' + on2 + '" style="justify-self:start">' + (on2 ? "編集を終了" : "ポーズを編集") + '</button></div><div class="fg"><span>ボーン</span><select class="inp" data-in="poseBone" aria-label="ボーン"><option value="">選んでいません</option>' + L2.map(function(b4) {
     return '<option value="' + b4[0] + '"' + (b4[0] === n ? " selected" : "") + ">" + b4[1] + "</option>";
   }).join("") + "</select></div>";
   if (n) {
     var q2 = host(c, r, n), side = /^(left|right)/.test(n);
     out += numRow("曲げ", q2, "bnB") + numRow("ひねり", q2, "bnT") + numRow(side ? "開き" : "傾き", q2, "bnO") + (n === "hips" ? numRow("左右", q2, "bnX") + numRow("上下", q2, "bnY") + numRow("前後", q2, "bnZ") : "");
   }
-  out += '<div class="fg"><span>IK</span><label class="row" style="gap:6px"><input type="checkbox" data-in="poseIk"' + (v3s().ik !== false ? " checked" : "") + ">手足を引っぱって動かす</label></div>";
-  return out + '<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px">' + btn("左右を反転", "poseFlip", c.id, "s") + btn("コピー", "poseCopy", c.id, "s") + (KEEP$2 ? btn("貼り付け", "posePaste", c.id, "s") : "") + (n && (c[poseKey(n)] || n === "hips" && c.bp_hips) ? btn("このボーンを元に戻す", "poseBack", c.id + "|" + n, "s") : "") + (hasPose(c) ? btn("すべて元に戻す", "poseBack", c.id, "s") : "") + "</div>";
+  var nav2 = function(d, l, i, off) {
+    return '<button class="b s" aria-label="' + l + '" title="' + l + '"' + A("poseKfGo", c.id + "|" + d) + (off ? " disabled" : "") + ">" + i + "</button>";
+  }, has2 = groupAt(c, POSE_ALL), kl = "今の姿勢にキーフレームを追加／削除";
+  out += '<div class="fg"><span>キーフレーム</span><span class="row" style="gap:4px">' + nav2(-1, "前のキーフレーム", TRI.l, !T4.some(function(t2) {
+    return t2 < s - 4e-3;
+  })) + '<button class="b s" aria-label="' + kl + '" title="' + kl + '" aria-pressed="' + has2 + '"' + A("poseKf", c.id) + ">" + diamond(has2) + "</button>" + nav2(1, "次のキーフレーム", TRI.r, !T4.some(function(t2) {
+    return t2 > s + 4e-3;
+  })) + "</span></div>";
+  if (T4.length > 1) out += '<div class="fg"><span>前後の姿勢</span><label class="row" style="gap:6px"><input type="checkbox" data-in="poseGhost"' + (v3s().ghost ? " checked" : "") + ">プレビューに表示</label></div>";
+  if (man) out += '<div class="fg"><span>IK</span><label class="row" style="gap:6px"><input type="checkbox" data-in="poseIk"' + (v3s().ik !== false ? " checked" : "") + ">手足を引っぱって動かす</label></div>";
+  return out + '<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px">' + (man ? btn("左右を反転", "poseFlip", c.id, "s") : "") + btn("コピー", "poseCopy", c.id, "s") + (KEEP$2 ? btn("貼り付け", "posePaste", c.id, "s") : "") + (n && (c[poseKey(n)] || kf.indexOf(poseKey(n)) >= 0 || n === "hips" && (c.bp_hips || kf.indexOf("bp_hips") >= 0)) ? btn("このボーンを元に戻す", "poseBack", c.id + "|" + n, "s") : "") + (hasPose(c) || kf.length ? btn("すべて元に戻す", "poseBack", c.id, "s") : "") + "</div>";
 }
 var KEEP$2 = null;
 var KEY$1 = "matsuko.myPoses";
@@ -30908,12 +31165,137 @@ function poseGallery() {
     return one2(x.id, x.name, 1);
   }).join("") + "</div>";
 }
+function putOn(c, d) {
+  var r = rig(c), kf = boneKeys(c).length;
+  edit(c, r, function(w) {
+    var p = w.vrP;
+    putPose(w, d);
+    poseKeys(w).forEach(function(k) {
+      var n = k === "bp_hips" ? "hips" : k.slice(3);
+      if (r && !r.j[n]) delete w[k];
+    });
+    if (kf) {
+      if (p) w.vrP = p;
+      else delete w.vrP;
+    }
+  });
+}
+function groupAt(c, p) {
+  var n = keysAt(c, p, srcTime(c, now(c))).length;
+  return n > 0 && n === groupKeys(c, p).length;
+}
+function poseKfTog(c, p) {
+  var T4 = now(c), L2 = keysAt(c, p, srcTime(c, T4)), r = rig(c);
+  if (groupAt(c, p)) return L2.forEach(function(x) {
+    delKf(c, x[0], T4);
+  });
+  var w = at0(c), b4 = baseOf$1(c, r), K2 = !isGroup(p) ? [p] : p === POSE_ALL ? boneKeys(c).concat(poseKeys(c)) : groupKeys(c, p);
+  if (!K2.length) K2 = [r && r.j.spine ? "bq_spine" : r && r.list ? "bq_" + r.list[0][0] : "bq_hips"];
+  K2.filter(function(k, i) {
+    return K2.indexOf(k) === i;
+  }).forEach(function(k) {
+    setKf(c, k, T4, w[k] || b4(k));
+    delete c[k];
+  });
+}
+function boneRows(c) {
+  var K2 = boneKeys(c);
+  if (!K2.length && !canPose(c)) return [];
+  var g2 = S.kfG || {}, O = LIST$1(c).map(function(b4) {
+    return "bq_" + b4[0];
+  }), ix = function(k) {
+    return k === "bp_hips" ? -1 : O.indexOf(k);
+  };
+  return [POSE_ALL].concat(GROUPS.reduce(function(o, x) {
+    var L2 = groupKeys(c, x[0]);
+    return L2.length ? o.concat([x[0]], g2[x[0]] ? L2.sort(function(a, b4) {
+      return ix(a) - ix(b4);
+    }) : []) : o;
+  }, []));
+}
+function LIST$1(c) {
+  var r = c && rig(c);
+  return r ? listOf(r) : [];
+}
+function boneRowName(p, c) {
+  if (p === POSE_ALL) return "ポーズ全体";
+  if (p === "bp_hips") return "腰の移動";
+  var g2 = GROUPS.filter(function(x) {
+    return x[0] === p;
+  })[0];
+  if (g2) return g2[1];
+  var n = p.slice(3), b4 = LIST$1(c).filter(function(x) {
+    return x[0] === n;
+  })[0];
+  return b4 ? b4[1] : boneLabel(n) || n;
+}
+var PTH = { k: "" };
+function around(o, c, r, sp, L2, b4) {
+  var ts = groupTimes(c, POSE_ALL), T4 = now(c), s = srcTime(c, T4);
+  if (ts.length < 2) return;
+  var tl = function(t2) {
+    return c.start + (t2 - c.in);
+  };
+  if (v3s().ghost) [[ts.filter(function(t2) {
+    return t2 < s - 4e-3;
+  }).pop(), "#7fb2ff"], [ts.filter(function(t2) {
+    return t2 > s + 4e-3;
+  })[0], "#ffa36b"]].forEach(function(g2) {
+    if (g2[0] == null) return;
+    var B2 = solve(evalPose(c, tl(g2[0])), r);
+    L2.forEach(function(n2) {
+      var q2 = r.j[n2].par;
+      if (q2 && B2[q2]) o.seg(sp.to(B2[q2].p), sp.to(B2[n2].p), g2[1], 1.5);
+    });
+  });
+  if (!b4) return;
+  var a = Math.max(ts[0], c.in), z = Math.min(ts[ts.length - 1], c.out), key2 = JSON.stringify([c.id, b4, a, z, r.g ? T4 : 0, c.vrP, poseKeys(c).map(function(k) {
+    return c[k];
+  }), boneKeys(c).map(function(k) {
+    return [k, c.kf[k]];
+  })]);
+  if (PTH.k !== key2) {
+    var n = Math.min(120, ts.length * 16), P0 = [];
+    if (z > a) for (var i = 0; i <= n; i++) P0.push(solve(evalPose(c, tl(a + (z - a) * i / n)), r)[b4].p);
+    PTH = { k: key2, l: P0, d: ts.filter(function(t2) {
+      return t2 >= a - 1e-6 && t2 <= z + 1e-6;
+    }).map(function(t2) {
+      return solve(evalPose(c, tl(t2)), r)[b4].p;
+    }) };
+  }
+  var f2 = PTH.l[0];
+  if (!f2 || !PTH.l.some(function(q2) {
+    return Math.hypot(q2[0] - f2[0], q2[1] - f2[1], q2[2] - f2[2]) > 1e-3 * (r.H || 1);
+  })) return;
+  PTH.l.forEach(function(q2, i2) {
+    if (i2) o.seg(sp.to(PTH.l[i2 - 1]), sp.to(q2), "#ffd21f", 1.25);
+  });
+  PTH.d.forEach(function(q2) {
+    o.dot(sp.to(q2), 2.5, "#ffd21f");
+  });
+}
+var ASK$1 = {};
+function poseSec(c, sec2) {
+  if (canPose(c)) return sec2("pose3", "ポーズ", null, poseForm(c), 1);
+  var m = M$1(c.m);
+  if (!m || ASK$1[m.id]) return "";
+  var L2 = three(function() {
+    draw$1();
+  });
+  if (L2) {
+    ASK$1[m.id] = 1;
+    modelRig(L2, m, function() {
+      if (hasBones(m)) draw$1();
+    }, c, now(c));
+  }
+  return "";
+}
 var POSE_ACT = {
   poseOn: function() {
     var s = v3s();
     s.pose = !s.pose;
     if (s.pose) {
-      if (!S.sel.map(C).some(isChara)) toast("キャラクターのクリップを選ぶと、ボーンが表示されます");
+      if (!S.sel.map(C).some(canPose)) toast("キャラクターのクリップを選ぶと、ボーンが表示されます");
       if (s.tool !== "move" && s.tool !== "rot" && s.tool !== "scale") s.tool = "move";
     }
     draw$1();
@@ -30922,13 +31304,13 @@ var POSE_ACT = {
     var c = C(v);
     if (!c || locked(c)) return;
     mark();
-    flipPose(c);
+    edit(c, rig(c), flipPose);
     changed();
   },
   poseCopy: function(v) {
     var c = C(v);
     if (!c) return;
-    KEEP$2 = takePose(c);
+    KEEP$2 = takePose(at0(c));
     draw$1();
     toast("ポーズをコピーしました");
   },
@@ -30936,18 +31318,41 @@ var POSE_ACT = {
     var c = C(v);
     if (!c || !KEEP$2 || locked(c)) return;
     mark();
-    putPose(c, KEEP$2);
+    putOn(c, KEEP$2);
     changed();
   },
   poseBack: function(v) {
     var a = String(v).split("|"), c = C(a[0]);
     if (!c || locked(c)) return;
     mark();
-    if (a[1]) {
-      delete c[poseKey(a[1])];
-      if (a[1] === "hips") delete c.bp_hips;
-    } else putPose(c, { p: c.vrP, b: {} });
+    (a[1] ? [poseKey(a[1])].concat(a[1] === "hips" ? ["bp_hips"] : []) : poseKeys(c).concat(boneKeys(c))).forEach(function(k) {
+      clearKf(c, k);
+      delete c[k];
+    });
     changed();
+  },
+  poseKf: function(v) {
+    var c = C(v);
+    if (!c || locked(c)) return;
+    mark();
+    poseKfTog(c, POSE_ALL);
+    changed();
+  },
+  poseKfGo: function(v) {
+    var a = String(v).split("|"), c = C(a[0]), d = +a[1];
+    if (!c) return;
+    var s = srcTime(c, now(c)), L2 = groupTimes(c, POSE_ALL).filter(function(t2) {
+      return d < 0 ? t2 < s - 4e-3 : t2 > s + 4e-3;
+    });
+    if (L2.length) {
+      setProg(c.start + ((d < 0 ? L2[L2.length - 1] : L2[0]) - c.in));
+      draw$1();
+    }
+  },
+  kfGrp: function(g2) {
+    S.kfG = S.kfG || {};
+    S.kfG[g2] = !S.kfG[g2];
+    draw$1();
   },
   posePut: function(k) {
     var d = poseById(k), L2 = target$1();
@@ -30955,7 +31360,7 @@ var POSE_ACT = {
     if (!L2.length) return toast("キャラクターのクリップを選んでください");
     mark();
     L2.forEach(function(c) {
-      putPose(c, d);
+      putOn(c, d);
     });
     changed();
   },
@@ -30964,7 +31369,7 @@ var POSE_ACT = {
     if (!c) return toast("キャラクターのクリップを選んでください");
     nameDlg$1("今のポーズを保存", "ポーズ " + (mine$1().length + 1), "保存", function(n) {
       var L2 = mine$1();
-      L2.push({ id: "pz" + Date.now().toString(36), name: n, d: takePose(c) });
+      L2.push({ id: "pz" + Date.now().toString(36), name: n, d: takePose(at0(c)) });
       if (store$1(L2)) {
         draw$1();
         toast("「" + n + "」を保存しました");
@@ -31003,10 +31408,13 @@ document.addEventListener("change", function(e) {
     draw$1();
   } else if (k === "poseIk") {
     v3s().ik = e.target.checked;
+  } else if (k === "poseGhost") {
+    v3s().ghost = e.target.checked;
+    redrawProg();
   }
 });
 function poseBtn() {
-  return S.sel.map(C).some(isChara) ? '<button class="b s' + (v3s().pose ? " pri" : "") + '" aria-pressed="' + !!v3s().pose + '" title="' + h(t("ボーンを動かして、ポーズを付ける")) + '"' + A("poseOn") + '>ポーズ</button><span class="vsep"></span>' : "";
+  return S.sel.map(C).some(canPose) ? '<button class="b s' + (v3s().pose ? " pri" : "") + '" aria-pressed="' + !!v3s().pose + '" title="' + h(t("ボーンを動かして、ポーズを付ける")) + '"' + A("poseOn") + '>ポーズ</button><span class="vsep"></span>' : "";
 }
 var SHAPES = [
   ["rect", "四角形"],
@@ -33944,10 +34352,10 @@ function partAt(p, pt, slack) {
   if (hasAt(c) && near2(worldCam(c, S.t.edit, aspect(), C).at)) return { k: "at", c };
   var g2 = gizmo(p, c);
   if (g2) {
-    var on2 = g2.tool === "move" && group$2(c).length < 2 && near2(g2.O) && picked() ? pathOf(c) : [], at0 = on2.length > 1 ? on2.filter(function(t2) {
+    var on2 = g2.tool === "move" && group$2(c).length < 2 && near2(g2.O) && picked() ? pathOf(c) : [], at02 = on2.length > 1 ? on2.filter(function(t2) {
       return Math.abs(t2 - S.t.edit) < 1e-3;
     }) : [];
-    if (at0.length) return { k: "kf", c, t: at0[0] };
+    if (at02.length) return { k: "kf", c, t: at02[0] };
     if (g2.tool !== "rot" && near2(g2.O)) return { k: "gc", c, g: g2 };
     if (g2.tool === "rot") {
       var bi = -1, bd = tol;
@@ -35813,7 +36221,7 @@ function fxApply(c, id2) {
 }
 var KF_BASE = Object.assign({ x: "位置 X", y: "位置 Y", scale: "拡大率", rot: "回転", op: "不透明度" }, FX_KF);
 var KF_LABEL = new Proxy(KF_BASE, { get: function(o, p) {
-  return typeof p === "string" ? kfName$1(p, o) : o[p];
+  return typeof p === "string" ? isPk(p) || isGroup(p) ? boneRowName(p, fxClip()) : kfName$1(p, o) : o[p];
 } });
 function newBody(c, id2) {
   var get2 = function(k) {
@@ -35940,7 +36348,9 @@ function curProp(c) {
 function kfPropsOf(c) {
   if (!c) return [];
   if (isAux(c)) return isLight(c) ? lightKeys(c) : aux3Keys(c).concat(camFxKeys(c));
-  if (c.type === "media" || c.type === "title" && c.st !== "credit") return KF_PROPS.slice().concat(fxKfKeys(c));
+  if (c.type === "media" || c.type === "title" && c.st !== "credit") return (c.type === "media" ? boneRows(c) : []).concat(KF_PROPS, fxKfKeys(c).filter(function(k) {
+    return !isPk(k);
+  }));
   if (c.type === "adj" && (c.maskW != null && c.maskW < 100 || c.maskH != null && c.maskH < 100)) return ["x", "y", "rot", "maskW", "maskH"];
   return [];
 }
@@ -36006,13 +36416,15 @@ function kfTimeline(c) {
   var oy = S.fxvy || 0, y = 36 - oy, hd = '<div class="hd tch" data-time="fx">' + tc(S.t.edit) + "</div>", ar = "", ru = '<div class="ru"></div>', props = kfPropsOf(c), cur2 = curProp(c);
   for (var i = 0; i <= 4; i++) ru += '<div class="rl" style="left:' + i * 25 + '%">' + tc(a + len2 * i / 4) + "</div>";
   props.forEach(function(p) {
-    var on2 = p === cur2, hgt = S.kfH && S.kfH[p] || 44, L2 = kfList(c, p) || [];
-    hd += '<div class="hd" style="top:' + y + "px;height:" + hgt + "px;box-sizing:border-box" + (on2 ? ";color:var(--ac)" : "") + '" role="button" tabindex="0"' + A("kfProp", p) + "><span>" + h(KF_LABEL[p]) + '</span></div><div class="kfrs" data-kfrs="' + p + '" style="top:' + (y + hgt - 3) + 'px" title="ドラッグで高さを変える"></div>';
+    var on2 = p === cur2, grp = isGroup(p), hgt = S.kfH && S.kfH[p] || (grp ? 28 : 44), L2 = grp ? [] : kfList(c, p) || [], G2 = L2.length && L2[0].q ? graphOf(L2) : null, vy = function(k2) {
+      return G2 ? G2(k2.q) : k2.v;
+    }, sub2 = isPk(p);
+    hd += '<div class="hd" style="top:' + y + "px;height:" + hgt + "px;box-sizing:border-box" + (on2 ? ";background:color-mix(in srgb,var(--ac) 38%,transparent)" : "") + '" role="button" tabindex="0"' + A("kfProp", p) + ">" + (grp && p !== POSE_ALL ? '<span class="kfgt" role="button" tabindex="0" aria-expanded="' + !!(S.kfG || {})[p] + '" aria-label="' + h(KF_LABEL[p]) + 'のボーンを表示"' + A("kfGrp", p) + ">" + ((S.kfG || {})[p] ? TRI.d : TRI.rr) + "</span>" : "") + "<span" + (grp ? ' style="font-weight:600"' : sub2 ? ' style="padding-left:16px"' : "") + ">" + h(KF_LABEL[p]) + '</span></div><div class="kfrs" data-kfrs="' + p + '" style="top:' + (y + hgt - 3) + 'px" title="ドラッグで高さを変える"></div>';
     ar += '<div class="lane" data-kfarea="' + p + '" style="top:' + y + "px;height:" + hgt + 'px;box-shadow:inset 0 -1px 0 var(--ln)"></div>';
     if (L2.length) {
       var lo = Infinity, hi = -Infinity, pts = [];
       for (var k = 0; k <= 1200; k++) {
-        var t2 = Math.max(ca, Math.min(cb, a + len2 * k / 1200)), v = valueAt(c, p, t2);
+        var t2 = Math.max(ca, Math.min(cb, a + len2 * k / 1200)), v = G2 ? G2(valueAt(c, p, t2)) : valueAt(c, p, t2);
         pts.push([k / 1200 * 100, v]);
         lo = Math.min(lo, v);
         hi = Math.max(hi, v);
@@ -36028,14 +36440,14 @@ function kfTimeline(c) {
     if (on2 && L2.length > 1) L2.forEach(function(k2, j2) {
       var nx = L2[j2 + 1];
       if (!nx) return;
-      var Ta = ca + (k2.t - c.in), Tb = ca + (nx.t - c.in), dv2 = nx.v - k2.v, q2 = bzOf(k2.e);
+      var Ta = ca + (k2.t - c.in), Tb = ca + (nx.t - c.in), va = vy(k2), vb = vy(nx), dv2 = vb - va, q2 = bzOf(k2.e);
       if (!q2 || Math.abs(dv2) < 1e-9 || !(kfIsSel(c, p, k2.t) || !(S.kfSelC === c.id && (S.kfSel || []).length) && Math.abs(Ta - S.t.edit) < 0.02)) return;
       var gy2 = function(v2) {
         return 6 + (1 - (v2 - lo) / (hi - lo)) * (hgt - 12);
       }, span2 = Tb - Ta;
-      var P1 = [pct(Ta + q2[0] * span2), gy2(k2.v + q2[1] * dv2)], P2 = [pct(Ta + q2[2] * span2), gy2(k2.v + q2[3] * dv2)], A0 = [pct(Ta), gy2(k2.v)], B0 = [pct(Tb), gy2(nx.v)];
+      var P1 = [pct(Ta + q2[0] * span2), gy2(va + q2[1] * dv2)], P2 = [pct(Ta + q2[2] * span2), gy2(va + q2[3] * dv2)], A0 = [pct(Ta), gy2(va)], B0 = [pct(Tb), gy2(vb)];
       ar += '<svg style="position:absolute;left:0;top:' + y + "px;width:100%;height:" + hgt + 'px;pointer-events:none;overflow:visible;z-index:5" viewBox="0 0 100 ' + hgt + '" preserveAspectRatio="none" aria-hidden="true"><g stroke="var(--kfh)" stroke-width="1.5" vector-effect="non-scaling-stroke"><line vector-effect="non-scaling-stroke" x1="' + A0[0] + '" y1="' + A0[1] + '" x2="' + P1[0] + '" y2="' + P1[1] + '"/><line vector-effect="non-scaling-stroke" x1="' + B0[0] + '" y1="' + B0[1] + '" x2="' + P2[0] + '" y2="' + P2[1] + '"/></g></svg>';
-      var dat = ' data-lo="' + lo + '" data-hi="' + hi + '" data-y0="' + (y + 6) + '" data-hh="' + (hgt - 12) + '"';
+      var dat = ' data-va="' + va + '" data-vb="' + vb + '" data-lo="' + lo + '" data-hi="' + hi + '" data-y0="' + (y + 6) + '" data-hh="' + (hgt - 12) + '"';
       ar += '<div class="kfh" data-kfh="' + p + "|" + j2 + '|1"' + dat + ' title="つまみ 1（ドラッグでイージングを変える）" style="left:' + P1[0] + "%;top:" + (y + P1[1]) + 'px"></div>';
       ar += '<div class="kfh" data-kfh="' + p + "|" + j2 + '|2"' + dat + ' title="つまみ 2（ドラッグでイージングを変える）" style="left:' + P2[0] + "%;top:" + (y + P2[1]) + 'px"></div>';
     });
@@ -36048,7 +36460,13 @@ function kfTimeline(c) {
     });
     L2.forEach(function(k2, j2) {
       var T0 = ca + (k2.t - c.in), at2 = Math.abs(T0 - S.t.edit) < 0.02;
-      ar += '<div class="kd' + (kfIsSel(c, p, k2.t) ? " sel" : "") + '" data-kfd="' + p + "|" + j2 + '" title="' + h(KF_LABEL[p]) + "　" + tc(T0) + "　" + +k2.v.toFixed(2) + '" style="left:' + pct(T0) + "%;top:" + (y + (on2 && L2.length > 1 && hi > lo ? 6 + (1 - (k2.v - lo) / (hi - lo)) * (hgt - 12) : hgt / 2) - 6) + 'px;cursor:ew-resize">' + diamond(at2) + "</div>";
+      ar += '<div class="kd' + (kfIsSel(c, p, k2.t) ? " sel" : "") + '" data-kfd="' + p + "|" + j2 + '" title="' + h(KF_LABEL[p]) + "　" + tc(T0) + (G2 ? "" : "　" + +k2.v.toFixed(2)) + '" style="left:' + pct(T0) + "%;top:" + (y + (on2 && L2.length > 1 && hi > lo ? 6 + (1 - (vy(k2) - lo) / (hi - lo)) * (hgt - 12) : hgt / 2) - 6) + 'px;cursor:ew-resize">' + diamond(at2) + "</div>";
+    });
+    if (grp) groupTimes(c, p).forEach(function(t22) {
+      var T0 = ca + (t22 - c.in), K2 = keysAt(c, p, t22);
+      ar += '<div class="kd' + (K2.every(function(x) {
+        return kfIsSel(c, x[0], x[1]);
+      }) ? " sel" : "") + '" data-kfg="' + p + "|" + t22 + '" title="' + h(KF_LABEL[p]) + "　" + tc(T0) + '" style="left:' + pct(T0) + "%;top:" + (y + hgt / 2 - 6) + 'px;cursor:ew-resize">' + diamond(Math.abs(T0 - S.t.edit) < 0.02) + "</div>";
     });
     y += hgt;
   });
@@ -36070,7 +36488,7 @@ function bzOf(e) {
   return n ? fitBz(n) : null;
 }
 function kfRail(c) {
-  var ok2 = canKf(c), p = curProp(c), i = ok2 ? kfIndex(c, p, srcTime(c, S.t.edit)) : -1, k = i >= 0 ? kfList(c, p)[i] : null, e = k ? k.e || "linear" : null;
+  var ok2 = canKf(c), p = curProp(c), gl2 = ok2 && isGroup(p) && groupAt(c, p) ? keysAt(c, p, srcTime(c, S.t.edit)) : [], q0 = gl2[0] ? gl2[0][0] : p, i = ok2 && (gl2[0] || !isGroup(p)) ? kfIndex(c, q0, srcTime(c, S.t.edit)) : -1, k = i >= 0 ? kfList(c, q0)[i] : null, e = k ? k.e || "linear" : null;
   var b4 = function(act2, v, icon2, label2, on2, dis2) {
     return '<button class="kfr' + (on2 ? " on" : "") + '" aria-label="' + label2 + '" title="' + label2 + '"' + (on2 != null ? ' aria-pressed="' + !!on2 + '"' : "") + A(act2, v) + (dis2 ? " disabled" : "") + ">" + icon2 + "</button>";
   };
@@ -36522,12 +36940,12 @@ function onDown$4(e) {
     var hq = hk.dataset.kfh.split("|"), hp = hq[0], hj = +hq[1], hw = +hq[2], HL = c.kf && c.kf[hp], ka = HL && HL[hj], kb = HL && HL[hj + 1];
     if (!ka || !kb) return;
     var lo0 = +hk.dataset.lo, hi0 = +hk.dataset.hi, y0 = +hk.dataset.y0, hh = +hk.dataset.hh, q0 = bzOf(ka.e) || [1 / 3, 1 / 3, 2 / 3, 2 / 3];
-    var Ta0 = c.start + (ka.t - c.in), Tb0 = c.start + (kb.t - c.in), dv0 = kb.v - ka.v;
+    var Ta0 = c.start + (ka.t - c.in), Tb0 = c.start + (kb.t - c.in), va0 = +hk.dataset.va, dv0 = +hk.dataset.vb - va0;
     mark();
     speedKfPrep(c, hp);
     noSel(true);
     var hmv = function(ev2) {
-      var xr = Math.max(0, Math.min(1, (tAt2(ev2.clientX) - Ta0) / (Tb0 - Ta0))), v = lo0 + (1 - (ev2.clientY - r.top - y0) / hh) * (hi0 - lo0), yr = Math.max(-2, Math.min(3, (v - ka.v) / dv0));
+      var xr = Math.max(0, Math.min(1, (tAt2(ev2.clientX) - Ta0) / (Tb0 - Ta0))), v = lo0 + (1 - (ev2.clientY - r.top - y0) / hh) * (hi0 - lo0), yr = Math.max(-2, Math.min(3, (v - va0) / dv0));
       if (hw === 1) {
         q0[0] = xr;
         q0[1] = yr;
@@ -36549,6 +36967,24 @@ function onDown$4(e) {
     addEventListener("pointermove", hmv);
     addEventListener("pointerup", hup);
     return;
+  }
+  var gd = e.target.closest("[data-kfg]");
+  if (gd) {
+    var gq = gd.dataset.kfg.split("|"), gt = +gq[1], gL = keysAt(c, gq[0], gt), ga = e.shiftKey || e.ctrlKey || e.metaKey, inS = gL.every(function(x) {
+      return kfIsSel(c, x[0], x[1]);
+    });
+    if (!gL.length) return;
+    if (!inS) {
+      if (ga) gL = gL.filter(function(x) {
+        return !kfIsSel(c, x[0], x[1]);
+      });
+      kfSelect(c, gL, ga);
+    }
+    S.kfProp = gq[0];
+    return kfGroupDrag(c, e, tAt2, fr2, function() {
+      setProg(c.start + (gt - c.in));
+      draw$1();
+    });
   }
   var d = e.target.closest("[data-kfd]"), moved = false, x0 = e.clientX;
   if (d) {
@@ -36610,9 +37046,14 @@ function onDown$4(e) {
       }
       var R0 = box2._r || [0, 0, 0, 0], hits = [];
       box2.remove();
-      [].forEach.call(ar.querySelectorAll("[data-kfd]"), function(el2) {
+      [].forEach.call(ar.querySelectorAll("[data-kfd],[data-kfg]"), function(el2) {
         var rb = el2.getBoundingClientRect(), cx0 = rb.left + rb.width / 2, cy0 = rb.top + rb.height / 2;
         if (cx0 >= R0[0] && cx0 <= R0[2] && cy0 >= R0[1] && cy0 <= R0[3]) {
+          if (el2.dataset.kfg) {
+            var g2 = el2.dataset.kfg.split("|");
+            hits = hits.concat(keysAt(c, g2[0], +g2[1]));
+            return;
+          }
           var q22 = el2.dataset.kfd.split("|"), L22 = c.kf && c.kf[q22[0]], k2 = L22 && L22[+q22[1]];
           if (k2) hits.push([q22[0], k2.t]);
         }
@@ -36644,7 +37085,7 @@ function kfRefs(c) {
     return k ? { p: x[0], L: L2, k, t0: k.t } : null;
   }).filter(Boolean);
 }
-function kfGroupDrag(c, e, tAt2, fr2) {
+function kfGroupDrag(c, e, tAt2, fr2, click) {
   var refs = kfRefs(c), x0 = e.clientX, moved = false, raf2 = 0;
   var minT = Math.min.apply(null, refs.map(function(r) {
     return r.t0;
@@ -36676,7 +37117,10 @@ function kfGroupDrag(c, e, tAt2, fr2) {
   var up2 = function() {
     removeEventListener("pointermove", mv2);
     removeEventListener("pointerup", up2);
-    if (!moved) return;
+    if (!moved) {
+      if (click) click();
+      return;
+    }
     var props = {};
     refs.forEach(function(r) {
       (props[r.p] = props[r.p] || { L: r.L, moved: [] }).moved.push(r.k);
@@ -36705,7 +37149,7 @@ function kfCopySel(cut2) {
     return r.k.t;
   }));
   S.kfClip = { items: refs.map(function(r) {
-    return { p: r.p, dt: +(r.k.t - t0).toFixed(4), v: r.k.v, e: r.k.e };
+    return { p: r.p, dt: +(r.k.t - t0).toFixed(4), v: r.k.v, q: r.k.q, e: r.k.e };
   }) };
   if (cut2) kfDeleteSel();
   else toast(refs.length + " 個のキーフレームをコピーしました");
@@ -36729,7 +37173,7 @@ function kfPaste() {
   })) speedKfPrep(c, "spd");
   S.kfClip.items.forEach(function(it) {
     var p = it.p, inst = p.indexOf("/") > 0 ? p.slice(0, p.indexOf("/")) : null;
-    var ok2 = inst ? !!(c.fxx && c.fxx[inst]) : KF_PROPS.indexOf(p) >= 0 || !!PROPS[p];
+    var ok2 = isPk(p) ? canPose(c) : inst ? !!(c.fxx && c.fxx[inst]) : KF_PROPS.indexOf(p) >= 0 || !!PROPS[p];
     if (!ok2) {
       skip2++;
       return;
@@ -36738,6 +37182,7 @@ function kfPaste() {
       return Math.abs(k2.t - t2) >= KF_EPS;
     });
     var k = { t: t2, v: it.v };
+    if (it.q) k.q = it.q.slice();
     if (it.e && it.e !== "linear") k.e = it.e;
     L2.push(k);
     L2.sort(function(a, b4) {
@@ -36789,7 +37234,7 @@ function kfDeleteSel() {
     });
     if (i < 0) return;
     if (L2.length === 1) {
-      c[x[0]] = L2[0].v;
+      c[x[0]] = kfVal(L2[0]);
       delete c.kf[x[0]];
     } else L2.splice(i, 1);
   });
@@ -38135,7 +38580,7 @@ function propTxt(key2, v) {
 }
 function numRow(label2, c, key2) {
   var p = PROPS[key2], v = propVal(c, key2), id2 = c.id;
-  var tg = kfTarget(c, key2), tc0 = tg.clip, kp = !!tc0 && (isAux(tc0) ? (isLight(tc0) ? lightKeys(tc0) : aux3Keys(tc0).concat(camFxKeys(tc0))).indexOf(key2) >= 0 : KF_PROPS.indexOf(key2) >= 0 && (c.type === "media" || c.type === "title" && c.st !== "credit" || c.type === "adj" && (key2 === "x" || key2 === "y")) || !!FX_KF[key2] && (tc0.type === "media" || tc0.type === "title" && tc0.st !== "credit")), at2 = kp && kfIndex(tc0, tg.k, srcTime(tc0, S.t.edit)) >= 0, any2 = kp && hasKf(tc0, tg.k);
+  var tg = kfTarget(c, key2), tc0 = tg.clip, kp = !!tc0 && (isPk(tg.k) || (isAux(tc0) ? (isLight(tc0) ? lightKeys(tc0) : aux3Keys(tc0).concat(camFxKeys(tc0))).indexOf(key2) >= 0 : KF_PROPS.indexOf(key2) >= 0 && (c.type === "media" || c.type === "title" && c.st !== "credit" || c.type === "adj" && (key2 === "x" || key2 === "y")) || !!FX_KF[key2] && (tc0.type === "media" || tc0.type === "title" && tc0.st !== "credit"))), at2 = kp && kfIndex(tc0, tg.k, srcTime(tc0, S.t.edit)) >= 0, any2 = kp && hasKf(tc0, tg.k);
   return '<div class="pr">' + (kp ? '<button class="kf' + (any2 ? " has" : "") + '" aria-label="' + label2 + 'のキーフレームを追加／削除" title="キーフレームを追加／削除" aria-pressed="' + at2 + '"' + A("kfTog", (tc0 ? tc0.id : id2) + "|" + tg.k) + ">" + (at2 || !any2 ? diamond(at2) : '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><polygon points="6,1 11,6 6,11 1,6" fill="none" stroke="var(--ac)" stroke-width="1.6"/></svg>') + "</button>" : '<span class="kf" aria-hidden="true"></span>') + '<span class="t2">' + label2 + '</span><input type="range" class="rg" min="' + p.min + '" max="' + p.max + '" step="' + p.step + '" value="' + v + '" style="--p:' + propPct(key2, v) + '%" data-in="cp" data-k="' + key2 + '" data-cid="' + id2 + '" aria-label="' + label2 + '"><span class="stp"><button aria-label="' + label2 + 'を減らす"' + A("cstep", id2 + "|" + key2 + "|-1") + ">" + TRI.l + '</button><button aria-label="' + label2 + 'を増やす"' + A("cstep", id2 + "|" + key2 + "|1") + ">" + TRI.r + '</button></span><span class="v hot" tabindex="0" role="spinbutton" aria-label="' + label2 + '" aria-valuenow="' + v + '" aria-valuemin="' + p.min + '" aria-valuemax="' + p.max + '" data-hot data-k="' + key2 + '" data-cid="' + id2 + '" title="左右にドラッグで増減、クリックで入力">' + propTxt(key2, v) + "<small>" + p.unit + "</small></span></div>";
 }
 function blendRow(c) {
@@ -38702,7 +39147,7 @@ function inspector0() {
   if (speedable(c) && !(v && v.type === "media" && m && m.k === "映像")) h2 += fsec("speed", "再生速度", null, numRow("再生速度", c, "spd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + btn("元に戻す", "spdReset", c.id, "s") + "</div>", 1);
   if (v && v.type === "media") h2 += fsec("motion", "モーション・不透明度", null, motionForm(v), 1);
   if (v && v.type === "media" && m && m.psd) h2 += fsec("tachie", "立ち絵", null, tachieForm(v), 1);
-  if (v && isModel(v)) h2 += fsec("md3", "3D モデル", null, modelForm(v), 1) + (m && m.glb && m.glb.vrm ? fsec("pose3", "ポーズ", null, poseForm(v), 1) + fsec("vrm3", "キャラクター", null, vrmForm(v, m.glb.vrm), 1) + exSecs(v, m.glb.vrm) + fsec("vrml", "利用条件", null, licRows(m.glb.vrm)) : "");
+  if (v && isModel(v)) h2 += fsec("md3", "3D モデル", null, modelForm(v), 1) + (m && m.glb && m.glb.vrm ? poseSec(v, fsec) + fsec("vrm3", "キャラクター", null, vrmForm(v, m.glb.vrm), 1) + exSecs(v, m.glb.vrm) + fsec("vrml", "利用条件", null, licRows(m.glb.vrm)) : m && m.glb ? poseSec(v, fsec) : "");
   if (v && v.type === "media" && m && (m.k === "映像" || m.k === "画像")) h2 += fsec("place3", "3D", null, place3Form(v), 1);
   if (v && isCam(v)) h2 += fsec("cam3", "カメラ", null, camForm(v), 1) + fsec("camdf", "被写界深度", null, dofForm(v), 1) + fsec("camsk", "手ぶれ", null, shakeForm(v), 1);
   if (v && isNull3(v)) h2 += fsec("null3", "ヌル", null, nullForm(v), 1);
@@ -43123,7 +43568,7 @@ function saveFmt() {
 var VZ = [1, 2, 4, 8, 16, 32];
 var SNAPS = [["edge", "クリップの端"], ["grid", "目盛り"], ["mark", "マーカー"], ["head", "再生位置"]];
 var VIEWS$1 = [["w", "波形"], ["s", "スペクトル"], ["ws", "両方"]];
-function snapBy(times, skip2) {
+function snapBy(times2, skip2) {
   if (!S.snap) return 0;
   var a = atl(), lim2 = 8 / a.pps, k = a.snapTo || "edge", pts = [], best = null;
   if (k === "edge") {
@@ -43136,7 +43581,7 @@ function snapBy(times, skip2) {
     pts.push(m.t);
   });
   var step2 = k === "grid" ? rulerStep(a.pps) / 5 : 0;
-  times.forEach(function(t2) {
+  times2.forEach(function(t2) {
     var L2 = step2 ? [Math.round(t2 / step2) * step2] : pts;
     L2.forEach(function(p) {
       var d = p - t2;
@@ -64196,7 +64641,7 @@ function sel(label2, opts2, cur2, style, key2) {
 }
 function fsec(key2, title, on2, body2, fx) {
   var o = S.open[key2] !== 0 && !!body2;
-  return '<div class="fs"><div class="h"><button class="tg" aria-expanded="' + o + '"' + A("sec", key2) + ">" + (o ? TRI.d : TRI.rr) + (fx === 2 ? '<span class="fxb">fx</span>' : "") + h(title) + "</button></div>" + (o ? '<div class="bd">' + body2 + "</div>" : "") + "</div>";
+  return '<div class="fs"><div class="h"><button class="tg" aria-expanded="' + o + '"' + A("sec", key2) + ">" + (o ? TRI.d : TRI.rr) + (fx === 2 ? '<span class="fxb">fx</span>' : "") + h(title) + "</button>" + (on2 !== null ? '<input type="checkbox"' + (on2 ? " checked" : "") + ' aria-label="' + h(title) + 'を有効">' : "") + "</div>" + (o ? '<div class="bd">' + body2 + "</div>" : "") + "</div>";
 }
 function transport(key2, btns, end2) {
   return '<div class="tp"><span class="tc" data-time="' + key2 + '">' + tc(S.t[key2]) + '</span><span class="mid">' + btns + '</span><span class="end">' + (end2 || "") + "</span></div>";
@@ -64306,7 +64751,7 @@ function make(L2, buf, name2, file2, path2, pick2, many) {
   return parseModel(L2, buf, name2, pick2).then(function(r) {
     var g2 = r.meta, m = {
       id: uid("m"),
-      n: (many ? baseOf$1(pick2) : name2).replace(/\.[^.]+$/, ""),
+      n: (many ? baseOf$2(pick2) : name2).replace(/\.[^.]+$/, ""),
       k: "画像",
       d: 0,
       c: nextCode("画像"),
@@ -64405,7 +64850,7 @@ function choose(name2, list2) {
   return new Promise(function(ok2) {
     var d = document.getElementById("dlg");
     d.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT" style="width:480px;max-width:calc(100vw - 32px)"><h2 id="dlgT">モデルの選択</h2><p><span data-noi18n>「' + h(name2) + "」</span>には、モデルが " + list2.length + ' 個入っています。読み込むモデルを選んでください。</p><div class="odl" style="max-height:300px;overflow:auto;margin-bottom:12px">' + list2.map(function(p, i) {
-      return '<button class="odr" style="width:100%;text-align:left" data-mmdp="' + i + '"><span class="odn" data-noi18n><b>' + h(baseOf$1(p)) + "</b>" + (/\//.test(p) ? '<span class="mu">' + h(p.slice(0, p.lastIndexOf("/"))) + "</span>" : "") + "</span></button>";
+      return '<button class="odr" style="width:100%;text-align:left" data-mmdp="' + i + '"><span class="odn" data-noi18n><b>' + h(baseOf$2(p)) + "</b>" + (/\//.test(p) ? '<span class="mu">' + h(p.slice(0, p.lastIndexOf("/"))) + "</span>" : "") + "</span></button>";
     }).join("") + '</div><div class="row" style="gap:8px;justify-content:flex-end"><button class="b sec" data-mmdp="">キャンセル</button></div></div>';
     d.hidden = false;
     var b4 = d.querySelector("[data-mmdp]");
@@ -65938,6 +66383,12 @@ function trackH(d) {
   saveP();
   drawTL();
 }
+function kfTl(c) {
+  var p = curProp(c);
+  return isPk(p) || isGroup(p) ? groupTimes(c, p).map(function(t2) {
+    return c.start + (t2 - c.in);
+  }) : kfTimes(c, p);
+}
 var ACT;
 function jump(dir2) {
   var pts = [0, progDur()];
@@ -66455,6 +66906,14 @@ function init$d() {
     kfTog: function(v) {
       var a = v.split("|"), c = C(a[0]);
       if (!c) return;
+      if (isPk(a[1]) || isGroup(a[1])) {
+        if (locked(c)) return;
+        mark();
+        poseKfTog(c, a[1]);
+        S.kfProp = a[1];
+        changed();
+        return;
+      }
       mark();
       if (KF_PROPS.indexOf(a[1]) < 0 && c[a[1]] == null) {
         if (a[1].indexOf("/") > 0) {
@@ -66470,8 +66929,12 @@ function init$d() {
     kfToggle: function() {
       var c = fxClip();
       if (!c) return;
-      mark();
       var cp0 = curProp(c);
+      if (isPk(cp0) || isGroup(cp0)) {
+        ACT.kfTog(c.id + "|" + cp0);
+        return;
+      }
+      mark();
       if (KF_PROPS.indexOf(cp0) < 0 && c[cp0] == null) c[cp0] = propVal(c, cp0);
       speedKfPrep(c, cp0);
       toggleKf(c, cp0, S.t.edit);
@@ -66487,6 +66950,16 @@ function init$d() {
     },
     kfClear: function() {
       var c = fxClip(), p = curProp(c);
+      if (c && (isPk(p) || isGroup(p))) {
+        var gk = groupKeys(c, p);
+        if (!gk.length || locked(c)) return;
+        mark();
+        gk.forEach(function(k) {
+          clearKf(c, k, S.t.edit);
+        });
+        changed();
+        return;
+      }
       if (!c || !(c.kf && c.kf[p])) return;
       mark();
       speedKfPrep(c, p);
@@ -66496,7 +66969,7 @@ function init$d() {
     kfPrev: function() {
       var c = fxClip();
       if (!c) return;
-      var L2 = kfTimes(c, curProp(c)).filter(function(t2) {
+      var L2 = kfTl(c).filter(function(t2) {
         return t2 < S.t.edit - 4e-3;
       });
       if (!L2.length) return;
@@ -66506,7 +66979,7 @@ function init$d() {
     kfNext: function() {
       var c = fxClip();
       if (!c) return;
-      var L2 = kfTimes(c, curProp(c)).filter(function(t2) {
+      var L2 = kfTl(c).filter(function(t2) {
         return t2 > S.t.edit + 4e-3;
       });
       if (!L2.length) return;
@@ -67356,7 +67829,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/25 08:35"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/25 08:56"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -67673,7 +68146,12 @@ function targets() {
   const c = fxClip();
   if (!c) return null;
   if (S.kfSelC === c.id && (S.kfSel || []).length) return { c, list: S.kfSel.slice() };
-  const p = curProp(c), i = kfIndex(c, p, srcTime(c, S.t.edit));
+  const p = curProp(c);
+  if (isGroup(p)) {
+    const l = keysAt(c, p, srcTime(c, S.t.edit));
+    return l.length ? { c, list: l } : null;
+  }
+  const i = kfIndex(c, p, srcTime(c, S.t.edit));
   return i >= 0 ? { c, list: [[p, kfList(c, p)[i].t]] } : null;
 }
 function curEase(g2) {
@@ -68715,6 +69193,24 @@ function itemsFor(t2) {
         setProg(kc.start + (kk.t - kc.in));
       }
       S.kfProp = kp[0];
+      draw$1();
+    }
+    return kfItems();
+  }
+  el2 = q2("[data-kfg]");
+  if (el2) {
+    var gc = fxClip(), ga = el2.dataset.kfg.split("|"), gl2 = gc ? keysAt(gc, ga[0], +ga[1]) : [];
+    if (gl2.length) {
+      if (!gl2.every(function(x) {
+        return S.kfSelC === gc.id && (S.kfSel || []).some(function(y) {
+          return y[0] === x[0] && Math.abs(y[1] - x[1]) < 1e-4;
+        });
+      })) {
+        S.kfSel = gl2;
+        S.kfSelC = gc.id;
+        setProg(gc.start + (+ga[1] - gc.in));
+      }
+      S.kfProp = ga[0];
       draw$1();
     }
     return kfItems();
