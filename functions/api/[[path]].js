@@ -263,7 +263,14 @@ async function listProjects(db, pid) {
   return out;
 }
 
-// b.team：そのチームの中に作る（管理者・企画担当）。b.teamName：新しいチームの名前（なければ、プロジェクトの名前）
+// 台本の最初の中身（YahiboStudioApp の core/swDoc.ts の blankSecs と同じ）。書いておかないと、Scenario Writer を開いたときに、その端末に残っている別の台本が入ることがある
+async function initSecs(db, id, title, by) {
+  const nid = (p) => p + '_' + rnd(8, '0123456789ABCDEFGHJKMNPQRSTVWXYZ'), v = await nextVer(db), now = Date.now();
+  const o = { plan: { theme: '', title, len: '', target: '', over: '', intent: '', pid: nid('prj') }, scenes: [{ id: nid('scn'), t: 'シーン 1', m: '0:00', n: '', w: '', s: 0 }], rows: [], cards: [], memos: [], cast: [] };
+  const col = 'p/' + id + '/sections';
+  await db.batch(Object.keys(o).map((k) => db.prepare('INSERT INTO docs (path, col, data, ver) VALUES (?, ?, ?, ?) ON CONFLICT(path) DO NOTHING').bind(col + '/' + k, col, JSON.stringify({ j: JSON.stringify(o[k]), by, ts: now }), v)));
+}
+// b.init：台本の最初の中身も書く。b.team：そのチームの中に作る（管理者・企画担当）。b.teamName：新しいチームの名前（なければ、プロジェクトの名前）
 async function createProject(db, pid, b) {
   const name = cleanName(b.name, '新しいプロジェクト');
   let team = '';
@@ -292,11 +299,13 @@ async function createProject(db, pid, b) {
       db.prepare("INSERT INTO docs (path, col, data, ver) SELECT ? || substr(path, ?), ?, data, ? FROM docs WHERE col = ? AND data IS NOT NULL ON CONFLICT(path) DO NOTHING")
         .bind(col, ('p/' + team + '/members').length + 1, col, v, 'p/' + team + '/members'),
     ]);
+    if (b.init) await initSecs(db, id, name, ((await getDoc(db, col + '/' + pid)) || {}).uid || '');
     return { id, name, team };
   }
   if (typeof b.teamName === 'string' && b.teamName.trim()) await db.prepare('INSERT INTO teams (id, name, created, by) VALUES (?, ?, ?, ?)').bind(id, cleanName(b.teamName, name), now, pid).run();
   await put(db, 'p/' + id + '/meta/project', { code: genCode(), created: now });
   await put(db, 'p/' + id + '/members/' + pid, { uid: newUid(), name: cleanName(b.me, '管理者'), roles: [ADMIN], joined: now });
+  if (b.init) await initSecs(db, id, name, '');
   return { id, name, team: id };
 }
 
@@ -1479,6 +1488,14 @@ async function handle(ctx) {
   if ((route === 'edthumb' || route === 'edthumbs') && req.method === 'POST') return edThumbs(req, db, pid, route);
   if (route === 'projects' && req.method === 'GET') return json({ projects: await listProjects(db, pid) });
   if (route === 'projects' && req.method === 'POST') { const r = await createProject(db, pid, await req.json().catch(() => ({}))); return r.error ? json({ error: r.error }, r.status) : json(r); }
+  // チームの招待コードとメンバー（メンバーだけ）。台本の中身は読まない
+  if (seg[0] === 'teams' && isId(seg[1]) && seg.length === 2 && req.method === 'GET') {
+    const team = await teamOf(db, seg[1]), pre = 'p/' + team + '/members/';
+    if (!(await getDoc(db, pre + pid))) return json({ error: 'このチームのメンバーではありません' }, 403);
+    const rows = (await db.prepare('SELECT path, data FROM docs WHERE col = ? AND data IS NOT NULL').bind(pre.slice(0, -1)).all()).results, members = {};
+    for (const r of rows) members[r.path.slice(pre.length)] = JSON.parse(r.data);
+    return json({ id: team, code: ((await getDoc(db, 'p/' + team + '/meta/project')) || {}).code || '', members });
+  }
   // チームの名前を変える（管理者だけ）
   if (seg[0] === 'teams' && isId(seg[1]) && seg.length === 2 && req.method === 'POST') {
     const team = await teamOf(db, seg[1]);

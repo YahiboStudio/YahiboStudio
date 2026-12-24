@@ -36,6 +36,7 @@ jobs:
           raw src/matsuko-editor.html "$RUNNER_TEMP/editor.html"
           raw src/yahibo-media.html "$RUNNER_TEMP/media.html"
           mkdir -p public/app public/editor public/media
+          raw src/team-ui.js public/team-ui.js || echo "::warning::team-ui.js がまだありません"
           cp "$RUNNER_TEMP/portal.html" public/app/index.html
           cp "$RUNNER_TEMP/media.html" public/media/index.html
           node scripts/wrap-scenario.mjs "$RUNNER_TEMP/sw.html" public/scenario/index.html

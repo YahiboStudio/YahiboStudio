@@ -6,6 +6,6 @@ const [src, out] = process.argv.slice(2);
 let s = readFileSync(src, 'utf8');
 const mark = '<script>\n(function(){if(window.claude)return;';
 if (!s.includes(mark)) throw new Error('テストモードの script が見つかりません');
-s = s.replace(mark, '<script src="/team.js"></script>\n<script src="/collab.js"></script>\n<script src="/sw-cloud.js"></script>\n' + mark);
+s = s.replace(mark, '<script src="/team.js"></script>\n<script src="/team-ui.js"></script>\n<script src="/collab.js"></script>\n<script src="/sw-cloud.js"></script>\n' + mark);
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, s);
