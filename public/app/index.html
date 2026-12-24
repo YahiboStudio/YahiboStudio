@@ -740,6 +740,13 @@ let PG = null;
 let E, BOX = null, BACK = null;
 let V = "load", ERR = "", PICK = false, BUSY = false, ED = "", N = 0;
 let L = null, T = null;
+let MQ = "";
+const matRow = (x, pick) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h(x.name) + '</b><span class="ytm-mu">' + (x.by ? "<span data-noi18n>" + h(x.by) + "</span>　" : "") + h(new Date(x.at).toLocaleDateString("ja-JP")) + "</span></div></div>";
+const matList = () => {
+  const w = MQ.trim().toLowerCase();
+  [].filter((x) => x.name.toLowerCase().includes(w));
+  return '<p class="ytm-mu">読み込んでいます…</p>';
+};
 let SV$1 = [];
 let INV = [];
 let IV = [], MATES = null;
@@ -798,6 +805,7 @@ function draw() {
   if (!BOX) return;
   if (V === "load") return frame(PICK ? "プロジェクトを選ぶ" : "チームの管理", '<p class="ytm-mu">読み込んでいます…</p>', PG ? "" : btn("閉じる", "close"));
   if (V === "err") return frame("チームの管理", '<p class="ytm-er">チームを読み込めませんでした：' + h(ERR) + "</p>", PG ? btn("チームの一覧", "list") : btn("閉じる", "close", "", "pri"));
+  if (V === "mat") return frame("チームの素材を選ぶ", '<label class="ytm-f"><span>素材を検索</span><input id="ytmMq" type="search" autocomplete="off" value="' + h(MQ) + '"></label><div class="ytm-ml">' + matList() + "</div>" + err(), btn("キャンセル", "close"), 520);
   if (V === "list") return list();
   if (V === "team") return team();
   if (V === "ask" && Q) return frame(Q.t, "<p>" + h(Q.m) + "</p>", btn("キャンセル", "team") + btn(Q.yes, "yes", "", "pri"), 440);
@@ -971,7 +979,7 @@ function team() {
     '<div class="ytm-top">' + (adm ? '<input data-name maxlength="80" aria-label="チームの名前" value="' + h(T.name) + '">' : '<b data-noi18n title="' + h(T.name) + '">' + h(T.name) + "</b>") + '</div><div class="ytm-i"><div><span class="ytm-mu">招待コード</span><b>' + h(T.code || "—") + "</b></div>" + (T.code ? btn("コードをコピー", "copy", "code", "s") + btn("招待文をコピー", "copy", "text", "s") + btn("拡大表示", "code", "", "s") : "") + (adm ? btn("再発行…", "renew", "", "s") : "") + '<p class="ytm-mu">コードを知っている人は、閲覧者として参加できます。参加したあとで、管理者がロールを設定します。</p></div><div class="ytm-h"><span>プロジェクト</span>' + (t && canMake(t) ? btn("プロジェクトを作成…", "pj", "", "s") : "") + '</div><div class="ytm-l">' + ko(t).map(pjRow).join("") + '</div><div class="ytm-h"><span>メンバー</span>' + (adm && isAcct() ? btn("メンバーを招待…", "inv", "", "s") : "") + '</div><div class="ytm-l">' + ks.map((k, i) => {
       const m = T.mem[k], n = m.name || "名前なし";
       return '<div class="ytm-r ytm-m"><span class="ytm-av" style="background:' + COLORS[i % COLORS.length] + '" aria-hidden="true">' + h(Array.from(n)[0]) + '</span><div class="ytm-n"><b><span data-noi18n title="' + h(n) + '">' + h(n) + "</span>" + (k === me2 ? "（自分）" : "") + '</b><span class="ytm-mu">' + h((m.roles || []).join("・")) + "</span></div>" + (k === me2 ? btn("表示名を変更", "me", "", "s") : "") + (adm ? btn(ED === k ? "閉じる" : "ロールを変更", "role", k, "s") + (k !== me2 ? btn("削除", "del", k, "s") : "") : "") + (ED === k ? '<div class="ytm-ro">' + ROLES.map((r) => '<label><input type="checkbox" data-role="' + h(r) + '"' + (has(m, r) ? " checked" : "") + "><span>" + h(r) + '<small class="ytm-mu">' + h(DOES[r]) + "</small></span></label>").join("") + "</div>" : "") + "</div>";
-    }).join("") + "</div>" + (T.inv.length ? '<div class="ytm-h"><span>招待中</span></div><div class="ytm-l">' + T.inv.map((x) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h(x.name || "名前なし") + '</b><span class="ytm-mu">' + h(x.roles.join("・")) + "　<span data-noi18n>" + h(x.uid) + "</span></span></div>" + btn("招待を取り消す", "uninv", x.uid, "s") + "</div>").join("") + "</div>" : "") + '<div class="ytm-h"><span>チームの保存先</span></div>' + storeBox(t, adm),
+    }).join("") + "</div>" + (T.inv.length ? '<div class="ytm-h"><span>招待中</span></div><div class="ytm-l">' + T.inv.map((x) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h(x.name || "名前なし") + '</b><span class="ytm-mu">' + h(x.roles.join("・")) + "　<span data-noi18n>" + h(x.uid) + "</span></span></div>" + btn("招待を取り消す", "uninv", x.uid, "s") + "</div>").join("") + "</div>" : "") + '<div class="ytm-h"><span>チームの保存先</span></div>' + storeBox(t, adm) + (t?.store && T.st?.recent?.length ? '<div class="ytm-h"><span>最近の素材</span></div><div class="ytm-l">' + T.st.recent.map((x) => matRow(x)).join("") + "</div>" : ""),
     btn("チームの一覧", "list") + (PG ? "" : btn("閉じる", "close", "", "pri")),
     680
   );
@@ -1203,6 +1211,10 @@ function act(a, v) {
     f?.();
     return;
   }
+  if (a === "mpick") {
+    close$1();
+    return;
+  }
   if (a === "uid") {
     copyText(v).then(() => E.toast("ユーザー ID をコピーしました"), () => E.toast("コピーできませんでした"));
     return;
@@ -1389,6 +1401,13 @@ function box(cls) {
   };
   BOX2.addEventListener("change", edit);
   BOX2.addEventListener("focusout", edit);
+  BOX2.addEventListener("input", (e) => {
+    const t = e.target, m = BOX2.querySelector(".ytm-ml");
+    if (t.id === "ytmMq" && m) {
+      MQ = t.value;
+      m.innerHTML = matList();
+    }
+  });
   for (const k of ["input", "pointerdown", "mousedown", "contextmenu", "dblclick", "submit"]) BOX2.addEventListener(k, (e) => e.stopPropagation());
   return BOX2;
 }
