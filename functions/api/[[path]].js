@@ -66,6 +66,10 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS teams (id TEXT PRIMARY KEY, name TEXT NOT NULL, created INTEGER NOT NULL, by TEXT)',
   'CREATE TABLE IF NOT EXISTS teampj (pj TEXT PRIMARY KEY, team TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS teampj_team ON teampj (team)',
+  // ユーザー ID（YS-XXXX-XXXX。MatsukoEditor の docs/team-member-plan.md の TM2）。ログインしたアカウントだけに付ける。秘密の値ではない。pid は変えない
+  'CREATE TABLE IF NOT EXISTS uids (uid TEXT PRIMARY KEY, pid TEXT NOT NULL UNIQUE, created INTEGER NOT NULL)',
+  // ユーザー ID を調べた回数（1 人 1 日 UID_MAX 回まで。総当たりで名前を集められないように）
+  'CREATE TABLE IF NOT EXISTS uidtry (pid TEXT PRIMARY KEY, day INTEGER NOT NULL, n INTEGER NOT NULL)',
   // チームの保存先（docs/team-drive-plan.md）：管理者の Google ドライブを、サーバーが仲立ちして使う。rt：暗号にした更新の鍵（TOKEN_KEY）
   'CREATE TABLE IF NOT EXISTS tstore (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, owner TEXT NOT NULL, email TEXT, rt TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS stores (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, fid TEXT, name TEXT, owner TEXT NOT NULL, email TEXT, saved INTEGER, at INTEGER NOT NULL)',
@@ -1277,8 +1281,38 @@ async function legacyMs(db, pid) {
 function cloudOf(a) {
   try { return JSON.parse((a && a.cloud) || '{}') || {}; } catch { return {}; }
 }
-function accountJson(a, ids) {
-  return { pid: a.pid, name: a.name || '', email: a.email || '', created: a.created, idents: ids.map((i) => ({ prov: i.prov, email: i.email || '' })), cloud: cloudOf(a) };
+async function accountJson(db, a) {
+  const ids = await identsOf(db, a.pid);
+  return { uid: await uidOf(db, a.pid), pid: a.pid, name: a.name || '', email: a.email || '', created: a.created, idents: ids.map((i) => ({ prov: i.prov, email: i.email || '' })), cloud: cloudOf(a) };
+}
+/** ユーザー ID。なければ作る（前からのアカウントにも、アカウントの情報を読んだときに付く） */
+async function uidOf(db, pid) {
+  for (let i = 0; i < 5; i++) {
+    const r = await db.prepare('SELECT uid FROM uids WHERE pid = ?').bind(pid).first();
+    if (r) return r.uid;
+    const x = rnd(8, 'ABCDEFGHJKMNPQRSTVWXYZ23456789');
+    // 重なったとき・同時に作ったときは何も入らない → 読み直す
+    await db.prepare('INSERT OR IGNORE INTO uids (uid, pid, created) VALUES (?, ?, ?)').bind('YS-' + x.slice(0, 4) + '-' + x.slice(4), pid, Date.now()).run();
+  }
+  return '';
+}
+const UID_MAX = 100;
+/** 入力されたユーザー ID を決まった形に（全角・小文字・空白・ハイフンの違いを許す）。違う形なら '' */
+function cleanUid(v) {
+  const x = String(v || '').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^YS(?=.{8}$)/, '');
+  return /^[A-HJKMNP-TV-Z2-9]{8}$/.test(x) ? 'YS-' + x.slice(0, 4) + '-' + x.slice(4) : '';
+}
+/** ユーザー ID → 表示名だけ（メールアドレス・pid は返さない）。完全に一致したときだけ */
+async function uidApi(req, db, pid) {
+  if (!acctPid(pid)) return json({ error: 'ログインしていません' }, 401);
+  const b = await req.json().catch(() => ({})), uid = cleanUid(b.uid);
+  if (!uid) return json({ error: 'ユーザー ID の形が正しくありません' }, 400);
+  const day = Math.floor(Date.now() / 86400000);
+  const t = await db.prepare('INSERT INTO uidtry (pid, day, n) VALUES (?, ?, 1) ON CONFLICT(pid) DO UPDATE SET n = CASE WHEN day = excluded.day THEN n + 1 ELSE 1 END, day = excluded.day RETURNING n').bind(pid, day).first();
+  if (t && t.n > UID_MAX) return json({ error: '今日はこれ以上検索できません。明日、もう一度お試しください' }, 429);
+  const r = await db.prepare('SELECT a.name, u.pid FROM uids u JOIN accounts a ON a.pid = u.pid WHERE u.uid = ?').bind(uid).first();
+  if (!r) return json({ error: 'このユーザー ID は見つかりません' }, 404);
+  return json({ uid, name: r.name || '', me: r.pid === pid });
 }
 async function identsOf(db, pid) { return (await db.prepare('SELECT prov, email FROM idents WHERE pid = ? ORDER BY created').bind(pid).all()).results; }
 
@@ -1306,7 +1340,7 @@ async function login(req, db, ids) {
     if (pid && pid !== old) return json({ error: 'このアカウントは、別の Yahibo アカウントで使われています' }, 409);
     if (!(await ensureAccount(db, old))) return json({ error: 'アカウントがありません' }, 404);
     if (!pid) await db.prepare('INSERT INTO idents (prov, sub, pid, email, created) VALUES (?, ?, ?, ?, ?)').bind(prov, sub, old, email, now).run();
-    return json({ linked: true, account: accountJson(await accountOf(db, old), await identsOf(db, old)) });
+    return json({ linked: true, account: await accountJson(db, await accountOf(db, old)) });
   }
   if (!pid && prov === 'ms') {
     const legacy = 'ms_' + sub;
@@ -1332,7 +1366,7 @@ async function login(req, db, ids) {
     }
   }
   const a = await accountOf(db, pid);
-  return json({ pid, tok, name: (a && a.name) || name, email, prov, account: a ? accountJson(a, await identsOf(db, pid)) : null });
+  return json({ pid, tok, name: (a && a.name) || name, email, prov, account: a ? await accountJson(db, a) : null });
 }
 
 // クラウドの紐づけ：名前（メールアドレス）だけを置く。ログインの鍵は置かない
@@ -1353,13 +1387,13 @@ async function accountApi(req, db, pid, sub) {
   if (!acctPid(pid)) return json({ error: 'ログインしていません' }, 401);
   const a = await ensureAccount(db, pid);
   if (!a) return json({ error: 'アカウントがありません' }, 404);
-  if (!sub && req.method === 'GET') return json({ account: accountJson(a, await identsOf(db, pid)) });
+  if (!sub && req.method === 'GET') return json({ account: await accountJson(db, a) });
   if (!sub && req.method === 'POST') {
     const b = await req.json().catch(() => ({}));
     const name = typeof b.name === 'string' ? cleanName(b.name, a.name || '') : a.name;
     const cloud = b.cloud ? cleanCloud(cloudOf(a), b.cloud) : cloudOf(a);
     await db.prepare('UPDATE accounts SET name = ?, cloud = ? WHERE pid = ?').bind(name, JSON.stringify(cloud), pid).run();
-    return json({ account: accountJson(await accountOf(db, pid), await identsOf(db, pid)) });
+    return json({ account: await accountJson(db, await accountOf(db, pid)) });
   }
   if (sub === 'unlink' && req.method === 'POST') {
     const b = await req.json().catch(() => ({}));
@@ -1367,7 +1401,7 @@ async function accountApi(req, db, pid, sub) {
     const list = await identsOf(db, pid);
     if (!list.some((i) => i.prov !== prov)) return json({ error: '最後のログインの方法は解除できません' }, 400);
     await db.prepare('DELETE FROM idents WHERE pid = ? AND prov = ?').bind(pid, prov).run();
-    return json({ account: accountJson(a, await identsOf(db, pid)) });
+    return json({ account: await accountJson(db, a) });
   }
   return json({ error: 'ありません' }, 404);
 }
@@ -1477,6 +1511,8 @@ async function handle(ctx) {
 
   // Yahibo アカウント：GET・POST /api/account（表示名・クラウド）、POST /api/account/unlink（ログインの方法の解除）
   if (seg[0] === 'account' && seg.length <= 2) return accountApi(req, db, pid, seg[1] || '');
+  // ユーザー ID から表示名を調べる：POST /api/uid { uid }
+  if (seg[0] === 'uid' && seg.length === 1 && req.method === 'POST') return uidApi(req, db, pid);
   // Media Browser：自分の素材サイト（Yahibo アカウントだけ）
   if (seg[0] === 'media' && seg[1] === 'sites' && seg.length <= 3) return mediaSites(req, db, pid, seg[2] || '');
   // Media Browser：規約の写し（GET 一覧・GET 1 件・POST 取ってくる）
