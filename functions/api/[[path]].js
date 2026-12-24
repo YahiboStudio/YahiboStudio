@@ -246,10 +246,19 @@ async function createProject(db, pid, b) {
   return { id, name };
 }
 
+// 入力された招待コードをそろえる：全角・小文字・空白・ハイフン・見えない文字。招待文を丸ごと貼り付けたときは、その中のコードを使う
+function readCode(v) {
+  const s = String(v || '').slice(0, 2000).normalize('NFKC').toUpperCase();
+  const m = /招待コード\s*:\s*([A-Z0-9]{6})(?![A-Z0-9])/.exec(s);
+  return m ? m[1] : s.replace(/[\s\p{Cf}\p{Pd}\u2212\u30fc_]/gu, '');
+}
+
 async function joinProject(db, pid, b) {
-  const code = String(b.code || '').trim().toUpperCase();
+  const code = readCode(b.code);
+  // 招待コードに使わない文字（genCode）が入っていれば、見間違いだと分かるように知らせる
+  if (/^[A-Z0-9]{6}$/.test(code) && /[01ILOU]/.test(code)) return json({ error: '招待コードが違います。0・1・I・L・O・U の文字は使われていません' }, 403);
   if (!/^[A-Z0-9]{6}$/.test(code)) return json({ error: '招待コードが違います' }, 403);
-  const r = await db.prepare("SELECT path FROM docs WHERE path LIKE 'p/%/meta/project' AND json_extract(data, '$.code') = ?").bind(code).first();
+  const r = await db.prepare("SELECT path FROM docs WHERE path IN (SELECT 'p/' || id || '/meta/project' FROM projects UNION SELECT 'p/" + MAIN + "/meta/project') AND json_extract(data, '$.code') = ?").bind(code).first();
   if (!r) return json({ error: '招待コードが違います' }, 403);
   const id = r.path.split('/')[1];
   const pj = await db.prepare('SELECT name FROM projects WHERE id = ?').bind(id).first();
