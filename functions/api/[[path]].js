@@ -66,6 +66,13 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS teams (id TEXT PRIMARY KEY, name TEXT NOT NULL, created INTEGER NOT NULL, by TEXT)',
   'CREATE TABLE IF NOT EXISTS teampj (pj TEXT PRIMARY KEY, team TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS teampj_team ON teampj (team)',
+  // ユーザー ID（YS-XXXX-XXXX。MatsukoEditor の docs/team-member-plan.md の TM2）。ログインしたアカウントだけに付ける。秘密の値ではない。pid は変えない
+  'CREATE TABLE IF NOT EXISTS uids (uid TEXT PRIMARY KEY, pid TEXT NOT NULL UNIQUE, created INTEGER NOT NULL)',
+  // ユーザー ID を調べた回数（1 人 1 日 UID_MAX 回まで。総当たりで名前を集められないように）
+  'CREATE TABLE IF NOT EXISTS uidtry (pid TEXT PRIMARY KEY, day INTEGER NOT NULL, n INTEGER NOT NULL)',
+  // チームへの招待（TM3）。本人が「参加する」を押すまで、メンバーではない。参加・辞退・取り消しで行を消す
+  'CREATE TABLE IF NOT EXISTS invites (pid TEXT NOT NULL, team TEXT NOT NULL, roles TEXT NOT NULL, by TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (pid, team))',
+  'CREATE INDEX IF NOT EXISTS invites_team ON invites (team)',
   // チームの保存先（docs/team-drive-plan.md）：管理者の Google ドライブを、サーバーが仲立ちして使う。rt：暗号にした更新の鍵（TOKEN_KEY）
   'CREATE TABLE IF NOT EXISTS tstore (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, owner TEXT NOT NULL, email TEXT, rt TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS stores (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, fid TEXT, name TEXT, owner TEXT NOT NULL, email TEXT, saved INTEGER, at INTEGER NOT NULL)',
@@ -306,6 +313,8 @@ async function createProject(db, pid, b) {
   await put(db, 'p/' + id + '/meta/project', { code: genCode(), created: now });
   await put(db, 'p/' + id + '/members/' + pid, { uid: newUid(), name: cleanName(b.me, '管理者'), roles: [ADMIN], joined: now });
   if (b.init) await initSecs(db, id, name, '');
+  // 作成と同時に招待する
+  if (Array.isArray(b.invites) && b.invites.length && acctPid(pid)) return { id, name, team: id, invited: await invite(db, pid, id, b.invites) };
   return { id, name, team: id };
 }
 
@@ -327,7 +336,12 @@ async function joinProject(db, pid, b) {
   const id = await teamOf(db, r.path.split('/')[1]);
   const pj = await db.prepare('SELECT name FROM projects WHERE id = ?').bind(id).first();
   if (!pj && id !== MAIN) return json({ error: '招待コードが違います' }, 403);
-  if (!(await getDoc(db, 'p/' + id + '/members/' + pid))) await putTeam(db, id, 'members/' + pid, { uid: newUid(), name: cleanName(b.name, '参加者'), roles: [VIEWER], joined: Date.now() });
+  // 招待が届いている人は、招待のときに決めたロールになる
+  const iv = acctPid(pid) ? await db.prepare('SELECT roles FROM invites WHERE pid = ? AND team = ?').bind(pid, id).first() : null;
+  if (!(await getDoc(db, 'p/' + id + '/members/' + pid))) {
+    if (iv) await addMember(db, pid, id, cleanName(b.name, '参加者'), JSON.parse(iv.roles));
+    else await putTeam(db, id, 'members/' + pid, { uid: newUid(), name: cleanName(b.name, '参加者'), roles: [VIEWER], joined: Date.now() });
+  }
   return json({ ok: true, id, name: pj ? pj.name : 'プロジェクト' });
 }
 
@@ -362,6 +376,69 @@ async function copyProject(db, pid, src, me, b) {
   return r;
 }
 
+// ---------- ユーザー ID を指定した招待（TM3） ----------
+const INV_ROLES = [ADMIN, '講師・ディレクター', '企画担当', '台本担当', '素材担当', '編集担当', '音声担当', '確認担当', VIEWER];
+const MAX_INV = 50; // 1 チームの、返事を待っている招待
+function invRoles(v) {
+  const x = INV_ROLES.filter((r) => Array.isArray(v) && v.includes(r)), y = x.filter((r) => r !== VIEWER);
+  return y.length ? y : [VIEWER];
+}
+/** list：[{ uid, roles }]。返事は 1 人ごとの結果。pid は返さない */
+async function invite(db, pid, team, list) {
+  const out = [], L = (Array.isArray(list) ? list : []).slice(0, 20);
+  for (const x of L) {
+    const uid = cleanUid(x && x.uid), no = (error) => out.push({ uid: uid || String((x && x.uid) || '').slice(0, 20), error });
+    if (!uid) { no('ユーザー ID の形が正しくありません'); continue; }
+    if (!(await uidTry(db, pid))) { no(UID_OVER); continue; }
+    const u = await db.prepare('SELECT u.pid, a.name FROM uids u JOIN accounts a ON a.pid = u.pid WHERE u.uid = ?').bind(uid).first();
+    if (!u) { no('このユーザー ID は見つかりません'); continue; }
+    if (await getDoc(db, 'p/' + team + '/members/' + u.pid)) { no('すでにこのチームのメンバーです'); continue; }
+    const n = await db.prepare('SELECT COUNT(*) AS n FROM invites WHERE team = ? AND pid <> ?').bind(team, u.pid).first();
+    if (n.n >= MAX_INV) { no('招待できるのは、1 つのチームにつき同時に ' + MAX_INV + ' 人までです'); continue; }
+    await db.prepare('INSERT INTO invites (pid, team, roles, by, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(pid, team) DO UPDATE SET roles = excluded.roles, by = excluded.by, at = excluded.at')
+      .bind(u.pid, team, JSON.stringify(invRoles(x.roles)), pid, Date.now()).run();
+    out.push({ uid, name: u.name || '', ok: true });
+  }
+  return out;
+}
+/** 自分に届いている招待（もうメンバーになっているチームは出さない） */
+async function myInvites(db, pid) {
+  if (!acctPid(pid)) return [];
+  const r = (await db.prepare(`SELECT i.team, i.roles, i.at, COALESCE(t.name, p.name) AS name, json_extract(d.data, '$.name') AS byname
+    FROM invites i JOIN projects p ON p.id = i.team LEFT JOIN teams t ON t.id = i.team LEFT JOIN docs d ON d.path = 'p/' || i.team || '/members/' || i.by
+    WHERE i.pid = ? AND NOT EXISTS (SELECT 1 FROM docs m WHERE m.path = 'p/' || i.team || '/members/' || i.pid AND m.data IS NOT NULL) ORDER BY i.at DESC`).bind(pid).all()).results;
+  return r.map((x) => ({ team: x.team, name: x.name, by: x.byname || '', roles: JSON.parse(x.roles), at: x.at }));
+}
+async function teamInvites(db, team) {
+  const r = (await db.prepare('SELECT u.uid, a.name, i.roles, i.at FROM invites i JOIN uids u ON u.pid = i.pid LEFT JOIN accounts a ON a.pid = i.pid WHERE i.team = ? ORDER BY i.at').bind(team).all()).results;
+  return r.map((x) => ({ uid: x.uid, name: x.name || '', roles: JSON.parse(x.roles), at: x.at }));
+}
+/** 招待への返事：{ team, ok }。参加すると、招待のときに決めたロールになる */
+async function answerInvite(db, pid, b) {
+  const team = isId(b.team) ? b.team : '';
+  const v = acctPid(pid) && team ? await db.prepare('SELECT roles FROM invites WHERE pid = ? AND team = ?').bind(pid, team).first() : null;
+  const pj = v ? await db.prepare('SELECT name FROM projects WHERE id = ?').bind(team).first() : null;
+  if (!pj) return json({ error: 'この招待は取り消されました' }, 404);
+  if (b.ok === true && !(await getDoc(db, 'p/' + team + '/members/' + pid))) await addMember(db, pid, team, cleanName(b.name, ((await accountOf(db, pid)) || {}).name || '参加者'), JSON.parse(v.roles));
+  else await db.prepare('DELETE FROM invites WHERE pid = ? AND team = ?').bind(pid, team).run();
+  return json({ ok: true, id: team, team, name: pj.name });
+}
+async function addMember(db, pid, team, name, rl) {
+  await putTeam(db, team, 'members/' + pid, { uid: newUid(), name, roles: rl, joined: Date.now() });
+  await db.prepare('DELETE FROM invites WHERE pid = ? AND team = ?').bind(pid, team).run();
+}
+/** 同じチームのメンバー（招待する相手の候補）：ユーザー ID と、チームでの表示名 */
+async function mates(db, pid) {
+  if (!acctPid(pid)) return json({ error: 'ログインしていません' }, 401);
+  const rows = (await db.prepare(`SELECT DISTINCT o.path, o.data FROM docs m JOIN docs o ON o.col = m.col AND o.data IS NOT NULL
+    WHERE m.path LIKE 'p/%' AND substr(m.path, -length('/members/' || ?)) = '/members/' || ? AND m.data IS NOT NULL`).bind(pid, pid).all()).results;
+  const L = new Map();
+  for (const r of rows) { const k = r.path.split('/')[3]; if (k !== pid && acctPid(k) && !L.has(k)) L.set(k, JSON.parse(r.data).name || ''); }
+  const out = [];
+  for (const [k, name] of [...L].slice(0, 100)) if (await accountOf(db, k)) out.push({ uid: await uidOf(db, k), name });
+  return json({ mates: out });
+}
+
 async function deleteProject(db, id) {
   await db.batch([
     db.prepare("DELETE FROM docs WHERE path LIKE ? ESCAPE '\\'").bind('p/' + id.replace(/[\\%_]/g, '\\$&') + '/%'),
@@ -374,6 +451,7 @@ async function deleteProject(db, id) {
     db.prepare('DELETE FROM edperms WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM teampj WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM teams WHERE id = ?').bind(id),
+    db.prepare('DELETE FROM invites WHERE team = ?').bind(id),
     // チームの保存先の鍵（Google ドライブのファイルは削除しない）
     db.prepare('DELETE FROM tstore WHERE pj = ?').bind(id),
   ]);
@@ -1277,8 +1355,43 @@ async function legacyMs(db, pid) {
 function cloudOf(a) {
   try { return JSON.parse((a && a.cloud) || '{}') || {}; } catch { return {}; }
 }
-function accountJson(a, ids) {
-  return { pid: a.pid, name: a.name || '', email: a.email || '', created: a.created, idents: ids.map((i) => ({ prov: i.prov, email: i.email || '' })), cloud: cloudOf(a) };
+async function accountJson(db, a) {
+  const ids = await identsOf(db, a.pid);
+  return { uid: await uidOf(db, a.pid), pid: a.pid, name: a.name || '', email: a.email || '', created: a.created, idents: ids.map((i) => ({ prov: i.prov, email: i.email || '' })), cloud: cloudOf(a) };
+}
+/** ユーザー ID。なければ作る（前からのアカウントにも、アカウントの情報を読んだときに付く） */
+async function uidOf(db, pid) {
+  for (let i = 0; i < 5; i++) {
+    const r = await db.prepare('SELECT uid FROM uids WHERE pid = ?').bind(pid).first();
+    if (r) return r.uid;
+    const x = rnd(8, 'ABCDEFGHJKMNPQRSTVWXYZ23456789');
+    // 重なったとき・同時に作ったときは何も入らない → 読み直す
+    await db.prepare('INSERT OR IGNORE INTO uids (uid, pid, created) VALUES (?, ?, ?)').bind('YS-' + x.slice(0, 4) + '-' + x.slice(4), pid, Date.now()).run();
+  }
+  return '';
+}
+const UID_MAX = 100;
+/** 入力されたユーザー ID を決まった形に（全角・小文字・空白・ハイフンの違いを許す）。違う形なら '' */
+function cleanUid(v) {
+  const x = String(v || '').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^YS(?=.{8}$)/, '');
+  return /^[A-HJKMNP-TV-Z2-9]{8}$/.test(x) ? 'YS-' + x.slice(0, 4) + '-' + x.slice(4) : '';
+}
+const UID_OVER = '今日はこれ以上検索できません。明日、もう一度お試しください';
+/** 調べた回数を 1 増やす。1 日の上限を超えたら false */
+async function uidTry(db, pid) {
+  const day = Math.floor(Date.now() / 86400000);
+  const t = await db.prepare('INSERT INTO uidtry (pid, day, n) VALUES (?, ?, 1) ON CONFLICT(pid) DO UPDATE SET n = CASE WHEN day = excluded.day THEN n + 1 ELSE 1 END, day = excluded.day RETURNING n').bind(pid, day).first();
+  return !t || t.n <= UID_MAX;
+}
+/** ユーザー ID → 表示名だけ（メールアドレス・pid は返さない）。完全に一致したときだけ */
+async function uidApi(req, db, pid) {
+  if (!acctPid(pid)) return json({ error: 'ログインしていません' }, 401);
+  const b = await req.json().catch(() => ({})), uid = cleanUid(b.uid);
+  if (!uid) return json({ error: 'ユーザー ID の形が正しくありません' }, 400);
+  if (!(await uidTry(db, pid))) return json({ error: UID_OVER }, 429);
+  const r = await db.prepare('SELECT a.name, u.pid FROM uids u JOIN accounts a ON a.pid = u.pid WHERE u.uid = ?').bind(uid).first();
+  if (!r) return json({ error: 'このユーザー ID は見つかりません' }, 404);
+  return json({ uid, name: r.name || '', me: r.pid === pid });
 }
 async function identsOf(db, pid) { return (await db.prepare('SELECT prov, email FROM idents WHERE pid = ? ORDER BY created').bind(pid).all()).results; }
 
@@ -1306,7 +1419,7 @@ async function login(req, db, ids) {
     if (pid && pid !== old) return json({ error: 'このアカウントは、別の Yahibo アカウントで使われています' }, 409);
     if (!(await ensureAccount(db, old))) return json({ error: 'アカウントがありません' }, 404);
     if (!pid) await db.prepare('INSERT INTO idents (prov, sub, pid, email, created) VALUES (?, ?, ?, ?, ?)').bind(prov, sub, old, email, now).run();
-    return json({ linked: true, account: accountJson(await accountOf(db, old), await identsOf(db, old)) });
+    return json({ linked: true, account: await accountJson(db, await accountOf(db, old)) });
   }
   if (!pid && prov === 'ms') {
     const legacy = 'ms_' + sub;
@@ -1332,7 +1445,7 @@ async function login(req, db, ids) {
     }
   }
   const a = await accountOf(db, pid);
-  return json({ pid, tok, name: (a && a.name) || name, email, prov, account: a ? accountJson(a, await identsOf(db, pid)) : null });
+  return json({ pid, tok, name: (a && a.name) || name, email, prov, account: a ? await accountJson(db, a) : null });
 }
 
 // クラウドの紐づけ：名前（メールアドレス）だけを置く。ログインの鍵は置かない
@@ -1353,13 +1466,13 @@ async function accountApi(req, db, pid, sub) {
   if (!acctPid(pid)) return json({ error: 'ログインしていません' }, 401);
   const a = await ensureAccount(db, pid);
   if (!a) return json({ error: 'アカウントがありません' }, 404);
-  if (!sub && req.method === 'GET') return json({ account: accountJson(a, await identsOf(db, pid)) });
+  if (!sub && req.method === 'GET') return json({ account: await accountJson(db, a) });
   if (!sub && req.method === 'POST') {
     const b = await req.json().catch(() => ({}));
     const name = typeof b.name === 'string' ? cleanName(b.name, a.name || '') : a.name;
     const cloud = b.cloud ? cleanCloud(cloudOf(a), b.cloud) : cloudOf(a);
     await db.prepare('UPDATE accounts SET name = ?, cloud = ? WHERE pid = ?').bind(name, JSON.stringify(cloud), pid).run();
-    return json({ account: accountJson(await accountOf(db, pid), await identsOf(db, pid)) });
+    return json({ account: await accountJson(db, await accountOf(db, pid)) });
   }
   if (sub === 'unlink' && req.method === 'POST') {
     const b = await req.json().catch(() => ({}));
@@ -1367,7 +1480,7 @@ async function accountApi(req, db, pid, sub) {
     const list = await identsOf(db, pid);
     if (!list.some((i) => i.prov !== prov)) return json({ error: '最後のログインの方法は解除できません' }, 400);
     await db.prepare('DELETE FROM idents WHERE pid = ? AND prov = ?').bind(pid, prov).run();
-    return json({ account: accountJson(a, await identsOf(db, pid)) });
+    return json({ account: await accountJson(db, a) });
   }
   return json({ error: 'ありません' }, 404);
 }
@@ -1477,6 +1590,8 @@ async function handle(ctx) {
 
   // Yahibo アカウント：GET・POST /api/account（表示名・クラウド）、POST /api/account/unlink（ログインの方法の解除）
   if (seg[0] === 'account' && seg.length <= 2) return accountApi(req, db, pid, seg[1] || '');
+  // ユーザー ID から表示名を調べる：POST /api/uid { uid }
+  if (seg[0] === 'uid' && seg.length === 1 && req.method === 'POST') return uidApi(req, db, pid);
   // Media Browser：自分の素材サイト（Yahibo アカウントだけ）
   if (seg[0] === 'media' && seg[1] === 'sites' && seg.length <= 3) return mediaSites(req, db, pid, seg[2] || '');
   // Media Browser：規約の写し（GET 一覧・GET 1 件・POST 取ってくる）
@@ -1486,16 +1601,30 @@ async function handle(ctx) {
   if (route === 'edshares' && req.method === 'GET') return json({ shares: await edSharesAll(db, pid), tfiles: await teamFiles(db, pid) });
   // Matsuko Editor のクラウドのプロジェクトのサムネイル：POST edthumb（置く）・POST edthumbs（鍵ごとに読む）
   if ((route === 'edthumb' || route === 'edthumbs') && req.method === 'POST') return edThumbs(req, db, pid, route);
-  if (route === 'projects' && req.method === 'GET') return json({ projects: await listProjects(db, pid) });
+  if (route === 'projects' && req.method === 'GET') return json({ projects: await listProjects(db, pid), invites: await myInvites(db, pid) });
   if (route === 'projects' && req.method === 'POST') { const r = await createProject(db, pid, await req.json().catch(() => ({}))); return r.error ? json({ error: r.error }, r.status) : json(r); }
   // チームの招待コードとメンバー（メンバーだけ）。台本の中身は読まない
   if (seg[0] === 'teams' && isId(seg[1]) && seg.length === 2 && req.method === 'GET') {
     const team = await teamOf(db, seg[1]), pre = 'p/' + team + '/members/';
-    if (!(await getDoc(db, pre + pid))) return json({ error: 'このチームのメンバーではありません' }, 403);
+    const me = await getDoc(db, pre + pid);
+    if (!me) return json({ error: 'このチームのメンバーではありません' }, 403);
     const rows = (await db.prepare('SELECT path, data FROM docs WHERE col = ? AND data IS NOT NULL').bind(pre.slice(0, -1)).all()).results, members = {};
     for (const r of rows) members[r.path.slice(pre.length)] = JSON.parse(r.data);
-    return json({ id: team, code: ((await getDoc(db, 'p/' + team + '/meta/project')) || {}).code || '', members });
+    return json({ id: team, code: ((await getDoc(db, 'p/' + team + '/meta/project')) || {}).code || '', members, invites: has(me, ADMIN) ? await teamInvites(db, team) : [] });
   }
+  // 招待する { list: [{ uid, roles }] }・取り消す { uid }（管理者だけ）
+  if (seg[0] === 'teams' && isId(seg[1]) && (seg[2] === 'invite' || seg[2] === 'uninvite') && seg.length === 3 && req.method === 'POST') {
+    if (!acctPid(pid)) return json({ error: 'ログインしていません' }, 401);
+    const team = await teamOf(db, seg[1]);
+    if (!has(await getDoc(db, 'p/' + team + '/members/' + pid), ADMIN)) return json({ error: 'この操作の権限がありません' }, 403);
+    const b = await req.json().catch(() => ({}));
+    const invited = seg[2] === 'invite' ? await invite(db, pid, team, b.list) : null;
+    if (!invited) await db.prepare('DELETE FROM invites WHERE team = ? AND pid = (SELECT pid FROM uids WHERE uid = ?)').bind(team, cleanUid(b.uid)).run();
+    return json({ ok: true, invited: invited || [], invites: await teamInvites(db, team) });
+  }
+  // 招待への返事・招待する相手の候補
+  if (route === 'invites' && req.method === 'POST') return answerInvite(db, pid, await req.json().catch(() => ({})));
+  if (route === 'mates' && req.method === 'GET') return mates(db, pid);
   // チームの名前を変える（管理者だけ）
   if (seg[0] === 'teams' && isId(seg[1]) && seg.length === 2 && req.method === 'POST') {
     const team = await teamOf(db, seg[1]);
