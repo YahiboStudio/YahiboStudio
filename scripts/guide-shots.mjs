@@ -215,13 +215,15 @@ async function scenario(browser, shot) {
 
 /* ---------- Matsuko Editor ---------- */
 async function editor(browser, shot, link) {
-  let p = await newPage(browser, { viewport: { width: 1600, height: 960 } });
+  const noTips = { 'matsuko.tips': '0' }; // 「ヒント」を写さない
+  let p = await newPage(browser, { viewport: { width: 1600, height: 960 } }, { store: noTips });
   const act = async (a, v) => {
     await p.evaluate(([a, v]) => { const d = document.createElement('button'); d.dataset.a = a; if (v != null) d.dataset.v = v; document.body.appendChild(d); d.click(); d.remove(); }, [a, v]);
     await wait(p, 400);
   };
-  const ok = async () => { const b = p.locator('.ov .b.pri, .modal .b.pri, .dlg .b.pri').first(); if (await b.count()) { await b.click(); await wait(p, 1000); } };
-  const sample = async () => { await act('sample'); await ok(); await wait(p, 600); };
+  const ok = async () => { const b = p.locator('.ov .b.pri, .modal .b.pri, .dlg .b.pri').first(); if (await b.count() && await b.isVisible()) { await b.click(); await wait(p, 1000); } };
+  // 最初に開く「新規プロジェクト」を閉じてから、サンプルを開く（「作成」を押すと、空のプロジェクトになる）
+  const sample = async () => { await act('dlgNo'); await act('sample'); await wait(p, 1600); };
   await p.goto(HOST + '/editor/'); await wait(p, 2500);
   await sample();
   if (link && existsSync(link)) {
@@ -233,7 +235,7 @@ async function editor(browser, shot, link) {
   await shot(p, 'me-new', async () => { await p.keyboard.press('Escape'); await act('new'); await wait(p, 500); });
   await act('dlgNo');
   await p.context().close();
-  p = await newPage(browser, { ...devices().iphone });
+  p = await newPage(browser, { ...devices().iphone }, { store: noTips });
   await p.goto(HOST + '/editor/'); await wait(p, 2500);
   await sample();
   await shot(p, 'me-phone-edit', async () => { await act('go', 'edit'); await wait(p, 800); });
