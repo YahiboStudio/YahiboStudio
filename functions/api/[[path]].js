@@ -30,6 +30,9 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS sessions_pid ON sessions (pid)',
   'CREATE TABLE IF NOT EXISTS tickets (t TEXT PRIMARY KEY, pj TEXT NOT NULL, w TEXT NOT NULL, exp INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS thumbs (id TEXT PRIMARY KEY, img TEXT NOT NULL, at INTEGER NOT NULL)',
+  // 絵コンテのカードの画像（小さくした JPEG の data URL）。メンバーだけが見られる。カードの中身は sections/cards（画像は入らない）
+  'CREATE TABLE IF NOT EXISTS cimgs (pj TEXT NOT NULL, id TEXT NOT NULL, img TEXT NOT NULL, at INTEGER NOT NULL, by TEXT NOT NULL, PRIMARY KEY (pj, id))',
+  'CREATE INDEX IF NOT EXISTS cimgs_at ON cimgs (pj, at)',
   // チームの共有フォルダー（OneDrive・Google ドライブ・Dropbox など）へのリンク。中身は置かない（docs/cloud-storage-plan.md の段階 3）
   'CREATE TABLE IF NOT EXISTS links (pj TEXT PRIMARY KEY, url TEXT NOT NULL, by TEXT, at INTEGER NOT NULL)',
   // Yahibo アカウント（MatsukoEditor の docs/account-plan.md）。pid は今の人の ID と同じ（今のユーザーは ms_…、新しいアカウントは ya_…）
@@ -82,6 +85,7 @@ const PEER_MS = 75000; // 画面（team.js）は 30 秒ごとに知らせる
 const MAX_DOC = 1800000; // D1 の 1 行の上限（約 2MB）より少し小さく
 const MAIN = 'main';
 const MAX_TEAM_PJ = 50; // 1 つのチームのプロジェクトの数
+const MAX_CIMG = 90000, MAX_CIMGS = 300; // 絵コンテの画像 1 枚（data URL の文字数）と、1 つのプロジェクトの枚数の上限
 const MAX_THUMB = 80000; // サムネイル（JPEG の data URL）の上限
 
 const ADMIN = '管理者';
@@ -371,6 +375,7 @@ async function copyProject(db, pid, src, me, b) {
         .bind(np + x.path.slice(pre.length), (np + x.path.slice(pre.length)).split('/').slice(0, -1).join('/'), x.data, v)));
     }
   }
+  await db.prepare('INSERT OR IGNORE INTO cimgs (pj, id, img, at, by) SELECT ?, id, img, at, by FROM cimgs WHERE pj = ?').bind(r.id, src).run();
   const t = await db.prepare('SELECT img FROM thumbs WHERE id = ?').bind(src).first();
   if (t) await db.prepare('INSERT INTO thumbs (id, img, at) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING').bind(r.id, t.img, Date.now()).run();
   return r;
@@ -445,6 +450,7 @@ async function deleteProject(db, id) {
     db.prepare('DELETE FROM projects WHERE id = ?').bind(id),
     db.prepare('DELETE FROM presence2 WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM thumbs WHERE id = ?').bind(id),
+    db.prepare('DELETE FROM cimgs WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM links WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM stores WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM edcomments WHERE pj = ?').bind(id),
@@ -458,6 +464,35 @@ async function deleteProject(db, id) {
   AT.delete(id);
   // 消したことを、開いている画面に届ける（通し番号だけ進める）
   await nextVer(db);
+}
+
+// ---------- 絵コンテの画像 ----------
+// GET ?since=：それより後に変わった画像を、古い順に 40 枚まで（続きがあれば more）。img が空なら、画像を削除した印
+// POST { list:[{id,img}], del:[id] }：1 回に 10 枚まで。絵コンテを編集できるロールだけ
+async function cardImgs(req, db, pid, id, me) {
+  if (!me) return json({ error: 'メンバーではありません' }, 403);
+  if (req.method === 'GET') {
+    const since = Math.max(0, +new URL(req.url).searchParams.get('since') || 0);
+    const L = (await db.prepare('SELECT id, img, at, by FROM cimgs WHERE pj = ? AND at > ? ORDER BY at LIMIT 41').bind(id, since).all()).results;
+    return json({ list: L.slice(0, 40).map((x) => ({ id: x.id, img: x.img, at: x.at, mine: x.by === pid })), more: L.length > 40 });
+  }
+  if (req.method !== 'POST') return json({ error: 'ありません' }, 404);
+  if (!canWrite(me, pid, 'sections/cards', 'set', null, null)) return json({ error: '絵コンテを編集する権限がありません' }, 403);
+  const b = await req.json().catch(() => ({}));
+  const cid = (x) => typeof x === 'string' && /^[\w-]{1,64}$/.test(x);
+  const L = (Array.isArray(b.list) ? b.list : []).slice(0, 10), D = (Array.isArray(b.del) ? b.del : []).filter(cid).slice(0, 50);
+  for (const x of L) if (!x || !cid(x.id) || typeof x.img !== 'string' || x.img.length > MAX_CIMG || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.img)) return json({ error: '画像の形が違うか、大きすぎます' }, 400);
+  if (!L.length && !D.length) return json({ error: '形が違います' }, 400);
+  const c = await db.prepare("SELECT COUNT(*) AS n, COALESCE(MAX(at), 0) AS m FROM cimgs WHERE pj = ?").bind(id).first();
+  if (L.length && c.n + L.length > MAX_CIMGS) return json({ error: '1 つのプロジェクトで共有できる絵コンテの画像は ' + MAX_CIMGS + ' 枚までです' }, 409);
+  // 時刻は 1 枚ずつ必ず増やす（since で受け取り漏れが出ないように）
+  let at = Math.max(Date.now(), c.m);
+  const out = {};
+  await db.batch([
+    ...L.map((x) => db.prepare('INSERT INTO cimgs (pj, id, img, at, by) VALUES (?, ?, ?, ?, ?) ON CONFLICT(pj, id) DO UPDATE SET img = excluded.img, at = excluded.at, by = excluded.by').bind(id, x.id, x.img, (out[x.id] = ++at), pid)),
+    ...D.map((x) => db.prepare("UPDATE cimgs SET img = '', at = ?, by = ? WHERE pj = ? AND id = ?").bind((out[x] = ++at), pid, id, x)),
+  ]);
+  return json({ ok: true, at: out });
 }
 
 // ---------- 1 つのプロジェクトの中（今までの API） ----------
@@ -571,6 +606,18 @@ async function edShare(req, db, pid, id, me, project) {
     return json({ ok: true });
   }
   if (!cur) return json({ error: '共有されていません' }, 404);
+  if (b.op === 'move') {
+    // チームの保存先に写したあと：コメントとメンバーごとのロールを写し、前の共有をやめる（持ち主か管理者）。
+    // 前のコメント・ロールの行と、クラウドのファイルは残す。写し先にもうある行は変えない
+    if (cur.owner !== pid && !has(me, ADMIN)) return json({ error: 'この操作の権限がありません' }, 403);
+    if (!edRoomKey(id, 'tm', b.to) || !await edShared(db, id, 'tm', b.to)) return json({ error: 'チームの保存先がありません' }, 404);
+    await db.batch([
+      db.prepare("INSERT OR IGNORE INTO edcomments (pj, prov, fid, id, root, t, body, pid, at, up, done, dby, sq) SELECT pj, 'tm', ?, id, root, t, body, pid, at, up, done, dby, sq FROM edcomments WHERE pj = ? AND prov = ? AND fid = ?").bind(b.to, id, b.prov, b.fid),
+      db.prepare("INSERT OR IGNORE INTO edperms (pj, prov, fid, pid, lv, by, at) SELECT pj, 'tm', ?, pid, lv, by, at FROM edperms WHERE pj = ? AND prov = ? AND fid = ?").bind(b.to, id, b.prov, b.fid),
+      db.prepare('DELETE FROM edshares WHERE pj = ? AND prov = ? AND fid = ?').bind(id, b.prov, b.fid),
+    ]);
+    return json({ ok: true });
+  }
   if (b.op === 'del') {
     // 共有をやめる（持ち主か管理者。クラウドのファイルは消さない）
     if (cur.owner !== pid && !has(me, ADMIN)) return json({ error: 'この操作の権限がありません' }, 403);
@@ -663,6 +710,7 @@ async function inProject(req, db, pid, id, route) {
     return json({ ok: true });
   }
 
+  if (route === 'cimg') return cardImgs(req, db, pid, id, open ? { roles: [ADMIN] } : me);
   if (route === 'tstore') return teamStore(req, db, pid, id, open ? { roles: [ADMIN] } : me);
   if (route === 'tmedia' && req.method === 'GET') return me || open ? json({ items: await teamMedia(db, id) }) : json({ error: 'メンバーではありません' }, 403);
   if (route === 'tuse' && req.method === 'POST') return useMedia(req, db, id, open ? { roles: [ADMIN] } : me);
