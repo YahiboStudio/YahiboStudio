@@ -55,16 +55,16 @@ const MARK = TILE.replace('<svg ', '<svg class="mk" aria-hidden="true" focusable
 /* Yahibo Studio のアイコン（サイトのロゴと同じ） */
 const PO = '<span class="lg ys" aria-hidden="true">' + TILE.replace('<svg ', '<svg focusable="false" ') + '</span>';
 /* サイトの URL（検索エンジン用の canonical・サイトマップ）は scripts/site.mjs の SITE */
-/* サイトマップに載せるページ（アプリは /app/・/scenario/・/editor/・/media/） */
-const PAGES = () => ['/', '/downloads/', '/guide/', ...GUIDES.map((g) => '/guide/' + g.slug + '/'), '/app/', '/scenario/', '/editor/', '/media/', '/privacy/', '/terms/', '/admin/'];
+/* サイトマップに載せるページ（アプリは /app/・/scenario/・/editor/・/media/・/shigoro/） */
+const PAGES = () => ['/', '/downloads/', '/guide/', ...GUIDES.map((g) => '/guide/' + g.slug + '/'), '/app/', '/scenario/', '/editor/', '/media/', '/shigoro/', '/privacy/', '/terms/', '/admin/'];
 /* 検索エンジン用の構造化データ（schema.org） */
 const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: 'Yahibo Studio', url: SITE + '/', logo: SITE + '/logo-120.png', sameAs: [GITHUB] };
 const appLd = (name, path, desc, extra) => Object.assign({ '@type': 'SoftwareApplication', name, url: SITE + path, description: desc, applicationCategory: 'MultimediaApplication', inLanguage: 'ja', offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' }, publisher: { '@id': SITE + '/#org' } }, extra || {});
 const crumbs = (list) => ({ '@type': 'BreadcrumbList', itemListElement: list.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) });
 const graph = (...g) => ({ '@context': 'https://schema.org', '@graph': g });
 /* アプリのページの検索結果の説明 */
-const APPS = ['app', 'scenario', 'editor', 'media'].map((d) => [d, t('appPages.' + d)]);
-const APP_NAMES = { app: 'Yahibo Studio', scenario: 'Yahibo Scenario Writer', editor: 'Matsuko Editor', media: 'Yahibo Media Browser' };
+const APPS = ['app', 'scenario', 'editor', 'media', 'shigoro'].map((d) => [d, t('appPages.' + d)]);
+const APP_NAMES = { app: 'Yahibo Studio', scenario: 'Yahibo Scenario Writer', editor: 'Matsuko Editor', media: 'Yahibo Media Browser', shigoro: 'Shigoro' };
 function page({ title, desc, cur, body, path, ld }) {
   const link = (href, name, key) => `<a href="${href}"${cur === key ? ' aria-current="page"' : ''}>${name}</a>`;
   return `<!doctype html>
@@ -106,7 +106,7 @@ ${ICON}
 ${body}
 <footer class="foot"><div class="wrap">
   <div><b>Yahibo Studio</b>© Yahibo Studio</div>
-  <div><b>${t('common.footer.apps')}</b><a href="/scenario/">Scenario Writer</a><a href="/editor/">Matsuko Editor</a><a href="/media/">Media Browser</a><a href="/app/">Yahibo Studio</a></div>
+  <div><b>${t('common.footer.apps')}</b><a href="/scenario/">Scenario Writer</a><a href="/editor/">Matsuko Editor</a><a href="/media/">Media Browser</a><a href="/shigoro/">Shigoro</a><a href="/app/">Yahibo Studio</a></div>
   <div><b>${t('common.footer.support')}</b><a href="/guide/">${t('common.footer.guide')}</a><a href="/downloads/">${t('common.footer.downloads')}</a><a href="${REL_PAGE}">${t('common.footer.releaseNotes')}</a></div>
   <div><b>${t('common.footer.dev')}</b><a href="${GITHUB}">GitHub</a><a href="/privacy/">${t('common.footer.privacy')}</a><a href="/terms/">${t('common.footer.terms')}</a><a href="/admin/">${t('common.footer.admin')}</a></div>
 </div></footer>
@@ -125,7 +125,7 @@ function top() {
     ld: graph(
       { '@type': 'WebSite', '@id': SITE + '/#site', name: 'Yahibo Studio', alternateName: ['YahiboStudio', 'Yahibo'], url: SITE + '/', inLanguage: 'ja', publisher: { '@id': SITE + '/#org' } },
       ORG,
-      ...APPS.map(([d, desc]) => appLd(APP_NAMES[d], '/' + d + '/', desc, { operatingSystem: 'Web, Windows, macOS, Linux' })),
+      ...APPS.map(([d, desc]) => appLd(APP_NAMES[d], '/' + d + '/', desc, { operatingSystem: d === 'shigoro' ? 'Web' : 'Web, Windows, macOS, Linux' })),
     ),
     desc: t('top.desc'),
     cur: 'top',
@@ -141,6 +141,7 @@ function top() {
   <div class="apps">
     <div class="app"><span class="lg sw" aria-hidden="true">S</span><h3>Scenario Writer</h3><p>${t('top.apps.scenario')}</p><div class="r"><a class="b pri" href="/scenario/">${t('top.apps.openBrowser')}</a></div></div>
     <div class="app"><span class="lg me" aria-hidden="true">M</span><h3>Matsuko Editor</h3><p>${t('top.apps.editor')}</p><div class="r"><a class="b pri" href="/editor/">${t('top.apps.openBrowser')}</a><a class="b" href="/downloads/">${t('top.apps.download')}</a></div></div>
+    <div class="app"><span class="lg sg" aria-hidden="true">賽</span><h3>Shigoro</h3><p>${t('top.apps.shigoro')}</p><div class="r"><a class="b pri" href="/shigoro/">${t('top.apps.openBrowser')}</a></div></div>
     <div class="app">${PO}<h3>Yahibo Studio</h3><p>${t('top.apps.portal')}</p><div class="r"><a class="b pri" href="/app/">${t('top.apps.open')}</a></div></div>
   </div>
 </div></section>
@@ -323,6 +324,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   copyFileSync(join(root, 'site', 'logo', 'apple-touch-icon.png'), join(pub, 'apple-touch-icon.png'));
   copyFileSync(join(root, 'site', 'logo', 'matsuko-editor.png'), join(pub, 'matsuko-editor.png'));
   copyFileSync(join(root, 'site', 'logo', 'media-browser.png'), join(pub, 'media-browser.png'));
+  copyFileSync(join(root, 'site', 'logo', 'shigoro.svg'), join(pub, 'shigoro.svg'));
   copyFileSync(join(root, 'site', 'logo', 'og.png'), join(pub, 'og.png'));
   console.log('build-site: public/index.html・public/downloads/index.html・public/guide/index.html' + (rel ? `（${rel.ver}）` : '（リリースなし）'));
 }

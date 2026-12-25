@@ -17,6 +17,7 @@ concurrency:
 env:
   SRC_REPO: YahiboStudio/YahiboStudioApp
   SRC_BRANCH: main
+  SHIGORO_REPO: YahiboStudio/YahiboStudio_Shigoro
 
 jobs:
   sync:
@@ -50,6 +51,21 @@ jobs:
           for f in manifest.webmanifest apple-touch-icon.png favicon-32.png icon-192.png icon-512.png icon-maskable-512.png; do
             raw "apps/editor/public-portal/$f" "public/app/$f"
           done
+
+      # Shigoro（音楽制作アプリ）は別のリポジトリなので、取ってきてここでビルドする。失敗したら、前のまま公開を続ける
+      - name: Shigoro を取ってくる
+        id: shigoro
+        continue-on-error: true
+        run: |
+          git clone --depth 1 "https://github.com/${SHIGORO_REPO}.git" "$RUNNER_TEMP/shigoro"
+          (cd "$RUNNER_TEMP/shigoro" && npm ci && npm test && npm run build)
+          test -s "$RUNNER_TEMP/shigoro/dist/index.html"
+          rm -rf public/shigoro
+          cp -r "$RUNNER_TEMP/shigoro/dist" public/shigoro
+
+      - name: Shigoro を取ってこられなかったとき
+        if: steps.shigoro.outcome == 'failure'
+        run: echo "::warning::Shigoro をビルドできませんでした。前のまま公開します。"
 
       # 使い方（/guide/）の画像を、アプリが変わったときだけ撮り直す（scripts/guide-shots.mjs）。
       # 撮れなかったときは前の画像のまま公開を続け、警告を出す（画面の作りが変わったら、guide-shots.mjs の手順を直す）

@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/api/*", "/", "/app/*", "/editor/*", "/scenario/*", "/media/*", "/guide/*", "/privacy/*", "/terms/*", "/downloads/*", "/admin/*"],
+  "include": ["/api/*", "/", "/app/*", "/editor/*", "/scenario/*", "/media/*", "/shigoro/", "/guide/*", "/privacy/*", "/terms/*", "/downloads/*", "/admin/*"],
   "exclude": ["/guide/img/*", "/editor/icon-192.png", "/editor/icon-512.png", "/editor/icon-maskable-512.png", "/editor/apple-touch-icon.png", "/editor/favicon-32.png", "/editor/manifest.webmanifest", "/app/icon-192.png", "/app/icon-512.png", "/app/icon-maskable-512.png", "/app/apple-touch-icon.png", "/app/favicon-32.png", "/app/manifest.webmanifest"]
 }

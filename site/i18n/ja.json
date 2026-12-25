@@ -34,7 +34,8 @@
     "app": "Yahibo Studio のアプリとプロジェクトの入り口です。アプリを開く、プロジェクトの作成や招待コードでの参加、ログイン、アプリとしてのインストールをまとめて行えます。",
     "scenario": "企画書・構成・キャスト・絵コンテ・台本を、チームで同時に作成できる台本アプリです。書いた台本は、Matsuko Editor に読み込んで動画編集に使えます。",
     "editor": "ブラウザで使える動画編集ソフトです。Scenario Writer の台本と紐づけて、カット・テキスト・エフェクト・音声の調整・書き出しまでを行えます。",
-    "media": "素材サイトの登録・利用規約の写しの保存・ダウンロードした素材の管理とクレジットの作成を行える、映像制作の素材管理アプリです。"
+    "media": "素材サイトの登録・利用規約の写しの保存・ダウンロードした素材の管理とクレジットの作成を行える、映像制作の素材管理アプリです。",
+    "shigoro": "ブラウザで使える音楽制作アプリです。ピアノロールでの打ち込み・ミキサーでの音量の調整・WAV での書き出しを行い、動画に使う BGM を作成できます。"
   },
   "top": {
     "title": "Yahibo Studio｜企画・台本から動画編集まで、チームで映像制作",
@@ -53,6 +54,7 @@
       "lead": "1 つのアカウントで、すべてのアプリを使えます",
       "scenario": "企画書・構成・絵コンテ・台本。チームで同じ欄を同時に書けます。",
       "editor": "動画編集ソフト。台本と連携し、字幕・音声もまとめて仕上げます。",
+      "shigoro": "音楽制作アプリ。動画に使う BGM を、打ち込みから書き出しまで作成できます。",
       "portal": "アプリとプロジェクトの入り口。更新もここからまとめて行えます。",
       "openBrowser": "ブラウザで開く",
       "download": "ダウンロード",
@@ -996,10 +998,10 @@
     "updated": "最終更新日：{date}",
     "date": "2026年12月19日",
     "privacy": {
-      "date": "2026年12月24日",
+      "date": "2026年12月25日",
       "title": "プライバシーポリシー",
-      "desc": "Yahibo Studio（アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser）が受け取る情報と、その使い方・保存する場所・削除のしかたを説明します。",
-      "lead": "Yahibo Studio（以下「本サービス」）は、アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser（Web 版とデスクトップ版）と、このサイトのことです。本サービスを使うときに受け取る情報と、その扱いを説明します。",
+      "desc": "Yahibo Studio（アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser・Shigoro）が受け取る情報と、その使い方・保存する場所・削除のしかたを説明します。",
+      "lead": "Yahibo Studio（以下「本サービス」）は、アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser・Shigoro（Web 版とデスクトップ版）と、このサイトのことです。本サービスを使うときに受け取る情報と、その扱いを説明します。",
       "sections": [
         {
           "title": "1. 受け取る情報",
@@ -1101,7 +1103,7 @@
         },
         {
           "title": "6. ブラウザと PC に保存するデータ",
-          "text": "ログイン状態、設定、最近開いたプロジェクト、クラウドのアクセストークンなどを、ブラウザのローカルストレージや PC のアプリデータフォルダーに保存します。広告やトラッキングのための Cookie は使いません。デスクトップ版の Matsuko Editor で作ったプロジェクトは、利用者が選んだフォルダーに保存します。チームで同時編集するときを除いて、サーバーには送信しません。デスクトップ版の Yahibo Media Browser がダウンロードしたファイル・ダウンロード履歴（ファイル名・ダウンロード元ページの URL）・利用規約ページのスクリーンショットも、PC 内にのみ保存し、サーバーには送信しません。"
+          "text": "ログイン状態、設定、最近開いたプロジェクト、クラウドのアクセストークンなどを、ブラウザのローカルストレージや PC のアプリデータフォルダーに保存します。広告やトラッキングのための Cookie は使いません。デスクトップ版の Matsuko Editor で作ったプロジェクトは、利用者が選んだフォルダーに保存します。チームで同時編集するときを除いて、サーバーには送信しません。デスクトップ版の Yahibo Media Browser がダウンロードしたファイル・ダウンロード履歴（ファイル名・ダウンロード元ページの URL）・利用規約ページのスクリーンショットも、PC 内にのみ保存し、サーバーには送信しません。Shigoro で作った曲は、利用者の端末にのみ保存し、サーバーには送信しません。"
         },
         {
           "title": "7. 利用規約ページの取得について",
@@ -1138,13 +1140,14 @@
       ]
     },
     "terms": {
+      "date": "2026年12月25日",
       "title": "利用規約",
-      "desc": "Yahibo Studio（アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser）の利用規約です。",
-      "lead": "この規約は、Yahibo Studio（アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser とこのサイト。以下「本サービス」）の利用規約です。本サービスを利用すると、この規約に同意したものとみなします。",
+      "desc": "Yahibo Studio（アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser・Shigoro）の利用規約です。",
+      "lead": "この規約は、Yahibo Studio（アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser・Shigoro とこのサイト。以下「本サービス」）の利用規約です。本サービスを利用すると、この規約に同意したものとみなします。",
       "sections": [
         {
           "title": "1. 本サービスについて",
-          "text": "本サービスは、映像制作の企画・台本づくりと動画編集のためのアプリです。今は「Alpha（試験版）」として、無料で提供しています。機能や画面は、予告なく変わることがあります。"
+          "text": "本サービスは、映像制作の企画・台本づくり・動画編集・音楽制作のためのアプリです。今は「Alpha（試験版）」として、無料で提供しています。機能や画面は、予告なく変わることがあります。"
         },
         {
           "title": "2. アカウント",

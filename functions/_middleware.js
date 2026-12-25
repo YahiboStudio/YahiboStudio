@@ -6,7 +6,7 @@
 const OLD_HOST = 'yahibostudio.pages.dev';
 const OLD = 'https://yahibostudio.pages.dev', NEW = 'https://yahibostudio.com';
 // 転送するサイトのページ（/ と、次のフォルダーの中）
-const SITE_PAGES = /^\/(?:$|index\.html$|(?:guide|downloads|privacy|terms|admin)(?:\/|$))/;
+const SITE_PAGES = /^\/(?:$|index\.html$|(?:guide|downloads|privacy|terms|admin|shigoro)(?:\/|$))/;
 
 // www の付いた URL は、すべて www の付かない URL へ 301 で転送する（検索で同じページが 2 つにならないように）
 const WWW_HOST = 'www.yahibostudio.com';
@@ -22,7 +22,7 @@ export async function onRequest(ctx) {
   const old = url.hostname === oldHost, inc = !old && url.searchParams.get('ysw_moved') === '1';
   if (!old && !inc) return ctx.next();
   if (old && (p.startsWith('/auth/') || p.startsWith('/migrate/'))) return ctx.next();
-  // W7：前の住所の、サイトだけのページ（トップ・使い方・ダウンロード・規約など）は、新しい住所へ 301 で転送する。
+  // W7：前の住所の、サイトだけのページ（トップ・使い方・ダウンロード・規約など）と、引き継ぐデータがない /shigoro/ は、新しい住所へ 301 で転送する。
   // アプリのページ（/app/・/editor/・/scenario/・/media/）は、前の版のデスクトップ版の窓が開くのと、データの引き継ぎのために転送しない（migrate.js が案内する）
   if (old && ctx.request.method === 'GET' && SITE_PAGES.test(p)) {
     return new Response(null, { status: 301, headers: { Location: newO + p + url.search, 'Cache-Control': 'public, max-age=3600' } });
