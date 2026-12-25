@@ -5353,7 +5353,23 @@ const en = {
   "編集したモデルを PMX で書き出し": "Export Edited Model as PMX",
   "PMX を書き出せませんでした：{0}": "Couldn’t export PMX: {0}",
   "差し替えた画像が見つかりません": "The replacement image can’t be found",
-  "差し替えた画像を読めませんでした": "The replacement image couldn’t be read"
+  "差し替えた画像を読めませんでした": "The replacement image couldn’t be read",
+  "口の動き": "Mouth movement",
+  "声に合わせる": "Follow voice",
+  "声に合わせて口を動かす": "Move the mouth with the voice",
+  "同じ時間の音声すべて": "All audio at the same time",
+  "口の大きさ": "Mouth opening",
+  "付ける場所": "Attach to",
+  "この場所に合わせる": "Snap to This Spot",
+  "この場所には付けられません": "Can’t attach here",
+  "右手": "Right hand",
+  "左手": "Left hand",
+  "もとの画像や説明の文書といっしょに、ZIP に保存します。もとのファイルは変わりません。": "The model is saved in a ZIP together with its original images and documents. The original file is not changed. ",
+  "人型の部位に割り当てたボーンは、MMD の標準の名前になります。": "Bones assigned to body parts get the standard MMD names. ",
+  "「揺れの重さ」は PMX に入れられないため、含まれません。": "“Sway weight” can’t be stored in PMX and is not included. ",
+  "「ボーンの動かせる範囲」は PMX に入れられないため、含まれません。": "“Bone movement range” can’t be stored in PMX and is not included. ",
+  "改変が禁止されているモデルです。": "This model does not allow modification. ",
+  "配布や利用の前に、モデルの利用条件を確認してください。": "Check the model’s terms of use before distributing or using it."
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -11054,6 +11070,14 @@ function inv$3(m) {
   const n = [e * i - f2 * h2, c * h2 - b4 * i, b4 * f2 - c * e, f2 * g2 - d * i, a * i - c * g2, c * d - a * f2, d * h2 - e * g2, b4 * g2 - a * h2, a * e - b4 * d].map((v) => v / D2);
   return [0, 3, 6].flatMap((k) => [n[k], n[k + 1], n[k + 2], -(n[k] * x + n[k + 1] * y + n[k + 2] * z)]);
 }
+let boneMat$1 = null;
+function setBoneMat(f2) {
+  boneMat$1 = f2;
+}
+function baseMat(p, b4, T4, aspect2, get2) {
+  const m = worldMat(p, T4, aspect2, get2), q2 = b4 && boneMat$1 ? boneMat$1(p, b4, T4) : null;
+  return q2 ? mul(m, q2) : m;
+}
 function parentOf(c, get2) {
   const p = c && c.par ? get2(c.par) : null;
   return p && canParent(p) && !loops(p, c.id, get2) ? p : null;
@@ -11068,23 +11092,46 @@ function loops(p, id2, get2) {
 function parentMat(c, T4, aspect2, get2) {
   const p = parentOf(c, get2);
   if (!p) return c && !c.par && Array.isArray(c.pari) && c.pari.length === 12 ? c.pari : null;
-  const m = worldMat(p, T4, aspect2, get2);
+  const m = baseMat(p, c.parb, T4, aspect2, get2);
   return Array.isArray(c.pari) && c.pari.length === 12 ? mul(m, c.pari) : m;
 }
-function bind3(c, id2, T4, aspect2, get2) {
+function bind3(c, id2, T4, aspect2, get2, bone2 = "") {
   const p = get2(id2);
   if (!p || !canParent(p) || loops(p, c.id, get2)) return false;
   release3(c, T4, aspect2, get2);
-  const back2 = inv$3(worldMat(p, T4, aspect2, get2));
+  const back2 = inv$3(baseMat(p, bone2, T4, aspect2, get2));
   if (!back2) return false;
   c.pari = Array.isArray(c.pari) ? mul(back2, c.pari) : back2;
   c.par = id2;
+  if (bone2) c.parb = bone2;
+  return true;
+}
+function snap3(c, T4, aspect2, get2, rx = 0) {
+  if (!parentOf(c, get2)) return false;
+  const k = Math.cbrt(Math.abs(det(worldMat(c, T4, aspect2, get2)))), kf = c.kf || {}, moving2 = ["x", "y", "scale", "rot", ...D3_KEYS].some((q2) => kf[q2] && kf[q2].length);
+  const t2 = { ...c, x: 0, y: 0, z: 0, rx, ry: 0, rot: 0, apx: c.apx, apy: c.apy, apz: c.apz };
+  delete t2.kf;
+  delete t2.pari;
+  const k1 = Math.cbrt(Math.abs(det(worldMat(t2, T4, aspect2, get2)))), s = num3(t2, "scale", T4);
+  if (!(k > 1e-9) || !(k1 > 1e-9)) return false;
+  t2.scale = +(s * k / k1).toFixed(3);
+  if (moving2) {
+    const own = inv$3(layerMat(c, T4, aspect2));
+    if (!own) return false;
+    c.pari = mul(layerMat(t2, T4, aspect2), own);
+    return true;
+  }
+  delete c.pari;
+  ["x", "y", "z", "rx", "ry", "rot", "scale"].forEach((q2) => {
+    c[q2] = t2[q2];
+  });
   return true;
 }
 function release3(c, T4, aspect2, get2) {
   const base2 = parentMat(c, T4, aspect2, get2);
   delete c.par;
   delete c.pari;
+  delete c.parb;
   if (!base2) return;
   if (!isCam(c)) {
     const was2 = mul(base2, layerMat(c, T4, aspect2)), kf = c.kf || {};
@@ -11146,7 +11193,7 @@ function facing(m, cam) {
 function moves3(c, get2, n = 0) {
   if (!c || n > 32) return false;
   const kf = c.kf || {}, keys2 = isCam(c) ? CAM_KEYS : ["x", "y", "scale", "rot", ...D3_KEYS];
-  return keys2.some((k) => kf[k] && kf[k].length > 1) || isCam(c) && !!c.sk || moves3(parentOf(c, get2), get2, n + 1);
+  return keys2.some((k) => kf[k] && kf[k].length > 1) || isCam(c) && !!c.sk || !!c.parb || moves3(parentOf(c, get2), get2, n + 1);
 }
 function apply$3(m, p) {
   return [0, 4, 8].map((i) => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2] + m[i + 3]);
@@ -12823,8 +12870,8 @@ function fxnAdd(c, id2, T4, end2) {
     c.kf[k] = [{ t: +T4.toFixed(4), v: q2[0], e: "ease" }, { t: +t1.toFixed(4), v: q2[1] }];
   });
 }
-const VR_DEF = { vrP: "", vrB: "", vrL: "", vrX: 0, vrY: 0, vrS: "", vrK: 100, vrW: 0, vrD: 0 };
-const VR_KF = { vrX: "視線の左右", vrY: "視線の上下", vrK: "揺れの硬さ", vrW: "風の強さ", vrD: "風の向き" };
+const VR_DEF = { vrM: "", vrT: "", vrO: 80, vrP: "", vrB: "", vrL: "", vrX: 0, vrY: 0, vrS: "", vrK: 100, vrW: 0, vrD: 0 };
+const VR_KF = { vrX: "視線の左右", vrY: "視線の上下", vrK: "揺れの硬さ", vrW: "風の強さ", vrD: "風の向き", vrO: "口の大きさ" };
 const EX_NAMES = {
   happy: "喜び",
   angry: "怒り",
@@ -12857,6 +12904,11 @@ function vr(c, k) {
   return v == null || v === "" ? VR_DEF[k] : v;
 }
 const vrNum = (c, k, T4) => num3(c, k, T4, +vr(c, k));
+const mouthOf = (ex) => ["aa", "あ", "ア", "ｱ", "あ２", "a", "A"].find((n) => ex.indexOf(n) >= 0) || ex.find((n) => /^(あ|ア)|(口|mouth|vrc\.v_)[_ 「]?(あ|aa|open|開)/i.test(n)) || "";
+const mouthOpen = (lv) => {
+  const x = Math.max(0, Math.min(1, (lv - 0.14) / 0.76));
+  return Math.pow(x, 0.75);
+};
 function rnd$5(seed, i) {
   let x = (seed ^ Math.imul(i + 1, 2654435761)) >>> 0;
   x = Math.imul(x ^ x >>> 15, 2246822507) >>> 0;
@@ -15074,6 +15126,157 @@ function depthRange(pos, pts) {
   far = stepUp(far * 1.05);
   return [Math.max(2, far / 2e3), far];
 }
+const boneKeys = (c) => c && c.kf ? Object.keys(c.kf).filter((k) => isPk(k) && c.kf[k] && c.kf[k].length).sort() : [];
+function evalPose(c, T4) {
+  const o = { ...c };
+  boneKeys(c).forEach((k) => {
+    o[k] = valueAt(c, k, T4);
+  });
+  return o;
+}
+function snap$2(c) {
+  const s = {};
+  poseKeys(c).forEach((k) => {
+    s[k] = c[k];
+  });
+  return { s, kf: c.kf ? { ...c.kf } : null, p: c.vrP };
+}
+function restore$1(c, a) {
+  poseKeys(c).forEach((k) => {
+    if (!(k in a.s)) delete c[k];
+  });
+  Object.assign(c, a.s);
+  if (a.kf) c.kf = { ...a.kf };
+  else delete c.kf;
+  if (a.p == null) delete c.vrP;
+  else c.vrP = a.p;
+}
+const eq = (a, b4) => JSON.stringify(a) === JSON.stringify(b4);
+function times(c, keys2) {
+  const o = [];
+  keys2.forEach((k) => (kfList(c, k) || []).forEach((q2) => {
+    if (!o.some((x) => Math.abs(x - q2.t) < KF_EPS)) o.push(q2.t);
+  }));
+  return o.sort((a, b4) => a - b4);
+}
+function commitPose(c, was2, now2, T4, base2) {
+  const all2 = boneKeys(c), ts = times(c, all2), s = srcTime(c, T4);
+  (/* @__PURE__ */ new Set([...poseKeys(was2), ...poseKeys(now2)])).forEach((k) => {
+    if (eq(was2[k], now2[k])) return;
+    if (kfList(c, k)) return setKf(c, k, T4, now2[k] || base2(k));
+    if (!all2.length) {
+      if (now2[k]) c[k] = now2[k];
+      else delete c[k];
+      return;
+    }
+    const old2 = was2[k] || base2(k), p = ts.filter((t2) => t2 < s - KF_EPS).pop(), n = ts.filter((t2) => t2 > s + KF_EPS)[0];
+    for (const t2 of [p, n]) if (t2 != null) setKf(c, k, c.start + (t2 - c.in), old2);
+    setKf(c, k, T4, now2[k] || base2(k));
+    delete c[k];
+  });
+}
+const POSE_ALL = "@pose";
+const GROUPS = [["@body", "体・頭"], ["@la", "左腕全体"], ["@ra", "右腕全体"], ["@lf", "左手の指"], ["@rf", "右手の指"], ["@ll", "左足全体"], ["@rl", "右足全体"], ["@bone", "ボーン"]];
+const isGroup = (p) => typeof p === "string" && p[0] === "@";
+function groupOf(k) {
+  const n = k.slice(3), s = n.slice(0, 4) === "left" ? "l" : n.slice(0, 5) === "right" ? "r" : "";
+  if (/^g\d+$/.test(n)) return "@bone";
+  return !s ? "@body" : isFinger(n) ? "@" + s + "f" : /Leg|Foot|Toes/.test(n) ? "@" + s + "l" : "@" + s + "a";
+}
+const groupKeys = (c, g2) => isGroup(g2) ? boneKeys(c).filter((k) => g2 === POSE_ALL || groupOf(k) === g2) : kfList(c, g2) ? [g2] : [];
+const groupTimes = (c, g2) => times(c, groupKeys(c, g2));
+const keysAt = (c, g2, t2) => groupKeys(c, g2).flatMap((k) => (kfList(c, k) || []).filter((q2) => Math.abs(q2.t - t2) < KF_EPS).map((q2) => [k, q2.t]));
+function graphOf(l) {
+  const a = l[0].q || [0, 0, 0, 1], turn2 = (q2) => {
+    if (a.length !== 4) return a.map((v, i) => (q2[i] - v) * 100);
+    const [x, y, z, w] = a, r = [w * q2[0] - x * q2[3] - y * q2[2] + z * q2[1], w * q2[1] + x * q2[2] - y * q2[3] - z * q2[0], w * q2[2] - x * q2[1] + y * q2[0] - z * q2[3]], c = w * q2[3] + x * q2[0] + y * q2[1] + z * q2[2], s = Math.hypot(...r), g2 = c < 0 ? -1 : 1;
+    const deg = 2 * Math.atan2(s, Math.abs(c)) * 180 / Math.PI;
+    return s > 1e-9 ? r.map((v) => v * g2 / s * deg) : [0, 0, 0];
+  };
+  let m = [1, 0, 0], d = 1e-6;
+  l.forEach((k) => {
+    const v = turn2(k.q || a), e = Math.hypot(...v);
+    if (e > d) {
+      d = e;
+      m = v.map((x) => x / e);
+    }
+  });
+  return (v) => {
+    const t2 = turn2(v);
+    return t2[0] * m[0] + t2[1] * m[1] + t2[2] * m[2];
+  };
+}
+var REDO$1 = null;
+function rigOf(p, T4) {
+  var m = M$1(p.m), L2 = m && m.glb && three(REDO$1);
+  return L2 ? modelRig(L2, m, REDO$1, p, T4) : null;
+}
+function boneMat(p, n, T4) {
+  T4 = Math.max(p.start, Math.min(p.start + p.out - p.in - 1e-3, T4));
+  var r = rigOf(p, T4), g0 = function(x) {
+    return r.hu && r.hu.o[x] != null ? "g" + r.hu.o[x] : x;
+  }, hand = /^(left|right)Hand$/.test(n);
+  if (!r) return null;
+  var md = g0(n.replace("Hand", "MiddleProximal"));
+  n = g0(n);
+  if (!r.j[n]) return null;
+  var m = M$1(p.m), c = evalPose(p, T4);
+  if (motsOf(p).length) c = withMot(c, T4, r, REDO$1);
+  var B2 = solve(c, r)[n], g2 = m.glb, s = modelSize(evalPose(p, T4), T4, g2), k = s[0] / g2.x || s[1] / g2.y || s[2] / g2.z || 1, q2 = B2.q, at2 = B2.p, mid = hand && r.j[md] && r.j[md].par === n && r.j[md];
+  if (mid) at2 = add$4(at2, rot(q2, mid.off), 0.8);
+  var X2 = rot(q2, [1, 0, 0]), Y = rot(q2, [0, 1, 0]), Z = rot(q2, [0, 0, 1]);
+  return [X2[0], -Y[0], -Z[0], at2[0] * k, -X2[1], Y[1], Z[1], -at2[1] * k, -X2[2], Y[2], Z[2], -at2[2] * k];
+}
+setBoneMat(boneMat);
+function holdRedraw(f2) {
+  REDO$1 = f2;
+}
+function holdBones(p, T4) {
+  var r = p && p.type === "media" && p.md ? rigOf(p, T4) : null;
+  if (!r) return [];
+  var L2 = listOf$1(r).filter(function(x) {
+    return r.j[x[0]] && !isFinger(x[0]);
+  }).map(function(x) {
+    return [x[0], r.list ? x[1] : boneLabel(x[0])];
+  }), top = ["rightHand", "leftHand", "head"];
+  if (r.hu) L2 = top.filter(function(n) {
+    return r.hu.o[n] != null;
+  }).map(function(n) {
+    return [n, boneLabel(n)];
+  }).concat(L2.filter(function(x) {
+    return top.every(function(n) {
+      return "g" + r.hu.o[n] !== x[0];
+    });
+  }));
+  return L2.sort(function(a, b4) {
+    var i = top.indexOf(a[0]), j2 = top.indexOf(b4[0]);
+    return (i < 0 ? 9 : i) - (j2 < 0 ? 9 : j2);
+  });
+}
+const SLOW = 42;
+const STEP$1 = [1, 0.75, 0.5], NEED$1 = 14;
+const newPace = () => ({ i: 0, last: 0, avg: 0, n: 0, was: 0, stay: false });
+function pace(p, now2) {
+  const d = now2 - p.last;
+  p.last = now2;
+  if (d < 4 || d > 500) return STEP$1[p.i];
+  p.avg = p.n ? p.avg * 0.85 + d * 0.15 : d;
+  p.n++;
+  if (p.stay || p.n < NEED$1) return STEP$1[p.i];
+  if (p.was && p.avg > p.was * 0.92) {
+    p.i--;
+    p.stay = true;
+    p.was = 0;
+    return STEP$1[p.i];
+  }
+  p.was = 0;
+  if (p.avg > SLOW && p.i < STEP$1.length - 1) {
+    p.was = p.avg;
+    p.i++;
+    p.n = 0;
+  }
+  return STEP$1[p.i];
+}
 const num$3 = (v) => ({ k: "n", v });
 function parse$1(src2) {
   const tk = src2.match(/\d+\.?\d*(?:e-?\d+)?|\.\d+|[A-Za-z_]\w*|[-+*/(),<>]/g) || [];
@@ -15482,7 +15685,7 @@ function baseAt(c, T4) {
   }
   return m;
 }
-function motionLayers(c, T4, asp) {
+function motionLayers(c, T4, asp2) {
   var e = fxEval(c, T4), out = [], en2 = fxnOn(c, "zec") ? Math.round(+fval(e, "zecN")) : 0, ed = +fval(e, "zecD"), eo2 = fval(e, "zecO") / 100;
   var rp = fxnOn(c, "zrp"), n = rp ? Math.max(1, Math.round(+fval(e, "zrpN"))) : 1, ty = fval(e, "zrpT"), C2 = Math.max(1, Math.round(+fval(e, "zrpC"))), X2 = +fval(e, "zrpX"), Y = +fval(e, "zrpY"), D2 = +fval(e, "zrpD"), sc = fval(e, "zrpS") / 100, lo = fval(e, "zrpO") / 100;
   for (var j2 = 0; j2 <= en2; j2++) for (var i = 0; i < n; i++) {
@@ -15491,13 +15694,13 @@ function motionLayers(c, T4, asp) {
     if (rp) {
       if (ty === "circle") {
         var a = (i / n * 360 + +fval(e, "zrpA")) * Math.PI / 180, R2 = +fval(e, "zrpQ");
-        m.x += Math.sin(a) * R2 / asp;
+        m.x += Math.sin(a) * R2 / asp2;
         m.y -= Math.cos(a) * R2;
         if (+fval(e, "zrpF")) m.rot += a * 180 / Math.PI;
       } else if (ty === "grid") {
         var rows3 = Math.ceil(n / C2), cols = Math.min(n, C2);
         m.x += (i % C2 - (cols - 1) / 2) * X2;
-        m.y += (Math.floor(i / C2) - (rows3 - 1) / 2) * (Y || X2 * asp);
+        m.y += (Math.floor(i / C2) - (rows3 - 1) / 2) * (Y || X2 * asp2);
       } else {
         m.x += i * X2;
         m.y += i * Y;
@@ -15527,7 +15730,7 @@ function layerClip(c, m) {
   }
   return o;
 }
-function bakeMotion(clips, fps, asp) {
+function bakeMotion(clips, fps, asp2) {
   var out = [];
   clips.forEach(function(c) {
     if (!hasMotionFx(c)) {
@@ -15536,7 +15739,7 @@ function bakeMotion(clips, fps, asp) {
     }
     var nf = Math.max(1, Math.ceil((c.out - c.in) * fps)), F2 = [], n = 0, i;
     for (i = 0; i <= nf; i++) {
-      F2.push(motionLayers(c, c.start + Math.min(i / fps, c.out - c.in), asp));
+      F2.push(motionLayers(c, c.start + Math.min(i / fps, c.out - c.in), asp2));
       n = Math.max(n, F2[i].length);
     }
     for (var L2 = n - 1; L2 >= 0; L2--) {
@@ -16273,10 +16476,10 @@ function strip(c) {
   }
   return o;
 }
-function raster(L2, c, t2, asp, drawFlat) {
-  var dk = drawKey(strip(c), t2), th = ev(c, "exT") / 100, k = dk.key + "|" + asp.toFixed(4) + "|" + th, r = RAS.get(k);
+function raster(L2, c, t2, asp2, drawFlat) {
+  var dk = drawKey(strip(c), t2), th = ev(c, "exT") / 100, k = dk.key + "|" + asp2.toFixed(4) + "|" + th, r = RAS.get(k);
   if (r) return keep$2(RAS, k, r, 10, dropRas);
-  var W2 = Math.round(BASE_H$1 * asp / 2), H2 = BASE_H$1 / 2, o = strip(c);
+  var W2 = Math.round(BASE_H$1 * asp2 / 2), H2 = BASE_H$1 / 2, o = strip(c);
   BOX = BOX || document.createElement("canvas");
   BOX.width = W2;
   BOX.height = H2;
@@ -16288,7 +16491,7 @@ function raster(L2, c, t2, asp, drawFlat) {
   var cv = document.createElement("canvas");
   cv.width = w;
   cv.height = h2;
-  var x = cv.getContext("2d", { willReadFrequently: true }), FW = Math.round(BASE_H$1 * asp * f2), FH = Math.round(BASE_H$1 * f2);
+  var x = cv.getContext("2d", { willReadFrequently: true }), FW = Math.round(BASE_H$1 * asp2 * f2), FH = Math.round(BASE_H$1 * f2);
   f2 = FH / BASE_H$1;
   x.setTransform(1, 0, 0, 1, -x0, -y0);
   drawFlat(x, FW, FH, o, t2);
@@ -16504,7 +16707,7 @@ function charItems(L2, c, p, ci, t2, tt, W2, H2, drawFlat, o) {
     delete f2[k2];
     if (f2.kf) delete f2.kf[k2];
   });
-  var e = fxEval(f2, t2), Q2 = charCells(e, W2, H2, t2), N2 = Q2.list.length, k = BASE_H$1 / H2, asp = W2 / H2, base2 = place3(p, tt, W2, H2, null, o.key, o.cam), key2 = null, out = [], D2 = solid ? Math.max(0, +ev(c, "exD")) : 0;
+  var e = fxEval(f2, t2), Q2 = charCells(e, W2, H2, t2), N2 = Q2.list.length, k = BASE_H$1 / H2, asp2 = W2 / H2, base2 = place3(p, tt, W2, H2, null, o.key, o.cam), key2 = null, out = [], D2 = solid ? Math.max(0, +ev(c, "exD")) : 0;
   if (base2.op <= 0) return out;
   if (solid) manySolids(N2);
   var fade = fadeOp(c, t2 - c.start, c.out - c.in);
@@ -16533,7 +16736,7 @@ function charItems(L2, c, p, ci, t2, tt, W2, H2, drawFlat, o) {
   if (Q2.bg) flat(-1, [0, 0, W2, H2], solid ? mul(base2.mat, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, D2 / 2 + 2]) : base2.mat, base2.op * fade, back2);
   Q2.list.forEach(function(r, i) {
     if (!String(r[4]).trim()) return;
-    var v = V2[i], m = charMat(v, [(r[0] + r[2] / 2 - W2 / 2) * k, (r[1] + r[3] / 2 - H2 / 2) * k], asp);
+    var v = V2[i], m = charMat(v, [(r[0] + r[2] / 2 - W2 / 2) * k, (r[1] + r[3] / 2 - H2 / 2) * k], asp2);
     if (v.op <= 0) return;
     if (solid) {
       out = out.concat(solidItems(L2, Object.assign({}, c, { ch3: 0, _ch: i }), t2, W2, H2, drawFlat, { c: p, t: tt, cam: o.cam, lit: o.lit, key: o.key + "#" + i, post: m, op: v.op }));
@@ -16728,7 +16931,7 @@ function render3(L2, items2, cam, W2, H2, lights, lens) {
   if (!init$Y(L2)) return null;
   if (CV$1.width !== W2 || CV$1.height !== H2) R$1.setSize(W2, H2, false);
   while (ROOT.children.length) ROOT.remove(ROOT.children[0]);
-  var ax = camAxes(cam), asp = W2 / H2, near2 = 5, far = 5e5, lit = false;
+  var ax = camAxes(cam), asp2 = W2 / H2, near2 = 5, far = 5e5, lit = false;
   var dep = items2.map(function(it) {
     var p22 = apply$3(it.mat, [0, 0, 0]);
     return (p22[0] - cam.pos[0]) * ax[2][0] + (p22[1] - cam.pos[1]) * ax[2][1] + (p22[2] - cam.pos[2]) * ax[2][2];
@@ -16819,8 +17022,8 @@ function render3(L2, items2, cam, W2, H2, lights, lens) {
   var c;
   if (cam.ortho) {
     var hh = Math.tan(cam.fov * Math.PI / 360) * orthoDist(cam);
-    c = new L2.OrthographicCamera(-hh * asp, hh * asp, hh, -hh, -far, far);
-  } else c = new L2.PerspectiveCamera(cam.fov, asp, near2, far);
+    c = new L2.OrthographicCamera(-hh * asp2, hh * asp2, hh, -hh, -far, far);
+  } else c = new L2.PerspectiveCamera(cam.fov, asp2, near2, far);
   var r = ax[0], d = ax[1], f2 = ax[2], p = cam.pos;
   c.matrixAutoUpdate = false;
   c.matrix.set(r[0], -d[0], -f2[0], p[0], -r[1], d[1], f2[1], -p[1], -r[2], d[2], f2[2], -p[2], 0, 0, 0, 1);
@@ -16860,84 +17063,13 @@ function free3(prefix) {
     }
   });
 }
-const boneKeys = (c) => c && c.kf ? Object.keys(c.kf).filter((k) => isPk(k) && c.kf[k] && c.kf[k].length).sort() : [];
-function evalPose(c, T4) {
-  const o = { ...c };
-  boneKeys(c).forEach((k) => {
-    o[k] = valueAt(c, k, T4);
-  });
-  return o;
-}
-function snap$1(c) {
-  const s = {};
-  poseKeys(c).forEach((k) => {
-    s[k] = c[k];
-  });
-  return { s, kf: c.kf ? { ...c.kf } : null, p: c.vrP };
-}
-function restore$1(c, a) {
-  poseKeys(c).forEach((k) => {
-    if (!(k in a.s)) delete c[k];
-  });
-  Object.assign(c, a.s);
-  if (a.kf) c.kf = { ...a.kf };
-  else delete c.kf;
-  if (a.p == null) delete c.vrP;
-  else c.vrP = a.p;
-}
-const eq = (a, b4) => JSON.stringify(a) === JSON.stringify(b4);
-function times(c, keys2) {
-  const o = [];
-  keys2.forEach((k) => (kfList(c, k) || []).forEach((q2) => {
-    if (!o.some((x) => Math.abs(x - q2.t) < KF_EPS)) o.push(q2.t);
-  }));
-  return o.sort((a, b4) => a - b4);
-}
-function commitPose(c, was2, now2, T4, base2) {
-  const all2 = boneKeys(c), ts = times(c, all2), s = srcTime(c, T4);
-  (/* @__PURE__ */ new Set([...poseKeys(was2), ...poseKeys(now2)])).forEach((k) => {
-    if (eq(was2[k], now2[k])) return;
-    if (kfList(c, k)) return setKf(c, k, T4, now2[k] || base2(k));
-    if (!all2.length) {
-      if (now2[k]) c[k] = now2[k];
-      else delete c[k];
-      return;
-    }
-    const old2 = was2[k] || base2(k), p = ts.filter((t2) => t2 < s - KF_EPS).pop(), n = ts.filter((t2) => t2 > s + KF_EPS)[0];
-    for (const t2 of [p, n]) if (t2 != null) setKf(c, k, c.start + (t2 - c.in), old2);
-    setKf(c, k, T4, now2[k] || base2(k));
-    delete c[k];
-  });
-}
-const POSE_ALL = "@pose";
-const GROUPS = [["@body", "体・頭"], ["@la", "左腕全体"], ["@ra", "右腕全体"], ["@lf", "左手の指"], ["@rf", "右手の指"], ["@ll", "左足全体"], ["@rl", "右足全体"], ["@bone", "ボーン"]];
-const isGroup = (p) => typeof p === "string" && p[0] === "@";
-function groupOf(k) {
-  const n = k.slice(3), s = n.slice(0, 4) === "left" ? "l" : n.slice(0, 5) === "right" ? "r" : "";
-  if (/^g\d+$/.test(n)) return "@bone";
-  return !s ? "@body" : isFinger(n) ? "@" + s + "f" : /Leg|Foot|Toes/.test(n) ? "@" + s + "l" : "@" + s + "a";
-}
-const groupKeys = (c, g2) => isGroup(g2) ? boneKeys(c).filter((k) => g2 === POSE_ALL || groupOf(k) === g2) : kfList(c, g2) ? [g2] : [];
-const groupTimes = (c, g2) => times(c, groupKeys(c, g2));
-const keysAt = (c, g2, t2) => groupKeys(c, g2).flatMap((k) => (kfList(c, k) || []).filter((q2) => Math.abs(q2.t - t2) < KF_EPS).map((q2) => [k, q2.t]));
-function graphOf(l) {
-  const a = l[0].q || [0, 0, 0, 1], turn2 = (q2) => {
-    if (a.length !== 4) return a.map((v, i) => (q2[i] - v) * 100);
-    const [x, y, z, w] = a, r = [w * q2[0] - x * q2[3] - y * q2[2] + z * q2[1], w * q2[1] + x * q2[2] - y * q2[3] - z * q2[0], w * q2[2] - x * q2[1] + y * q2[0] - z * q2[3]], c = w * q2[3] + x * q2[0] + y * q2[1] + z * q2[2], s = Math.hypot(...r), g2 = c < 0 ? -1 : 1;
-    const deg = 2 * Math.atan2(s, Math.abs(c)) * 180 / Math.PI;
-    return s > 1e-9 ? r.map((v) => v * g2 / s * deg) : [0, 0, 0];
-  };
-  let m = [1, 0, 0], d = 1e-6;
-  l.forEach((k) => {
-    const v = turn2(k.q || a), e = Math.hypot(...v);
-    if (e > d) {
-      d = e;
-      m = v.map((x) => x / e);
-    }
-  });
-  return (v) => {
-    const t2 = turn2(v);
-    return t2[0] * m[0] + t2[1] * m[1] + t2[2] * m[2];
+function withLip(c, T4, ex, get2) {
+  if (vr(c, "vrM") !== "on") return get2;
+  var n = mouthOf(ex);
+  if (!n) return get2;
+  var tr = vr(c, "vrT"), lv = (levelAt(tr, T4 - 0.045, 1) + 2 * levelAt(tr, T4, 1) + levelAt(tr, T4 + 0.045, 1)) / 4, v = mouthOpen(lv) * Math.max(0, Math.min(100, vrNum(c, "vrO", T4)));
+  return function(x) {
+    return x === n ? Math.max(get2(x), v) : get2(x);
   };
 }
 function hasVrm(js2) {
@@ -17074,13 +17206,14 @@ function load$6(ms2, a) {
     j2.bone.updateMatrix();
   });
 }
-var SIG = ["id", "start", "in", "out", "x", "y", "z", "rot", "rx", "ry", "scale", "sxp", "syp", "apx", "apy", "apz", "par", "pari", "kfRep", "mdS", "vrP", "vrK", "vrW", "vrD", "spd", "mos"];
+var SIG = ["id", "start", "in", "out", "x", "y", "z", "rot", "rx", "ry", "scale", "sxp", "syp", "apx", "apy", "apz", "par", "pari", "parb", "kfRep", "mdS", "vrP", "vrK", "vrW", "vrD", "spd", "mos"];
 function sigOf(c, k, sw) {
   var s = [k, poseSig(c), sw, motSig(c)], n = 0;
   for (var q2 = c; q2 && n < 20; q2 = q2.par ? C(q2.par) : null, n++) {
     SIG.forEach(function(x) {
       s.push(q2[x]);
     });
+    if (n && q2.md) s.push(poseSig(q2), motSig(q2));
     if (q2.kf) Object.keys(q2.kf).forEach(function(x) {
       if (SIG.indexOf(x) >= 0 || n || isPk(x)) s.push(x, q2.kf[x]);
     });
@@ -17090,11 +17223,11 @@ function sigOf(c, k, sw) {
 function tOf(c, n) {
   return c.start + Math.max(-(c.in || 0), n * DT);
 }
-function step$1(L2, ms2, c, k, asp, n) {
+function step$1(L2, ms2, c, k, asp2, n) {
   var T4 = tOf(c, n);
   if (ms2.bk) ms2.bk(T4);
   var w = windAt(c, T4), kk = Math.max(0, vrNum(c, "vrK", T4)) / 100;
-  setOut(L2, ms2, worldMat(c, T4, asp, C, null), k);
+  setOut(L2, ms2, worldMat(c, T4, asp2, C, null), k);
   ms2.J.forEach(function(j2, i) {
     var b4 = ms2.set[i], e = ms2.se && ms2.se[i] || {}, g2 = ms2.q.copy(b4.g), wt = (+e.msG || 0) / 100;
     if (wt < 0) g2.multiplyScalar(Math.max(0, 1 + wt));
@@ -17122,7 +17255,7 @@ function step$1(L2, ms2, c, k, asp, n) {
     }
   });
 }
-function sway(L2, ms2, c, k, asp, T4, exact, put2) {
+function sway(L2, ms2, c, k, asp2, T4, exact, put2) {
   ms2.bk = put2 && (boneKeys(c).length || motsOf(c).length) ? function(t2) {
     put2(evalPose(c, t2), t2);
   } : null;
@@ -17149,8 +17282,9 @@ function sway(L2, ms2, c, k, asp, T4, exact, put2) {
     s.rough = true;
     s.cp = {};
   } else if (!from2) at2 = first2;
-  if (ms2.bk) ms2.bk(tOf(c, at2));
-  setOut(L2, ms2, worldMat(c, tOf(c, at2), asp, C, null), k);
+  var go2 = from2 && from2 === s.a && at2 < n;
+  if (ms2.bk && !go2) ms2.bk(tOf(c, at2));
+  setOut(L2, ms2, worldMat(c, tOf(c, at2), asp2, C, null), k);
   if (from2) load$6(ms2, from2);
   ms2.out.updateMatrixWorld(true);
   if (!from2) {
@@ -17158,7 +17292,7 @@ function sway(L2, ms2, c, k, asp, T4, exact, put2) {
     ms2.out.updateMatrixWorld(true);
   }
   for (var m = at2 + 1; m <= n; m++) {
-    step$1(L2, ms2, c, k, asp, m);
+    step$1(L2, ms2, c, k, asp2, m);
     if (m >= 0 && m % CP === 0 && !s.cp[m]) s.cp[m] = save$3(ms2);
   }
   if (at2 < n || !s.a) {
@@ -17186,9 +17320,9 @@ function driveVrm(L2, q2, r, c0, c, T4, o) {
   var ex = v.expressionManager;
   if (ex) {
     ex.resetValues();
-    var mw = faceOf(cm, r.vx.ex), V2 = exWeights(o.md, r.vx.ex, function(n) {
+    var mw = faceOf(cm, r.vx.ex), V2 = exWeights(o.md, r.vx.ex, withLip(c, T4, r.vx.ex, function(n) {
       return Math.max(+c[exKey(n)] || 0, (mw[n] || 0) * 100);
-    });
+    }));
     Object.keys(V2).forEach(function(n) {
       ex.setValue(n, V2[n]);
       if (V2[n] > 1) ex.getExpression(n).weight = V2[n];
@@ -17271,13 +17405,13 @@ function camClip(t2, view2) {
   }
   return null;
 }
-function lights3(t2, asp, view2) {
+function lights3(t2, asp2, view2) {
   var o = [];
   vTracks().forEach(function(tr) {
     if (!tr.hide) P.clips.forEach(function(c) {
       if (c.tr !== tr.id || !isLight(c)) return;
       if (view2) c = view2(c);
-      if (c && t2 >= c.start - 1e-9 && t2 < cEnd(c)) o.push(lightAt(c, t2, asp, C));
+      if (c && t2 >= c.start - 1e-9 && t2 < cEnd(c)) o.push(lightAt(c, t2, asp2, C));
     });
   });
   return o;
@@ -17383,7 +17517,7 @@ function scene3(L2, list2, t2, W2, H2, src2, drawFlat, o) {
     });
     out = render3(L2, items2, o.cam || cam, o.size ? o.size[0] : W2, o.size ? o.size[1] : H2, LT, o.cam ? null : lensPts(cc, cam, items2, cc ? at2(cc, j2) : t2, W2, H2, j2, n, o.pre));
     if (!out) return null;
-    if (n > 1) ax.drawImage(out, 0, 0);
+    if (n > 1) ax.drawImage(out, 0, 0, W2, H2);
   }
   return n > 1 ? ACC : out;
 }
@@ -17400,14 +17534,24 @@ function sheet(i, W2, H2) {
   x.clearRect(0, 0, W2, H2);
   return v;
 }
+var PACE = newPace();
+function sizeNow(W2, H2, list2) {
+  if (!E.playing || E.hq || !list2.some(isModel)) {
+    if (PACE.n || PACE.i) PACE = newPace();
+    return null;
+  }
+  var k = pace(PACE, performance.now());
+  return k < 1 ? [Math.round(W2 * k), Math.round(H2 * k)] : null;
+}
 function draw3(cx, W2, H2, t2, list2, drawFlat, redraw2, view2) {
   var L2 = three(redraw2);
   if (!L2) return false;
+  holdRedraw(redraw2);
   var out = scene3(L2, list2, t2, W2, H2, function(c, i) {
     var v = sheet(i, W2, H2);
     drawFlat(v.getContext("2d"), W2, H2, flat3(c), t2);
     return v;
-  }, drawFlat, { pre: "p", view: view2, redraw: redraw2 });
+  }, drawFlat, { pre: "p", view: view2, redraw: redraw2, size: sizeNow(W2, H2, list2) });
   if (!out) return false;
   cx.save();
   cx.setTransform(1, 0, 0, 1, 0, 0);
@@ -19039,7 +19183,7 @@ function pick$3(n, c) {
 function poseDrag(p, e, a) {
   var c = a.c, r = rig(c);
   if (!r) return;
-  var sp = space(c, p.cam), was2 = snap$1(c), n = a.n, w0 = at0(c), sel5 = function() {
+  var sp = space(c, p.cam), was2 = snap$2(c), n = a.n, w0 = at0(c), sel5 = function() {
     pick$3(n, c);
   }, move2 = function(f2) {
     restore$1(c, was2);
@@ -30325,6 +30469,13 @@ async function bake3(req2, fps, io, draw2, each) {
         lay.push({ c, v });
       }
     }
+    for (var hi = 0; hi < s.list.length; hi++) for (var hc = s.list[hi], hn = 0; hc && hn < 32; hc = hc.par ? C(hc.par) : null, hn++) {
+      var hp = hc.parb && C(hc.par), hm2 = hp && M$1(hp.m);
+      if (hm2 && hm2.glb) {
+        await modelReady(L2, hm2);
+        await motsReady(hp);
+      }
+    }
     await io.out(si);
     var ask2 = function() {
       return Promise.all(lay.map(function(q2) {
@@ -35813,9 +35964,9 @@ function driveMmd(L2, q2, r, c0, c, T4, o) {
       return j2.bone.quaternion.clone();
     });
   }
-  var mw = faceOf(cm, x.ex), V2 = exWeights(o.md, x.ex, function(n) {
+  var mw = faceOf(cm, x.ex), V2 = exWeights(o.md, x.ex, withLip(c, T4, x.ex, function(n) {
     return Math.max(+c[exKey(n)] || 0, (mw[n] || 0) * 100);
-  });
+  }));
   Object.keys(V2).forEach(function(n) {
     if (mm.at[n] != null) W2[mm.at[n]] = V2[n];
   });
@@ -41486,6 +41637,14 @@ function vrmForm(c, x) {
   }).join("") + (x.eg ? x.ex.length ? '<p class="mu" style="margin:0">下の「表情」の欄で調整できます。</p>' : noEx : x.ex.length ? x.ex.map(function(n) {
     return numRow(h(exNameOf(md, n) || (n === "blink" ? "目を閉じる" : exLabel(n))), c, exKey(n));
   }).join("") : noEx);
+  if (mouthOf(x.ex)) {
+    var mo = vr(c, "vrM") === "on";
+    r += sub3("口の動き") + '<div class="fg"><span>声に合わせる</span><input type="checkbox" data-in="chk3" data-cid="' + c.id + '" data-k="vrM" data-on="on"' + (mo ? " checked" : "") + ' aria-label="声に合わせて口を動かす"></div>' + (mo ? sel22("音声", "vrT", [["", "同じ時間の音声すべて"]].concat(P.tracks.filter(function(t2) {
+      return t2.kind === "a";
+    }).map(function(t2) {
+      return [t2.id, h(t2.id + (t2.name ? " " + t2.name : ""))];
+    }))) + numRow("口の大きさ", c, "vrO") : "");
+  }
   if (x.look) r += sub3("視線") + sel22("見る所", "vrL", [["", "正面"], ["cam", "カメラ"], ["man", "向きを決める"]]) + (lk2 === "man" ? numRow("左右", c, "vrX") + numRow("上下", c, "vrY") : "");
   if (x.sp) r += sub3("髪と服の揺れ") + sel22("揺れ", "vrS", [["", "あり"], ["off", "なし"]]) + (vr(c, "vrS") === "off" ? "" : numRow("硬さ", c, "vrK") + numRow("風の強さ", c, "vrW") + (hasKf(c, "vrW") || +vr(c, "vrW") > 0 ? numRow("風の向き", c, "vrD") : ""));
   return r;
@@ -41530,7 +41689,14 @@ function parRow(c) {
   });
   return '<div class="fg"><span>親</span><select class="inp" data-in="par3" data-cid="' + c.id + '" aria-label="親"><option value="">なし</option>' + L2.map(function(x) {
     return '<option value="' + x.id + '"' + (x.id === c.par ? " selected" : "") + ">" + h(nm(x).slice(0, 24) + "（" + x.tr + "・" + mmss(x.start) + "）") + "</option>";
-  }).join("") + "</select></div>";
+  }).join("") + "</select></div>" + holdRow(c);
+}
+function holdRow(c) {
+  var p = c.par && C(c.par), L2 = p ? holdBones(p, S.t.edit) : [];
+  if (!L2.length && !c.parb) return "";
+  return '<div class="fg"><span>付ける場所</span><select class="inp" data-in="hold3" data-cid="' + c.id + '" aria-label="付ける場所"><option value="">全体</option>' + L2.map(function(x) {
+    return '<option value="' + h(x[0]) + '"' + (x[0] === c.parb ? " selected" : "") + (p.md && /^g\d/.test(x[0]) ? " data-noi18n" : "") + ">" + h({ leftHand: "左手", rightHand: "右手" }[x[0]] || x[1]) + "</option>";
+  }).join("") + "</select></div>" + (c.parb ? '<div class="row" style="justify-content:flex-end;margin:0 0 4px">' + btn("この場所に合わせる", "hold3", c.id, "s") + "</div>" : "");
 }
 function place3Form(c) {
   var r = c.md ? "" : '<div class="fg"><span>3D にする</span><input type="checkbox" data-in="d3On" data-cid="' + c.id + '"' + (c.d3 ? " checked" : "") + ' aria-label="3D にする"></div>';
@@ -41959,7 +42125,7 @@ function init$B() {
       PROPS[k + i] = { min: -180, max: 180, step: 1, unit: "°", def: i ? 180 : -180, dec: 0 };
     });
   });
-  Object.assign(PROPS, { vrX: { min: -45, max: 45, step: 1, unit: "°", def: 0, dec: 0 }, vrY: { min: -45, max: 45, step: 1, unit: "°", def: 0, dec: 0 }, vrK: { min: 0, max: 400, step: 5, unit: "%", def: 100, dec: 0 }, vrW: { min: 0, max: 100, step: 1, unit: "%", def: 0, dec: 0 }, vrD: { min: -180, max: 180, step: 5, unit: "°", def: 0, dec: 0 } });
+  Object.assign(PROPS, { vrO: { min: 0, max: 100, step: 5, unit: "%", def: 80, dec: 0 }, vrX: { min: -45, max: 45, step: 1, unit: "°", def: 0, dec: 0 }, vrY: { min: -45, max: 45, step: 1, unit: "°", def: 0, dec: 0 }, vrK: { min: 0, max: 400, step: 5, unit: "%", def: 100, dec: 0 }, vrW: { min: 0, max: 100, step: 1, unit: "%", def: 0, dec: 0 }, vrD: { min: -180, max: 180, step: 5, unit: "°", def: 0, dec: 0 } });
   exReg({ ex: Object.keys(EX_NAMES) });
   R.edit = function() {
     var left;
@@ -60151,6 +60317,34 @@ function splitChars(c) {
   changed();
   toast(made.length + " 文字ごとに分割してグループ化しました");
 }
+function asp() {
+  var a = seqWH();
+  return a[0] / a[1];
+}
+function snap$1(c) {
+  return snap3(c, S.t.edit, asp(), C, /Hand$/.test(c.parb || "") ? -90 : 0);
+}
+function hold3(c, n) {
+  if (!c || !c.par) return;
+  mark();
+  var ok2 = bind3(c, c.par, S.t.edit, asp(), C, n);
+  if (ok2 && /Hand$/.test(n)) ok2 = snap$1(c);
+  if (!ok2) {
+    HIST.pop();
+    toast("この場所には付けられません");
+  }
+  changed();
+}
+var HOLD_ACT = { hold3: function(id2) {
+  var c = C(id2);
+  if (!c || !c.parb) return;
+  mark();
+  if (!snap$1(c)) {
+    HIST.pop();
+    toast("この場所には付けられません");
+  }
+  changed();
+} };
 function fitTa(t2) {
   t2.style.height = "auto";
   t2.style.height = t2.scrollHeight + "px";
@@ -60945,7 +61139,8 @@ function init$p() {
         else straightPath(pc3, pathKeys(pc3));
         changed();
       }
-    } else if (k === "par3") {
+    } else if (k === "hold3") hold3(C(e.target.dataset.cid), e.target.value);
+    else if (k === "par3") {
       var pc = C(e.target.dataset.cid);
       if (pc) {
         var wa = seqWH(), as = wa[0] / wa[1];
@@ -64585,7 +64780,29 @@ function bytes(w) {
   }
   return b4;
 }
-function levelAt(tr, T4) {
+var REF = /* @__PURE__ */ new WeakMap();
+function voiceRef(w) {
+  var r = REF.get(w);
+  if (r) return r;
+  var by = bytes(w), L2 = [], st = Math.max(1, Math.round(0.06 * w.r));
+  for (var i = 0; i < w.n; i += st) {
+    var sq = 0, k = 0;
+    for (var j2 = i; j2 < Math.min(w.n, i + st); j2++) for (var ch = 0; ch < w.ch; ch++) {
+      var v = by[(j2 * w.ch + ch) * 3 + 2] / 255;
+      sq += v * v;
+      k++;
+    }
+    var q2 = k ? Math.sqrt(sq / k) : 0;
+    if (q2 > 0.012) L2.push(q2);
+  }
+  L2.sort(function(a, b4) {
+    return a - b4;
+  });
+  r = Math.max(0.03, L2.length ? L2[Math.floor(L2.length * 0.85)] : 1);
+  REF.set(w, r);
+  return r;
+}
+function levelAt(tr, T4, norm2) {
   var lv = 0;
   P.clips.forEach(function(a) {
     if (a.type !== "media" || T4 < a.start || T4 >= cEnd(a)) return;
@@ -64600,6 +64817,7 @@ function levelAt(tr, T4) {
       k++;
     }
     var v = k ? Math.sqrt(sq / k) : 0;
+    if (norm2) v /= voiceRef(w);
     if (v > lv) lv = v;
   });
   return lv;
@@ -67441,7 +67659,7 @@ function toCam(m, c, at2) {
   if (!motOf(m.id, function() {
     toCam(m, c, at2);
   })) return;
-  var mo = motOf(m.id), L2 = three(), wh = seqWH(), asp = wh[0] / wh[1], k = 30, org = [0, 300, 0], to = null, r = null;
+  var mo = motOf(m.id), L2 = three(), wh = seqWH(), asp2 = wh[0] / wh[1], k = 30, org = [0, 300, 0], to = null, r = null;
   if (!c) c = P.clips.filter(isChara)[0];
   if (c) {
     r = L2 && modelRig(L2, M$1(c.m), function() {
@@ -67482,7 +67700,7 @@ function toCam(m, c, at2) {
   }).concat([1e9]));
   len2 = Math.min(Math.max(1, Math.min(len2, Math.max(1, mo.cam.d))), next2 - cam.start);
   var K2 = camKeys(mo.cam, len2, to, roll, function(f2) {
-    return 18 / asp / Math.tan(Math.max(1, Math.min(170, f2)) * Math.PI / 360);
+    return 18 / asp2 / Math.tan(Math.max(1, Math.min(170, f2)) * Math.PI / 360);
   });
   cam.kf = Object.assign({}, cam.kf || {});
   Object.keys(K2).forEach(function(q2) {
@@ -68372,10 +68590,16 @@ function outPmx() {
 }
 var MDE_ACT = {
   mdeOut: function() {
-    var m = med(), no2 = notInPmx(m), t2 = "もとの画像や説明の文書といっしょに、ZIP に保存します。もとのファイルは変わりません。" + (Object.keys(m).some(function(k) {
+    var m = med(), no2 = notInPmx(m), t2 = ["もとの画像や説明の文書といっしょに、ZIP に保存します。もとのファイルは変わりません。", Object.keys(m).some(function(k) {
       return /^mb_/.test(k) && m[k] && m[k].mbN || /^mh_/.test(k) && m[k];
-    }) ? "人型の部位に割り当てたボーンは、MMD の標準の名前になります。" : "") + (no2.length ? "「" + no2.join("」「") + "」は PMX に入れられないため、含まれません。" : "") + (noMod(m) ? "改変が禁止されているモデルです。" : "") + "配布や利用の前に、モデルの利用条件を確認してください。";
-    ask("編集したモデルを PMX で書き出し", t2, "書き出し", outPmx);
+    }) ? "人型の部位に割り当てたボーンは、MMD の標準の名前になります。" : ""].concat(no2.map(function(n) {
+      return "「" + n + "」は PMX に入れられないため、含まれません。";
+    }), noMod(m) ? "改変が禁止されているモデルです。" : "", "配布や利用の前に、モデルの利用条件を確認してください。").filter(Boolean);
+    ask("編集したモデルを PMX で書き出し", t2.join(""), "書き出し", outPmx);
+    var q2 = document.querySelector("#dlg p");
+    if (q2) q2.innerHTML = t2.map(function(x) {
+      return "<span>" + h(x) + "</span>";
+    }).join("");
   },
   mdeTab: function(v) {
     if (S.mde.tab === v) return;
@@ -70727,7 +70951,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/25 10:14"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/25 10:28"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -71010,7 +71234,7 @@ function init$d() {
   };
   Object.assign(ACT, PKG_ACT);
   Object.assign(ACT, MDE_ACT);
-  Object.assign(ACT, POSE_ACT);
+  Object.assign(ACT, HOLD_ACT, POSE_ACT);
 }
 const SHAPE_DESC = ["ゆっくり始まり、だんだん速くなる", "速く始まり、だんだんゆっくり止まる", "ゆっくり始まり、ゆっくり止まる", "速く始まり、途中でゆっくりになって、また速くなる"];
 const KIND_DESC = {
