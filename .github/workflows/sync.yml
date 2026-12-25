@@ -44,6 +44,8 @@ jobs:
           for f in manifest.webmanifest apple-touch-icon.png favicon-32.png icon-192.png icon-512.png icon-maskable-512.png; do
             raw "apps/editor/public-web/$f" "public/editor/$f"
           done
+          # 圧縮された 3D モデルを開くときだけ読み込む部品
+          raw apps/editor/public/decoders.js public/editor/decoders.js || echo "::warning::decoders.js がまだありません"
           # Yahibo Studio の PWA（manifest とアイコン）
           for f in manifest.webmanifest apple-touch-icon.png favicon-32.png icon-192.png icon-512.png icon-maskable-512.png; do
             raw "apps/editor/public-portal/$f" "public/app/$f"
