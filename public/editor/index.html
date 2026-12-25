@@ -5369,7 +5369,21 @@ const en = {
   "「揺れの重さ」は PMX に入れられないため、含まれません。": "“Sway weight” can’t be stored in PMX and is not included. ",
   "「ボーンの動かせる範囲」は PMX に入れられないため、含まれません。": "“Bone movement range” can’t be stored in PMX and is not included. ",
   "改変が禁止されているモデルです。": "This model does not allow modification. ",
-  "配布や利用の前に、モデルの利用条件を確認してください。": "Check the model’s terms of use before distributing or using it."
+  "配布や利用の前に、モデルの利用条件を確認してください。": "Check the model’s terms of use before distributing or using it.",
+  "髪・服": "Hair & clothes",
+  "髪や服のボーンも表示": "Also show hair and clothes bones",
+  "今の表情を保存": "Save Current Expression",
+  "今の表情を保存…": "Save current expression…",
+  "表情なし": "No expression",
+  "笑顔": "Smile",
+  "大笑い": "Laugh",
+  "穏やか": "Calm",
+  "ウィンク": "Wink",
+  "じと目": "Skeptical",
+  "表情を削除": "Delete Expression",
+  "表情を保存できませんでした（保存できる量を超えた可能性があります）": "Couldn’t save the expression (storage may be full)",
+  "このモデルには、合う表情がありません": "This model has no matching expression",
+  "表情が付いていません。インスペクタの「表情」で調整してから保存してください": "No expression is set. Adjust it under Expressions in the Inspector, then save"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -8538,7 +8552,7 @@ async function googleCode(clientId) {
     throw e;
   }
 }
-const ROLES$1 = ["管理者", "講師・ディレクター", "企画担当", "台本担当", "素材担当", "編集担当", "音声担当", "確認担当", "閲覧者"];
+const ROLES$2 = ["管理者", "講師・ディレクター", "企画担当", "台本担当", "素材担当", "編集担当", "音声担当", "確認担当", "閲覧者"];
 const DOES = { "管理者": "すべて", "講師・ディレクター": "担当・進捗、メモ", "企画担当": "企画書、構成、キャスト、メモ", "台本担当": "構成、キャスト、絵コンテ、台本、メモ", "素材担当": "メモ", "編集担当": "メモ", "音声担当": "メモ", "確認担当": "担当・進捗、メモ", "閲覧者": "閲覧のみ" };
 const COLORS$5 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
 const h$1 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
@@ -8581,7 +8595,7 @@ let IV = [], MATES = null;
 let Q$1 = null;
 const has = (m, r) => !!m && (m.roles || []).includes(r);
 const isAcct = () => /^(ms|ya)_/.test(E$1.me().pid);
-const mine$2 = () => T$2?.mem[E$1.me().pid];
+const mine$3 = () => T$2?.mem[E$1.me().pid];
 const ko = (t2) => t2?.pjs || [];
 const cur$3 = () => (L$2 || []).find((t2) => t2.id === T$2?.id) || null;
 const btn$1 = (label2, a, v = "", k = "") => '<button type="button" class="' + E$1.c.b + (k === "pri" ? " " + E$1.c.pri : k === "s" ? " " + E$1.c.s + " ytm-s" : "") + '" data-ytm="' + a + '"' + (v ? ' data-v="' + h$1(v) + '"' : "") + ">" + h$1(label2) + "</button>";
@@ -8643,7 +8657,7 @@ function draw$3() {
   if (V$1 === "inv") return frame$1("メンバーを招待", ivBox() + '<p class="ytm-mu">招待された人が「参加する」を押すと、「' + h$1(T$2?.name) + "」のメンバーになります。</p>" + err$1(), back2 + btn$1("招待する", "go", "", "pri"), 520);
   if (V$1 === "join") return frame$1("招待コードで参加", field$1("ytmCode", "招待コード", "", ' class="ytm-cd" autocapitalize="characters"') + field$1("ytmName", "表示名", nm) + '<p class="ytm-mu">参加すると、最初は閲覧者になります。</p>' + err$1(), back2 + btn$1("参加する", "go", "", "pri"), 440);
   if (V$1 === "pj") return frame$1("プロジェクトを作成", field$1("ytmPj", "プロジェクトの名前", "新しいプロジェクト") + '<p class="ytm-mu">「' + h$1(T$2?.name) + "」のメンバー全員が使えます。</p>" + err$1(), back2 + btn$1("作成", "go", "", "pri"), 440);
-  if (V$1 === "me") return frame$1("表示名を変更", field$1("ytmName", "表示名", mine$2()?.name || nm) + err$1(), back2 + btn$1("変更", "go", "", "pri"), 440);
+  if (V$1 === "me") return frame$1("表示名を変更", field$1("ytmName", "表示名", mine$3()?.name || nm) + err$1(), back2 + btn$1("変更", "go", "", "pri"), 440);
 }
 const svBody = () => SV$2.length ? '<label class="ytm-f"><span>チームの保存先</span><select id="ytmSto"><option value="">あとで決める</option>' + SV$2.map((x) => '<option value="' + h$1(x) + '" data-noi18n>Google ドライブ（' + h$1(x) + "）</option>").join("") + "</select></label>" : "";
 const conErr = (e) => {
@@ -8663,7 +8677,7 @@ function storeBox(t2, adm) {
 }
 function loadStore() {
   const t2 = T$2, c = cur$3();
-  if (!t2 || t2.st || !c || !(c.store || has(mine$2(), "管理者"))) return;
+  if (!t2 || t2.st || !c || !(c.store || has(mine$3(), "管理者"))) return;
   E$1.api("p/" + encodeURIComponent(t2.id) + "/tstore?quota=1").then((j2) => {
     t2.st = j2;
     if (T$2 === t2 && V$1 === "team") draw$3();
@@ -8684,7 +8698,7 @@ function stored(id2, on2, t2) {
 const ivBox = () => '<div class="ytm-iv">' + ivBody("") + "</div>";
 function ivBody(t2) {
   const ms2 = (MATES || []).filter((m) => !IV.some((x) => x.uid === m.uid));
-  return '<div class="ytm-ad"><input id="ytmUid" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="ユーザー ID" placeholder="ユーザー ID（YS-XXXX-XXXX）" value="' + h$1(t2) + '">' + btn$1("追加", "ivadd") + "</div>" + (IV.length ? '<div class="ytm-l">' + IV.map((x) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h$1(x.name || "名前なし") + '</b><span class="ytm-mu" data-noi18n>' + h$1(x.uid) + '</span></div><select data-ivr="' + h$1(x.uid) + '" aria-label="ロール">' + ROLES$1.map((r) => "<option" + (x.roles[0] === r ? " selected" : "") + ">" + h$1(r) + "</option>").join("") + "</select>" + btn$1("削除", "ivdel", x.uid, "s") + "</div>").join("") + "</div>" : "") + (ms2.length ? '<div class="ytm-mt"><span class="ytm-mu">同じチームのメンバー</span>' + ms2.map((m) => '<button type="button" class="' + E$1.c.b + " " + E$1.c.s + ' ytm-s" data-noi18n data-ytm="ivmate" data-v="' + h$1(m.uid) + '">' + h$1(m.name || m.uid) + "</button>").join("") + "</div>" : "");
+  return '<div class="ytm-ad"><input id="ytmUid" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="ユーザー ID" placeholder="ユーザー ID（YS-XXXX-XXXX）" value="' + h$1(t2) + '">' + btn$1("追加", "ivadd") + "</div>" + (IV.length ? '<div class="ytm-l">' + IV.map((x) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h$1(x.name || "名前なし") + '</b><span class="ytm-mu" data-noi18n>' + h$1(x.uid) + '</span></div><select data-ivr="' + h$1(x.uid) + '" aria-label="ロール">' + ROLES$2.map((r) => "<option" + (x.roles[0] === r ? " selected" : "") + ">" + h$1(r) + "</option>").join("") + "</select>" + btn$1("削除", "ivdel", x.uid, "s") + "</div>").join("") + "</div>" : "") + (ms2.length ? '<div class="ytm-mt"><span class="ytm-mu">同じチームのメンバー</span>' + ms2.map((m) => '<button type="button" class="' + E$1.c.b + " " + E$1.c.s + ' ytm-s" data-noi18n data-ytm="ivmate" data-v="' + h$1(m.uid) + '">' + h$1(m.name || m.uid) + "</button>").join("") + "</div>" : "");
 }
 function ivDraw(t2 = val("ytmUid"), focus2 = false) {
   const b4 = BOX$1?.querySelector(".ytm-iv");
@@ -8800,13 +8814,13 @@ function list$2() {
 }
 function team() {
   if (!T$2) return;
-  const t2 = cur$3(), adm = has(mine$2(), "管理者"), me2 = E$1.me().pid;
+  const t2 = cur$3(), adm = has(mine$3(), "管理者"), me2 = E$1.me().pid;
   const ks = Object.keys(T$2.mem).sort((a, b4) => (T$2.mem[a].joined || 0) - (T$2.mem[b4].joined || 0));
   frame$1(
     "チームの管理",
     '<div class="ytm-top">' + (adm ? '<input data-name maxlength="80" aria-label="チームの名前" value="' + h$1(T$2.name) + '">' : '<b data-noi18n title="' + h$1(T$2.name) + '">' + h$1(T$2.name) + "</b>") + '</div><div class="ytm-i"><div><span class="ytm-mu">招待コード</span><b>' + h$1(T$2.code || "—") + "</b></div>" + (T$2.code ? btn$1("コードをコピー", "copy", "code", "s") + btn$1("招待文をコピー", "copy", "text", "s") + btn$1("拡大表示", "code", "", "s") : "") + (adm ? btn$1("再発行…", "renew", "", "s") : "") + '<p class="ytm-mu">コードを知っている人は、閲覧者として参加できます。参加したあとで、管理者がロールを設定します。</p></div><div class="ytm-h"><span>プロジェクト</span>' + (t2 && canMake(t2) ? btn$1("プロジェクトを作成…", "pj", "", "s") : "") + '</div><div class="ytm-l">' + ko(t2).map(pjRow).join("") + '</div><div class="ytm-h"><span>メンバー</span>' + (adm && isAcct() ? btn$1("メンバーを招待…", "inv", "", "s") : "") + '</div><div class="ytm-l">' + ks.map((k, i) => {
       const m = T$2.mem[k], n = m.name || "名前なし";
-      return '<div class="ytm-r ytm-m"><span class="ytm-av" style="background:' + COLORS$5[i % COLORS$5.length] + '" aria-hidden="true">' + h$1(Array.from(n)[0]) + '</span><div class="ytm-n"><b><span data-noi18n title="' + h$1(n) + '">' + h$1(n) + "</span>" + (k === me2 ? "（自分）" : "") + '</b><span class="ytm-mu">' + h$1((m.roles || []).join("・")) + "</span></div>" + (k === me2 ? btn$1("表示名を変更", "me", "", "s") : "") + (adm ? btn$1(ED$1 === k ? "閉じる" : "ロールを変更", "role", k, "s") + (k !== me2 ? btn$1("削除", "del", k, "s") : "") : "") + (ED$1 === k ? '<div class="ytm-ro">' + ROLES$1.map((r) => '<label><input type="checkbox" data-role="' + h$1(r) + '"' + (has(m, r) ? " checked" : "") + "><span>" + h$1(r) + '<small class="ytm-mu">' + h$1(DOES[r]) + "</small></span></label>").join("") + "</div>" : "") + "</div>";
+      return '<div class="ytm-r ytm-m"><span class="ytm-av" style="background:' + COLORS$5[i % COLORS$5.length] + '" aria-hidden="true">' + h$1(Array.from(n)[0]) + '</span><div class="ytm-n"><b><span data-noi18n title="' + h$1(n) + '">' + h$1(n) + "</span>" + (k === me2 ? "（自分）" : "") + '</b><span class="ytm-mu">' + h$1((m.roles || []).join("・")) + "</span></div>" + (k === me2 ? btn$1("表示名を変更", "me", "", "s") : "") + (adm ? btn$1(ED$1 === k ? "閉じる" : "ロールを変更", "role", k, "s") + (k !== me2 ? btn$1("削除", "del", k, "s") : "") : "") + (ED$1 === k ? '<div class="ytm-ro">' + ROLES$2.map((r) => '<label><input type="checkbox" data-role="' + h$1(r) + '"' + (has(m, r) ? " checked" : "") + "><span>" + h$1(r) + '<small class="ytm-mu">' + h$1(DOES[r]) + "</small></span></label>").join("") + "</div>" : "") + "</div>";
     }).join("") + "</div>" + (T$2.inv.length ? '<div class="ytm-h"><span>招待中</span></div><div class="ytm-l">' + T$2.inv.map((x) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h$1(x.name || "名前なし") + '</b><span class="ytm-mu">' + h$1(x.roles.join("・")) + "　<span data-noi18n>" + h$1(x.uid) + "</span></span></div>" + btn$1("招待を取り消す", "uninv", x.uid, "s") + "</div>").join("") + "</div>" : "") + '<div class="ytm-h"><span>チームの保存先</span></div>' + storeBox(t2, adm) + (t2?.store && T$2.st?.recent?.length ? '<div class="ytm-h"><span>最近の素材</span></div><div class="ytm-l">' + T$2.st.recent.map((x) => matRow(x)).join("") + "</div>" : ""),
     btn$1("チームの一覧", "list") + (PG$1 ? "" : btn$1("閉じる", "close", "", "pri")),
     680
@@ -8882,7 +8896,7 @@ function role(r, on2) {
     E$1.toast("管理者がいなくなるため、変更できません");
     return draw$3();
   }
-  m.roles = ROLES$1.filter((y) => x.includes(y)).concat(x.filter((y) => !ROLES$1.includes(y)));
+  m.roles = ROLES$2.filter((y) => x.includes(y)).concat(x.filter((y) => !ROLES$2.includes(y)));
   draw$3();
   save$4(write$2("update", "members/" + k, { roles: m.roles }), (m.name || "名前なし") + "さんのロールを変更しました");
 }
@@ -8906,7 +8920,7 @@ async function go$1() {
   const v = V$1, n = N$1, name2 = val("ytmName"), er = BOX$1?.querySelector(".ytm-er");
   if (er) er.textContent = "";
   if (v === "me") {
-    const m = mine$2();
+    const m = mine$3();
     if (m) m.name = name2;
     V$1 = "team";
     draw$3();
@@ -10998,7 +11012,7 @@ function camAt(c, T4, aspect2) {
   };
 }
 const rad$3 = (d) => d * Math.PI / 180;
-const norm$1 = (v) => {
+const norm$2 = (v) => {
   const l = Math.hypot(...v) || 1;
   return [v[0] / l, v[1] / l, v[2] / l];
 };
@@ -11008,15 +11022,15 @@ function aim(p, a, b4, d) {
   return [p[0] + Math.sin(v) * Math.cos(u) * d, p[1] - Math.sin(u) * d, p[2] + Math.cos(v) * Math.cos(u) * d];
 }
 function aimOf(p, at2) {
-  const d = norm$1([at2[0] - p[0], at2[1] - p[1], at2[2] - p[2]]);
+  const d = norm$2([at2[0] - p[0], at2[1] - p[1], at2[2] - p[2]]);
   return [-Math.asin(Math.max(-1, Math.min(1, d[1]))) * 180 / Math.PI, Math.atan2(d[0], d[2]) * 180 / Math.PI];
 }
 function camAxes(c) {
   if (c.ax) return c.ax;
-  let f2 = norm$1([c.at[0] - c.pos[0], c.at[1] - c.pos[1], c.at[2] - c.pos[2]]);
+  let f2 = norm$2([c.at[0] - c.pos[0], c.at[1] - c.pos[1], c.at[2] - c.pos[2]]);
   if (c.at.every((v, i) => Math.abs(v - c.pos[i]) < 1e-9)) f2 = [0, 0, 1];
   const down2 = Math.abs(f2[1]) > 0.99999 ? [0, 0, f2[1] > 0 ? -1 : 1] : [0, 1, 0];
-  const r = norm$1(cross$4(down2, f2));
+  const r = norm$2(cross$4(down2, f2));
   const d = cross$4(f2, r);
   const a = rad$3(c.roll), co = Math.cos(a), s = Math.sin(a);
   const mix = (p, q2, u, v) => [p[0] * u + q2[0] * v, p[1] * u + q2[1] * v, p[2] * u + q2[2] * v];
@@ -11182,7 +11196,7 @@ function worldCam(c, T4, aspect2, get2) {
   const cam = camAt(c, T4, aspect2), p = c ? parentMat(c, T4, aspect2, get2) : null;
   if (!p) return cam;
   const [, d, f2] = camAxes(cam), rot2 = (v) => [0, 4, 8].map((i) => p[i] * v[0] + p[i + 1] * v[1] + p[i + 2] * v[2]);
-  const F2 = norm$1(rot2(f2)), d0 = rot2(d), R2 = norm$1(cross$4(d0, F2)), D2 = cross$4(F2, R2);
+  const F2 = norm$2(rot2(f2)), d0 = rot2(d), R2 = norm$2(cross$4(d0, F2)), D2 = cross$4(F2, R2);
   return { ...cam, pos: apply$3(p, cam.pos), at: apply$3(p, cam.at), ax: [R2, D2, F2] };
 }
 function facing(m, cam) {
@@ -11319,19 +11333,19 @@ function unmarkSrc(L2) {
 function sorted(L2) {
   return L2.list.slice().sort((a, b4) => b4.at - a.at);
 }
-var KEY$4 = "matsuko.myTemplates";
+var KEY$5 = "matsuko.myTemplates";
 var STRUCT = { id: 1, tr: 1, start: 1, in: 1, out: 1, link: 1, type: 1, m: 1 };
 function myTemplates() {
   try {
-    var L2 = JSON.parse(localStorage.getItem(KEY$4) || "[]");
+    var L2 = JSON.parse(localStorage.getItem(KEY$5) || "[]");
     return Array.isArray(L2) ? L2 : [];
   } catch (e) {
     return [];
   }
 }
-function store$4(L2) {
+function store$5(L2) {
   try {
-    localStorage.setItem(KEY$4, JSON.stringify(L2));
+    localStorage.setItem(KEY$5, JSON.stringify(L2));
     return true;
   } catch (e) {
     toast("テンプレートを保存できませんでした（保存できる量を超えた可能性があります）");
@@ -11407,7 +11421,7 @@ function createTemplate(cid) {
   nameDlg$1("テンプレートを作成", def, "作成", function(name2) {
     var L2 = myTemplates();
     L2.push({ id: "tp" + Date.now().toString(36), name: name2, thumb: thumbOf$1(c), props: propsOf(c), at: Date.now() });
-    if (store$4(L2)) {
+    if (store$5(L2)) {
       S.etab = "text";
       S.tcatClosed = S.tcatClosed || {};
       S.tcatClosed.mine = false;
@@ -11472,14 +11486,14 @@ function renameTemplate(id2) {
     L2.forEach(function(x) {
       if (x.id === id2) x.name = name2;
     });
-    if (store$4(L2)) draw$1();
+    if (store$5(L2)) draw$1();
   });
 }
 function deleteTemplate(id2) {
   var tp = byId(id2);
   if (!tp) return;
   ask("テンプレートを削除", "「" + tp.name + "」を削除します。使っているテロップは変わりません。", "削除", function() {
-    store$4(myTemplates().filter(function(x) {
+    store$5(myTemplates().filter(function(x) {
       return x.id !== id2;
     }));
     draw$1();
@@ -11622,6 +11636,7 @@ function threeReady() {
     return LIB$4;
   });
 }
+const isExtra = (n) => /^x\d+$/.test(n);
 const listOf$1 = (r) => r.list || BONES;
 const FG = [["Thumb", "親指"], ["Index", "人差し指"], ["Middle", "中指"], ["Ring", "薬指"], ["Little", "小指"]];
 const seg$1 = (f2) => f2 === "Thumb" ? ["Metacarpal", "Proximal", "Distal"] : ["Proximal", "Intermediate", "Distal"];
@@ -14922,7 +14937,7 @@ const add$2 = (a, b4, k = 1) => [a[0] + b4[0] * k, a[1] + b4[1] * k, a[2] + b4[2
 const sub$2 = (a, b4) => add$2(a, b4, -1);
 const dot$3 = (a, b4) => a[0] * b4[0] + a[1] * b4[1] + a[2] * b4[2];
 const cross$2 = (a, b4) => [a[1] * b4[2] - a[2] * b4[1], a[2] * b4[0] - a[0] * b4[2], a[0] * b4[1] - a[1] * b4[0]];
-const norm = (a) => {
+const norm$1 = (a) => {
   const l = Math.hypot(...a) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 };
@@ -14950,7 +14965,7 @@ function rayAt(cam, x, y) {
     const k = half * orthoDist(cam);
     return { o: add$2(add$2(cam.pos, r, x * k), d, y * k), d: f2 };
   }
-  return { o: cam.pos, d: norm(add$2(add$2(f2, r, x * half), d, y * half)) };
+  return { o: cam.pos, d: norm$1(add$2(add$2(f2, r, x * half), d, y * half)) };
 }
 function onAxis(ray, O, a) {
   const w = sub$2(ray.o, O), b4 = dot$3(a, ray.d), den = 1 - b4 * b4;
@@ -14976,7 +14991,7 @@ function segment(cam, a, b4) {
 function axesOf(mode, m, cam) {
   if (mode === "view") return camAxes(cam);
   if (mode === "world") return [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-  const x = norm([m[0], m[4], m[8]]), z0 = norm([m[2], m[6], m[10]]), y = norm(cross$2(z0, x));
+  const x = norm$1([m[0], m[4], m[8]]), z0 = norm$1([m[2], m[6], m[10]]), y = norm$1(cross$2(z0, x));
   return [x, y, cross$2(x, y)];
 }
 function moveBy(c, T4, aspect2, get2, d) {
@@ -15008,7 +15023,7 @@ function orbit(pos, at2, da, db2) {
 function hitPlane(ray, W2) {
   const q2 = inv$3(W2);
   if (!q2) return null;
-  const n = norm(cross$2([W2[0], W2[4], W2[8]], [W2[1], W2[5], W2[9]])), O = [W2[3], W2[7], W2[11]], h2 = onPlane(ray, O, n);
+  const n = norm$1(cross$2([W2[0], W2[4], W2[8]], [W2[1], W2[5], W2[9]])), O = [W2[3], W2[7], W2[11]], h2 = onPlane(ray, O, n);
   if (!h2) return null;
   const l = apply$3(q2, h2);
   return { p: [l[0], l[1]], far: dot$3(sub$2(h2, ray.o), ray.d) };
@@ -15176,11 +15191,12 @@ function commitPose(c, was2, now2, T4, base2) {
   });
 }
 const POSE_ALL = "@pose";
-const GROUPS = [["@body", "体・頭"], ["@la", "左腕全体"], ["@ra", "右腕全体"], ["@lf", "左手の指"], ["@rf", "右手の指"], ["@ll", "左足全体"], ["@rl", "右足全体"], ["@bone", "ボーン"]];
+const GROUPS = [["@body", "体・頭"], ["@la", "左腕全体"], ["@ra", "右腕全体"], ["@lf", "左手の指"], ["@rf", "右手の指"], ["@ll", "左足全体"], ["@rl", "右足全体"], ["@x", "髪・服"], ["@bone", "ボーン"]];
 const isGroup = (p) => typeof p === "string" && p[0] === "@";
 function groupOf(k) {
   const n = k.slice(3), s = n.slice(0, 4) === "left" ? "l" : n.slice(0, 5) === "right" ? "r" : "";
   if (/^g\d+$/.test(n)) return "@bone";
+  if (isExtra(n)) return "@x";
   return !s ? "@body" : isFinger(n) ? "@" + s + "f" : /Leg|Foot|Toes/.test(n) ? "@" + s + "l" : "@" + s + "a";
 }
 const groupKeys = (c, g2) => isGroup(g2) ? boneKeys(c).filter((k) => g2 === POSE_ALL || groupOf(k) === g2) : kfList(c, g2) ? [g2] : [];
@@ -15235,7 +15251,7 @@ function holdBones(p, T4) {
   var r = p && p.type === "media" && p.md ? rigOf(p, T4) : null;
   if (!r) return [];
   var L2 = listOf$1(r).filter(function(x) {
-    return r.j[x[0]] && !isFinger(x[0]);
+    return r.j[x[0]] && !isFinger(x[0]) && !isExtra(x[0]);
   }).map(function(x) {
     return [x[0], r.list ? x[1] : boneLabel(x[0])];
   }), top = ["rightHand", "leftHand", "head"];
@@ -17082,7 +17098,9 @@ function stand(v, rig2, c) {
   h2.resetNormalizedPose();
   var s = v.meta && v.meta.metaVersion === "0" ? -1 : 1;
   Object.keys(rig2.j).forEach(function(n) {
-    var b22 = h2.getNormalizedBoneNode(n), q2 = boneOf(c, rig2, n);
+    var b22 = h2.getNormalizedBoneNode(n), q2;
+    if (!b22) return;
+    q2 = boneOf(c, rig2, n);
     b22.quaternion.set(q2[0] * s, q2[1], q2[2] * s, q2[3]);
   });
   var p = hipsOf(c), b4 = h2.getNormalizedBoneNode("hips");
@@ -17103,6 +17121,55 @@ function rigVrm(L2, v) {
     if (o) at2[b4[0]] = o.getWorldPosition(new L2.Vector3()).toArray();
   });
   return rigFrom(at2, r);
+}
+function addExtras(L2, r, J2, hum, label2) {
+  var by = new Map(hum), q2 = new L2.Quaternion(), p = new L2.Vector3(), s = new L2.Vector3(), bones2 = J2.map(function(j2) {
+    return j2.bone;
+  }), E2 = [], W2 = {};
+  r.x = {};
+  var set = new Set(bones2.filter(function(b4) {
+    return b4.userData.mbi != null && !by.has(b4);
+  })), wq = function(o) {
+    if (!o) return I$3;
+    o.matrixWorld.decompose(p, q2, s);
+    return qn(q2.toArray());
+  }, at2 = function(o) {
+    return o.getWorldPosition(new L2.Vector3()).toArray();
+  };
+  var go2 = function(b4) {
+    var n = "x" + b4.userData.mbi, a = b4.parent, pn = "";
+    if (r.j[n]) return n;
+    while (a && !by.has(a) && !set.has(a)) a = a.parent;
+    if (a) pn = set.has(a) ? go2(a) : by.get(a);
+    if (!pn || !r.j[pn]) return "";
+    W2[n] = at2(b4);
+    var z = r.z[pn], o = sub$3(W2[n], at2(a));
+    r.j[n] = { par: pn, off: z ? rot(z, o) : o };
+    if (z) r.z[n] = z;
+    r.x[n] = { wp: wq(b4.parent), w: wq(b4), z: z || I$3 };
+    E2.push([n, String(label2(b4) || "").replace(/-[0-9a-f]{8}-[0-9a-f-]{27}$/i, "") === (label2(b4) || "") ? label2(b4) || "ボーン " + (b4.userData.mbi + 1) : label2(b4).slice(0, -37) + " " + (E2.length + 1), pn]);
+    if (r.ix) r.ix[n] = b4.userData.mbi;
+    return n;
+  };
+  set.forEach(go2);
+  if (E2.length) r.list = BONES.concat(E2);
+  return r;
+}
+function restExtras(ms2, r, c) {
+  if (!r || !r.x) return;
+  var K2 = poseKeys(c).filter(function(k) {
+    return isExtra(k.slice(3));
+  });
+  if (!K2.length && !ms2.xr) return;
+  ms2.xr = K2.length;
+  ms2.J.forEach(function(j2) {
+    var n = "x" + j2.bone.userData.mbi, e = r.x[n];
+    if (!e) return;
+    if (!j2._q0) j2._q0 = j2._initialLocalRotation.clone();
+    if (c["bq_" + n]) j2._initialLocalRotation.fromArray(qm(qm(qi(qm(e.z, e.wp)), boneOf(c, r, n)), qm(e.z, e.w)));
+    else j2._initialLocalRotation.copy(j2._q0);
+    j2._initialLocalMatrix.compose(j2.bone.position, j2._initialLocalRotation, j2.bone.scale);
+  });
 }
 function rigFrom(at2, r) {
   Object.keys(at2).forEach(function(n) {
@@ -17130,7 +17197,18 @@ function prepVrm(L2, gltf, hum) {
   if (v.humanoid) {
     gltf.rig.H = Math.max(1e-3, gltf.rig.j.hips ? gltf.rig.j.hips.off[1] : 1);
   }
-  gltf.rig.ix = hum || {};
+  gltf.rig.ix = Object.assign({}, hum);
+  if (v.humanoid && v.springBoneManager) {
+    v.humanoid.resetNormalizedPose();
+    tie(v);
+    addExtras(L2, gltf.rig, Array.from(v.springBoneManager.joints), BONES.map(function(b4) {
+      return [v.humanoid.getRawBoneNode(b4[0]), b4[0]];
+    }).filter(function(x) {
+      return x[0];
+    }), function(b4) {
+      return b4.name;
+    });
+  }
   stand(v, gltf.rig, {});
   v.scene.updateMatrixWorld(true);
   var ex = v.expressionManager, sb = v.springBoneManager;
@@ -17306,13 +17384,19 @@ function driveVrm(L2, q2, r, c0, c, T4, o) {
   swayEdits(ms2, o.md);
   if (mo || ms2.pose !== p) {
     stand(v, r.rig, cm);
+    restExtras(ms2, r.rig, cm);
     ms2.pose = mo ? null : p;
   }
   if (vr(c, "vrS") !== "off" && c0.id) {
     sway(L2, ms2, c0, o.k, o.asp, T4, o.exact, function(w, t2) {
-      stand(v, r.rig, withMot(w, t2, r.rig));
+      var g2 = withMot(w, t2, r.rig);
+      stand(v, r.rig, g2);
+      restExtras(ms2, r.rig, g2);
     });
-    if (ms2.bk) stand(v, r.rig, cm);
+    if (ms2.bk) {
+      stand(v, r.rig, cm);
+      restExtras(ms2, r.rig, cm);
+    }
   } else if (ms2.J.length) {
     ms2.out.matrix.identity();
     v.springBoneManager.reset();
@@ -18094,7 +18178,7 @@ function drawGizmo(x, o, p, c) {
     [0, 1, 2].forEach(function(i) {
       var L2 = ring$1(g2, i);
       L2.forEach(function(q2, j2) {
-        var back2 = dot$1(sub(q2, g2.O), p.cam.ortho ? eye : norm(sub(g2.O, p.cam.pos))) > g2.R * 0.02;
+        var back2 = dot$1(sub(q2, g2.O), p.cam.ortho ? eye : norm$1(sub(g2.O, p.cam.pos))) > g2.R * 0.02;
         x.globalAlpha = back2 ? 0.3 : 1;
         o.seg(q2, L2[(j2 + 1) % 48], col(i), HOT === "g" + i ? 3 : 2);
       });
@@ -18483,7 +18567,7 @@ function dragPart(p, e, a) {
     return dragPlane(p, e, a.p, function(d, ev2) {
       var v = add$1(v0h, d, 1);
       setHandle(c, a.t, a.s, v);
-      if (opp && !(ev2 && ev2.altKey)) setHandle(c, a.t, os, norm(v).map(function(x) {
+      if (opp && !(ev2 && ev2.altKey)) setHandle(c, a.t, os, norm$1(v).map(function(x) {
         return -x * lo;
       }));
     });
@@ -18561,25 +18645,25 @@ function dragPart(p, e, a) {
 function spin(p, e, O, axis, R2, fn) {
   var pt = ptOf(p, e), g2 = { O, R: R2 }, ray = function(q2) {
     return rayAt(p.cam, q2[0], q2[1]);
-  }, eye = p.cam.ortho ? camAxes(p.cam)[2] : norm(sub(O, p.cam.pos)), flat = Math.abs(dot$1(eye, axis)) < 0.2, deg = 0, v1 = null, dir2 = null;
+  }, eye = p.cam.ortho ? camAxes(p.cam)[2] : norm$1(sub(O, p.cam.pos)), flat = Math.abs(dot$1(eye, axis)) < 0.2, deg = 0, v1 = null, dir2 = null;
   if (flat) {
     var tn = cross(axis, eye.map(function(v) {
       return -v;
-    })), a0 = project(p.cam, g2.O), a1 = project(p.cam, add$1(g2.O, norm(tn), g2.R));
+    })), a0 = project(p.cam, g2.O), a1 = project(p.cam, add$1(g2.O, norm$1(tn), g2.R));
     dir2 = [a1[0] - a0[0], a1[1] - a0[1]];
     var dl = Math.hypot(dir2[0], dir2[1]) || 1;
     dir2 = [dir2[0] / dl, dir2[1] / dl];
   } else {
     var s1 = onPlane(ray(pt), g2.O, axis, true);
     if (!s1) return;
-    v1 = norm(sub(s1, g2.O));
+    v1 = norm$1(sub(s1, g2.O));
   }
   drag$2(p, e, "grabbing", function(q2, ev2, px) {
     if (flat) deg = (px[0] * dir2[0] + px[1] * dir2[1]) / 74 * 180 / Math.PI;
     else {
       var s2 = onPlane(ray(q2), g2.O, axis, true);
       if (!s2) return;
-      var v2 = norm(sub(s2, g2.O));
+      var v2 = norm$1(sub(s2, g2.O));
       deg += Math.atan2(dot$1(axis, cross(v1, v2)), dot$1(v1, v2)) * 180 / Math.PI;
       v1 = v2;
     }
@@ -18814,6 +18898,212 @@ function init$X() {
     if (workView()) redrawProg();
   });
 }
+const ROLES$1 = {
+  happy: ["happy", "笑い", "にっこり", "笑顔", "スマイル", "joy", "smile"],
+  grin: ["にこり", "にこり2", "口角上げ", "にやり", "にやり２", "にやり2"],
+  angry: ["angry", "怒り", "怒", "怒り眉", "怒り目"],
+  frown: ["∧", "むっ", "への字", "口角下げ", "ん"],
+  sad: ["sad", "困る", "困り", "困った", "悲しい", "悲しむ", "悲しみ", "sorrow"],
+  surprised: ["surprised", "びっくり", "驚き", "びっくり目", "Surprised"],
+  relaxed: ["relaxed", "なごみ", "穏やか", "fun"],
+  wink: ["blinkLeft", "ウィンク", "ウインク", "ウィンク２", "ウィンク2", "blink_l"],
+  close: ["blink", "まばたき", "瞬き", "Blink"],
+  stare: ["じと目", "ジト目", "じと"],
+  a: ["aa", "あ", "ア", "口あ"],
+  o: ["oh", "お", "オ", "口お"]
+};
+const EXPRS = [
+  { k: "none", n: "表情なし", r: [] },
+  { k: "smile", n: "笑顔", r: [["happy", 100], ["grin", 60]] },
+  { k: "laugh", n: "大笑い", r: [["happy", 100], ["a", 70], ["grin", 60]] },
+  { k: "soft", n: "穏やか", r: [["relaxed", 100], ["grin", 40]] },
+  { k: "angry", n: "怒り", r: [["angry", 100], ["frown", 60]] },
+  { k: "sad", n: "悲しみ", r: [["sad", 100], ["frown", 50]] },
+  { k: "surprise", n: "驚き", r: [["surprised", 100], ["o", 50]] },
+  { k: "wink", n: "ウィンク", r: [["wink", 100], ["grin", 60]] },
+  { k: "close", n: "目を閉じる", r: [["close", 100]] },
+  { k: "stare", n: "じと目", r: [["stare", 100], ["frown", 40]] }
+];
+const norm = (s) => s.normalize("NFKC").toLowerCase();
+function roleName(role2, ex) {
+  for (const q2 of ROLES$1[role2] || []) {
+    const f2 = ex.find((n) => norm(n) === norm(q2));
+    if (f2) return f2;
+  }
+  return "";
+}
+function exprFor(k, ex) {
+  const p = EXPRS.find((x) => x.k === k);
+  if (!p) return null;
+  const o = {};
+  for (let i = 0; i < p.r.length; i++) {
+    const n = roleName(p.r[i][0], ex);
+    if (!n) {
+      if (!i) return null;
+      continue;
+    }
+    o[n] = Math.max(o[n] || 0, p.r[i][1]);
+  }
+  return o;
+}
+function takeExpr(c, m, ex, mix, T4) {
+  const o = {}, at2 = (n) => +(valueAt(c, exKey(n), T4) || 0);
+  ex.forEach((n) => {
+    const v = at2(n);
+    if (v > 0) o[n] = +v.toFixed(1);
+  });
+  mix.forEach((k) => {
+    const v = at2(k), w = mixOf(m, k).mnW || {};
+    if (v > 0) Object.keys(w).forEach((n) => {
+      if (ex.indexOf(n) >= 0) o[n] = Math.min(100, +((o[n] || 0) + v * +w[n] / 100).toFixed(1));
+    });
+  });
+  return o;
+}
+function fitExpr(e, ex) {
+  const o = {};
+  Object.keys(e || {}).forEach((n) => {
+    let t2 = ex.indexOf(n) >= 0 ? n : "";
+    if (!t2) {
+      for (const r of Object.keys(ROLES$1)) if (ROLES$1[r].some((x) => norm(x) === norm(n))) {
+        t2 = roleName(r, ex);
+        break;
+      }
+    }
+    if (t2) o[t2] = Math.max(o[t2] || 0, Math.max(0, Math.min(100, +e[n] || 0)));
+  });
+  return o;
+}
+function putExpr(c, names2, v, T4) {
+  const K2 = names2.map(exKey), s = srcTime(c, T4), ts = [];
+  K2.forEach((k) => (kfList(c, k) || []).forEach((q2) => ts.push(q2.t)));
+  ts.sort((a, b4) => a - b4);
+  names2.forEach((n, i) => {
+    const k = K2[i], to = v[n] || 0, now2 = +(valueAt(c, k, T4) || 0);
+    if (kfList(c, k)) return setKf(c, k, T4, to);
+    if (Math.abs(to - now2) < 1e-6) return;
+    if (!ts.length) {
+      if (to) c[k] = to;
+      else delete c[k];
+      return;
+    }
+    const p = ts.filter((t2) => t2 < s - KF_EPS).pop(), x = ts.find((t2) => t2 > s + KF_EPS);
+    [p, x].forEach((t2) => {
+      if (t2 != null) setKf(c, k, c.start + (t2 - c.in), now2);
+    });
+    setKf(c, k, T4, to);
+    delete c[k];
+  });
+}
+var KEY$4 = "matsuko.myExprs";
+function mine$2() {
+  try {
+    var L2 = JSON.parse(localStorage.getItem(KEY$4) || "[]");
+    return Array.isArray(L2) ? L2.filter(function(x) {
+      return x && x.id && x.e;
+    }) : [];
+  } catch (e) {
+    return [];
+  }
+}
+function store$4(L2) {
+  try {
+    localStorage.setItem(KEY$4, JSON.stringify(L2));
+    return true;
+  } catch (e) {
+    toast("表情を保存できませんでした（保存できる量を超えた可能性があります）");
+    return false;
+  }
+}
+function exOf(m) {
+  return (m && m.glb && m.glb.vrm || {}).ex || [];
+}
+function exprById(k, m) {
+  var q2 = mine$2().filter(function(x) {
+    return x.id === k;
+  })[0];
+  if (!q2) return exprFor(k, exOf(m));
+  var e = fitExpr(q2.e, exOf(m));
+  return Object.keys(e).length || !Object.keys(q2.e).length ? e : null;
+}
+function at$1(c) {
+  return Math.max(c.start, Math.min(cEnd(c) - 1e-3, S.t.edit));
+}
+function exprGallery() {
+  var ms2 = P.media.filter(function(m2) {
+    return exOf(m2).length;
+  });
+  if (!ms2.length) return "";
+  var c = S.sel.map(C).filter(isChara)[0], m = c ? M$1(c.m) : ms2[0];
+  if (!exOf(m).length) return "";
+  var one2 = function(k, n, my) {
+    if (!exprById(k, m)) return "";
+    var key2 = "ez:" + k + ":" + m.id;
+    return '<button class="tsl" role="listitem"' + (my ? ' data-ez="' + h(k) + '" data-noi18n' : "") + ' title="' + h(n) + '" aria-label="' + h(n) + '"' + A("exprPut", k) + '><span class="tsb p3" data-p3="' + h(key2) + '">' + (pic3(key2) ? '<img alt="" src="' + pic3(key2) + '">' : "") + '</span><span class="tsn">' + h(n) + "</span></button>";
+  };
+  return '<div class="tsh row" style="justify-content:space-between"><span>表情</span>' + btn("今の表情を保存", "exprSave", "", "s") + '</div><div class="tsg" role="list">' + EXPRS.map(function(x) {
+    return one2(x.k, x.n);
+  }).join("") + mine$2().map(function(x) {
+    return one2(x.id, x.name, 1);
+  }).join("") + "</div>";
+}
+var EXPR_ACT = {
+  exprPut: function(k) {
+    var L2 = S.sel.map(C).filter(function(c) {
+      return isChara(c) && !locked(c);
+    });
+    if (!L2.length) return toast("キャラクターのクリップを選んでください");
+    var ok2 = L2.map(function(c) {
+      return exprById(k, M$1(c.m));
+    });
+    if (!ok2.some(Boolean)) return toast("このモデルには、合う表情がありません");
+    mark();
+    L2.forEach(function(c, i) {
+      var m = M$1(c.m);
+      if (!ok2[i]) return;
+      exReg(m.glb.vrm, m);
+      putExpr(c, exOf(m).concat(mixes(m)), ok2[i], at$1(c));
+    });
+    changed();
+  },
+  exprSave: function() {
+    var c = S.sel.map(C).filter(isChara)[0];
+    if (!c) return toast("キャラクターのクリップを選んでください");
+    var m = M$1(c.m), e = takeExpr(c, m, exOf(m), mixes(m), at$1(c));
+    if (!Object.keys(e).length) return toast("表情が付いていません。インスペクタの「表情」で調整してから保存してください");
+    nameDlg$1("今の表情を保存", "表情 " + (mine$2().length + 1), "保存", function(n) {
+      var L2 = mine$2();
+      L2.push({ id: "ez" + Date.now().toString(36), name: n, e });
+      if (store$4(L2)) {
+        draw$1();
+        toast("「" + n + "」を保存しました");
+      }
+    });
+  },
+  exprRen: function(id2) {
+    var q2 = mine$2().filter(function(x) {
+      return x.id === id2;
+    })[0];
+    if (q2) nameDlg$1("名前を変更", q2.name, "変更", function(n) {
+      var L2 = mine$2();
+      L2.forEach(function(x) {
+        if (x.id === id2) x.name = n;
+      });
+      if (store$4(L2)) draw$1();
+    });
+  },
+  exprDel: function(id2) {
+    var q2 = mine$2().filter(function(x) {
+      return x.id === id2;
+    })[0];
+    if (q2) ask("表情を削除", "「" + q2.name + "」を削除します。使っているクリップは変わりません。", "削除", function() {
+      store$4(mine$2().filter(function(x) {
+        return x.id !== id2;
+      }));
+      draw$1();
+    });
+  }
+};
 var PIC$1 = {}, ASK$2 = false, W$3 = 320, H = 200, ASP = W$3 / H, LIT = { lit: true, cast: true, recv: true, gloss: 0 };
 var CAM = { pos: [0, 0, -camDist(16 / 9)], at: [0, 0, 0], roll: 0, fov: 2 * Math.atan(BASE_H$1 / 2 / camDist(16 / 9)) * 180 / Math.PI };
 function part(L2, n, md, size2, pos, col, o) {
@@ -18877,6 +19167,31 @@ function paint$2(L2, id2, a, t2, redraw2) {
     if (!its.length) return null;
     tilt = -6;
     y0 = 22;
+  } else if (id2.slice(0, 3) === "ez:") {
+    var f2 = id2.split(":"), fm = M$1(f2.slice(2).join(":")), fe = fm && fm.glb && exprById(f2[1], fm);
+    if (!fe) return null;
+    var fc = { id: "pic", type: "media", md: "glb", m: fm.id, mdS: 900, start: 0, in: 0, out: 9e5, vrB: "off", vrS: "off" };
+    Object.keys(fe).forEach(function(n) {
+      fc[exKey(n)] = fe[n];
+    });
+    var fr2 = modelRig(L2, fm, redraw2, fc, 0);
+    if (!fr2) return null;
+    var fb = solve(fc, fr2), nk2 = fb.neck || fb.head, hd = fb.head || fb.neck;
+    if (!hd) return null;
+    var g2 = fm.glb, top = g2.y / 2, k0 = modelSize(fc, 0, g2)[1] / g2.y, hh = Math.max(g2.y * 0.05, top - nk2.p[1]), kk = 860 / hh;
+    fc.mdS = 900 * kk / k0;
+    its = modelItems(L2, fc, 0, W$3, H, { c: fc, t: 0, cam: CAM, lit: null, key: "pic/g", redraw: redraw2 });
+    if (!its.length) return null;
+    var fy = (top + nk2.p[1]) / 2;
+    its.forEach(function(it) {
+      it.mat = it.mat.slice();
+      it.mat[3] -= hd.p[0] * kk;
+      it.mat[7] += fy * kk;
+      it.mat[11] += hd.p[2] * kk;
+    });
+    tilt = 0;
+    y0 = 12;
+    a = Math.sin(a * Math.PI / 180) * 28;
   } else if (id2.slice(0, 3) === "mo:") {
     var y = id2.split(":"), ym = M$1(y[1]), cm = M$1(y[2]), mo = ym && motOf(ym.id, redraw2);
     if (!mo) return null;
@@ -19043,7 +19358,7 @@ function shown$2(r) {
   return listOf$1(r).map(function(x) {
     return x[0];
   }).filter(function(n) {
-    return r.j[n] && (!isFinger(n) || s && n.indexOf(s) === 0);
+    return r.j[n] && (!isExtra(n) || v3s().xb) && (!isFinger(n) || s && n.indexOf(s) === 0);
   });
 }
 function space(c, cam) {
@@ -19183,6 +19498,7 @@ function pick$3(n, c) {
 function poseDrag(p, e, a) {
   var c = a.c, r = rig(c);
   if (!r) return;
+  if (!a.g && isExtra(a.n) && !isExtra(r.j[a.n].par)) a.sel = 1;
   var sp = space(c, p.cam), was2 = snap$2(c), n = a.n, w0 = at0(c), sel5 = function() {
     pick$3(n, c);
   }, move2 = function(f2) {
@@ -19281,9 +19597,9 @@ function poseForm(c) {
   }), base2 = !man ? "" : '<div class="fg"><span>もとの姿勢</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="vrP" aria-label="もとの姿勢"><option value="">自然に立つ</option><option value="t"' + (c.vrP === "t" ? " selected" : "") + ">" + (String(((M$1(c.m).glb || {}).vrm || {}).v).indexOf("pm") ? "T ポーズ" : "モデルのまま") + "</option></select></div>";
   if (!r) return base2 + '<p class="mu" style="margin:0">ポーズは、モデルの読み込みが終わると付けられます。</p>';
   var n = bone(r), L2 = named(c, r).filter(function(b4) {
-    return r.j[b4[0]];
+    return r.j[b4[0]] && (!isExtra(b4[0]) || v3s().xb || b4[0] === n);
   }), kf = boneKeys(c), T4 = groupTimes(c, POSE_ALL), s = srcTime(c, now$4(c)), out = base2 + '<div class="fg"><span>プレビュー</span><button class="b s"' + A("poseOn") + ' aria-pressed="' + on2 + '" style="justify-self:start">' + (on2 ? "編集を終了" : "ポーズを編集") + '</button></div><div class="fg"><span>ボーン</span><select class="inp" data-in="poseBone" aria-label="ボーン"><option value="">選んでいません</option>' + L2.map(function(b4) {
-    return '<option value="' + b4[0] + '"' + (b4[0] === n ? " selected" : "") + ">" + h(b4[1]) + "</option>";
+    return '<option value="' + b4[0] + '"' + (b4[0] === n ? " selected" : "") + (isExtra(b4[0]) ? " data-noi18n" : "") + ">" + h(b4[1]) + "</option>";
   }).join("") + "</select></div>";
   if (n) {
     var q2 = host(c, r, n), side = /^(left|right)/.test(n);
@@ -19299,6 +19615,7 @@ function poseForm(c) {
   })) + "</span></div>";
   if (T4.length > 1) out += '<div class="fg"><span>前後の姿勢</span><label class="row" style="gap:6px"><input type="checkbox" data-in="poseGhost"' + (v3s().ghost ? " checked" : "") + ">プレビューに表示</label></div>";
   if (man) out += '<div class="fg"><span>IK</span><label class="row" style="gap:6px"><input type="checkbox" data-in="poseIk"' + (v3s().ik !== false ? " checked" : "") + ">手足を引っぱって動かす</label></div>";
+  if (r.x && Object.keys(r.x).length) out += '<div class="fg"><span>髪・服</span><label class="row" style="gap:6px"><input type="checkbox" data-in="poseXb"' + (v3s().xb ? " checked" : "") + ">髪や服のボーンも表示</label></div>";
   return out + '<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px">' + (man ? btn("左右を反転", "poseFlip", c.id, "s") : "") + btn("コピー", "poseCopy", c.id, "s") + (KEEP$2 ? btn("貼り付け", "posePaste", c.id, "s") : "") + (n && (c[poseKey(n)] || kf.indexOf(poseKey(n)) >= 0 || n === "hips" && (c.bp_hips || kf.indexOf("bp_hips") >= 0)) ? btn("このボーンを元に戻す", "poseBack", c.id + "|" + n, "s") : "") + (hasPose(c) || kf.length ? btn("すべて元に戻す", "poseBack", c.id, "s") : "") + "</div>";
 }
 var KEEP$2 = null;
@@ -19391,8 +19708,29 @@ function poseGallery() {
     return one2(x.id, x.name, 1);
   }).join("") + "</div>";
 }
+function modelKey(c) {
+  var m = M$1(c.m), g2 = m.glb || {};
+  return (g2.vrm && g2.vrm.f || m.f || m.n) + "|" + g2.tri;
+}
+function takeOf(c) {
+  var d = takePose(at0(c));
+  if (Object.keys(d.b).some(function(k) {
+    return isExtra(k.slice(3));
+  })) d.mk = modelKey(c);
+  return d;
+}
 function putOn(c, d) {
-  var r = rig(c), kf = boneKeys(c).length;
+  var r = rig(c), kf = boneKeys(c).length, mine1 = d.mk === modelKey(c), keep2 = at0(c);
+  if (!mine1) {
+    var b1 = {};
+    Object.keys(d.b).forEach(function(k) {
+      if (!isExtra(k.slice(3))) b1[k] = d.b[k];
+    });
+    poseKeys(keep2).forEach(function(k) {
+      if (isExtra(k.slice(3))) b1[k] = keep2[k];
+    });
+    d = Object.assign({}, d, { b: b1 });
+  }
   if (r) d = poseFor(d, function(n) {
     return !!r.j[n];
   });
@@ -19451,7 +19789,10 @@ function named(c, r) {
   return r.g ? listOf$1(r).map(function(b4) {
     var e = boneEd(m, +b4[0].slice(1));
     return e.mbN ? [b4[0], e.mbN, b4[2]] : b4;
-  }) : listOf$1(r);
+  }) : listOf$1(r).map(function(b4) {
+    var e = isExtra(b4[0]) && boneEd(m, +b4[0].slice(1));
+    return e && e.mbN ? [b4[0], e.mbN, b4[2]] : b4;
+  });
 }
 function boneRowName(p, c) {
   if (p === POSE_ALL) return "ポーズ全体";
@@ -19546,7 +19887,7 @@ var POSE_ACT = {
   poseCopy: function(v) {
     var c = C(v);
     if (!c) return;
-    KEEP$2 = takePose(at0(c));
+    KEEP$2 = takeOf(c);
     draw$1();
     toast("ポーズをコピーしました");
   },
@@ -19605,7 +19946,7 @@ var POSE_ACT = {
     if (!c) return toast("キャラクターのクリップを選んでください");
     nameDlg$1("今のポーズを保存", "ポーズ " + (mine$1().length + 1), "保存", function(n) {
       var L2 = mine$1();
-      L2.push({ id: "pz" + Date.now().toString(36), name: n, d: takePose(at0(c)) });
+      L2.push({ id: "pz" + Date.now().toString(36), name: n, d: takeOf(c) });
       if (store$3(L2)) {
         draw$1();
         toast("「" + n + "」を保存しました");
@@ -19644,6 +19985,10 @@ document.addEventListener("change", function(e) {
     draw$1();
   } else if (k === "poseIk") {
     v3s().ik = e.target.checked;
+  } else if (k === "poseXb") {
+    v3s().xb = e.target.checked;
+    if (!v3s().xb && isExtra(v3s().bone || "")) v3s().bone = "";
+    draw$1();
   } else if (k === "poseGhost") {
     v3s().ghost = e.target.checked;
     redrawProg();
@@ -19903,7 +20248,7 @@ function shapeGallery() {
   }).join("");
 }
 function threeGallery() {
-  var ch = S.sel.map(C).some(isChara), pz = poseGallery();
+  var ch = S.sel.map(C).some(isChara), pz = poseGallery() + exprGallery();
   return (ch ? pz + motList() : "") + [["カメラ", AUX3.slice(0, 2)], ["ライト", AUX3.slice(2)], ["基本の形", PRIM3]].map(function(g2) {
     return '<h4 class="tsh">' + h(g2[0]) + '</h4><div class="tsg" role="list">' + g2[1].map(function(x) {
       return '<button class="tsl" role="listitem" title="' + h(x[1]) + 'を追加" aria-label="' + h(x[1]) + 'を追加"' + A("shapeAdd", x[0]) + '><span class="tsb p3" data-p3="' + x[0] + '">' + (pic3(x[0]) ? '<img alt="" src="' + pic3(x[0]) + '">' : "") + '</span><span class="tsn">' + h(x[1]) + "</span></button>";
@@ -35744,6 +36089,11 @@ function finish(L2, d, p, name2, miss, txt, bo) {
     }
   }
   mm.rig = rigMmd(L2, mm, bi, p);
+  if (mm.rig && mm.phys) addExtras(L2, mm.rig, Array.from(mm.phys.joints), Object.keys(mm.rig.no).map(function(n) {
+    return [B2[mm.rig.no[n]], n];
+  }), function(b4) {
+    return p.bones[b4.userData.mbi].name;
+  });
   put$3(mm, {});
   d.afterPhysics();
   mesh.updateMatrixWorld(true);
@@ -35957,8 +36307,11 @@ function driveMmd(L2, q2, r, c0, c, T4, o) {
   swayEdits(ms2, o.md);
   if (ms2.J.length && vr(c, "vrS") !== "off" && c0.id) {
     put$3(mm, cm);
+    restExtras(ms2, mm.rig, cm);
     sway(L2, ms2, c0, o.k, o.asp, T4, o.exact, function(w, t2) {
-      put$3(mm, withMot(w, t2, mm.rig, null, 1));
+      var g2 = withMot(w, t2, mm.rig, null, 1);
+      put$3(mm, g2);
+      restExtras(ms2, mm.rig, g2);
     });
     sv2 = ms2.J.map(function(j2) {
       return j2.bone.quaternion.clone();
@@ -70951,7 +71304,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/25 10:28"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/25 11:59"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -71234,7 +71587,7 @@ function init$d() {
   };
   Object.assign(ACT, PKG_ACT);
   Object.assign(ACT, MDE_ACT);
-  Object.assign(ACT, HOLD_ACT, POSE_ACT);
+  Object.assign(ACT, HOLD_ACT, POSE_ACT, EXPR_ACT);
 }
 const SHAPE_DESC = ["ゆっくり始まり、だんだん速くなる", "速く始まり、だんだんゆっくり止まる", "ゆっくり始まり、ゆっくり止まる", "速く始まり、途中でゆっくりになって、また速くなる"];
 const KIND_DESC = {
@@ -72289,6 +72642,8 @@ function itemsFor(t2) {
     return c && c.type === "title";
   })], ["この形でテロップを追加", "cxTitle@" + el2.dataset.v]];
   el2 = q2('[data-a="tMine"]');
+  var ez = q2("[data-ez]");
+  if (ez) return [["使う", "exprPut@" + ez.dataset.ez], "-", ["名前を変更…", "exprRen@" + ez.dataset.ez], ["削除", "exprDel@" + ez.dataset.ez]];
   var pz = q2("[data-pz]");
   if (pz) return [["使う", "posePut@" + pz.dataset.pz], "-", ["名前を変更…", "poseRen@" + pz.dataset.pz], ["削除", "poseDel@" + pz.dataset.pz]];
   if (el2) return [["使う", "tMine@" + el2.dataset.v], "-", ["名前を変更…", "tplRen@" + el2.dataset.v], ["削除", "tplDel@" + el2.dataset.v]];
