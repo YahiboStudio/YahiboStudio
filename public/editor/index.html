@@ -45443,7 +45443,10 @@ function audioBar() {
   if (c && P.tracks.some(function(t2) {
     return t2.id === c.tr && t2.kind === "a";
   })) return '<button class="phbk" data-a="phDesel" title="選択を解除" aria-label="選択を解除">' + phIc("back") + "</button>" + (c.nt ? tool("mdRoll", c.id, "roll", "ピアノロール") : "") + tool("atlSplitHead", null, "split", "分割") + sheetTool("r", "adj", "調整", "audRt", "tr") + tool("dup", null, "dup", "複製") + tool("atlOnClip", on2("copy"), "copy", "コピー") + tool("atlPaste", null, "paste", "貼り付け") + tool("atlOnClip", on2("delSel"), "trash", "削除", "dn");
-  return sheetTool("l", "doc", "台本", "audLt", "sc") + sheetTool("l", "audio", "音声", "audLt", "au") + sheetTool("r", "track", "トラック", "audRt", "tr") + sheetTool("r", "mic", "テイク", "audRt", "tk") + sheetTool("mx", "mixer", "ミキサー") + sheetTool("r", "auto", "自動", "audRt", "au") + sheetTool("sb", "range", "選択範囲") + sheetTool("lu", "meter", "音量の目標");
+  var mt = P.tracks.find(function(t2) {
+    return t2.id === S.mxSel && t2.inst;
+  });
+  return (mt ? tool("mdTrk", mt.id, "roll", "ピアノロール") : "") + sheetTool("l", "doc", "台本", "audLt", "sc") + sheetTool("l", "audio", "音声", "audLt", "au") + sheetTool("r", "track", "トラック", "audRt", "tr") + sheetTool("r", "mic", "テイク", "audRt", "tk") + sheetTool("mx", "mixer", "ミキサー") + sheetTool("r", "auto", "自動", "audRt", "au") + sheetTool("sb", "range", "選択範囲") + sheetTool("lu", "meter", "音量の目標");
 }
 function cutBar() {
   return sheetTool("l", "media", "素材", "ctab", "media") + sheetTool("l", "board", "絵コンテ", "ctab", "board") + sheetTool("r", "info", "情報") + tool("imp", null, "imp", "読み込み");
@@ -45488,6 +45491,11 @@ function barLayout(pg, ps2) {
   pg.appendChild(tb);
   if (TBX.p !== S.page) {
     TBX.p = S.page;
+    TBX.x = 0;
+  }
+  var f12 = tb.querySelector("button"), hk = f12 ? f12.dataset.a : "";
+  if (TBX.h !== hk) {
+    TBX.h = hk;
     TBX.x = 0;
   }
   tb.scrollLeft = TBX.x;
@@ -46750,6 +46758,19 @@ function midActs() {
     mdNew: function(v) {
       var q2 = String(v).split("|"), c = addMidiClip(q2[0], +q2[1]);
       if (c) openRoll(c.id);
+    },
+    /* トラックから開く：再生位置のクリップ → いちばん近いクリップ → なければ、再生位置に作る */
+    mdTrk: function(id2) {
+      var t2 = S.t.edit, far = function(c) {
+        return Math.max(c.start - t2, t2 - cEnd(c), 0);
+      }, L2 = P.clips.filter(function(c) {
+        return c.tr === id2 && c.nt;
+      }).sort(function(a, b4) {
+        return far(a) - far(b4);
+      });
+      if (L2[0]) return openRoll(L2[0].id);
+      if (T$4(id2) && T$4(id2).lock) return toast("ロックされたトラックは編集できません");
+      ACT.mdNew(id2 + "|" + t2);
     },
     mdRoll: function(id2) {
       openRoll(id2);
@@ -75552,7 +75573,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/25 16:20"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/25 16:33"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
