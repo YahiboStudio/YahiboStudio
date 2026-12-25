@@ -2085,6 +2085,15 @@ html.phone-l #page.ph-edit>.pc>[data-pvh="editP"]{bottom:0}
 html.phone-l #page:is(.ph-edit,.ph-fx) .tp{padding:0 2px;gap:0}html.phone-l #page:is(.ph-edit,.ph-fx) .tp .ib{min-width:0;width:32px;flex:0 1 32px}html.phone-l #page:is(.ph-edit,.ph-fx) .tp .tc{font-size:11px}
 html.phone-l #page.ph-open.ph-open:is(.ph-cut,.ph-export)>.pc>.mon{height:52vh!important}
 html.phone-l #page.ph-open:is(.ph-cut,.ph-export)>.pc{padding-right:calc(100% - var(--lv))}
+/* トラックの選択：名前の周りも押せる・ヘッダーのボタンを大きく */
+html.touch .atl-nm{align-self:stretch;align-items:center;min-height:28px;margin:-4px 0 -4px -8px;padding-left:8px}
+html.phone .atl-hd{cursor:pointer}
+/* ページを切り替える動きの間も、押した所の部品が反応するようにする */
+::view-transition{pointer-events:none}
+/* ピアノロール：グリッドの音符 */
+.prn{display:flex;gap:1px;flex:none}
+html.phone .prl-nm,html.phone .prl-nm+.mu{display:none}
+:root .prl .prl-tb .ib.on[aria-pressed="true"],:root .prl .prl-tb .ib.on[aria-pressed="true"]:hover{background:var(--ac);color:var(--act,#fff)}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -36714,7 +36723,7 @@ function onDown$5(e) {
 function onMove$5(e) {
   if (!DR) return;
   if (!DR.on) {
-    if (Math.abs(e.clientY - DR.y0) < 5) return;
+    if (Math.abs(e.clientY - DR.y0) < (e.pointerType === "touch" ? 12 : 5)) return;
     DR.on = true;
     document.body.classList.add("atl-drag");
   }
@@ -39347,7 +39356,15 @@ function onUp$3(e) {
       S.mxSel = d.tid;
       S.fxSel = null;
       S.audRt = "tr";
-    } else S.sel = [];
+    } else {
+      S.sel = [];
+      if (d.tc && S.mxSel !== d.tid) {
+        S.mxSel = d.tid;
+        S.fxSel = null;
+        S.audRt = "tr";
+        same2 = false;
+      }
+    }
     setProg(d.at);
     if (had2 || !same2 || S.mxSel !== d.tid) draw$1();
   }
@@ -39466,12 +39483,19 @@ function onCx$1(e) {
   var mk2 = e.target.closest("[data-atlmk]");
   mkMenu(e.clientX, e.clientY, mk2 ? +mk2.dataset.atlmk : null, Math.max(0, tAt(e)));
 }
+function onHdClick(e) {
+  if (S.page !== "audio" || !e.target.closest) return;
+  var hd = e.target.closest(".atl-hd"), nm = hd && hd.querySelector(".atl-nm");
+  if (!nm || e.target.closest("button,input,select")) return;
+  ACT.mxSel(nm.dataset.v);
+}
 function initAtl() {
   document.addEventListener("pointerdown", onDown$4);
   document.addEventListener("pointermove", function(e) {
     if (MD$1) onMove$3(e);
   });
   document.addEventListener("pointerup", onUp$3);
+  document.addEventListener("click", onHdClick);
   document.addEventListener("pointercancel", onUp$3);
   document.addEventListener("wheel", onWheel$3, { passive: false });
   document.addEventListener("scroll", function(e) {
@@ -44381,7 +44405,7 @@ function rollClip() {
 function rollGone() {
   if (S.roll && !rollClip()) S.roll = null;
 }
-var P0 = { grid: "16", snap: true, tool: "sel", kh: 12, vel: 100, len: 0 };
+var P0 = { grid: "16", snap: true, tool: "sel", kh: 12, vel: 100 };
 function pref() {
   if (!P0.on) {
     P0.on = 1;
@@ -44436,12 +44460,31 @@ function ro(c) {
   var t2 = c && T$4(c.tr);
   return !t2 || t2.lock;
 }
+function noteIc(k, len2) {
+  var tri2 = /t$/.test(k), b4 = tri2 ? len2 * 1.5 : len2, f2 = Math.max(0, Math.round(-Math.log2(b4))), i, x = tri2 ? 7.5 : 10;
+  var o = b4 >= 4 ? '<path fill-rule="evenodd" d="M' + (x - 6) + " 14a6 4 0 1 0 12 0a6 4 0 1 0-12 0zM" + (x - 2.6) + ' 14a2.6 2.9 0 1 1 5.2 0a2.6 2.9 0 1 1-5.2 0z"/>' : '<g transform="rotate(-22 ' + x + ' 18.5)"><path fill-rule="evenodd" d="M' + (x - 4.4) + " 18.5a4.4 3.1 0 1 0 8.8 0a4.4 3.1 0 1 0-8.8 0z" + (b4 >= 2 ? "M" + (x - 3.2) + " 18.5a3.2 1.5 0 1 1 6.4 0a3.2 1.5 0 1 1-6.4 0z" : "") + '"/></g><path d="M' + (x + 2.7) + ' 2.5h1.5V17h-1.5z"/>';
+  for (i = 0; i < f2; i++) o += '<path d="M' + (x + 4.2) + " " + (2.5 + i * 3.9) + 'c.4 2.7 4.8 3.4 4.3 7.6c-.9-2.3-2.5-3-4.3-3.3z"/>';
+  if (tri2) o += '<text x="' + (x + 7) + '" y="23" font-size="10" font-weight="700" font-family="sans-serif">3</text>';
+  return '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + o + "</svg>";
+}
+var TBX$1 = 0;
 function rollPart(H2) {
   pref();
   rollGone();
   var c = rollClip();
   if (!c) return '<div class="mu" style="padding:18px 16px">MIDI クリップをダブルクリックすると、ここにピアノロールが表示されます。</div>';
-  setTimeout(paintRoll, 0);
+  setTimeout(function() {
+    var q2 = document.querySelector(".prl-tb");
+    if (q2) {
+      q2.scrollLeft = TBX$1;
+      var on2 = q2.querySelector(".prn .on"), o = on2 && on2.getBoundingClientRect(), w = q2.getBoundingClientRect();
+      if (o && o.right > w.right) q2.scrollLeft += (o.right - w.right) * q2.clientWidth / w.width + 24;
+      q2.onscroll = function() {
+        TBX$1 = q2.scrollLeft;
+      };
+    }
+    paintRoll();
+  }, 0);
   var tb = function(k, i, l) {
     var on2 = P0.tool === k;
     return '<button class="ib' + (on2 ? " on" : "") + '" aria-pressed="' + on2 + '" aria-label="' + l + '" title="' + l + '"' + A("prTool", k) + ">" + ic(i) + "</button>";
@@ -44449,9 +44492,10 @@ function rollPart(H2) {
   var tc2 = touchUi(), eb = function(a, i, l) {
     return ibtn(i, l, a);
   };
-  return '<div class="prl" data-prl><div class="prl-tb"><b class="prl-nm">' + h(midName(c)) + '</b><span class="mu">' + h(c.tr) + "</span>" + (PHONE ? "" : tb("sel", "select", "選択") + tb("pen", "pen", "鉛筆") + (tc2 ? tb("rng", "marq", "範囲選択") + '<span class="vsep"></span>' + eb("prDel", "trash", "削除") + btn("複製", "prDup", "", "s") + btn("コピー", "prCopy", "", "s") + btn("貼り付け", "prPaste", "", "s") : "") + '<span class="vsep"></span>') + '<button class="b s' + (P0.snap ? " on" : "") + '" aria-pressed="' + !!P0.snap + '" title="Alt キーを押している間は、そろえずに動かせます"' + A("prSnap") + '>そろえる</button><select class="inp" data-in="prGrid" aria-label="そろえる間隔" style="width:auto">' + GRIDS.map(function(g2) {
-    return '<option value="' + g2[0] + '"' + (g2[0] === P0.grid ? " selected" : "") + ">" + g2[1] + "</option>";
-  }).join("") + "</select>" + (PHONE ? "" : btn("クオンタイズ", "prQuant", "", "s")) + '<span class="vsep"></span><label class="row" style="gap:6px">ベロシティ<input class="inp" type="number" min="1" max="127" step="1" data-in="prVel" aria-label="ベロシティ" style="width:62px"></label><span class="mu" data-prinfo></span><span class="grow"></span>' + ibtn("zin", "拡大", "prZin") + ibtn("zout", "縮小", "prZout") + ibtn("zfit", "全体を表示", "prFit") + '</div><div class="prl-v" data-prv tabindex="0" aria-label="ピアノロール"><canvas data-prc></canvas></div></div>';
+  return '<div class="prl" data-prl><div class="prl-tb"><b class="prl-nm">' + h(midName(c)) + '</b><span class="mu">' + h(c.tr) + "</span>" + (PHONE ? "" : tb("sel", "select", "選択") + tb("pen", "pen", "鉛筆") + (tc2 ? tb("rng", "marq", "範囲選択") + '<span class="vsep"></span>' + eb("prDel", "trash", "削除") + btn("複製", "prDup", "", "s") + btn("コピー", "prCopy", "", "s") + btn("貼り付け", "prPaste", "", "s") : "") + '<span class="vsep"></span>') + '<button class="b s' + (P0.snap ? " on" : "") + '" aria-pressed="' + !!P0.snap + '" title="Alt キーを押している間は、そろえずに動かせます"' + A("prSnap") + '>そろえる</button><span class="prn" role="group" aria-label="グリッド">' + GRIDS.map(function(g2) {
+    var on2 = g2[0] === P0.grid;
+    return '<button class="ib' + (on2 ? " on" : "") + '" aria-pressed="' + on2 + '" aria-label="' + g2[1] + '" title="' + g2[1] + '"' + A("prGrid", g2[0]) + ">" + noteIc(g2[0], g2[2]) + "</button>";
+  }).join("") + "</span>" + (PHONE ? "" : btn("クオンタイズ", "prQuant", "", "s")) + '<span class="vsep"></span><label class="row" style="gap:6px">ベロシティ<input class="inp" type="number" min="1" max="127" step="1" data-in="prVel" aria-label="ベロシティ" style="width:62px"></label><span class="mu" data-prinfo></span><span class="grow"></span>' + ibtn("zin", "拡大", "prZin") + ibtn("zout", "縮小", "prZout") + ibtn("zfit", "全体を表示", "prFit") + '</div><div class="prl-v" data-prv tabindex="0" aria-label="ピアノロール"><canvas data-prc></canvas></div></div>';
 }
 function xOf(t2) {
   return KW + (t2 - S.roll.t0) * S.roll.pps;
@@ -44546,8 +44590,8 @@ function paintRoll() {
     }
   }
   g2.restore();
-  var b4 = barSteps(m, r.pps), bar = barSec(m), be = beatSec(m), fine = P0.snap ? gridSec(P0.grid, m) : b4.minor;
-  if (fine * r.pps < 7) fine = b4.minor;
+  var b4 = barSteps(m, r.pps), bar = barSec(m), be = beatSec(m), fine = gridSec(P0.grid, m), fit2 = Math.abs(be / fine - Math.round(be / fine)) < 1e-6 && be / fine > 0.99;
+  while (fine * r.pps < 6) fine *= 2;
   var lines = function(st0, a, w) {
     g2.fillStyle = mu;
     g2.globalAlpha = a;
@@ -44558,8 +44602,8 @@ function paintRoll() {
     }
     g2.globalAlpha = 1;
   };
-  lines(fine, 0.13, 1);
-  if (be * r.pps > 5) lines(be, 0.22, 1);
+  lines(fine, 0.24, 1);
+  if (fit2 && be * r.pps > 5) lines(be, 0.26, 1);
   if (bar * r.pps > 5) lines(bar, 0.5, 1);
   g2.fillStyle = lt ? "rgba(0,0,0,.10)" : "rgba(0,0,0,.42)";
   var xa = xOf(c.start), xb = xOf(cEnd(c));
@@ -44829,8 +44873,8 @@ function hitT(c, x, y) {
       best = n;
     }
   });
-  if (best) return { n: best, side: "r" };
   var ht = hitN(c, x, y);
+  if (best && !(ht && SEL.indexOf(ht.n) >= 0)) return { n: best, side: "r" };
   if (ht) return { n: ht.n, side: "" };
   bd = 1;
   c.nt.forEach(function(n) {
@@ -44942,7 +44986,7 @@ function onDown$2(e) {
   if ((P0.tool === "pen" || dbl) && !lock) {
     LAST$2 = null;
     begin(c);
-    var g2 = gridSec(P0.grid, meter()), n = { p: pOf(y), t: floorT(tOf(x), e) - of, d: P0.len || g2, v: P0.vel };
+    var g2 = gridSec(P0.grid, meter()), n = { p: pOf(y), t: floorT(tOf(x), e) - of, d: g2, v: P0.vel };
     c.nt.push(n);
     SEL = [n];
     tapN(n);
@@ -45096,7 +45140,6 @@ function onUp$1(e) {
     repaint();
     return;
   }
-  if (d.k === "lenr") P0.len = d.n.d;
   if (d.k === "vel") P0.vel = d.n.v;
   commit(c);
 }
@@ -45212,12 +45255,6 @@ function onKey(e) {
 }
 function onChange$1(e) {
   var k = e.target.dataset && e.target.dataset.in;
-  if (k === "prGrid") {
-    P0.grid = e.target.value;
-    savePref$1();
-    repaint();
-    e.target.blur();
-  }
   if (k === "prVel") {
     var v = Math.max(1, Math.min(127, Math.round(+e.target.value) || 100));
     P0.vel = v;
@@ -45230,6 +45267,17 @@ function onChange$1(e) {
 }
 function rollActs() {
   return {
+    /* 音符を選ぶ：グリッドと、これから置くノートの長さがこの音符になる。細かくて見えないときは、見えるところまで拡大する */
+    prGrid: function(k) {
+      P0.grid = k;
+      P0.snap = true;
+      savePref$1();
+      var r = S.roll, w = gridSec(k, meter());
+      if (r && r.pps && w * r.pps < 9) {
+        r.pps = Math.min(3e3, 10 / w);
+      }
+      draw$1();
+    },
     prTool: function(k) {
       P0.tool = k;
       draw$1();
@@ -75573,7 +75621,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/25 16:33"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/25 16:54"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -76342,7 +76390,7 @@ function go(p) {
   }
   S.page = p;
   persist();
-  var vt = document.startViewTransition && p !== lastPage && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var vt = document.startViewTransition && !PHONE && p !== lastPage && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (vt) {
     try {
       document.startViewTransition(function() {
