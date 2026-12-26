@@ -5671,7 +5671,8 @@ const en = {
   "モーションのファイル（VRMA・VMD・BVH・FBX・VPD）を選んでください": "Choose a motion file (VRMA, VMD, BVH, FBX or VPD)",
   "FBX にモーションが入っていません": "The FBX contains no animation",
   "モーションなし": "No animation",
-  "ポリゴン": "Polygons"
+  "ポリゴン": "Polygons",
+  "3D モデルのトラックは、いつも 3D です": "A track with a 3D model is always 3D"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -63547,16 +63548,24 @@ function can3(c) {
   var m = c.type === "media" && M$1(c.m);
   return !!m && (m.k === "映像" || m.k === "画像");
 }
+function models3(tr) {
+  return P.clips.some(function(c) {
+    return c.tr === tr.id && isModel(c);
+  });
+}
 function track3(tr) {
   var L2 = P.clips.filter(function(c) {
     return c.tr === tr.id && can3(c);
-  }), n = L2.filter(is3d).length;
-  return !L2.length ? tr.d3 ? 2 : 0 : n === L2.length ? 2 : n ? 1 : 0;
+  }), n = L2.filter(is3d).length, md = models3(tr);
+  return !L2.length ? tr.d3 || md ? 2 : 0 : n === L2.length ? 2 : n || md ? 1 : 0;
 }
 function toggleTrack3(id2) {
   var tr = T$4(id2);
   if (!tr) return;
   if (tr.lock || lockHere()) return toast("ロックされたトラックです");
+  if (models3(tr) && !P.clips.some(function(c) {
+    return c.tr === id2 && can3(c);
+  })) return toast("3D モデルのトラックは、いつも 3D です");
   var on2 = track3(tr) !== 2, n = 0;
   mark();
   if (on2) tr.d3 = 1;
@@ -63583,13 +63592,18 @@ function settle3() {
     if (tr.kind !== "v") return;
     var L2 = P.clips.filter(function(c) {
       return c.tr === tr.id && can3(c);
-    }), n;
+    }), n, md = models3(tr);
+    if (!L2.length && md && !tr.d3) tr.d3 = 2;
+    else if (tr.d3 === 2 && !md) {
+      if (L2.length) tr.d3 = 1;
+      else delete tr.d3;
+    }
     if (tr.d3) L2.forEach(function(c) {
       if (c.d3 == null) c.d3 = 1;
     });
     if (!L2.length) return;
     n = L2.filter(is3d).length;
-    if (n === L2.length) tr.d3 = 1;
+    if (n === L2.length) tr.d3 = tr.d3 || 1;
     else if (!n && tr.d3) {
       delete tr.d3;
       L2.forEach(function(c) {
@@ -76483,7 +76497,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 11:17"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 11:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
