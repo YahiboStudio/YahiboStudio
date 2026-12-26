@@ -5728,7 +5728,7 @@ const en = {
   "422 Proxy（軽い）": "422 Proxy (light)",
   "422 HQ（高画質）": "422 HQ (high quality)",
   "色の情報": "Color tags",
-  "BT.709 と書き込む": "Tag as BT.709",
+  "BT.709を書き出し": "Export BT.709",
   "再生ソフトによって色が変わって見えるときに使います": "Use when colors differ between players",
   "ビット数": "Bit depth",
   "プロジェクト設定に合わせる": "Match project settings",
@@ -11234,7 +11234,7 @@ function tuneDraw(open2) {
     if (on2("bframes") && t2.profile !== "baseline") o += row$6("B フレーム", pick$6("bframes", [["", "自動"], [0, "0"], [1, "1"], [2, "2"], [3, "3"], [4, "4"]], t2.bframes), "0 にすると、対応していない機器でも再生しやすくなります");
     if (on2("prores")) o += row$6("ProRes の種類", pick$6("prores", [["proxy", "422 Proxy（軽い）"], ["lt", "422 LT"], ["", "422"], ["hq", "422 HQ（高画質）"]], t2.prores));
     if (on2("mjpeg")) o += row$6("画質", pick$6("mjpeg", [["low", "軽い"], ["", "標準"], ["high", "高画質"]], t2.mjpeg));
-    if (on2("tag")) o += row$6("色の情報", chk$1("tag", t2.tag, "BT.709 と書き込む"), "再生ソフトによって色が変わって見えるときに使います");
+    if (on2("tag")) o += row$6("色の情報", chk$1("tag", t2.tag, "BT.709を書き出し"), "再生ソフトによって色が変わって見えるときに使います");
   } else {
     if (c === "pcm" || c === "prores") o += on2("bits24") ? row$6("ビット数", pick$6("bits24", [["", "16 bit"], ["1", "24 bit"]], t2.bits24 ? "1" : "")) : "";
     else if (c !== "mjpeg") o += row$6("ビットレート", numb("au", num$2(x.au), 64, 512, 1, "kbps"));
@@ -77154,7 +77154,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 20:58"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 21:58"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
