@@ -605,47 +605,99 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 <body>
 <div id="app"></div>
 <script type="module">
-const LOGO_D = "M170.6 371.9 C170.0 371.7 170.0 371.8 170.0 352.8 C170.0 328.4 170.2 320.5 170.9 310.8 C171.4 303.7 172.8 295.8 174.5 290.0 C175.4 286.8 176.0 284.9 176.6 283.4 C176.9 282.5 177.2 281.8 177.2 281.7 C177.2 281.7 177.4 281.2 177.6 280.6 C179.3 276.8 179.3 276.6 181.2 272.6 C182.4 270.2 185.0 265.4 186.3 263.4 C189.3 258.8 193.4 253.7 197.3 249.9 C201.4 245.8 204.7 243.0 209.0 239.8 C214.6 235.7 217.8 233.6 227.8 227.7 C231.3 225.5 234.7 223.5 235.3 223.1 C235.9 222.7 238.4 221.2 240.8 219.7 C254.8 210.9 262.6 204.7 269.2 197.5 C275.4 190.8 279.6 184.9 283.1 178.2 C284.0 176.5 285.7 172.8 286.0 171.9 C286.2 171.4 286.4 170.9 286.5 170.7 C286.6 170.6 286.9 170.0 287.1 169.3 C287.3 168.6 287.8 167.5 288.0 166.8 C288.3 166.0 288.6 165.0 288.8 164.6 C288.9 164.1 289.3 163.1 289.5 162.3 C291.2 157.3 292.6 151.9 292.9 149.6 C293.0 149.1 293.2 147.9 293.4 146.9 C293.6 145.9 293.9 144.4 294.0 143.5 C294.1 142.6 294.3 140.9 294.5 139.6 C295.1 135.3 295.5 127.5 295.6 120.7 C295.6 114.7 295.6 114.5 295.9 114.2 C296.2 114.0 302.6 114.0 345.9 114.0 C385.6 114.0 395.7 114.1 395.9 114.2 C396.4 114.6 396.1 115.2 394.5 117.0 C393.7 117.9 391.4 120.6 389.2 123.0 C387.1 125.4 383.9 129.0 382.1 131.0 C378.3 135.2 374.7 139.4 370.2 144.7 C368.4 146.7 366.2 149.3 365.2 150.4 C364.2 151.5 360.3 155.9 356.6 160.1 C352.8 164.3 349.2 168.4 348.6 169.1 C347.9 169.8 346.5 171.4 345.5 172.6 C343.0 175.5 340.9 177.9 338.1 181.0 C332.2 187.5 330.1 189.9 328.5 191.8 C327.5 192.9 325.7 194.9 324.5 196.2 C321.8 199.3 313.4 209.0 308.7 214.7 C303.8 220.5 302.3 222.4 299.2 226.8 C297.2 229.6 296.7 230.4 295.3 232.6 C291.9 238.1 288.0 246.1 286.0 251.9 C285.3 254.0 285.1 254.6 284.5 256.5 C283.6 259.9 283.3 260.9 283.1 261.7 C283.1 262.1 282.8 263.2 282.6 264.2 C282.4 265.3 282.1 266.7 282.0 267.4 C281.9 268.1 281.7 269.6 281.5 270.6 C280.5 276.5 280.5 289.3 281.5 296.3 C281.7 297.6 281.9 299.2 282.0 300.0 C282.3 302.7 283.5 308.9 284.4 312.1 C284.6 312.8 284.8 314.0 285.0 314.7 C285.2 315.4 285.5 316.4 285.7 317.1 C285.9 317.7 286.2 319.0 286.5 319.9 C287.6 323.3 288.0 324.8 288.4 325.8 C288.6 326.4 288.9 327.3 289.1 327.7 C289.3 328.3 289.6 329.3 291.1 333.1 C291.7 334.6 293.2 338.4 294.1 340.3 C294.5 341.3 295.0 342.4 295.1 342.7 C295.2 343.1 295.4 343.5 295.5 343.6 C295.6 343.7 295.8 344.1 296.0 344.6 C296.4 345.6 300.2 353.4 301.7 356.1 C302.2 357.0 302.7 358.0 302.8 358.2 C303.8 360.3 305.6 363.4 308.5 368.3 C309.4 369.8 310.2 371.2 310.2 371.3 C310.2 371.4 310.1 371.5 309.9 371.6 C309.8 371.8 290.2 371.8 240.3 371.9 C202.1 371.9 170.7 371.9 170.6 371.9 Z M196.8 200.0 C193.6 197.3 191.8 195.9 186.7 191.9 C183.5 189.4 180.7 187.2 180.3 186.9 C180.0 186.6 179.2 186.1 178.7 185.7 C176.5 183.9 170.1 178.8 167.9 177.0 C162.7 172.7 156.8 167.9 155.5 166.9 C155.1 166.6 151.3 163.7 148.5 161.6 C147.8 161.0 146.8 160.3 146.3 159.8 C145.8 159.4 144.2 158.1 142.8 156.9 C139.9 154.7 137.4 152.6 134.9 150.5 C134.1 149.8 132.4 148.5 131.3 147.6 C130.1 146.7 128.7 145.5 128.1 145.1 C127.5 144.6 126.4 143.7 125.7 143.1 C122.4 140.6 120.8 139.3 119.2 138.0 C115.0 134.5 109.5 130.1 106.9 128.0 C105.3 126.8 102.7 124.7 101.1 123.4 C99.5 122.1 96.5 119.7 94.4 118.0 C90.7 115.2 90.1 114.5 90.5 114.1 C90.5 114.1 125.6 114.0 176.4 114.0 L262.2 114.1 L262.5 114.5 C262.8 114.9 262.9 115.1 262.8 117.1 C262.6 121.3 261.8 129.5 261.4 131.6 C261.3 132.3 261.1 133.8 260.9 134.8 C260.8 135.9 260.5 137.1 260.4 137.6 C260.3 138.0 260.1 139.0 260.0 139.7 C259.9 140.4 259.7 141.2 259.6 141.5 C259.5 141.8 259.3 142.4 259.2 143.0 C258.9 144.6 257.8 147.8 256.1 152.2 C255.0 155.2 252.7 159.7 251.0 162.5 C247.5 168.4 244.4 172.3 239.3 177.3 C234.1 182.6 228.8 186.7 222.1 190.7 C220.5 191.6 214.6 194.7 213.3 195.2 C212.9 195.3 212.0 195.7 211.3 196.0 C207.2 197.8 199.8 200.4 198.3 200.6 C197.8 200.7 197.6 200.6 196.8 200.0 Z";
-function logo(cls = "", style = "") {
-  return '<span class="lg ys' + (cls ? " " + cls : "") + '"' + (style ? ' style="' + style + '"' : "") + '><svg viewBox="0 0 485 485" aria-hidden="true" focusable="false"><rect class="yt" width="485" height="485" rx="107"/><path class="yg" d="' + LOGO_D + '"/></svg></span>';
-}
-function h$1(s) {
-  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-}
-function when$1(ms, now2 = Date.now()) {
-  if (!ms) return "—";
-  const d = new Date(ms), n = new Date(now2);
-  const hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-  const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  const diff = Math.round((day(n) - day(d)) / 864e5);
-  if (diff === 0) return "今日 " + hm;
-  if (diff === 1) return "昨日 " + hm;
-  if (d.getFullYear() === n.getFullYear()) return d.getMonth() + 1 + "/" + d.getDate();
-  return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate();
-}
-function thumb(name, app) {
-  let x = 0;
-  for (const c of name) x = x * 31 + c.charCodeAt(0) >>> 0;
-  const hue = [214, 262, 160, 24, 190, 330][x % 6];
-  return "linear-gradient(135deg,hsl(" + hue + " 42% 34%),hsl(" + hue + " 46% 16%))";
-}
-function imgBg(t, fallback) {
-  return t && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(t) ? "url(" + t + ") center/cover no-repeat," + fallback : fallback;
-}
-const ICON = {
-  settings: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h2.6M9.4 5H17M3 10h8.6M15.4 10H17M3 15h3.6M10.4 15H17"/><circle cx="7.5" cy="5" r="1.9"/><circle cx="13.5" cy="10" r="1.9"/><circle cx="8.5" cy="15" r="1.9"/></svg>',
-  account: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.5 17.5c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5"/></svg>',
-  home: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l7-6 7 6v8H12v-5H8v5H3z"/></svg>',
-  apps: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>',
-  projects: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4"/></svg>',
-  update: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16 10a6 6 0 1 1-2-4.5"/><path d="M16 3v4h-4"/></svg>',
-  folder: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h4l2 2h6a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z"/></svg>',
-  link: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M11.5 8.5a3 3 0 0 0-4.2 0l-2.6 2.6a3 3 0 0 0 4.2 4.2l1-1"/></svg>',
-  search: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg>'
+const HOLD = 5e3;
+let flush = () => {
 };
-function deskCode(c) {
-  const x = c.slice(0, 6).toUpperCase();
-  return x.slice(0, 3) + "-" + x.slice(3);
+const flushScroll = () => flush();
+const plain = (s) => s.replace(/[\d０-９]+/g, "#").trim();
+const sig = (e) => e.tagName + "." + (e.classList[0] || "") + "#" + (e.id || "");
+function keepScroll(opt = {}) {
+  const recs = /* @__PURE__ */ new Map();
+  const doc = document.scrollingElement || document.documentElement;
+  const keyOf = (el) => {
+    const d = el.closest("[role=dialog],[role=alertdialog]");
+    return (opt.screen ? opt.screen(el) : "") + (d ? "|" + plain(d.getAttribute("aria-label") || d.querySelector("h1,h2,h3")?.textContent || "") : "");
+  };
+  const put = (el, r) => {
+    const y = Math.min(r.y, el.scrollHeight - el.clientHeight), x = Math.min(r.x, el.scrollWidth - el.clientWidth);
+    if (y > el.scrollTop) el.scrollTop = y;
+    if (x > el.scrollLeft) el.scrollLeft = x;
+    return y >= r.y - 1 && x >= r.x - 1;
+  };
+  document.addEventListener("scroll", (e) => {
+    const el = e.target === document ? doc : e.target;
+    if (!(el instanceof Element) || opt.skip && el.matches(opt.skip)) return;
+    const y = el.scrollTop, x = el.scrollLeft, o = recs.get(el), k = keyOf(el);
+    if (o && o.k === k && y < o.y - 1 && el.scrollHeight - el.clientHeight <= y + 1) {
+      if (!o.till) o.till = Date.now() + HOLD;
+      return;
+    }
+    if (o && o.till && y <= o.y && put(el, o) && Math.abs(el.scrollTop - o.y) <= 1) {
+      o.till = 0;
+      return;
+    }
+    if (y || x) recs.set(el, { y, x, k, till: 0 });
+    else recs.delete(el);
+  }, true);
+  const stop = () => recs.forEach((r, el) => {
+    if (r.till) {
+      r.till = 0;
+      r.y = el.scrollTop;
+      r.x = el.scrollLeft;
+    }
+  });
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((n) => document.addEventListener(n, stop, { capture: true, passive: true }));
+  const twin = (el, ms) => {
+    const path = [];
+    let n = el;
+    for (let i = 0; i < 60; i++) {
+      const s = sig(n), p = n.parentElement;
+      if (p) {
+        path.unshift([s, [...p.children].filter((c2) => sig(c2) === s).indexOf(n)]);
+        n = p;
+      } else {
+        const m = ms.find((q2) => [...q2.removedNodes].includes(n));
+        if (!m) return null;
+        path.unshift([s, [...m.removedNodes].filter((c2) => c2 instanceof Element && sig(c2) === s).indexOf(n)]);
+        n = m.target;
+      }
+      if (n.isConnected) break;
+    }
+    if (!n.isConnected) return null;
+    let at = n;
+    for (const [s, i] of path) {
+      at = [...at.children].filter((c2) => sig(c2) === s)[i];
+      if (!at) break;
+    }
+    if (at) return at;
+    const c = sig(el), same = [...n.querySelectorAll(el.tagName)].filter((q2) => sig(q2) === c && q2.className === el.className);
+    return same.length === 1 ? same[0] : null;
+  };
+  const run = (ms) => {
+    if (!recs.size || !ms.length) return;
+    const now2 = Date.now();
+    [...recs].forEach(([el, r]) => {
+      if (el.isConnected) {
+        if (r.till && (now2 > r.till || keyOf(el) !== r.k)) {
+          r.till = 0;
+          r.y = el.scrollTop;
+          r.x = el.scrollLeft;
+        } else if (r.till) {
+          if (put(el, r)) r.till = 0;
+        } else if (!el.scrollTop && !el.scrollLeft && ms.some((m) => [...m.removedNodes].some((q2) => q2.contains(el)))) put(el, r);
+        return;
+      }
+      const to = twin(el, ms);
+      recs.delete(el);
+      if (!to || to.scrollTop || to.scrollLeft || keyOf(to) !== r.k || opt.skip && to.matches(opt.skip)) return;
+      const left = r.till ? r.till : now2 + HOLD;
+      if (now2 > left) return;
+      recs.set(to, { ...r, till: put(to, r) ? 0 : left });
+    });
+  };
+  const mo = new MutationObserver(run);
+  mo.observe(document, { childList: true, subtree: true });
+  flush = () => run(mo.takeRecords());
 }
 const css = ".ytm,.ytm-pg{--y-dv:var(--dv,var(--ln));--y-mu:var(--mu);--y-in:var(--bg0,var(--fld,var(--bg)));--y-er:var(--er,var(--dn))}\n.ytm{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}\n.ytm .ytm-d{display:flex;flex-direction:column;gap:0;max-width:calc(100vw - 32px);max-height:calc(100dvh - 48px);margin:0;overflow:hidden;color:var(--tx);line-height:1.6}\n.ytm h2{font-size:16px;margin:0 0 14px;flex:none}\n.ytm-b{overflow:auto;min-height:0;flex:1 1 auto}.ytm .ytm-b p{margin:0 0 10px}\n.ytm-ft{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;flex:none;padding-top:16px}\n:is(.ytm,.ytm-pg) .ytm-mu{color:var(--y-mu);font-size:12px;font-weight:400}:is(.ytm,.ytm-pg) .ytm-er{color:var(--y-er);min-height:20px;margin:8px 0 0}.ytm-c{text-align:center}\n:is(.ytm,.ytm-pg) .ytm-s{height:26px;min-height:0;padding:0 10px;font-size:12px;flex:none;display:inline-flex;align-items:center;text-decoration:none}\n.ytm-l{border:1px solid var(--y-dv);margin-bottom:14px}\n.ytm-r{display:flex;align-items:center;gap:6px 8px;min-height:44px;padding:6px 12px;flex-wrap:wrap}.ytm-r+.ytm-r{border-top:1px solid var(--y-dv)}\n.ytm-n{flex:1 1 160px;min-width:0;display:flex;flex-direction:column}.ytm-n b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.ytm-h{display:flex;align-items:center;gap:10px;min-height:28px;margin:4px 0 6px;font-weight:600}.ytm-h>span:first-child{flex:none}.ytm-h>button{margin-left:auto}\n.ytm-top{display:flex;margin-bottom:12px}.ytm-top>b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n:is(.ytm,.ytm-pg) input:not([type=checkbox]){flex:1;width:100%;min-width:0;height:34px;padding:0 10px;border:1px solid var(--bd,var(--y-dv));background:var(--y-in);color:var(--tx);font:inherit;box-sizing:border-box}\n:is(.ytm,.ytm-pg) input:focus-visible,:is(.ytm,.ytm-pg) :is(button,a):focus-visible{outline:2px solid var(--ac);outline-offset:1px}\n.ytm-f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.ytm-f>span{font-size:12px;color:var(--y-mu)}\n.ytm .ytm-cd{letter-spacing:2px;text-transform:uppercase}\n.ytm-i{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:14px;border:1px solid var(--y-dv)}\n.ytm-i>div{display:flex;align-items:baseline;gap:12px;flex:1 1 200px;white-space:nowrap}.ytm-i>div b{font-size:18px;letter-spacing:3px;user-select:all}:is(.ytm,.ytm-pg) .ytm-i p{flex-basis:100%;margin:0}\n.ytm-av{width:22px;height:22px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}\n.ytm-ro{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 12px;padding:6px 0 8px 30px}\n.ytm-ro label{display:flex;gap:6px;align-items:flex-start;color:var(--tx)}.ytm-ro small{display:block;font-size:11px;line-height:1.4}.ytm-ro input{width:auto;margin-top:4px;flex:none}\n.ytm-big{font-size:clamp(44px,14vw,110px);font-weight:700;letter-spacing:.12em;text-indent:.12em;text-align:center;line-height:1.3;user-select:all}\n@media (max-width:600px){.ytm .ytm-d{max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);padding:16px}.ytm-ro{padding-left:0;grid-template-columns:1fr 1fr}:is(.ytm,.ytm-pg) input:not([type=checkbox]){font-size:16px}}\n#ytmSt{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:210;padding:10px 16px;max-width:calc(100vw - 32px);background:var(--tx);color:var(--bg1,var(--bg));font-size:13px;opacity:0;pointer-events:none}#ytmSt.on{opacity:1}\n.ytm .ytm-n0{animation:none!important}\n.ytm-pg{color:var(--tx);line-height:1.6;max-width:960px}.ytm-pg .ytm-top input{font-size:15px}.ytm-pg .ytm-l{margin-bottom:22px}.ytm-pg .ytm-r{padding:10px 14px}.ytm-pg .ytm-i{margin-bottom:22px;padding:12px 14px}\n.ytm-pg .phacts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}\n.ytm-u{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:16px}.ytm-u b{letter-spacing:.06em;user-select:all}\n.ytm-ad{display:flex;align-items:center;gap:8px;margin-bottom:10px}.ytm-ad>button{flex:none}.ytm-iv .ytm-l{margin-bottom:10px}.ytm .ytm-er{white-space:pre-line}\n:is(.ytm-iv,.ytm-sv) select{height:30px;max-width:170px;border:1px solid var(--bd,var(--y-dv));border-radius:0;background:var(--y-in);color:var(--tx);font:inherit;font-size:12px}\n.ytm-mt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;max-height:104px;overflow:auto}\n.ytm .ytm-f>input{flex:none}.ytm-b input:focus-visible{outline-offset:-2px!important}\n.ytm~.spkpop{z-index:210}\n:is(.ytm-iv,.ytm-sv) select[data-spk]{display:none}.ytm-iv .spk{flex:none;width:150px}\n.ytm-sv select{max-width:none;width:100%;height:34px;padding:0 6px;font-size:13px}.ytm-l .ytm-er{min-height:0!important;margin:2px 0 0!important}.ytm-n>span{overflow-wrap:anywhere}\n";
 const rnd$3 = (n) => {
@@ -699,7 +751,7 @@ async function googleCode(clientId) {
 const ROLES = ["管理者", "講師・ディレクター", "企画担当", "台本担当", "素材担当", "編集担当", "音声担当", "確認担当", "閲覧者"];
 const DOES = { "管理者": "すべて", "講師・ディレクター": "担当・進捗、メモ", "企画担当": "企画書、構成、キャスト、メモ", "台本担当": "構成、キャスト、絵コンテ、台本、メモ", "素材担当": "メモ", "編集担当": "メモ", "音声担当": "メモ", "確認担当": "担当・進捗、メモ", "閲覧者": "閲覧のみ" };
 const COLORS = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
-const h = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const h$1 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const msg = (e) => String(e?.message || e).replace(/^Error: /, "");
 function groupTeams(list2) {
   const o = /* @__PURE__ */ new Map();
@@ -742,7 +794,7 @@ let E, BOX = null, BACK = null;
 let V = "load", ERR = "", PICK = false, BUSY = false, ED = "", N = 0;
 let L = null, T = null;
 let MQ = "";
-const matRow = (x, pick) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h(x.name) + '</b><span class="ytm-mu">' + (x.by ? "<span data-noi18n>" + h(x.by) + "</span>　" : "") + h(new Date(x.at).toLocaleDateString("ja-JP")) + "</span></div></div>";
+const matRow = (x, pick) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h$1(x.name) + '</b><span class="ytm-mu">' + (x.by ? "<span data-noi18n>" + h$1(x.by) + "</span>　" : "") + h$1(new Date(x.at).toLocaleDateString("ja-JP")) + "</span></div></div>";
 const matList = () => {
   const w = MQ.trim().toLowerCase();
   [].filter((x) => x.name.toLowerCase().includes(w));
@@ -757,9 +809,10 @@ const isAcct = () => /^(ms|ya)_/.test(E.me().pid);
 const mine = () => T?.mem[E.me().pid];
 const ko = (t) => t?.pjs || [];
 const cur = () => (L || []).find((t) => t.id === T?.id) || null;
-const btn = (label, a, v = "", k = "") => '<button type="button" class="' + E.c.b + (k === "pri" ? " " + E.c.pri : k === "s" ? " " + E.c.s + " ytm-s" : "") + '" data-ytm="' + a + '"' + (v ? ' data-v="' + h(v) + '"' : "") + ">" + h(label) + "</button>";
-const field = (id, label, v = "", x = "") => '<label class="ytm-f"><span>' + h(label) + '</span><input id="' + id + '" maxlength="' + (id === "ytmCode" ? 400 : 80) + '" autocomplete="off" value="' + h(v) + '"' + x + "></label>";
-const when = (t) => t ? new Date(t).toLocaleDateString("ja-JP", { year: "numeric", month: "numeric", day: "numeric" }) : "";
+const btn = (label, a, v = "", k = "") => '<button type="button" class="' + E.c.b + (k === "pri" ? " " + E.c.pri : k === "s" ? " " + E.c.s + " ytm-s" : "") + '" data-ytm="' + a + '"' + (v ? ' data-v="' + h$1(v) + '"' : "") + ">" + h$1(label) + "</button>";
+const field = (id, label, v = "", x = "") => '<label class="ytm-f"><span>' + h$1(label) + '</span><input id="' + id + '" maxlength="' + (id === "ytmCode" ? 400 : 80) + '" autocomplete="off" value="' + h$1(v) + '"' + x + "></label>";
+const when$1 = (t) => t ? new Date(t).toLocaleDateString("ja-JP", { year: "numeric", month: "numeric", day: "numeric" }) : "";
+const teamView = () => V + (T ? ":" + T.id : "");
 const inPage = () => !!PG && ["load", "err", "list", "team"].includes(V);
 function frame(title, body, foot, w = 600) {
   if (PG) {
@@ -781,14 +834,14 @@ function frame(title, body, foot, w = 600) {
   BOX.dataset.v = V;
   if (inPage()) {
     const at = scroller(PG), y = at?.scrollTop || 0;
-    BOX.innerHTML = "<h1>" + h(V === "team" ? "チームの管理" : "チーム") + "</h1>" + (foot ? '<div class="phacts">' + foot + "</div>" : "") + body;
+    BOX.innerHTML = "<h1>" + h$1(V === "team" ? "チームの管理" : "チーム") + "</h1>" + (foot ? '<div class="phacts">' + foot + "</div>" : "") + body;
     if (same) {
       if (at) at.scrollTop = y;
       if (key2) BOX.querySelector(key2)?.focus({ preventScroll: true });
     } else if (at) at.scrollTop = 0;
     return;
   }
-  BOX.innerHTML = '<div class="' + E.c.dlg + " ytm-d" + (moved ? " ytm-n0" : "") + '" role="dialog" aria-modal="true" aria-labelledby="ytmT" style="width:' + w + 'px"><h2 id="ytmT">' + h(title) + '</h2><div class="ytm-b">' + body + '</div><div class="ytm-ft">' + foot + "</div></div>";
+  BOX.innerHTML = '<div class="' + E.c.dlg + " ytm-d" + (moved ? " ytm-n0" : "") + '" role="dialog" aria-modal="true" aria-labelledby="ytmT" style="width:' + w + 'px"><h2 id="ytmT">' + h$1(title) + '</h2><div class="ytm-b">' + body + '</div><div class="ytm-ft">' + foot + "</div></div>";
   if (same) {
     const b = BOX.querySelector(".ytm-b");
     if (b) b.scrollTop = top;
@@ -801,24 +854,24 @@ function scroller(e) {
   for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
   return document.scrollingElement;
 }
-const err = () => '<p class="ytm-er" role="alert">' + h(ERR) + "</p>";
+const err = () => '<p class="ytm-er" role="alert">' + h$1(ERR) + "</p>";
 function draw() {
   if (!BOX) return;
   if (V === "load") return frame(PICK ? "プロジェクトを選ぶ" : "チームの管理", '<p class="ytm-mu">読み込んでいます…</p>', PG ? "" : btn("閉じる", "close"));
-  if (V === "err") return frame("チームの管理", '<p class="ytm-er">チームを読み込めませんでした：' + h(ERR) + "</p>", PG ? btn("チームの一覧", "list") : btn("閉じる", "close", "", "pri"));
-  if (V === "mat") return frame("チームの素材を選ぶ", '<label class="ytm-f"><span>素材を検索</span><input id="ytmMq" type="search" autocomplete="off" value="' + h(MQ) + '"></label><div class="ytm-ml">' + matList() + "</div>" + err(), btn("キャンセル", "close"), 520);
+  if (V === "err") return frame("チームの管理", '<p class="ytm-er">チームを読み込めませんでした：' + h$1(ERR) + "</p>", PG ? btn("チームの一覧", "list") : btn("閉じる", "close", "", "pri"));
+  if (V === "mat") return frame("チームの素材を選ぶ", '<label class="ytm-f"><span>素材を検索</span><input id="ytmMq" type="search" autocomplete="off" value="' + h$1(MQ) + '"></label><div class="ytm-ml">' + matList() + "</div>" + err(), btn("キャンセル", "close"), 520);
   if (V === "list") return list();
   if (V === "team") return team();
-  if (V === "ask" && Q) return frame(Q.t, "<p>" + h(Q.m) + "</p>", btn("キャンセル", "team") + btn(Q.yes, "yes", "", "pri"), 440);
-  if (V === "code" && T) return frame("招待コード", '<div class="ytm-big">' + h(T.code) + '</div><p class="ytm-mu ytm-c">' + h(E.site.replace(/^https?:\/\//, "").replace(/\/$/, "")) + "</p>", btn("閉じる", "team", "", "pri"), 720);
+  if (V === "ask" && Q) return frame(Q.t, "<p>" + h$1(Q.m) + "</p>", btn("キャンセル", "team") + btn(Q.yes, "yes", "", "pri"), 440);
+  if (V === "code" && T) return frame("招待コード", '<div class="ytm-big">' + h$1(T.code) + '</div><p class="ytm-mu ytm-c">' + h$1(E.site.replace(/^https?:\/\//, "").replace(/\/$/, "")) + "</p>", btn("閉じる", "team", "", "pri"), 720);
   const nm = E.me().name || "", back = btn("キャンセル", V === "pj" || V === "me" || V === "inv" ? "team" : "list");
   if (V === "new") return frame("チームを作成", field("ytmTeam", "チームの名前", "") + field("ytmPj", "最初のプロジェクトの名前", "新しいプロジェクト") + field("ytmName", "表示名", nm) + (isAcct() ? '<div class="ytm-f"><span>招待するメンバー（あとからでも招待できます）</span></div>' + ivBox() + '<div class="ytm-sv">' + svBody() + "</div>" : "") + err(), back + btn("作成", "go", "", "pri"), 520);
-  if (V === "inv") return frame("メンバーを招待", ivBox() + '<p class="ytm-mu">招待された人が「参加する」を押すと、「' + h(T?.name) + "」のメンバーになります。</p>" + err(), back + btn("招待する", "go", "", "pri"), 520);
+  if (V === "inv") return frame("メンバーを招待", ivBox() + '<p class="ytm-mu">招待された人が「参加する」を押すと、「' + h$1(T?.name) + "」のメンバーになります。</p>" + err(), back + btn("招待する", "go", "", "pri"), 520);
   if (V === "join") return frame("招待コードで参加", field("ytmCode", "招待コード", "", ' class="ytm-cd" autocapitalize="characters"') + field("ytmName", "表示名", nm) + '<p class="ytm-mu">参加すると、最初は閲覧者になります。</p>' + err(), back + btn("参加する", "go", "", "pri"), 440);
-  if (V === "pj") return frame("プロジェクトを作成", field("ytmPj", "プロジェクトの名前", "新しいプロジェクト") + '<p class="ytm-mu">「' + h(T?.name) + "」のメンバー全員が使えます。</p>" + err(), back + btn("作成", "go", "", "pri"), 440);
+  if (V === "pj") return frame("プロジェクトを作成", field("ytmPj", "プロジェクトの名前", "新しいプロジェクト") + '<p class="ytm-mu">「' + h$1(T?.name) + "」のメンバー全員が使えます。</p>" + err(), back + btn("作成", "go", "", "pri"), 440);
   if (V === "me") return frame("表示名を変更", field("ytmName", "表示名", mine()?.name || nm) + err(), back + btn("変更", "go", "", "pri"), 440);
 }
-const svBody = () => SV$1.length ? '<label class="ytm-f"><span>チームの保存先</span><select id="ytmSto"><option value="">あとで決める</option>' + SV$1.map((x) => '<option value="' + h(x) + '" data-noi18n>Google ドライブ（' + h(x) + "）</option>").join("") + "</select></label>" : "";
+const svBody = () => SV$1.length ? '<label class="ytm-f"><span>チームの保存先</span><select id="ytmSto"><option value="">あとで決める</option>' + SV$1.map((x) => '<option value="' + h$1(x) + '" data-noi18n>Google ドライブ（' + h$1(x) + "）</option>").join("") + "</select></label>" : "";
 const conErr = (e) => {
   const m = msg(e);
   if (m !== "cancel") E.toast(m === "popup" ? "ポップアップを許可してください" : "接続できませんでした：" + m);
@@ -831,8 +884,8 @@ const gb = (n) => {
 };
 function storeBox(t, adm) {
   const s = T?.st, q2 = s?.quota, on = !!t?.store, con = (l, p = "") => canCon() ? btn(l, "conn", "", p || "s") : "";
-  if (on) return '<div class="ytm-l"><div class="ytm-r"><div class="ytm-n"><b>Google ドライブ</b><span class="ytm-mu"><span data-noi18n>' + h(s?.store?.email || "") + "</span>" + (q2 && !q2.lost && q2.limit ? "　残り " + gb(q2.limit - q2.used) + "（全体 " + gb(q2.limit) + "）" : "") + "</span>" + (q2?.lost ? '<span class="ytm-er">接続が切れています。' + (adm ? canCon() ? "接続し直してください。" : "ブラウザ版で接続し直してください。" : "管理者に、接続し直すように伝えてください。") + "</span>" : "") + "</div>" + (adm ? (q2?.lost ? con("接続し直す") : "") + btn("接続を解除…", "stoff", "", "s") : "") + "</div></div>";
-  return '<div class="ytm-l"><div class="ytm-r"><div class="ytm-n"><span>まだありません</span><span class="ytm-mu">' + (adm ? "接続すると、動画のプロジェクトと素材をチームで共有できます。ファイルは、接続した人の Google ドライブに保存されます。" + (canCon() ? "" : "新しい接続は、ブラウザ版で行えます。") : "管理者が接続すると、動画のプロジェクトと素材をチームで共有できます。") + "</span></div>" + (adm ? (s?.stores || []).map((x) => '<button type="button" class="' + E.c.b + " " + E.c.s + ' ytm-s" data-ytm="stuse" data-v="' + h(x) + '"><span data-noi18n>' + h(x) + "</span>&nbsp;を使う</button>").join("") + con("Google ドライブを接続") : "") + "</div></div>";
+  if (on) return '<div class="ytm-l"><div class="ytm-r"><div class="ytm-n"><b>Google ドライブ</b><span class="ytm-mu"><span data-noi18n>' + h$1(s?.store?.email || "") + "</span>" + (q2 && !q2.lost && q2.limit ? "　残り " + gb(q2.limit - q2.used) + "（全体 " + gb(q2.limit) + "）" : "") + "</span>" + (q2?.lost ? '<span class="ytm-er">接続が切れています。' + (adm ? canCon() ? "接続し直してください。" : "ブラウザ版で接続し直してください。" : "管理者に、接続し直すように伝えてください。") + "</span>" : "") + "</div>" + (adm ? (q2?.lost ? con("接続し直す") : "") + btn("接続を解除…", "stoff", "", "s") : "") + "</div></div>";
+  return '<div class="ytm-l"><div class="ytm-r"><div class="ytm-n"><span>まだありません</span><span class="ytm-mu">' + (adm ? "接続すると、動画のプロジェクトと素材をチームで共有できます。ファイルは、接続した人の Google ドライブに保存されます。" + (canCon() ? "" : "新しい接続は、ブラウザ版で行えます。") : "管理者が接続すると、動画のプロジェクトと素材をチームで共有できます。") + "</span></div>" + (adm ? (s?.stores || []).map((x) => '<button type="button" class="' + E.c.b + " " + E.c.s + ' ytm-s" data-ytm="stuse" data-v="' + h$1(x) + '"><span data-noi18n>' + h$1(x) + "</span>&nbsp;を使う</button>").join("") + con("Google ドライブを接続") : "") + "</div></div>";
 }
 function loadStore() {
   const t = T, c = cur();
@@ -857,7 +910,7 @@ function stored(id, on, t) {
 const ivBox = () => '<div class="ytm-iv">' + ivBody("") + "</div>";
 function ivBody(t) {
   const ms = (MATES || []).filter((m) => !IV.some((x) => x.uid === m.uid));
-  return '<div class="ytm-ad"><input id="ytmUid" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="ユーザー ID" placeholder="ユーザー ID（YS-XXXX-XXXX）" value="' + h(t) + '">' + btn("追加", "ivadd") + "</div>" + (IV.length ? '<div class="ytm-l">' + IV.map((x) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h(x.name || "名前なし") + '</b><span class="ytm-mu" data-noi18n>' + h(x.uid) + '</span></div><select data-ivr="' + h(x.uid) + '" aria-label="ロール">' + ROLES.map((r) => "<option" + (x.roles[0] === r ? " selected" : "") + ">" + h(r) + "</option>").join("") + "</select>" + btn("削除", "ivdel", x.uid, "s") + "</div>").join("") + "</div>" : "") + (ms.length ? '<div class="ytm-mt"><span class="ytm-mu">同じチームのメンバー</span>' + ms.map((m) => '<button type="button" class="' + E.c.b + " " + E.c.s + ' ytm-s" data-noi18n data-ytm="ivmate" data-v="' + h(m.uid) + '">' + h(m.name || m.uid) + "</button>").join("") + "</div>" : "");
+  return '<div class="ytm-ad"><input id="ytmUid" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="ユーザー ID" placeholder="ユーザー ID（YS-XXXX-XXXX）" value="' + h$1(t) + '">' + btn("追加", "ivadd") + "</div>" + (IV.length ? '<div class="ytm-l">' + IV.map((x) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h$1(x.name || "名前なし") + '</b><span class="ytm-mu" data-noi18n>' + h$1(x.uid) + '</span></div><select data-ivr="' + h$1(x.uid) + '" aria-label="ロール">' + ROLES.map((r) => "<option" + (x.roles[0] === r ? " selected" : "") + ">" + h$1(r) + "</option>").join("") + "</select>" + btn("削除", "ivdel", x.uid, "s") + "</div>").join("") + "</div>" : "") + (ms.length ? '<div class="ytm-mt"><span class="ytm-mu">同じチームのメンバー</span>' + ms.map((m) => '<button type="button" class="' + E.c.b + " " + E.c.s + ' ytm-s" data-noi18n data-ytm="ivmate" data-v="' + h$1(m.uid) + '">' + h$1(m.name || m.uid) + "</button>").join("") + "</div>" : "");
 }
 function ivDraw(t = val("ytmUid"), focus = false) {
   const b = BOX?.querySelector(".ytm-iv");
@@ -909,7 +962,7 @@ async function ivAdd() {
     return no(msg(e));
   }
 }
-const invRow = (x) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h(x.name) + '</b><span class="ytm-mu">' + (x.by ? h(x.by) + "さんからの招待　" : "") + "ロール：" + h(x.roles.join("・")) + "</span></div>" + btn("辞退する", "invno", x.team, "s") + btn("参加する", "invok", x.team, "s") + "</div>";
+const invRow = (x) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h$1(x.name) + '</b><span class="ytm-mu">' + (x.by ? h$1(x.by) + "さんからの招待　" : "") + "ロール：" + h$1(x.roles.join("・")) + "</span></div>" + btn("辞退する", "invno", x.team, "s") + btn("参加する", "invok", x.team, "s") + "</div>";
 async function answer(team2, ok) {
   if (BUSY) return;
   BUSY = true;
@@ -934,7 +987,7 @@ async function answer(team2, ok) {
 }
 function pjRow(p) {
   const on = E.link && E.link.cur() === p.id, href = E.href?.(p.id);
-  return '<div class="ytm-r"><div class="ytm-n"><b data-noi18n title="' + h(p.name) + '">' + h(p.name) + '</b><span class="ytm-mu">' + when(p.edited || p.created) + (on ? "　紐づけ中" : "") + "</span></div>" + (E.link && !on ? btn("紐づける", "link", p.id, PICK ? "" : "s") : "") + (PICK ? "" : href ? '<a class="' + E.c.b + " " + E.c.s + ' ytm-s" href="' + h(href) + '">台本を開く</a>' : E.open ? btn("台本を開く", "open", p.id, "s") : "") + "</div>";
+  return '<div class="ytm-r"><div class="ytm-n"><b data-noi18n title="' + h$1(p.name) + '">' + h$1(p.name) + '</b><span class="ytm-mu">' + when$1(p.edited || p.created) + (on ? "　紐づけ中" : "") + "</span></div>" + (E.link && !on ? btn("紐づける", "link", p.id, PICK ? "" : "s") : "") + (PICK ? "" : href ? '<a class="' + E.c.b + " " + E.c.s + ' ytm-s" href="' + h$1(href) + '">台本を開く</a>' : E.open ? btn("台本を開く", "open", p.id, "s") : "") + "</div>";
 }
 const UK = "ys.uid";
 let UB = "";
@@ -964,11 +1017,11 @@ function myUid() {
 }
 const uidRow$1 = () => {
   const u = PICK ? "" : myUid();
-  return u ? '<div class="ytm-u"><span class="ytm-mu">自分のユーザー ID</span><b data-noi18n>' + h(u) + "</b>" + btn("コピー", "uid", u, "s") + "</div>" : "";
+  return u ? '<div class="ytm-u"><span class="ytm-mu">自分のユーザー ID</span><b data-noi18n>' + h$1(u) + "</b>" + btn("コピー", "uid", u, "s") + "</div>" : "";
 };
 function list() {
   const xs = L || [];
-  const body = !xs.length ? '<p class="ytm-mu">チームはまだありません。チームを作成するか、招待コードで参加してください。</p>' : PICK ? xs.map((t) => '<div class="ytm-h">' + h(t.name) + '</div><div class="ytm-l">' + t.pjs.map(pjRow).join("") + "</div>").join("") : '<div class="ytm-l">' + xs.map((t) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n title="' + h(t.name) + '">' + h(t.name) + '</b><span class="ytm-mu">' + h(t.roles.join("・")) + "　メンバー " + t.members + " 人　プロジェクト " + t.pjs.length + " 件</span></div>" + btn("開く", "team", t.id) + "</div>").join("") + "</div>";
+  const body = !xs.length ? '<p class="ytm-mu">チームはまだありません。チームを作成するか、招待コードで参加してください。</p>' : PICK ? xs.map((t) => '<div class="ytm-h">' + h$1(t.name) + '</div><div class="ytm-l">' + t.pjs.map(pjRow).join("") + "</div>").join("") : '<div class="ytm-l">' + xs.map((t) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n title="' + h$1(t.name) + '">' + h$1(t.name) + '</b><span class="ytm-mu">' + h$1(t.roles.join("・")) + "　メンバー " + t.members + " 人　プロジェクト " + t.pjs.length + " 件</span></div>" + btn("開く", "team", t.id) + "</div>").join("") + "</div>";
   frame(PICK ? "プロジェクトを選ぶ" : "チームの管理", (INV.length ? '<div class="ytm-h"><span>届いている招待</span></div><div class="ytm-l">' + INV.map(invRow).join("") + "</div>" : "") + body + uidRow$1(), btn("招待コードで参加…", "join") + btn("チームを作成…", "new", "", PG || !xs.length ? "pri" : "") + (PG ? "" : btn("閉じる", "close", "", xs.length ? "pri" : "")));
 }
 function team() {
@@ -977,10 +1030,10 @@ function team() {
   const ks = Object.keys(T.mem).sort((a, b) => (T.mem[a].joined || 0) - (T.mem[b].joined || 0));
   frame(
     "チームの管理",
-    '<div class="ytm-top">' + (adm ? '<input data-name maxlength="80" aria-label="チームの名前" value="' + h(T.name) + '">' : '<b data-noi18n title="' + h(T.name) + '">' + h(T.name) + "</b>") + '</div><div class="ytm-i"><div><span class="ytm-mu">招待コード</span><b>' + h(T.code || "—") + "</b></div>" + (T.code ? btn("コードをコピー", "copy", "code", "s") + btn("招待文をコピー", "copy", "text", "s") + btn("拡大表示", "code", "", "s") : "") + (adm ? btn("再発行…", "renew", "", "s") : "") + '<p class="ytm-mu">コードを知っている人は、閲覧者として参加できます。参加したあとで、管理者がロールを設定します。</p></div><div class="ytm-h"><span>プロジェクト</span>' + (t && canMake(t) ? btn("プロジェクトを作成…", "pj", "", "s") : "") + '</div><div class="ytm-l">' + ko(t).map(pjRow).join("") + '</div><div class="ytm-h"><span>メンバー</span>' + (adm && isAcct() ? btn("メンバーを招待…", "inv", "", "s") : "") + '</div><div class="ytm-l">' + ks.map((k, i) => {
+    '<div class="ytm-top">' + (adm ? '<input data-name maxlength="80" aria-label="チームの名前" value="' + h$1(T.name) + '">' : '<b data-noi18n title="' + h$1(T.name) + '">' + h$1(T.name) + "</b>") + '</div><div class="ytm-i"><div><span class="ytm-mu">招待コード</span><b>' + h$1(T.code || "—") + "</b></div>" + (T.code ? btn("コードをコピー", "copy", "code", "s") + btn("招待文をコピー", "copy", "text", "s") + btn("拡大表示", "code", "", "s") : "") + (adm ? btn("再発行…", "renew", "", "s") : "") + '<p class="ytm-mu">コードを知っている人は、閲覧者として参加できます。参加したあとで、管理者がロールを設定します。</p></div><div class="ytm-h"><span>プロジェクト</span>' + (t && canMake(t) ? btn("プロジェクトを作成…", "pj", "", "s") : "") + '</div><div class="ytm-l">' + ko(t).map(pjRow).join("") + '</div><div class="ytm-h"><span>メンバー</span>' + (adm && isAcct() ? btn("メンバーを招待…", "inv", "", "s") : "") + '</div><div class="ytm-l">' + ks.map((k, i) => {
       const m = T.mem[k], n = m.name || "名前なし";
-      return '<div class="ytm-r ytm-m"><span class="ytm-av" style="background:' + COLORS[i % COLORS.length] + '" aria-hidden="true">' + h(Array.from(n)[0]) + '</span><div class="ytm-n"><b><span data-noi18n title="' + h(n) + '">' + h(n) + "</span>" + (k === me2 ? "（自分）" : "") + '</b><span class="ytm-mu">' + h((m.roles || []).join("・")) + "</span></div>" + (k === me2 ? btn("表示名を変更", "me", "", "s") : "") + (adm ? btn(ED === k ? "閉じる" : "ロールを変更", "role", k, "s") + (k !== me2 ? btn("削除", "del", k, "s") : "") : "") + (ED === k ? '<div class="ytm-ro">' + ROLES.map((r) => '<label><input type="checkbox" data-role="' + h(r) + '"' + (has(m, r) ? " checked" : "") + "><span>" + h(r) + '<small class="ytm-mu">' + h(DOES[r]) + "</small></span></label>").join("") + "</div>" : "") + "</div>";
-    }).join("") + "</div>" + (T.inv.length ? '<div class="ytm-h"><span>招待中</span></div><div class="ytm-l">' + T.inv.map((x) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h(x.name || "名前なし") + '</b><span class="ytm-mu">' + h(x.roles.join("・")) + "　<span data-noi18n>" + h(x.uid) + "</span></span></div>" + btn("招待を取り消す", "uninv", x.uid, "s") + "</div>").join("") + "</div>" : "") + '<div class="ytm-h"><span>チームの保存先</span></div>' + storeBox(t, adm) + (t?.store && T.st?.recent?.length ? '<div class="ytm-h"><span>最近の素材</span></div><div class="ytm-l">' + T.st.recent.map((x) => matRow(x)).join("") + "</div>" : ""),
+      return '<div class="ytm-r ytm-m"><span class="ytm-av" style="background:' + COLORS[i % COLORS.length] + '" aria-hidden="true">' + h$1(Array.from(n)[0]) + '</span><div class="ytm-n"><b><span data-noi18n title="' + h$1(n) + '">' + h$1(n) + "</span>" + (k === me2 ? "（自分）" : "") + '</b><span class="ytm-mu">' + h$1((m.roles || []).join("・")) + "</span></div>" + (k === me2 ? btn("表示名を変更", "me", "", "s") : "") + (adm ? btn(ED === k ? "閉じる" : "ロールを変更", "role", k, "s") + (k !== me2 ? btn("削除", "del", k, "s") : "") : "") + (ED === k ? '<div class="ytm-ro">' + ROLES.map((r) => '<label><input type="checkbox" data-role="' + h$1(r) + '"' + (has(m, r) ? " checked" : "") + "><span>" + h$1(r) + '<small class="ytm-mu">' + h$1(DOES[r]) + "</small></span></label>").join("") + "</div>" : "") + "</div>";
+    }).join("") + "</div>" + (T.inv.length ? '<div class="ytm-h"><span>招待中</span></div><div class="ytm-l">' + T.inv.map((x) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h$1(x.name || "名前なし") + '</b><span class="ytm-mu">' + h$1(x.roles.join("・")) + "　<span data-noi18n>" + h$1(x.uid) + "</span></span></div>" + btn("招待を取り消す", "uninv", x.uid, "s") + "</div>").join("") + "</div>" : "") + '<div class="ytm-h"><span>チームの保存先</span></div>' + storeBox(t, adm) + (t?.store && T.st?.recent?.length ? '<div class="ytm-h"><span>最近の素材</span></div><div class="ytm-l">' + T.st.recent.map((x) => matRow(x)).join("") + "</div>" : ""),
     btn("チームの一覧", "list") + (PG ? "" : btn("閉じる", "close", "", "pri")),
     680
   );
@@ -1412,9 +1465,51 @@ function box(cls) {
   for (const k of ["input", "pointerdown", "mousedown", "contextmenu", "dblclick", "submit"]) BOX2.addEventListener(k, (e) => e.stopPropagation());
   return BOX2;
 }
+const LOGO_D = "M170.6 371.9 C170.0 371.7 170.0 371.8 170.0 352.8 C170.0 328.4 170.2 320.5 170.9 310.8 C171.4 303.7 172.8 295.8 174.5 290.0 C175.4 286.8 176.0 284.9 176.6 283.4 C176.9 282.5 177.2 281.8 177.2 281.7 C177.2 281.7 177.4 281.2 177.6 280.6 C179.3 276.8 179.3 276.6 181.2 272.6 C182.4 270.2 185.0 265.4 186.3 263.4 C189.3 258.8 193.4 253.7 197.3 249.9 C201.4 245.8 204.7 243.0 209.0 239.8 C214.6 235.7 217.8 233.6 227.8 227.7 C231.3 225.5 234.7 223.5 235.3 223.1 C235.9 222.7 238.4 221.2 240.8 219.7 C254.8 210.9 262.6 204.7 269.2 197.5 C275.4 190.8 279.6 184.9 283.1 178.2 C284.0 176.5 285.7 172.8 286.0 171.9 C286.2 171.4 286.4 170.9 286.5 170.7 C286.6 170.6 286.9 170.0 287.1 169.3 C287.3 168.6 287.8 167.5 288.0 166.8 C288.3 166.0 288.6 165.0 288.8 164.6 C288.9 164.1 289.3 163.1 289.5 162.3 C291.2 157.3 292.6 151.9 292.9 149.6 C293.0 149.1 293.2 147.9 293.4 146.9 C293.6 145.9 293.9 144.4 294.0 143.5 C294.1 142.6 294.3 140.9 294.5 139.6 C295.1 135.3 295.5 127.5 295.6 120.7 C295.6 114.7 295.6 114.5 295.9 114.2 C296.2 114.0 302.6 114.0 345.9 114.0 C385.6 114.0 395.7 114.1 395.9 114.2 C396.4 114.6 396.1 115.2 394.5 117.0 C393.7 117.9 391.4 120.6 389.2 123.0 C387.1 125.4 383.9 129.0 382.1 131.0 C378.3 135.2 374.7 139.4 370.2 144.7 C368.4 146.7 366.2 149.3 365.2 150.4 C364.2 151.5 360.3 155.9 356.6 160.1 C352.8 164.3 349.2 168.4 348.6 169.1 C347.9 169.8 346.5 171.4 345.5 172.6 C343.0 175.5 340.9 177.9 338.1 181.0 C332.2 187.5 330.1 189.9 328.5 191.8 C327.5 192.9 325.7 194.9 324.5 196.2 C321.8 199.3 313.4 209.0 308.7 214.7 C303.8 220.5 302.3 222.4 299.2 226.8 C297.2 229.6 296.7 230.4 295.3 232.6 C291.9 238.1 288.0 246.1 286.0 251.9 C285.3 254.0 285.1 254.6 284.5 256.5 C283.6 259.9 283.3 260.9 283.1 261.7 C283.1 262.1 282.8 263.2 282.6 264.2 C282.4 265.3 282.1 266.7 282.0 267.4 C281.9 268.1 281.7 269.6 281.5 270.6 C280.5 276.5 280.5 289.3 281.5 296.3 C281.7 297.6 281.9 299.2 282.0 300.0 C282.3 302.7 283.5 308.9 284.4 312.1 C284.6 312.8 284.8 314.0 285.0 314.7 C285.2 315.4 285.5 316.4 285.7 317.1 C285.9 317.7 286.2 319.0 286.5 319.9 C287.6 323.3 288.0 324.8 288.4 325.8 C288.6 326.4 288.9 327.3 289.1 327.7 C289.3 328.3 289.6 329.3 291.1 333.1 C291.7 334.6 293.2 338.4 294.1 340.3 C294.5 341.3 295.0 342.4 295.1 342.7 C295.2 343.1 295.4 343.5 295.5 343.6 C295.6 343.7 295.8 344.1 296.0 344.6 C296.4 345.6 300.2 353.4 301.7 356.1 C302.2 357.0 302.7 358.0 302.8 358.2 C303.8 360.3 305.6 363.4 308.5 368.3 C309.4 369.8 310.2 371.2 310.2 371.3 C310.2 371.4 310.1 371.5 309.9 371.6 C309.8 371.8 290.2 371.8 240.3 371.9 C202.1 371.9 170.7 371.9 170.6 371.9 Z M196.8 200.0 C193.6 197.3 191.8 195.9 186.7 191.9 C183.5 189.4 180.7 187.2 180.3 186.9 C180.0 186.6 179.2 186.1 178.7 185.7 C176.5 183.9 170.1 178.8 167.9 177.0 C162.7 172.7 156.8 167.9 155.5 166.9 C155.1 166.6 151.3 163.7 148.5 161.6 C147.8 161.0 146.8 160.3 146.3 159.8 C145.8 159.4 144.2 158.1 142.8 156.9 C139.9 154.7 137.4 152.6 134.9 150.5 C134.1 149.8 132.4 148.5 131.3 147.6 C130.1 146.7 128.7 145.5 128.1 145.1 C127.5 144.6 126.4 143.7 125.7 143.1 C122.4 140.6 120.8 139.3 119.2 138.0 C115.0 134.5 109.5 130.1 106.9 128.0 C105.3 126.8 102.7 124.7 101.1 123.4 C99.5 122.1 96.5 119.7 94.4 118.0 C90.7 115.2 90.1 114.5 90.5 114.1 C90.5 114.1 125.6 114.0 176.4 114.0 L262.2 114.1 L262.5 114.5 C262.8 114.9 262.9 115.1 262.8 117.1 C262.6 121.3 261.8 129.5 261.4 131.6 C261.3 132.3 261.1 133.8 260.9 134.8 C260.8 135.9 260.5 137.1 260.4 137.6 C260.3 138.0 260.1 139.0 260.0 139.7 C259.9 140.4 259.7 141.2 259.6 141.5 C259.5 141.8 259.3 142.4 259.2 143.0 C258.9 144.6 257.8 147.8 256.1 152.2 C255.0 155.2 252.7 159.7 251.0 162.5 C247.5 168.4 244.4 172.3 239.3 177.3 C234.1 182.6 228.8 186.7 222.1 190.7 C220.5 191.6 214.6 194.7 213.3 195.2 C212.9 195.3 212.0 195.7 211.3 196.0 C207.2 197.8 199.8 200.4 198.3 200.6 C197.8 200.7 197.6 200.6 196.8 200.0 Z";
+function logo(cls = "", style = "") {
+  return '<span class="lg ys' + (cls ? " " + cls : "") + '"' + (style ? ' style="' + style + '"' : "") + '><svg viewBox="0 0 485 485" aria-hidden="true" focusable="false"><rect class="yt" width="485" height="485" rx="107"/><path class="yg" d="' + LOGO_D + '"/></svg></span>';
+}
+function h(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
+function when(ms, now2 = Date.now()) {
+  if (!ms) return "—";
+  const d = new Date(ms), n = new Date(now2);
+  const hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(n) - day(d)) / 864e5);
+  if (diff === 0) return "今日 " + hm;
+  if (diff === 1) return "昨日 " + hm;
+  if (d.getFullYear() === n.getFullYear()) return d.getMonth() + 1 + "/" + d.getDate();
+  return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate();
+}
+function thumb(name, app) {
+  let x = 0;
+  for (const c of name) x = x * 31 + c.charCodeAt(0) >>> 0;
+  const hue = [214, 262, 160, 24, 190, 330][x % 6];
+  return "linear-gradient(135deg,hsl(" + hue + " 42% 34%),hsl(" + hue + " 46% 16%))";
+}
+function imgBg(t, fallback) {
+  return t && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(t) ? "url(" + t + ") center/cover no-repeat," + fallback : fallback;
+}
+const ICON = {
+  settings: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h2.6M9.4 5H17M3 10h8.6M15.4 10H17M3 15h3.6M10.4 15H17"/><circle cx="7.5" cy="5" r="1.9"/><circle cx="13.5" cy="10" r="1.9"/><circle cx="8.5" cy="15" r="1.9"/></svg>',
+  account: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.5 17.5c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5"/></svg>',
+  home: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l7-6 7 6v8H12v-5H8v5H3z"/></svg>',
+  apps: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>',
+  projects: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4"/></svg>',
+  update: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16 10a6 6 0 1 1-2-4.5"/><path d="M16 3v4h-4"/></svg>',
+  folder: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h4l2 2h6a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z"/></svg>',
+  link: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M11.5 8.5a3 3 0 0 0-4.2 0l-2.6 2.6a3 3 0 0 0 4.2 4.2l1-1"/></svg>',
+  search: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg>'
+};
+function deskCode(c) {
+  const x = c.slice(0, 6).toUpperCase();
+  return x.slice(0, 3) + "-" + x.slice(3);
+}
 const IC = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7.5" cy="7" r="2.7"/><path d="M2.5 16c.4-3 2.4-4.4 5-4.4s4.6 1.4 5 4.4"/><path d="M12.8 4.6a2.5 2.5 0 0 1 0 4.8M14.2 11.9c1.9.5 3 1.9 3.3 4.1"/></svg>';
 const teamNav = (on, n = 0) => '<button class="ni' + (on ? ' on" aria-current="page' : "") + '" data-go="team">' + IC + "<span>チーム</span>" + (n ? '<span class="n" aria-label="届いている招待 ' + n + ' 件">' + n + "</span>" : "") + "</button>";
-const invNote = (xs) => xs.length ? '<div class="invn" role="status"><span class="grow">' + (xs[0].by ? h$1(xs[0].by) + "さんから" : "") + "「" + h$1(xs[0].name) + "」への招待が届いています" + (xs.length > 1 ? "（ほか " + (xs.length - 1) + " 件）" : "") + '</span><button class="b pri" data-go="team">確認</button></div>' : "";
+const invNote = (xs) => xs.length ? '<div class="invn" role="status"><span class="grow">' + (xs[0].by ? h(xs[0].by) + "さんから" : "") + "「" + h(xs[0].name) + "」への招待が届いています" + (xs.length > 1 ? "（ほか " + (xs.length - 1) + " 件）" : "") + '</span><button class="b pri" data-go="team">確認</button></div>' : "";
 const teamPage = () => '<div id="teamPg"></div>';
 let SHOWN = false;
 const teamReset = () => {
@@ -1435,17 +1530,17 @@ function keepTeams(env) {
     if (f?.isConnected) f.focus({ preventScroll: true });
   };
 }
-const uidRow = (uid) => uid ? '<div class="sec"><h2>ユーザー ID</h2></div><div class="acard"><div class="arow"><b class="uid" data-noi18n>' + h$1(uid) + '</b><span class="grow"></span><button type="button" class="b" data-uid="' + h$1(uid) + '">コピー</button></div><p class="mu">アカウントごとに割り当てられる ID です。変更はできません。</p></div>' : "";
+const uidRow = (uid) => uid ? '<div class="sec"><h2>ユーザー ID</h2></div><div class="acard"><div class="arow"><b class="uid" data-noi18n>' + h(uid) + '</b><span class="grow"></span><button type="button" class="b" data-uid="' + h(uid) + '">コピー</button></div><p class="mu">アカウントごとに割り当てられる ID です。変更はできません。</p></div>' : "";
 document.addEventListener("click", (e) => {
   const b = e.target.closest?.("[data-uid]");
   if (b) copyText(b.dataset.uid).then(() => miniToast("ユーザー ID をコピーしました"), () => miniToast("コピーできませんでした"));
 });
 function teamSel(list2) {
   const ts = groupTeams(list2).filter(canMake);
-  return ts.length ? '<label class="fl">チーム<select id="fT"><option value="">新しいチームを作成</option>' + ts.map((t) => '<option value="' + h$1(t.id) + '">' + h$1(t.name) + "</option>").join("") + "</select></label>" : "";
+  return ts.length ? '<label class="fl">チーム<select id="fT"><option value="">新しいチームを作成</option>' + ts.map((t) => '<option value="' + h(t.id) + '">' + h(t.name) + "</option>").join("") + "</select></label>" : "";
 }
 const teamVal = () => document.getElementById("fT")?.value || "";
-const teamOfCard = (p) => p.teamName && p.teamName !== p.name ? h$1(p.teamName) + "・" : "";
+const teamOfCard = (p) => p.teamName && p.teamName !== p.name ? h(p.teamName) + "・" : "";
 let composing = false, later = null;
 if (typeof document !== "undefined") {
   document.addEventListener("compositionstart", (e) => {
@@ -1487,7 +1582,7 @@ function keepForm(root) {
       if (o.at) {
         const i = f.querySelector("#" + o.at.id);
         if (i) {
-          i.focus();
+          i.focus({ preventScroll: true });
           try {
             i.setSelectionRange(o.at.s, o.at.e);
           } catch {
@@ -1699,7 +1794,7 @@ function sorted(L2) {
 }
 const DOTS = '<svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="15.5" cy="10" r="1.6"/></svg>';
 function withMore(card, key2, name, extra = "") {
-  return '<div class="fw">' + card + '<span class="fbs">' + extra + '<button class="fbtn" data-more="' + h$1(key2) + '" title="その他の操作" aria-label="' + h$1(name + " のその他の操作") + '" aria-haspopup="menu">' + DOTS + "</button></span></div>";
+  return '<div class="fw">' + card + '<span class="fbs">' + extra + '<button class="fbtn" data-more="' + h(key2) + '" title="その他の操作" aria-label="' + h(name + " のその他の操作") + '" aria-haspopup="menu">' + DOTS + "</button></span></div>";
 }
 function close() {
   document.getElementById("pmore")?.remove();
@@ -1711,7 +1806,7 @@ function moreMenu(btn2, items) {
     m.id = "pmore";
     m.className = "pmenu";
     m.setAttribute("role", "menu");
-    m.innerHTML = items.map((x) => '<button role="menuitem" data-mact="' + h$1(x.act) + '"' + (x.danger ? ' class="dg"' : "") + ">" + h$1(x.label) + "</button>").join("");
+    m.innerHTML = items.map((x) => '<button role="menuitem" data-mact="' + h(x.act) + '"' + (x.danger ? ' class="dg"' : "") + ">" + h(x.label) + "</button>").join("");
     document.body.appendChild(m);
     const r = btn2.getBoundingClientRect(), w = m.offsetWidth, hh = m.offsetHeight;
     m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + "px";
@@ -1752,7 +1847,7 @@ function confirmBox(title, msg2, ok) {
     const o = document.createElement("div");
     o.className = "ov";
     o.id = "pconf";
-    o.innerHTML = '<div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="pcT" aria-describedby="pcM"><b id="pcT">' + h$1(title) + '</b><p id="pcM" class="pcm">' + h$1(msg2) + '</p><div class="r"><button class="b" data-c="0">キャンセル</button><button class="b pri dgb" data-c="1">' + h$1(ok) + "</button></div></div>";
+    o.innerHTML = '<div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="pcT" aria-describedby="pcM"><b id="pcT">' + h(title) + '</b><p id="pcM" class="pcm">' + h(msg2) + '</p><div class="r"><button class="b" data-c="0">キャンセル</button><button class="b pri dgb" data-c="1">' + h(ok) + "</button></div></div>";
     document.body.appendChild(o);
     const end = (v) => {
       o.remove();
@@ -2314,29 +2409,29 @@ function theme() {
   return '<h3 id="wlT">テーマ</h3><p class="wl-lead">自分好みのデザインを選びましょう</p>' + themeCards();
 }
 function guide(c) {
-  const g = (hash, ic, t) => '<a class="wl-gd" href="' + h$1(c.guide + hash) + '" target="_blank" rel="noopener">' + ic + "<b>" + t + "</b>" + OUT + "</a>";
+  const g = (hash, ic, t) => '<a class="wl-gd" href="' + h(c.guide + hash) + '" target="_blank" rel="noopener">' + ic + "<b>" + t + "</b>" + OUT + "</a>";
   return '<h3 id="wlT">使い方</h3><p class="wl-lead">はじめての方向けの手順と、アプリごとの使い方を確認できます</p>' + g("#start", '<span class="lg wl-ic s wl-tm" aria-hidden="true">1</span>', "はじめての方へ") + g("#scenario", '<span class="lg sw wl-ic s" aria-hidden="true">S</span>', "Scenario Writer の使い方") + g("#editor", '<span class="lg me wl-ic s" aria-hidden="true">M</span>', "Matsuko Editor の使い方") + g("#team", '<span class="lg wl-ic s wl-tm">' + USER + "</span>", "チームとプロジェクトの使い方");
 }
 function login(c) {
   const u = c.user;
   const by = c.provs.map((p) => PROV_NAME[p]).join("・") || "Microsoft";
-  return '<h3 id="wlT">ログイン</h3><p class="wl-lead">' + by + ' のアカウントで、Yahibo アカウントを作成・ログインできます</p><ul class="wl-bl"><li>プロジェクトをチームで共有し、同時に編集できます</li><li>別のパソコンやスマホから、同じプロジェクトを開けます</li><li>招待コードでプロジェクトに参加できます</li></ul>' + (u.ms ? '<div class="wl-ok"><span aria-hidden="true">✓</span>ログインしています：' + h$1(u.name || "") + (u.email ? "（" + h$1(u.email) + "）" : "") + "</div>" : provBtns(c.provs, "wl-login"));
+  return '<h3 id="wlT">ログイン</h3><p class="wl-lead">' + by + ' のアカウントで、Yahibo アカウントを作成・ログインできます</p><ul class="wl-bl"><li>プロジェクトをチームで共有し、同時に編集できます</li><li>別のパソコンやスマホから、同じプロジェクトを開けます</li><li>招待コードでプロジェクトに参加できます</li></ul>' + (u.ms ? '<div class="wl-ok"><span aria-hidden="true">✓</span>ログインしています：' + h(u.name || "") + (u.email ? "（" + h(u.email) + "）" : "") + "</div>" : provBtns(c.provs, "wl-login"));
 }
 const CLOUD = SV('<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.3 9.2 4.5 4.5 0 0 0 7 18z"/>');
 function cloud(c) {
   const L2 = c.clouds || [];
-  const row = (x) => '<div class="wl-ins">' + (/^gd/.test(x.pv) || x.name === "Google ドライブ" ? '<span class="lg wl-ic wl-brand"><img src="' + GDRIVE + '" alt="" width="28" height="28"></span>' : /^od/.test(x.pv) ? '<span class="lg wl-ic wl-brand" aria-hidden="true"></span>' : '<span class="lg wl-ic wl-tm">' + CLOUD + "</span>") + '<div class="grow"><b>' + h$1(x.name) + "</b><span>" + h$1(x.sub || "") + "</span></div>" + (x.state === "ok" ? '<span class="chip">接続しています</span>' : '<button class="b pri" data-a="wl-cloud" data-v="' + h$1(x.pv) + '">' + (x.state === "expired" ? "再接続" : x.state === "use" ? "使う" : "接続") + "</button>") + "</div>";
+  const row = (x) => '<div class="wl-ins">' + (/^gd/.test(x.pv) || x.name === "Google ドライブ" ? '<span class="lg wl-ic wl-brand"><img src="' + GDRIVE + '" alt="" width="28" height="28"></span>' : /^od/.test(x.pv) ? '<span class="lg wl-ic wl-brand" aria-hidden="true"></span>' : '<span class="lg wl-ic wl-tm">' + CLOUD + "</span>") + '<div class="grow"><b>' + h(x.name) + "</b><span>" + h(x.sub || "") + "</span></div>" + (x.state === "ok" ? '<span class="chip">接続しています</span>' : '<button class="b pri" data-a="wl-cloud" data-v="' + h(x.pv) + '">' + (x.state === "expired" ? "再接続" : x.state === "use" ? "使う" : "接続") + "</button>") + "</div>";
   return '<h3 id="wlT">クラウドに接続</h3><p class="wl-lead">' + (c.desk ? "プロジェクトをクラウドに保存し、ほかのパソコンやブラウザ版から開けます" : "プロジェクトをクラウドに保存し、ほかのパソコンやデスクトップ版から開けます") + '</p><ul class="wl-bl"><li>Matsuko Editor のプロジェクトを OneDrive・Google ドライブに保存できます</li><li>チームのメンバーとプロジェクトを共有できます</li></ul>' + L2.map(row).join("");
 }
 function install(c) {
-  const row = (right) => '<div class="wl-ins">' + logo("wl-pwa") + '<div class="grow"><b>Yahibo Studio</b><span>' + h$1(location.host) + "</span></div>" + right + "</div>";
+  const row = (right) => '<div class="wl-ins">' + logo("wl-pwa") + '<div class="grow"><b>Yahibo Studio</b><span>' + h(location.host) + "</span></div>" + right + "</div>";
   let body;
   if (c.standalone) body = row('<span class="chip">インストールしています</span>');
   else if (c.ios) {
     return '<h3 id="wlT">ホーム画面に追加</h3><p class="wl-lead">iPhone・iPad の Safari で追加します</p><ol class="wl-stp"><li>下の ' + SHARE + "（共有）をタップします</li><li>「ホーム画面に追加」を選択します</li><li>右上の「追加」をタップします</li></ol>";
   } else if (c.inst) body = row('<button class="b pri" data-a="install">インストール</button>');
   else body = row('<span class="wl-mu">ブラウザのメニューの「インストール」から追加できます</span>');
-  return '<h3 id="wlT">アプリとしてインストール</h3><p class="wl-lead">ブラウザの枠なしで、ほかのアプリと同じように起動できます</p>' + body + '<p class="wl-dl">デスクトップ版（Windows・Mac・Linux）は「<a href="' + h$1(c.download) + '" target="_blank" rel="noopener">ダウンロード</a>」から入手します</p>';
+  return '<h3 id="wlT">アプリとしてインストール</h3><p class="wl-lead">ブラウザの枠なしで、ほかのアプリと同じように起動できます</p>' + body + '<p class="wl-dl">デスクトップ版（Windows・Mac・Linux）は「<a href="' + h(c.download) + '" target="_blank" rel="noopener">ダウンロード</a>」から入手します</p>';
 }
 function welcome(c) {
   const i = c.steps.indexOf(c.step), n = c.steps.length, last = i === n - 1;
@@ -2442,7 +2537,7 @@ const DESK = [
 const hit = (s) => !st.q || s.toLowerCase().includes(st.q.toLowerCase());
 function appCard(a) {
   const host = a.url.replace(/^https?:\/\/|\/$/g, "");
-  return '<div class="app"><div class="hd"><span class="lg l ' + a.cls + (a.web ? " web" : "") + '">' + a.mark + '</span><div class="grow"><div class="nm">' + h$1(a.name) + '</div><div class="ds">' + h$1(a.sub) + '</div></div></div><div class="ft"><span class="st" title="' + h$1(a.url) + '">' + h$1(host) + '</span><a class="b' + (a.web ? " pri" : "") + '" href="' + h$1(a.url) + '" aria-label="' + h$1(a.name + (a.web ? " を開く" : " をダウンロード")) + '">' + (a.web ? "開く" : "ダウンロード") + "</a></div></div>";
+  return '<div class="app"><div class="hd"><span class="lg l ' + a.cls + (a.web ? " web" : "") + '">' + a.mark + '</span><div class="grow"><div class="nm">' + h(a.name) + '</div><div class="ds">' + h(a.sub) + '</div></div></div><div class="ft"><span class="st" title="' + h(a.url) + '">' + h(host) + '</span><a class="b' + (a.web ? " pri" : "") + '" href="' + h(a.url) + '" aria-label="' + h(a.name + (a.web ? " を開く" : " をダウンロード")) + '">' + (a.web ? "開く" : "ダウンロード") + "</a></div></div>";
 }
 function appSection(title, cat, list2) {
   const xs = list2.filter((a) => hit(a.name + a.sub));
@@ -2462,8 +2557,8 @@ function files(max) {
 }
 function teamCard(p) {
   const f = folderLink(p), admin = p.roles.includes("管理者");
-  const fb = (f ? '<a class="fbtn" href="' + h$1(f) + '" target="_blank" rel="noopener noreferrer" title="' + h$1(folderService(f)) + ' を開く" aria-label="' + h$1(folderService(f)) + ' を開く">' + ICON.folder + "</a>" : "") + (admin ? '<button class="fbtn" data-folder="' + h$1(p.id) + '" title="共有フォルダーのリンク" aria-label="共有フォルダーのリンク">' + ICON.link + "</button>" : "");
-  return '<div class="fw"><a class="file" href="' + h$1(SW + "?p=" + encodeURIComponent(p.id)) + '" title="' + h$1(p.name) + '"><div class="th" style="background:' + h$1(thumbBg(p, thumb(p.name))) + '"><span class="lg sw">S</span><span class="mem" aria-label="メンバー ' + p.members + ' 人">' + p.members + ' 人</span></div><div class="nm">' + h$1(p.name) + '</div><div class="mt">' + teamOfCard(p) + h$1(p.roles.join("・") || "—") + "・" + when$1(p.edited || p.created) + '</div></a><span class="fbs">' + fb + '<button class="fbtn" data-more="team:' + h$1(p.id) + '" title="その他の操作" aria-label="' + h$1(p.name + " のその他の操作") + '" aria-haspopup="menu">' + DOTS + "</button></span></div>";
+  const fb = (f ? '<a class="fbtn" href="' + h(f) + '" target="_blank" rel="noopener noreferrer" title="' + h(folderService(f)) + ' を開く" aria-label="' + h(folderService(f)) + ' を開く">' + ICON.folder + "</a>" : "") + (admin ? '<button class="fbtn" data-folder="' + h(p.id) + '" title="共有フォルダーのリンク" aria-label="共有フォルダーのリンク">' + ICON.link + "</button>" : "");
+  return '<div class="fw"><a class="file" href="' + h(SW + "?p=" + encodeURIComponent(p.id)) + '" title="' + h(p.name) + '"><div class="th" style="background:' + h(thumbBg(p, thumb(p.name))) + '"><span class="lg sw">S</span><span class="mem" aria-label="メンバー ' + p.members + ' 人">' + p.members + ' 人</span></div><div class="nm">' + h(p.name) + '</div><div class="mt">' + teamOfCard(p) + h(p.roles.join("・") || "—") + "・" + when(p.edited || p.created) + '</div></a><span class="fbs">' + fb + '<button class="fbtn" data-more="team:' + h(p.id) + '" title="その他の操作" aria-label="' + h(p.name + " のその他の操作") + '" aria-haspopup="menu">' + DOTS + "</button></span></div>";
 }
 function edList() {
   let s = null;
@@ -2484,7 +2579,7 @@ function edFiles(max) {
 function edCard(e, here = false) {
   const nm = e.name || "無題のプロジェクト";
   const bg = e.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(e.thumb) ? "url(" + e.thumb + ") center/cover no-repeat" : thumb(nm);
-  return withMore('<a class="file" href="' + h$1(EDITOR + "?open=" + encodeURIComponent(e.id)) + '" title="' + h$1(nm) + '"><div class="th" style="background:' + h$1(bg) + '"><span class="lg me">M</span></div><div class="nm">' + h$1(nm) + '</div><div class="mt">' + (e.src ? (e.src.slice(0, 3) === "gd:" ? "Google ドライブ" : e.src.slice(0, 3) === "tm:" ? "チームの保存先" : "OneDrive") + "・" : here ? "このブラウザ・" : "") + when$1(e.at) + "</div></a>", "web:" + e.id, nm);
+  return withMore('<a class="file" href="' + h(EDITOR + "?open=" + encodeURIComponent(e.id)) + '" title="' + h(nm) + '"><div class="th" style="background:' + h(bg) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + (e.src ? (e.src.slice(0, 3) === "gd:" ? "Google ドライブ" : e.src.slice(0, 3) === "tm:" ? "チームの保存先" : "OneDrive") + "・" : here ? "このブラウザ・" : "") + when(e.at) + "</div></a>", "web:" + e.id, nm);
 }
 function thOf(k) {
   try {
@@ -2514,7 +2609,7 @@ function cloudFiles(max) {
 function cloudCard(e) {
   const NM = { od: "OneDrive", gd: "Google ドライブ" };
   const nm = e.name.replace(/\.matsuko$/i, "") || "無題のプロジェクト";
-  return withMore('<a class="file" href="' + h$1(EDITOR + "?cloud=" + e.pv + "&id=" + encodeURIComponent(e.id)) + '" title="' + h$1(nm + "（" + NM[e.pv] + "）") + '"><div class="th" style="background:' + h$1(imgBg(thOf(e.pv + ":" + e.id), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h$1(nm) + '</div><div class="mt">' + h$1(NM[e.pv]) + "・" + when$1(e.mt) + "</div></a>", "cl:" + e.pv + ":" + e.id, nm);
+  return withMore('<a class="file" href="' + h(EDITOR + "?cloud=" + e.pv + "&id=" + encodeURIComponent(e.id)) + '" title="' + h(nm + "（" + NM[e.pv] + "）") + '"><div class="th" style="background:' + h(imgBg(thOf(e.pv + ":" + e.id), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(NM[e.pv]) + "・" + when(e.mt) + "</div></a>", "cl:" + e.pv + ":" + e.id, nm);
 }
 function shareFiles(max) {
   const xs = st.esh;
@@ -2524,7 +2619,7 @@ function shareFiles(max) {
 function shareCard(e) {
   const NM = { od: "OneDrive", gd: "Google ドライブ", tm: "チームの保存先" };
   const nm = e.name.replace(/\.matsuko$/i, "") || "無題のプロジェクト";
-  const card = '<a class="file" href="' + h$1(EDITOR + "?share=" + encodeURIComponent(e.pj) + "&cloud=" + e.prov + "&id=" + encodeURIComponent(e.fid)) + '" title="' + h$1(nm + "（" + NM[e.prov] + "）") + '"><div class="th" style="background:' + h$1(imgBg(thOf(shareKey(e)), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h$1(nm) + '</div><div class="mt">' + h$1(shareMeta(e)) + "・" + when$1(e.saved || e.at) + "</div></a>";
+  const card = '<a class="file" href="' + h(EDITOR + "?share=" + encodeURIComponent(e.pj) + "&cloud=" + e.prov + "&id=" + encodeURIComponent(e.fid)) + '" title="' + h(nm + "（" + NM[e.prov] + "）") + '"><div class="th" style="background:' + h(imgBg(thOf(shareKey(e)), thumb(nm))) + '"><span class="lg me">M</span></div><div class="nm">' + h(nm) + '</div><div class="mt">' + h(shareMeta(e)) + "・" + when(e.saved || e.at) + "</div></a>";
   return e.prov === "tm" ? '<div class="fw">' + card + "</div>" : withMore(card, "esh:" + st.esh.indexOf(e), nm);
 }
 const PHQ = matchMedia("(max-width:700px)");
@@ -2545,11 +2640,11 @@ function phList(max, kind) {
 }
 function phHome() {
   const xs = WEB.filter((a) => hit(a.name + a.sub)), L2 = phList(st.q ? 500 : 6, "");
-  return '<h1 class="sro">ホーム</h1>' + (xs.length ? '<div class="phapps">' + xs.map((a) => '<a href="' + h$1(a.url) + '" aria-label="' + h$1(a.name) + ' を開く"><span class="lg l ' + a.cls + '">' + a.mark + "</span><span>" + h$1(a.name) + "</span></a>").join("") + "</div>" : "") + '<div class="sec"><h2>最近のプロジェクト</h2>' + (L2.n > 6 && !st.q ? '<button class="lk" data-go="projects">すべて表示</button>' : "") + "</div>" + L2.html;
+  return '<h1 class="sro">ホーム</h1>' + (xs.length ? '<div class="phapps">' + xs.map((a) => '<a href="' + h(a.url) + '" aria-label="' + h(a.name) + ' を開く"><span class="lg l ' + a.cls + '">' + a.mark + "</span><span>" + h(a.name) + "</span></a>").join("") + "</div>" : "") + '<div class="sec"><h2>最近のプロジェクト</h2>' + (L2.n > 6 && !st.q ? '<button class="lk" data-go="projects">すべて表示</button>' : "") + "</div>" + L2.html;
 }
 function phProjects() {
   const K = [["", "すべて"], ["sw", "台本"], ["me", "動画"]];
-  return '<h1>プロジェクト</h1><div class="phacts"><a class="b" href="' + h$1(EDITOR) + '">動画を編集</a>' + (st.srv === "ok" ? '<button class="b" data-a="new">台本を作成</button><button class="b" data-a="join">招待コードで参加</button>' : "") + '</div><div class="phkind" role="group" aria-label="種類">' + K.map(([k, n]) => '<button aria-pressed="' + (phKind === k) + '" data-a="phkind" data-v="' + k + '">' + n + "</button>").join("") + "</div>" + phList(500, phKind).html;
+  return '<h1>プロジェクト</h1><div class="phacts"><a class="b" href="' + h(EDITOR) + '">動画を編集</a>' + (st.srv === "ok" ? '<button class="b" data-a="new">台本を作成</button><button class="b" data-a="join">招待コードで参加</button>' : "") + '</div><div class="phkind" role="group" aria-label="種類">' + K.map(([k, n]) => '<button aria-pressed="' + (phKind === k) + '" data-a="phkind" data-v="' + k + '">' + n + "</button>").join("") + "</div>" + phList(500, phKind).html;
 }
 const LIBK = "matsuko.web.projects";
 const readLib = () => {
@@ -2676,7 +2771,7 @@ function account() {
   const id = me();
   if (id.ms) {
     const nm = id.name || id.email || "アカウント";
-    return '<span class="umw"><button class="uav" data-a="umenu" title="' + h$1(nm) + '" aria-label="アカウント：' + h$1(nm) + '" aria-haspopup="menu" aria-expanded="' + (st.um ? "true" : "false") + '">' + h$1(nm.slice(0, 1).toUpperCase()) + "</button>" + (st.um ? '<div class="um" role="menu"><div class="um-hd"><span class="uav big" aria-hidden="true">' + h$1(nm.slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h$1(nm) + "</b><span>" + h$1(id.email || "") + '</span></div></div><button role="menuitem" data-go="account">アカウント</button><button role="menuitem" data-a="logout">ログアウト</button></div>' : "") + "</span>";
+    return '<span class="umw"><button class="uav" data-a="umenu" title="' + h(nm) + '" aria-label="アカウント：' + h(nm) + '" aria-haspopup="menu" aria-expanded="' + (st.um ? "true" : "false") + '">' + h(nm.slice(0, 1).toUpperCase()) + "</button>" + (st.um ? '<div class="um" role="menu"><div class="um-hd"><span class="uav big" aria-hidden="true">' + h(nm.slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h(nm) + "</b><span>" + h(id.email || "") + '</span></div></div><button role="menuitem" data-go="account">アカウント</button><button role="menuitem" data-a="logout">ログアウト</button></div>' : "") + "</span>";
   }
   if (!provs().length) return "";
   return '<button class="b" data-a="login">ログイン</button>';
@@ -2688,21 +2783,21 @@ function accountPage() {
   const a = st.acct;
   if (!a) return '<h1>アカウント</h1><div class="empty">読み込み中…</div>';
   const has2 = (p) => a.idents.some((i) => i.prov === p);
-  const ids = a.idents.map((i) => '<div class="arow"><b>' + h$1(provName(i.prov)) + '</b><span class="grow mu">' + h$1(i.email) + "</span>" + (a.idents.some((x) => x.prov !== i.prov) ? '<button class="b" data-a="unlink" data-v="' + h$1(i.prov) + '">解除</button>' : "") + "</div>").join("");
+  const ids = a.idents.map((i) => '<div class="arow"><b>' + h(provName(i.prov)) + '</b><span class="grow mu">' + h(i.email) + "</span>" + (a.idents.some((x) => x.prov !== i.prov) ? '<button class="b" data-a="unlink" data-v="' + h(i.prov) + '">解除</button>' : "") + "</div>").join("");
   const add = provs().filter((p) => !has2(p));
   const cl = Object.keys(a.cloud || {}).filter((k) => CLOUD_NAME[k]);
-  return "<h1>アカウント</h1>" + (st.msg ? '<p class="amsg" role="status">' + h$1(st.msg) + "</p>" : "") + '<div class="sec"><h2>Yahibo アカウント</h2></div><form class="acard" data-f="name"><label class="fl">表示名<input id="an" required maxlength="80" value="' + h$1(a.name || id.name || "") + '"></label><div class="arow"><span class="grow mu">' + h$1(a.email) + '</span><button class="b pri"' + (st.busy ? " disabled" : "") + ">保存</button></div></form>" + uidRow(a.uid) + '<div class="sec"><h2>ログインの方法</h2></div><div class="acard">' + ids + (add.length ? '<div class="aadd">' + provBtns(add, "link", " を追加") + "</div>" : "") + '</div><div class="sec"><h2>クラウド</h2></div><div class="acard">' + cloudRows(a, cl) + '</div><div class="sec"><span class="acts"><button class="b" data-a="logout">ログアウト</button></span></div>';
+  return "<h1>アカウント</h1>" + (st.msg ? '<p class="amsg" role="status">' + h(st.msg) + "</p>" : "") + '<div class="sec"><h2>Yahibo アカウント</h2></div><form class="acard" data-f="name"><label class="fl">表示名<input id="an" required maxlength="80" value="' + h(a.name || id.name || "") + '"></label><div class="arow"><span class="grow mu">' + h(a.email) + '</span><button class="b pri"' + (st.busy ? " disabled" : "") + ">保存</button></div></form>" + uidRow(a.uid) + '<div class="sec"><h2>ログインの方法</h2></div><div class="acard">' + ids + (add.length ? '<div class="aadd">' + provBtns(add, "link", " を追加") + "</div>" : "") + '</div><div class="sec"><h2>クラウド</h2></div><div class="acard">' + cloudRows(a, cl) + '</div><div class="sec"><span class="acts"><button class="b" data-a="logout">ログアウト</button></span></div>';
 }
 const PV_KEY = { od: "onedrive", gd: "gdrive" };
 function cloudRows(a, cl) {
   const pvs = ["od", "gd"].filter((pv) => cloudOn(pv));
   const rows = pvs.map((pv) => {
     const k = PV_KEY[pv], u = cloudUser(pv), ex = !!u && cloudExpired(pv), ln = a.cloud && a.cloud[k];
-    const state = u ? h$1(u.email || u.name) + (ex ? '・<span class="awn">切れています</span>' : "") : ln ? h$1(ln.email || "") + "・ログインしていません" : "ログインしていません";
+    const state = u ? h(u.email || u.name) + (ex ? '・<span class="awn">切れています</span>' : "") : ln ? h(ln.email || "") + "・ログインしていません" : "ログインしていません";
     const bs = (!u || ex ? '<button class="b' + (ex ? " pri" : "") + '" data-a="cin" data-v="' + pv + '">' + (ex ? "再ログイン" : "ログイン") + "</button>" : "") + (u ? '<button class="b" data-a="cout" data-v="' + pv + '">ログインの解除</button>' : "") + (ln ? '<button class="b" data-a="uncloud" data-v="' + k + '" title="Yahibo アカウントとの紐づけを解除" aria-label="Yahibo アカウントとの紐づけを解除">紐づけを解除</button>' : "");
     return '<div class="arow"><b>' + CLOUD_NAME[k] + '</b><span class="grow mu">' + state + "</span>" + bs + "</div>";
   });
-  cl.filter((k) => !pvs.some((pv) => PV_KEY[pv] === k)).forEach((k) => rows.push('<div class="arow"><b>' + CLOUD_NAME[k] + '</b><span class="grow mu">' + h$1(a.cloud[k].email || "") + '</span><button class="b" data-a="uncloud" data-v="' + k + '">解除</button></div>'));
+  cl.filter((k) => !pvs.some((pv) => PV_KEY[pv] === k)).forEach((k) => rows.push('<div class="arow"><b>' + CLOUD_NAME[k] + '</b><span class="grow mu">' + h(a.cloud[k].email || "") + '</span><button class="b" data-a="uncloud" data-v="' + k + '">解除</button></div>'));
   return rows.length ? rows.join("") : '<div class="mu">まだありません</div>';
 }
 function cloudIn(pv) {
@@ -2750,24 +2845,24 @@ function dialog() {
   const card = (inner, form = "") => '<div class="ov lgn-ov"><' + (form ? 'form data-f="' + form + '"' : "div") + ' class="lgn" role="dialog" aria-modal="true" aria-labelledby="dlgT"><button type="button" class="lgn-x" data-a="cancel" title="閉じる" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="lgn-hd">' + logo("lgn-lg") + "<span>Yahibo Studio</span></div>" + inner + "</" + (form ? "form" : "div") + "></div>";
   if (st.dlg === "login") {
     const ps = provs();
-    return card('<h2 id="dlgT">ログイン</h2><p class="lgn-sub">Yahibo アカウントでログイン</p><div class="lgn-or"><span>アカウントを選ぶ</span></div><div class="lgn-btns">' + (ps.length ? provBtns(ps, "auth", " でログイン") : '<div class="empty">' + (st.srv === "checking" ? "読み込み中…" : "ログインの設定がありません") + "</div>") + '</div><p class="er" role="alert">' + h$1(st.err) + '</p><div class="lgn-ft"><a href="' + h$1(GUIDE + "portal/#login") + '" target="_blank" rel="noopener">ログインのヘルプ</a></div><div class="lgn-lg2"><a href="' + h$1(PRIVACY) + '" target="_blank" rel="noopener">プライバシーポリシー</a><a href="' + h$1(TERMS) + '" target="_blank" rel="noopener">利用規約</a><a href="' + h$1(ADMIN) + '" target="_blank" rel="noopener">管理者の方へ</a></div>');
+    return card('<h2 id="dlgT">ログイン</h2><p class="lgn-sub">Yahibo アカウントでログイン</p><div class="lgn-or"><span>アカウントを選ぶ</span></div><div class="lgn-btns">' + (ps.length ? provBtns(ps, "auth", " でログイン") : '<div class="empty">' + (st.srv === "checking" ? "読み込み中…" : "ログインの設定がありません") + "</div>") + '</div><p class="er" role="alert">' + h(st.err) + '</p><div class="lgn-ft"><a href="' + h(GUIDE + "portal/#login") + '" target="_blank" rel="noopener">ログインのヘルプ</a></div><div class="lgn-lg2"><a href="' + h(PRIVACY) + '" target="_blank" rel="noopener">プライバシーポリシー</a><a href="' + h(TERMS) + '" target="_blank" rel="noopener">利用規約</a><a href="' + h(ADMIN) + '" target="_blank" rel="noopener">管理者の方へ</a></div>');
   }
   if (st.dlg === "gdesk" && st.gdesk) {
     const g = st.gdesk, u = cloudUser(g.pv), nm = u && (u.name || u.email) || "", svc = g.pv === "od" ? "OneDrive" : "Google ドライブ", app = g.pv === "od" ? "Yahibo Media Browser" : "Matsuko Editor";
-    if (g.done) return card('<h2 id="dlgT">ログインしました</h2><p class="lgn-sub">' + svc + "・デスクトップ版の " + app + "</p>" + (nm ? '<div class="lgn-who"><span class="lgn-av" aria-hidden="true">' + h$1(nm.slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h$1(nm) + "</b><span>" + h$1(u && u.email || "") + "</span></div></div>" : "") + '<button type="button" class="b pri lgn-go" data-a="cancel">閉じる</button>');
-    return card('<h2 id="dlgT">' + svc + '</h2><p class="lgn-sub">デスクトップ版の ' + app + '</p><div class="lgn-code"><span>確認コード</span><b>' + h$1(deskCode(g.c)) + '</b></div><p class="er" role="alert">' + h$1(st.err) + '</p><button type="button" class="b pri lgn-go" data-a="gdesk-go"' + (st.busy || !cloudOn(g.pv) ? " disabled" : "") + ">" + (g.pv === "od" ? "Microsoft でログイン" : "Google でログイン") + '</button><div class="lgn-ft"><button type="button" class="lk" data-a="cancel">キャンセル</button></div>');
+    if (g.done) return card('<h2 id="dlgT">ログインしました</h2><p class="lgn-sub">' + svc + "・デスクトップ版の " + app + "</p>" + (nm ? '<div class="lgn-who"><span class="lgn-av" aria-hidden="true">' + h(nm.slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h(nm) + "</b><span>" + h(u && u.email || "") + "</span></div></div>" : "") + '<button type="button" class="b pri lgn-go" data-a="cancel">閉じる</button>');
+    return card('<h2 id="dlgT">' + svc + '</h2><p class="lgn-sub">デスクトップ版の ' + app + '</p><div class="lgn-code"><span>確認コード</span><b>' + h(deskCode(g.c)) + '</b></div><p class="er" role="alert">' + h(st.err) + '</p><button type="button" class="b pri lgn-go" data-a="gdesk-go"' + (st.busy || !cloudOn(g.pv) ? " disabled" : "") + ">" + (g.pv === "od" ? "Microsoft でログイン" : "Google でログイン") + '</button><div class="lgn-ft"><button type="button" class="lk" data-a="cancel">キャンセル</button></div>');
   }
   if (st.dlg === "desk") {
     const id2 = me(), nm = id2.name || id2.email || "アカウント";
-    if (st.desk === "done") return card('<h2 id="dlgT">ログインしました</h2><p class="lgn-sub">デスクトップ版の Yahibo Studio</p><div class="lgn-who"><span class="lgn-av" aria-hidden="true">' + h$1(nm.slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h$1(nm) + "</b><span>" + h$1(id2.email || "") + '</span></div></div><button type="button" class="b pri lgn-go" data-a="cancel">閉じる</button>');
-    return card('<h2 id="dlgT">ログイン</h2><p class="lgn-sub">デスクトップ版の Yahibo Studio</p><div class="lgn-who"><span class="lgn-av" aria-hidden="true">' + h$1(nm.slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h$1(nm) + "</b><span>" + h$1(id2.email || "") + '</span></div></div><div class="lgn-code"><span>確認コード</span><b>' + h$1(deskCode(deskGet())) + '</b></div><p class="er" role="alert">' + h$1(st.err) + '</p><button type="button" class="b pri lgn-go" data-a="desk-ok"' + (st.busy ? " disabled" : "") + '>ログインする</button><div class="lgn-ft"><button type="button" class="lk" data-a="desk-other">別のアカウントでログイン</button>　<button type="button" class="lk" data-a="cancel">キャンセル</button></div>');
+    if (st.desk === "done") return card('<h2 id="dlgT">ログインしました</h2><p class="lgn-sub">デスクトップ版の Yahibo Studio</p><div class="lgn-who"><span class="lgn-av" aria-hidden="true">' + h(nm.slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h(nm) + "</b><span>" + h(id2.email || "") + '</span></div></div><button type="button" class="b pri lgn-go" data-a="cancel">閉じる</button>');
+    return card('<h2 id="dlgT">ログイン</h2><p class="lgn-sub">デスクトップ版の Yahibo Studio</p><div class="lgn-who"><span class="lgn-av" aria-hidden="true">' + h(nm.slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h(nm) + "</b><span>" + h(id2.email || "") + '</span></div></div><div class="lgn-code"><span>確認コード</span><b>' + h(deskCode(deskGet())) + '</b></div><p class="er" role="alert">' + h(st.err) + '</p><button type="button" class="b pri lgn-go" data-a="desk-ok"' + (st.busy ? " disabled" : "") + '>ログインする</button><div class="lgn-ft"><button type="button" class="lk" data-a="desk-other">別のアカウントでログイン</button>　<button type="button" class="lk" data-a="cancel">キャンセル</button></div>');
   }
   if (st.dlg === "signup" && st.su) {
     const s = st.su;
-    return card('<h2 id="dlgT">アカウントを作成</h2><p class="lgn-sub">Yahibo アカウント</p><div class="lgn-who"><span class="lgn-av" aria-hidden="true">' + h$1((s.name || s.email || "?").slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h$1(s.name || s.email) + "</b><span>" + h$1(provName(s.prov)) + "：" + h$1(s.email) + '</span></div></div><label class="lgn-fl"><span>表示名</span><input id="f1" required maxlength="80" value="' + h$1(s.name) + '"></label><p class="er" role="alert">' + h$1(st.err) + '</p><button class="b pri lgn-go"' + (st.busy ? " disabled" : "") + '>作成</button><div class="lgn-ft"><button type="button" class="lk" data-a="cancel">キャンセル</button></div>', "signup");
+    return card('<h2 id="dlgT">アカウントを作成</h2><p class="lgn-sub">Yahibo アカウント</p><div class="lgn-who"><span class="lgn-av" aria-hidden="true">' + h((s.name || s.email || "?").slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + h(s.name || s.email) + "</b><span>" + h(provName(s.prov)) + "：" + h(s.email) + '</span></div></div><label class="lgn-fl"><span>表示名</span><input id="f1" required maxlength="80" value="' + h(s.name) + '"></label><p class="er" role="alert">' + h(st.err) + '</p><button class="b pri lgn-go"' + (st.busy ? " disabled" : "") + '>作成</button><div class="lgn-ft"><button type="button" class="lk" data-a="cancel">キャンセル</button></div>', "signup");
   }
   const id = me(), isNew = st.dlg === "new";
-  return '<div class="ov"><form class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT" data-f="' + st.dlg + '"><b id="dlgT">' + (isNew ? "新規プロジェクト" : "プロジェクトに参加") + "</b>" + (isNew ? '<label class="fl">プロジェクト名<input id="f1" required maxlength="80" value="新しいプロジェクト"></label>' : '<label class="fl">招待コード<input id="f1" required autocomplete="off" autocapitalize="characters"></label>') + (isNew ? teamSel(st.list) : "") + '<label class="fl">表示名<input id="f2" required maxlength="80" value="' + h$1(id.name || "") + '"></label><p class="er" role="alert">' + h$1(st.err) + '</p><div class="r"><button type="button" class="b" data-a="cancel">キャンセル</button><button class="b pri"' + (st.busy ? " disabled" : "") + ">" + (isNew ? "作成" : "参加する") + "</button></div></form></div>";
+  return '<div class="ov"><form class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT" data-f="' + st.dlg + '"><b id="dlgT">' + (isNew ? "新規プロジェクト" : "プロジェクトに参加") + "</b>" + (isNew ? '<label class="fl">プロジェクト名<input id="f1" required maxlength="80" value="新しいプロジェクト"></label>' : '<label class="fl">招待コード<input id="f1" required autocomplete="off" autocapitalize="characters"></label>') + (isNew ? teamSel(st.list) : "") + '<label class="fl">表示名<input id="f2" required maxlength="80" value="' + h(id.name || "") + '"></label><p class="er" role="alert">' + h(st.err) + '</p><div class="r"><button type="button" class="b" data-a="cancel">キャンセル</button><button class="b pri"' + (st.busy ? " disabled" : "") + ">" + (isNew ? "作成" : "参加する") + "</button></div></form></div>";
 }
 let INST = null;
 const saved = () => {
@@ -2824,6 +2919,7 @@ addEventListener("appinstalled", () => {
   render();
 });
 const teamEnv = () => ({ api, me: () => ({ pid: me().pid, name: me().name || "" }), site: location.origin, c: { ov: "ov", dlg: "dlg", b: "b", pri: "pri", s: "" }, toast: miniToast, href: (id) => SW + "?p=" + encodeURIComponent(id), changed: () => load() });
+keepScroll({ screen: () => st.page + (st.page === "team" ? "|" + teamView() : "") });
 function render() {
   if (waitIme(render)) return;
   const app = document.getElementById("app");
@@ -2834,13 +2930,14 @@ function render() {
   if (st.page === "team" && (!me().ms || st.srv !== "ok")) st.page = "home";
   const body = st.page === "team" ? teamPage() : st.page === "home" ? home() : st.page === "apps" ? apps() : st.page === "account" ? accountPage() : st.page === "settings" ? settingsPage() : projects();
   app.dataset.page = st.page;
-  app.innerHTML = '<header class="top"><div class="hd">' + logo() + '<span class="tt">Yahibo Studio</span></div><label class="srch">' + ICON.search + '<input id="q" type="search" placeholder="アプリ・プロジェクトを検索" aria-label="アプリ・プロジェクトを検索" value="' + h$1(st.q) + '"></label><div class="ver acc">' + (INST ? '<button class="hib" data-a="install" title="インストール" aria-label="インストール"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 15.5h12"/></svg></button>' : "") + account() + HELP_BTN + '</div></header><div class="body"><nav class="nav">' + nav("home", "ホーム") + nav("apps", "アプリ") + nav("projects", "プロジェクト") + (me().ms && st.srv === "ok" ? teamNav(st.page === "team", st.inv.length) : "") + (me().ms && st.srv === "ok" ? nav("account", "アカウント") : "") + nav("settings", "設定") + '<div class="nh">Web 版</div>' + WEB.map((a) => '<a class="na" href="' + h$1(a.url) + '" title="' + h$1(a.name) + ' を開く"><span class="lg s ' + a.cls + '">' + a.mark + "</span>" + h$1(a.name) + "</a>").join("") + '<span class="sp"></span></nav><main class="cont">' + body + "</main></div>" + dialog() + wlDlg();
+  app.innerHTML = '<header class="top"><div class="hd">' + logo() + '<span class="tt">Yahibo Studio</span></div><label class="srch">' + ICON.search + '<input id="q" type="search" placeholder="アプリ・プロジェクトを検索" aria-label="アプリ・プロジェクトを検索" value="' + h(st.q) + '"></label><div class="ver acc">' + (INST ? '<button class="hib" data-a="install" title="インストール" aria-label="インストール"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 15.5h12"/></svg></button>' : "") + account() + HELP_BTN + '</div></header><div class="body"><nav class="nav">' + nav("home", "ホーム") + nav("apps", "アプリ") + nav("projects", "プロジェクト") + (me().ms && st.srv === "ok" ? teamNav(st.page === "team", st.inv.length) : "") + (me().ms && st.srv === "ok" ? nav("account", "アカウント") : "") + nav("settings", "設定") + '<div class="nh">Web 版</div>' + WEB.map((a) => '<a class="na" href="' + h(a.url) + '" title="' + h(a.name) + ' を開く"><span class="lg s ' + a.cls + '">' + a.mark + "</span>" + h(a.name) + "</a>").join("") + '<span class="sp"></span></nav><main class="cont">' + body + "</main></div>" + dialog() + wlDlg();
   back();
   backT();
+  flushScroll();
   afterRender(app, st.page);
   if (had) {
     const q2 = document.getElementById("q");
-    q2.focus();
+    q2.focus({ preventScroll: true });
     q2.setSelectionRange(q2.value.length, q2.value.length);
   }
 }

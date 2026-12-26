@@ -451,6 +451,100 @@ scoped to :root[data-skin="adobe"]. Drop shadow tokens are combined into CSS box
 var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key2, value) => key2 in obj ? __defProp(obj, key2, { enumerable: true, configurable: true, writable: true, value }) : obj[key2] = value;
 var __publicField = (obj, key2, value) => __defNormalProp(obj, typeof key2 !== "symbol" ? key2 + "" : key2, value);
+const HOLD = 5e3;
+let flush = () => {
+};
+const flushScroll = () => flush();
+const plain = (s) => s.replace(/[\d０-９]+/g, "#").trim();
+const sig = (e) => e.tagName + "." + (e.classList[0] || "") + "#" + (e.id || "");
+function keepScroll(opt = {}) {
+  const recs = /* @__PURE__ */ new Map();
+  const doc = document.scrollingElement || document.documentElement;
+  const keyOf = (el) => {
+    const d = el.closest("[role=dialog],[role=alertdialog]");
+    return (opt.screen ? opt.screen(el) : "") + (d ? "|" + plain(d.getAttribute("aria-label") || d.querySelector("h1,h2,h3")?.textContent || "") : "");
+  };
+  const put = (el, r) => {
+    const y = Math.min(r.y, el.scrollHeight - el.clientHeight), x = Math.min(r.x, el.scrollWidth - el.clientWidth);
+    if (y > el.scrollTop) el.scrollTop = y;
+    if (x > el.scrollLeft) el.scrollLeft = x;
+    return y >= r.y - 1 && x >= r.x - 1;
+  };
+  document.addEventListener("scroll", (e) => {
+    const el = e.target === document ? doc : e.target;
+    if (!(el instanceof Element) || opt.skip && el.matches(opt.skip)) return;
+    const y = el.scrollTop, x = el.scrollLeft, o = recs.get(el), k = keyOf(el);
+    if (o && o.k === k && y < o.y - 1 && el.scrollHeight - el.clientHeight <= y + 1) {
+      if (!o.till) o.till = Date.now() + HOLD;
+      return;
+    }
+    if (o && o.till && y <= o.y && put(el, o) && Math.abs(el.scrollTop - o.y) <= 1) {
+      o.till = 0;
+      return;
+    }
+    if (y || x) recs.set(el, { y, x, k, till: 0 });
+    else recs.delete(el);
+  }, true);
+  const stop = () => recs.forEach((r, el) => {
+    if (r.till) {
+      r.till = 0;
+      r.y = el.scrollTop;
+      r.x = el.scrollLeft;
+    }
+  });
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((n) => document.addEventListener(n, stop, { capture: true, passive: true }));
+  const twin = (el, ms) => {
+    const path = [];
+    let n = el;
+    for (let i = 0; i < 60; i++) {
+      const s = sig(n), p = n.parentElement;
+      if (p) {
+        path.unshift([s, [...p.children].filter((c2) => sig(c2) === s).indexOf(n)]);
+        n = p;
+      } else {
+        const m = ms.find((q2) => [...q2.removedNodes].includes(n));
+        if (!m) return null;
+        path.unshift([s, [...m.removedNodes].filter((c2) => c2 instanceof Element && sig(c2) === s).indexOf(n)]);
+        n = m.target;
+      }
+      if (n.isConnected) break;
+    }
+    if (!n.isConnected) return null;
+    let at = n;
+    for (const [s, i] of path) {
+      at = [...at.children].filter((c2) => sig(c2) === s)[i];
+      if (!at) break;
+    }
+    if (at) return at;
+    const c = sig(el), same = [...n.querySelectorAll(el.tagName)].filter((q2) => sig(q2) === c && q2.className === el.className);
+    return same.length === 1 ? same[0] : null;
+  };
+  const run2 = (ms) => {
+    if (!recs.size || !ms.length) return;
+    const now2 = Date.now();
+    [...recs].forEach(([el, r]) => {
+      if (el.isConnected) {
+        if (r.till && (now2 > r.till || keyOf(el) !== r.k)) {
+          r.till = 0;
+          r.y = el.scrollTop;
+          r.x = el.scrollLeft;
+        } else if (r.till) {
+          if (put(el, r)) r.till = 0;
+        } else if (!el.scrollTop && !el.scrollLeft && ms.some((m) => [...m.removedNodes].some((q2) => q2.contains(el)))) put(el, r);
+        return;
+      }
+      const to = twin(el, ms);
+      recs.delete(el);
+      if (!to || to.scrollTop || to.scrollLeft || keyOf(to) !== r.k || opt.skip && to.matches(opt.skip)) return;
+      const left = r.till ? r.till : now2 + HOLD;
+      if (now2 > left) return;
+      recs.set(to, { ...r, till: put(to, r) ? 0 : left });
+    });
+  };
+  const mo = new MutationObserver(run2);
+  mo.observe(document, { childList: true, subtree: true });
+  flush = () => run2(mo.takeRecords());
+}
 const css = ".ytm,.ytm-pg{--y-dv:var(--dv,var(--ln));--y-mu:var(--mu);--y-in:var(--bg0,var(--fld,var(--bg)));--y-er:var(--er,var(--dn))}\n.ytm{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}\n.ytm .ytm-d{display:flex;flex-direction:column;gap:0;max-width:calc(100vw - 32px);max-height:calc(100dvh - 48px);margin:0;overflow:hidden;color:var(--tx);line-height:1.6}\n.ytm h2{font-size:16px;margin:0 0 14px;flex:none}\n.ytm-b{overflow:auto;min-height:0;flex:1 1 auto}.ytm .ytm-b p{margin:0 0 10px}\n.ytm-ft{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;flex:none;padding-top:16px}\n:is(.ytm,.ytm-pg) .ytm-mu{color:var(--y-mu);font-size:12px;font-weight:400}:is(.ytm,.ytm-pg) .ytm-er{color:var(--y-er);min-height:20px;margin:8px 0 0}.ytm-c{text-align:center}\n:is(.ytm,.ytm-pg) .ytm-s{height:26px;min-height:0;padding:0 10px;font-size:12px;flex:none;display:inline-flex;align-items:center;text-decoration:none}\n.ytm-l{border:1px solid var(--y-dv);margin-bottom:14px}\n.ytm-r{display:flex;align-items:center;gap:6px 8px;min-height:44px;padding:6px 12px;flex-wrap:wrap}.ytm-r+.ytm-r{border-top:1px solid var(--y-dv)}\n.ytm-n{flex:1 1 160px;min-width:0;display:flex;flex-direction:column}.ytm-n b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.ytm-h{display:flex;align-items:center;gap:10px;min-height:28px;margin:4px 0 6px;font-weight:600}.ytm-h>span:first-child{flex:none}.ytm-h>button{margin-left:auto}\n.ytm-top{display:flex;margin-bottom:12px}.ytm-top>b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n:is(.ytm,.ytm-pg) input:not([type=checkbox]){flex:1;width:100%;min-width:0;height:34px;padding:0 10px;border:1px solid var(--bd,var(--y-dv));background:var(--y-in);color:var(--tx);font:inherit;box-sizing:border-box}\n:is(.ytm,.ytm-pg) input:focus-visible,:is(.ytm,.ytm-pg) :is(button,a):focus-visible{outline:2px solid var(--ac);outline-offset:1px}\n.ytm-f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.ytm-f>span{font-size:12px;color:var(--y-mu)}\n.ytm .ytm-cd{letter-spacing:2px;text-transform:uppercase}\n.ytm-i{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:14px;border:1px solid var(--y-dv)}\n.ytm-i>div{display:flex;align-items:baseline;gap:12px;flex:1 1 200px;white-space:nowrap}.ytm-i>div b{font-size:18px;letter-spacing:3px;user-select:all}:is(.ytm,.ytm-pg) .ytm-i p{flex-basis:100%;margin:0}\n.ytm-av{width:22px;height:22px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}\n.ytm-ro{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 12px;padding:6px 0 8px 30px}\n.ytm-ro label{display:flex;gap:6px;align-items:flex-start;color:var(--tx)}.ytm-ro small{display:block;font-size:11px;line-height:1.4}.ytm-ro input{width:auto;margin-top:4px;flex:none}\n.ytm-big{font-size:clamp(44px,14vw,110px);font-weight:700;letter-spacing:.12em;text-indent:.12em;text-align:center;line-height:1.3;user-select:all}\n@media (max-width:600px){.ytm .ytm-d{max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);padding:16px}.ytm-ro{padding-left:0;grid-template-columns:1fr 1fr}:is(.ytm,.ytm-pg) input:not([type=checkbox]){font-size:16px}}\n#ytmSt{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:210;padding:10px 16px;max-width:calc(100vw - 32px);background:var(--tx);color:var(--bg1,var(--bg));font-size:13px;opacity:0;pointer-events:none}#ytmSt.on{opacity:1}\n.ytm .ytm-n0{animation:none!important}\n.ytm-pg{color:var(--tx);line-height:1.6;max-width:960px}.ytm-pg .ytm-top input{font-size:15px}.ytm-pg .ytm-l{margin-bottom:22px}.ytm-pg .ytm-r{padding:10px 14px}.ytm-pg .ytm-i{margin-bottom:22px;padding:12px 14px}\n.ytm-pg .phacts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}\n.ytm-u{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:16px}.ytm-u b{letter-spacing:.06em;user-select:all}\n.ytm-ad{display:flex;align-items:center;gap:8px;margin-bottom:10px}.ytm-ad>button{flex:none}.ytm-iv .ytm-l{margin-bottom:10px}.ytm .ytm-er{white-space:pre-line}\n:is(.ytm-iv,.ytm-sv) select{height:30px;max-width:170px;border:1px solid var(--bd,var(--y-dv));border-radius:0;background:var(--y-in);color:var(--tx);font:inherit;font-size:12px}\n.ytm-mt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;max-height:104px;overflow:auto}\n.ytm .ytm-f>input{flex:none}.ytm-b input:focus-visible{outline-offset:-2px!important}\n.ytm~.spkpop{z-index:210}\n:is(.ytm-iv,.ytm-sv) select[data-spk]{display:none}.ytm-iv .spk{flex:none;width:150px}\n.ytm-sv select{max-width:none;width:100%;height:34px;padding:0 6px;font-size:13px}.ytm-l .ytm-er{min-height:0!important;margin:2px 0 0!important}.ytm-n>span{overflow-wrap:anywhere}\n";
 const rnd$2 = (n) => {
   const c = "abcdefghijkmnpqrstuvwxyz23456789";
@@ -5222,16 +5316,11 @@ async function mountPrev() {
     });
   }
 }
-let DRAWN = "";
+keepScroll({ screen: (el) => st.tab + "|" + st.view + (el.closest(".rp") ? "|" + (st.msel || "") + "|" + (st.sel || "") : "") });
 function draw() {
   PV.was = !!(PV.el && !PV.el.paused);
   const a = document.activeElement, kin = a && a.dataset && a.dataset.in, keep = kin === "q" || kin === "tq" || kin === "pjq" ? a.selectionStart : null;
   const pjf = a && a.dataset && /^pj/.test(a.dataset.a || "") ? '[data-a="' + a.dataset.a + '"]' + (a.dataset.v != null ? '[data-v="' + CSS.escape(a.dataset.v) + '"]' : "") : "";
-  const scr = isPj(st.view) && DRAWN === st.view ? [".main", ".pjl", ".sheet", ".rp", ".nav"].map((q2) => {
-    const el = document.querySelector(q2);
-    return [q2, el ? el.scrollTop : 0];
-  }) : [];
-  DRAWN = st.view;
   const t = st.tabsList.find((x) => x.id === st.tab);
   if (!t) st.tab = "home";
   const v = st.view, isMat = v.startsWith("m:") || v.startsWith("dest:") || v.startsWith("cloud:") || v === "star" || v.startsWith("col:");
@@ -5239,10 +5328,7 @@ function draw() {
   const has2 = (v === "home" || isMat) && st.msel || st.sel && (v === "mine" || isProj(v)) || isPj(v) && projHasSel();
   const home = () => '<div class="body' + (has2 ? " has-sel" : "") + '">' + nav() + center + "</div>";
   document.getElementById("app").innerHTML = tabs() + (t ? '<div class="body">' + (t.web ? webView(t) : compareView(t)) + "</div>" : home()) + projDlg() + dlg() + fontsDlg();
-  scr.forEach((x) => {
-    const el = document.querySelector(x[0]);
-    if (el && x[1]) el.scrollTop = x[1];
-  });
+  flushScroll();
   if (pjf) {
     const el = document.querySelector(pjf);
     if (el) el.focus({ preventScroll: true });
@@ -5254,7 +5340,7 @@ function draw() {
   if (keep != null) {
     const q2 = document.querySelector('[data-in="' + kin + '"]');
     if (q2) {
-      q2.focus();
+      q2.focus({ preventScroll: true });
       q2.setSelectionRange(keep, keep);
     }
   }
