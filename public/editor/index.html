@@ -2096,8 +2096,8 @@ html.phone .prl-nm,html.phone .prl-nm+.mu{display:none}
 :root .prl .prl-tb .ib.on[aria-pressed="true"],:root .prl .prl-tb .ib.on[aria-pressed="true"]:hover{background:var(--ac);color:var(--act,#fff)}
 /* アイコンだけのボタン（util.ts の ibt） */
 .b.icb{width:28px;min-width:28px;padding:0!important;flex:none;background:none!important;border-color:transparent!important;color:var(--tx2)}.b.icb:not(:focus-visible){box-shadow:none!important}.b.icb:hover{background:var(--bg4)!important;color:var(--tx)}.b.icb:focus-visible{box-shadow:0 0 0 2px var(--ac)}.b.icb svg{width:16px;height:16px;flex:none}html.touch .b.icb{width:40px;min-width:40px}
-/* キーフレーム編集の見出し（△▽ で開閉） */
-.kffold{display:flex;align-items:center;gap:6px;height:100%;padding:0 8px 0 0;border:0;background:none;color:var(--tx);font:inherit;font-weight:500;cursor:pointer;flex:none}.kffold svg{color:var(--tx2)}.kffold:hover svg{color:var(--ac)}
+/* キーフレーム編集の見出し（▼▶ で開閉） */
+.kffold{display:flex;align-items:center;gap:6px;height:100%;padding:0 8px 0 0;border:0;background:none;color:var(--tx);font:inherit;font-weight:500;cursor:pointer;flex:none}.kffold svg{flex:none}
 .kfttl.shut{border-top:1px solid var(--ln);border-bottom:0}html.touch .kfttl.shut{height:36px}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
@@ -48003,7 +48003,7 @@ function onPhone() {
   return document.documentElement.classList.contains("phone");
 }
 function kfHead(c, open2) {
-  return '<div class="kfttl' + (open2 ? "" : " shut") + '"><button class="kffold" aria-expanded="' + open2 + '" title="キーフレーム編集を' + (open2 ? "閉じる" : "開く") + '"' + A("fxTl", open2 ? "tl" : "split") + '><svg width="12" height="10" viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="' + (open2 ? "M1.5 2h9L6 8.500z" : "M1.5 8h9L6 1.500z") + '"/></svg><span>キーフレーム編集</span></button><span class="x">' + (c ? h(clipName$1(c)) : "") + "</span>" + (open2 && c ? kfTitleTools(c) : "") + "</div>";
+  return '<div class="kfttl' + (open2 ? "" : " shut") + '"><button class="kffold" aria-expanded="' + open2 + '" title="キーフレーム編集を' + (open2 ? "閉じる" : "開く") + '"' + A("fxTl", open2 ? "tl" : "split") + ">" + (open2 ? TRI.d : TRI.rr) + '<span>キーフレーム編集</span></button><span class="x">' + (c ? h(clipName$1(c)) : "") + "</span>" + (open2 && c ? kfTitleTools(c) : "") + "</div>";
 }
 function lowerArea(c) {
   var m = tlMode();
@@ -76504,7 +76504,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 11:38"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 11:44"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
