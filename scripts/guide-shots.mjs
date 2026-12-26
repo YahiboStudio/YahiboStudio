@@ -201,7 +201,7 @@ async function scenario(browser, shot) {
   await shot(p, 'sw-output-preview', () => scrollTo('プレビュー'));
   await go('変更履歴');
   await shot(p, 'sw-history');
-  await shot(p, 'sw-menu-view', async () => { await p.locator('[data-menu]', { hasText: '表示' }).first().click(); await wait(p, 300); });
+  await shot(p, 'sw-menu-view', async () => { await p.locator('[data-yxm]', { hasText: '表示' }).first().click(); await wait(p, 300); });
   await p.keyboard.press('Escape');
   // Matsuko Editor の台本のページで使う、連携用のファイル（書き出すとトーストが出るので、撮り終えてから）
   await go('出力');
