@@ -2099,6 +2099,11 @@ html.phone .prl-nm,html.phone .prl-nm+.mu{display:none}
 /* キーフレーム編集の見出し（▼▶ で開閉） */
 .kffold{display:flex;align-items:center;gap:6px;height:100%;padding:0 8px 0 0;border:0;background:none;color:var(--tx);font:inherit;font-weight:500;cursor:pointer;flex:none}.kffold svg{flex:none}
 .kfttl.shut{border-top:1px solid var(--ln);border-bottom:0}html.touch .kfttl.shut{height:36px}
+/* 書き出しのプリセットと、詳しい設定（exportPresets.ts） */
+.xpr{padding:16px 16px 14px;border-top:1px solid var(--dv)}.xpr:first-child{border-top:0}.xpr .n{font-size:13px;overflow-wrap:anywhere}.xpr .d{margin-top:8px}.xpr[aria-disabled=true] .n{color:var(--mu)}
+.xpb{display:flex;padding:0 10px 8px;background:var(--bg2)}.li.selr+.xpb{background:var(--sel,var(--bg3))}
+.xtl{max-height:min(56vh,520px);overflow:auto}.xtr{display:grid;grid-template-columns:140px 220px 1fr;gap:14px;align-items:center;min-height:42px;border-bottom:1px solid var(--dv)}.xtr select.inp{width:100%}.xtr small{line-height:1.5}
+@media(max-width:700px){.xtr{grid-template-columns:110px 1fr;padding:6px 0}.xtr small{grid-column:1/-1}.xtr small:empty{display:none}}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -5678,7 +5683,61 @@ const en = {
   "3D モデルのトラックは、いつも 3D です": "A track with a 3D model is always 3D",
   "キーフレーム編集": "Keyframe Editor",
   "キーフレーム編集を開く": "Open Keyframe Editor",
-  "キーフレーム編集を閉じる": "Close Keyframe Editor"
+  "キーフレーム編集を閉じる": "Close Keyframe Editor",
+  "詳しい設定…": "Advanced Settings…",
+  "詳しい設定…（{0} 項目を変更）": "Advanced Settings… ({0} changed)",
+  "（変更あり）": "(modified)",
+  "この環境では使えません": "Not available here",
+  "上書き保存": "Overwrite",
+  "プリセットを追加": "Add Preset",
+  "ファイルから読み込む…": "Load from File…",
+  "ファイルに書き出す": "Export to File",
+  "プリセットを削除しますか": "Delete this preset?",
+  "「{0}」を削除します。元に戻せません。": `"{0}" will be deleted. This can't be undone.`,
+  "今の設定を「{0}」として保存しました": 'Saved the current settings as "{0}"',
+  "「{0}」を上書き保存しました": 'Overwrote "{0}"',
+  "{0} 件のプリセットを読み込みました": "Loaded {0} presets",
+  "この環境では使えない形式のプリセットです": "This preset uses a format that isn't available here",
+  "DVD の設定は、プリセットに保存できません": "DVD settings can't be saved as a preset",
+  "名前を入力してください": "Enter a name",
+  "映像の内容で変わります": "Depends on the content",
+  "推定サイズ　映像の内容で変わります": "Estimated size: depends on the content",
+  "音声・ファイル": "Audio & File",
+  "画面の大きさ": "Frame size",
+  "グラフィックボードの機能を選ぶと、速く書き出せます": "Choosing your graphics card exports faster",
+  "品質の決め方": "Quality control",
+  "ビットレート（可変）": "Bitrate (variable)",
+  "ビットレート（固定）": "Bitrate (constant)",
+  "画質で決める": "By quality",
+  "ファイルの大きさは、映像の内容で変わります": "File size depends on the content",
+  "大きいほどきれいで、ファイルも大きくなります": "Higher looks better and makes larger files",
+  "最大ビットレート": "Maximum bitrate",
+  "空欄で、エンコーダーに任せます": "Leave empty to let the encoder decide",
+  "速さと画質": "Speed and quality",
+  "速さを優先": "Favor speed",
+  "画質を優先": "Favor quality",
+  "最高画質（遅い）": "Best quality (slow)",
+  "プロファイル": "Profile",
+  "古い機器で再生できないときは、Main か Baseline にします": "Use Main or Baseline if older devices can't play it",
+  "今の大きさとフレームレートで使えるものだけ表示します": "Shows only levels that fit the current size and frame rate",
+  "キーフレームの間隔": "Keyframe interval",
+  "短いほど編集・早送りがしやすく、画質は下がります": "Shorter is easier to edit and scrub, with lower quality",
+  "B フレーム": "B-frames",
+  "0 にすると、対応していない機器でも再生しやすくなります": "0 improves compatibility with some devices",
+  "ProRes の種類": "ProRes type",
+  "422 Proxy（軽い）": "422 Proxy (light)",
+  "422 HQ（高画質）": "422 HQ (high quality)",
+  "色の情報": "Color tags",
+  "BT.709 と書き込む": "Tag as BT.709",
+  "再生ソフトによって色が変わって見えるときに使います": "Use when colors differ between players",
+  "ビット数": "Bit depth",
+  "プロジェクト設定に合わせる": "Match project settings",
+  "Web での再生": "Web playback",
+  "すぐに再生が始まる形にする": "Start playing right away",
+  "情報をファイルの先頭に置きます": "Puts the index at the start of the file",
+  "ブラウザ版では、エンコーダーなどの細かい設定は使えません。デスクトップ版で設定できます。": "Encoder settings aren't available in the browser version. Use the desktop version.",
+  "WAV（PCM）": "WAV (PCM)",
+  "プリセットの値に戻す": "Reset to Preset"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -8041,8 +8100,8 @@ function eqResponse(p, freqs, sr = 48e3) {
     var k = F2.bqCoefs(x[1], x[2], x[3], x[4]);
     freqs.forEach(function(f2, i) {
       var w = 2 * Math.PI * f2 / (sr || 48e3), c1 = Math.cos(w), s1 = Math.sin(w), c2 = Math.cos(2 * w), s2 = Math.sin(2 * w);
-      var nr = k[0] + k[1] * c1 + k[2] * c2, ni = -(k[1] * s1 + k[2] * s2), dr = 1 + k[3] * c1 + k[4] * c2, di = -(k[3] * s1 + k[4] * s2);
-      out[i] += 10 * Math.log10((nr * nr + ni * ni) / (dr * dr + di * di));
+      var nr2 = k[0] + k[1] * c1 + k[2] * c2, ni = -(k[1] * s1 + k[2] * s2), dr = 1 + k[3] * c1 + k[4] * c2, di = -(k[3] * s1 + k[4] * s2);
+      out[i] += 10 * Math.log10((nr2 * nr2 + ni * ni) / (dr * dr + di * di));
     });
   });
   return out;
@@ -9312,11 +9371,11 @@ function unmarkSrc(L2) {
 function sorted(L2) {
   return L2.list.slice().sort((a, b4) => b4.at - a.at);
 }
-var KEY$5 = "matsuko.myTemplates";
+var KEY$6 = "matsuko.myTemplates";
 var STRUCT = { id: 1, tr: 1, start: 1, in: 1, out: 1, link: 1, type: 1, m: 1 };
 function myTemplates() {
   try {
-    var L2 = JSON.parse(localStorage.getItem(KEY$5) || "[]");
+    var L2 = JSON.parse(localStorage.getItem(KEY$6) || "[]");
     return Array.isArray(L2) ? L2 : [];
   } catch (e) {
     return [];
@@ -9324,7 +9383,7 @@ function myTemplates() {
 }
 function store$5(L2) {
   try {
-    localStorage.setItem(KEY$5, JSON.stringify(L2));
+    localStorage.setItem(KEY$6, JSON.stringify(L2));
     return true;
   } catch (e) {
     toast("テンプレートを保存できませんでした（保存できる量を超えた可能性があります）");
@@ -9372,7 +9431,7 @@ function thumbOf$1(c) {
   }
   return out.toDataURL("image/png");
 }
-function nameDlg$1(title, value, okLabel, fn, max2) {
+function nameDlg$2(title, value, okLabel, fn, max2) {
   var d = document.getElementById("dlg");
   d.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">' + h(title) + '</h2><input class="inp" id="tplName" aria-label="' + h(title) + '" maxlength="' + (max2 || 40) + '" style="width:100%;height:32px;margin:4px 0 16px" value="' + h(value) + '"><div class="row" style="gap:8px;justify-content:flex-end">' + btn("キャンセル", "dlgNo", "", "sec") + btn(okLabel, "dlgOk", "", "pri") + "</div></div>";
   d.hidden = false;
@@ -9397,7 +9456,7 @@ function createTemplate(cid) {
   var c = C$1(cid);
   if (!c || c.type !== "title") return toast("テロップを選んでください");
   var def = c.st === "shape" ? "図形" : String(c.label || "テロップ").split("\n")[0].slice(0, 20);
-  nameDlg$1("テンプレートを作成", def, "作成", function(name2) {
+  nameDlg$2("テンプレートを作成", def, "作成", function(name2) {
     var L2 = myTemplates();
     L2.push({ id: "tp" + Date.now().toString(36), name: name2, thumb: thumbOf$1(c), props: propsOf(c), at: Date.now() });
     if (store$5(L2)) {
@@ -9460,7 +9519,7 @@ function applyTemplate(id2) {
 function renameTemplate(id2) {
   var tp = byId(id2);
   if (!tp) return;
-  nameDlg$1("名前を変更", tp.name, "変更", function(name2) {
+  nameDlg$2("名前を変更", tp.name, "変更", function(name2) {
     var L2 = myTemplates();
     L2.forEach(function(x) {
       if (x.id === id2) x.name = name2;
@@ -10731,6 +10790,509 @@ function hidden3(clips) {
   });
   return o;
 }
+const LEVELS = [["3.1", 3600, 108e3], ["4.0", 8192, 245760], ["4.1", 8192, 245760], ["4.2", 8704, 522240], ["5.0", 22080, 589824], ["5.1", 36864, 983040], ["5.2", 36864, 2073600]];
+function levelsFor(w, h2, fps) {
+  const mb2 = Math.ceil(w / 16) * Math.ceil(h2 / 16);
+  return LEVELS.filter((l) => mb2 <= l[1] && mb2 * fps <= l[2]).map((l) => l[0]);
+}
+const HW = {
+  h264_nvenc: ["speed", "rate", "maxRate", "profile", "level", "bframes"],
+  h264_qsv: ["speed", "rate", "maxRate", "profile", "level", "bframes"],
+  h264_amf: ["speed", "rate", "maxRate", "profile", "level"],
+  h264_mf: ["rate"],
+  h264_videotoolbox: ["profile", "level"],
+  libopenh264: ["profile"],
+  libx264: ["speed", "rate", "maxRate", "profile", "level", "bframes"]
+};
+const ENC_NAMES = { h264_nvenc: "NVIDIA（NVENC）", h264_qsv: "Intel（Quick Sync）", h264_amf: "AMD（AMF）", h264_mf: "Windows の機能", h264_videotoolbox: "Mac の機能（VideoToolbox）", libopenh264: "OpenH264", libx264: "x264" };
+function tuneKeys(codec2, enc2, ext) {
+  const fast = ext === "mp4" || ext === "mov" ? ["noFast"] : [], snd = ext === "webm" ? ["mono"] : ["mono", "rateHz"];
+  if (codec2 === "h264") return ["encoder", ...HW[enc2] || [], "gop", "tag", ...snd, ...fast];
+  if (codec2 === "vp9") return ["speed", "rate", "maxRate", "gop", "tag", ...snd];
+  if (codec2 === "prores") return ["prores", "tag", "bits24", ...snd, ...fast];
+  if (codec2 === "mjpeg") return ["mjpeg", ...snd];
+  if (codec2 === "pcm") return ["bits24", ...snd];
+  return codec2 === "aac" || codec2 === "mp3" ? snd : [];
+}
+const one$2 = (v, L2) => L2.includes(v) ? v : void 0;
+const nr = (v, a, b4, d = 0) => {
+  const n = typeof v === "number" ? v : NaN;
+  return isFinite(n) ? +Math.min(b4, Math.max(a, n)).toFixed(d) : void 0;
+};
+function cleanTune(o) {
+  const t2 = o && typeof o === "object" ? o : {};
+  const r = {
+    encoder: one$2(t2.encoder, Object.keys(ENC_NAMES)),
+    speed: one$2(t2.speed, ["fast", "good", "best"]),
+    rate: one$2(t2.rate, ["vbr", "cbr", "quality"]),
+    quality: nr(t2.quality, 1, 100),
+    maxRate: nr(t2.maxRate, 1e5, 4e8),
+    profile: one$2(t2.profile, ["baseline", "main", "high"]),
+    level: one$2(t2.level, LEVELS.map((l) => l[0])),
+    gop: nr(t2.gop, 0.1, 20, 1),
+    bframes: nr(t2.bframes, 0, 4),
+    prores: one$2(t2.prores, ["proxy", "lt", "hq"]),
+    mjpeg: one$2(t2.mjpeg, ["high", "low"]),
+    tag: t2.tag === true || void 0,
+    mono: t2.mono === true || void 0,
+    bits24: t2.bits24 === true || void 0,
+    rateHz: one$2(t2.rateHz, [44100, 48e3]),
+    noFast: t2.noFast === true || void 0
+  };
+  Object.keys(r).forEach((k) => {
+    if (r[k] === void 0) delete r[k];
+  });
+  return r;
+}
+function useTune(t2, keys2, levels2) {
+  const r = cleanTune(t2);
+  Object.keys(r).forEach((k) => {
+    if (!keys2.includes(k) && !(k === "quality" && keys2.includes("rate"))) delete r[k];
+  });
+  if (r.rate !== "quality") delete r.quality;
+  else r.quality ?? (r.quality = 70);
+  if (r.rate !== "vbr") delete r.maxRate;
+  if (r.level && !levels2.includes(r.level)) delete r.level;
+  if (r.profile === "baseline") delete r.bframes;
+  return r;
+}
+const str = (v, re, d) => typeof v === "string" && re.test(v) ? v : d;
+function cleanSet(o) {
+  const x = o && typeof o === "object" ? o : {}, audio = x.audio === true;
+  let res = str(x.res, /^\d{2,4}×\d{2,4}$/, "1920×1080");
+  const [w, h2] = res.split("×").map(Number);
+  if (w < 64 || h2 < 64 || w > 7680 || h2 > 7680) res = "1920×1080";
+  return {
+    audio,
+    res: audio ? "—" : res,
+    fps: audio ? "—" : str(x.fps, /^\d{1,3}(\.\d{1,3})? fps$/, "29.97 fps"),
+    br: audio ? "—" : str(x.br, /^(約 )?\d{1,3}(\.\d{1,3})? Mbps$/, "約 16 Mbps"),
+    au: str(x.au, /^\d{2,3} kbps$/, "192 kbps"),
+    fmt: str(x.fmt, /^.{1,60}$/, ""),
+    tile: str(x.tile, /^[a-z0-9]{1,8}$/, audio ? "m4a" : "mp4"),
+    lufs: str(x.lufs, /^.{1,40}$/, "そのまま"),
+    tune: cleanTune(x.tune)
+  };
+}
+const cleanName = (v) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60);
+const sameSet = (a, b4) => JSON.stringify(cleanSet(a)) === JSON.stringify(cleanSet(b4));
+function freeName(n, have2) {
+  let r = n;
+  for (let i = 2; have2.includes(r); i++) r = `${n} ${i}`;
+  return r;
+}
+const toFile = (p) => JSON.stringify({ app: "matsuko-editor", kind: "export-preset", v: 1, name: p.n, set: cleanSet(p.x) }, null, 1);
+function fromFile(text2) {
+  try {
+    const o = JSON.parse(text2);
+    return o && o.kind === "export-preset" && o.set && typeof o.set === "object" ? { n: cleanName(o.name) || "プリセット", x: cleanSet(o.set) } : null;
+  } catch {
+    return null;
+  }
+}
+var KEY$5 = "matsuko.xpresets", MY = load$9(), ENC = null;
+function load$9() {
+  try {
+    var L2 = JSON.parse(localStorage.getItem(KEY$5) || "[]");
+    return Array.isArray(L2) ? L2.filter(function(p) {
+      return p && p.id && cleanName(p.n);
+    }).map(function(p) {
+      return { id: String(p.id), n: cleanName(p.n), x: cleanSet(p.x) };
+    }) : [];
+  } catch (e) {
+    return [];
+  }
+}
+function save$5() {
+  try {
+    localStorage.setItem(KEY$5, JSON.stringify(MY));
+    return true;
+  } catch (e) {
+    toast("プリセットを保存できませんでした。空き容量を確かめてください");
+    return false;
+  }
+}
+var nb = function() {
+  return D$6.presets.length;
+}, mine$4 = function(i) {
+  return MY[i - nb()];
+};
+function presetName() {
+  var p = mine$4(S.preset) || D$6.presets[S.preset] || D$6.presets[0];
+  return p.n;
+}
+function mineX(p) {
+  var x = cleanSet(p.x), L2 = supported(x.audio ? AM : VM$1), f2 = L2.filter(function(q2) {
+    return q2[0] === x.fmt;
+  })[0] || L2.filter(function(q2) {
+    return q2[3] === x.tile;
+  })[0];
+  return f2 && { fileAuto: true, res: x.res, fps: x.fps, br: x.br, au: x.au, audio: x.audio, fmt: f2[0], lufs: x.lufs, tune: x.tune };
+}
+function nowSet() {
+  var x = S.x;
+  return cleanSet(Object.assign({}, x, { audio: !!x.audio, tile: xTile(), lufs: x.lufs || "そのまま", tune: x.tune || {} }));
+}
+function setOf(i) {
+  var p = mine$4(i);
+  if (p) {
+    var m = mineX(p);
+    return m && Object.assign({}, p.x, { fmt: m.fmt, tile: nowSet().tile });
+  }
+  var b4 = presetX(i);
+  return Object.assign({}, b4, { tile: nowSet().tile });
+}
+function changed$1() {
+  var s = setOf(S.preset);
+  return !!s && !sameSet(s, nowSet());
+}
+function pickPreset(i) {
+  i = +i;
+  var p = mine$4(i), o = S.x, x = p ? mineX(p) : presetX(i);
+  if (!x) {
+    toast("この環境では使えない形式のプリセットです");
+    return;
+  }
+  if (p) x.file = o && o.file;
+  S.preset = i;
+  if (o) {
+    x.range = o.range;
+    x.crTxt = o.crTxt;
+    if (o.fileAuto === false) {
+      x.fileAuto = false;
+      x.file = o.file;
+    }
+  }
+  S.x = x;
+  draw$1();
+}
+function presetFile() {
+  var p = mine$4(S.preset);
+  return p ? { file: "地元商店街_" + p.n } : D$6.presets[S.preset] || D$6.presets[0];
+}
+function desc(x) {
+  var t2 = x.fmt.split("（")[0] || x.tile.toUpperCase();
+  return x.audio ? t2 + "　" + (/WAV/.test(t2) ? "無圧縮" : x.au) : t2 + "　" + x.res + "　" + x.fps;
+}
+function presetPanel() {
+  var ch = changed$1(), row22 = function(i, n, d, me2, off2) {
+    var on2 = S.preset === i;
+    return '<div class="li xpr' + (on2 ? " selr" : "") + '" role="button" tabindex="0"' + (off2 ? ' aria-disabled="true"' : "") + A("preset", i) + '><div class="n">' + h(n) + (on2 && ch ? '<span class="t2">（変更あり）</span>' : "") + '</div><div class="t2 d">' + h(off2 ? "この環境では使えません" : d) + "</div></div>" + (on2 || off2 ? '<div class="xpb">' + (me2 ? (on2 && ch ? ibtn("save", "上書き保存", "xpSave") : "") + ibtn("pen", "名前を変更", "xpName") + ibtn("up", "上へ", "xpUp") + ibtn("down", "下へ", "xpDown") + ibtn("file", "ファイルに書き出す", "xpFile") : "") + (off2 ? "" : ibtn("dup", "複製", "xpDup")) + (me2 ? ibtn("trash", "削除", "xpDel") : "") + "</div>" : "").replace(/data-a="(xp\w+)"/g, 'data-a="$1" data-v="' + i + '"');
+  };
+  return '<div class="pn l" style="width:280px">' + ph("書き出しプリセット（用途別）") + '<div class="scroll">' + D$6.presets.map(function(p, i) {
+    return row22(i, p.n, p.d);
+  }).join("") + MY.map(function(p, i) {
+    return row22(nb() + i, p.n, desc(p.x), true, !mineX(p));
+  }).join("") + '<div style="padding:14px;display:grid;gap:8px">' + btn("＋ プリセットを追加", "xpAdd") + btn("ファイルから読み込む…", "xpLoad") + "</div></div></div>";
+}
+function nameDlg$1(title, val2, ok2, fn) {
+  var d = document.getElementById("dlg");
+  d.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">' + h(title) + '</h2><label class="t2" for="xpN">名前</label><input class="inp" id="xpN" maxlength="60" style="width:100%;margin:6px 0 18px" value="' + h(val2) + '"><div class="row" style="gap:8px;justify-content:flex-end">' + btn("キャンセル", "dlgNo", "", "sec") + btn(ok2, "xpNameOk", "", "pri") + "</div></div>";
+  d.hidden = false;
+  nameDlg$1.fn = fn;
+  var i = document.getElementById("xpN");
+  i.focus();
+  i.select();
+  i.onkeydown = function(e) {
+    if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      XP_ACT.xpNameOk();
+    }
+  };
+}
+var names$2 = function(but) {
+  return MY.filter(function(p) {
+    return p !== but;
+  }).concat(D$6.presets).map(function(p) {
+    return p.n;
+  });
+};
+function add$6(n, x, at2) {
+  var p = { id: "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n: freeName(n, names$2()), x: cleanSet(x) };
+  MY.splice(at2 == null ? MY.length : at2, 0, p);
+  return save$5() ? p : (MY.splice(MY.indexOf(p), 1), null);
+}
+function move$1(v, d) {
+  var i = +v - nb(), j2 = i + d;
+  if (!MY[i] || !MY[j2]) return;
+  var cur2 = mine$4(S.preset), t2 = MY[i];
+  MY[i] = MY[j2];
+  MY[j2] = t2;
+  save$5();
+  if (cur2) S.preset = nb() + MY.indexOf(cur2);
+  draw$1();
+}
+var XP_ACT = {
+  xpAdd: function() {
+    if (xTile() === "dvd" || xTile() === "iso") {
+      toast("DVD の設定は、プリセットに保存できません");
+      return;
+    }
+    nameDlg$1("プリセットを追加", freeName("プリセット", names$2()), "追加", function(n) {
+      if (add$6(n, nowSet())) {
+        S.preset = nb() + MY.length - 1;
+        draw$1();
+        toast("今の設定を「" + mine$4(S.preset).n + "」として保存しました");
+      }
+    });
+  },
+  xpNameOk: function() {
+    var i = document.getElementById("xpN"), n = cleanName(i && i.value), f2 = nameDlg$1.fn;
+    if (!n) {
+      toast("名前を入力してください");
+      return;
+    }
+    document.getElementById("dlg").hidden = true;
+    nameDlg$1.fn = null;
+    if (f2) f2(n);
+  },
+  xpSave: function(v) {
+    var p = mine$4(+v);
+    if (!p) return;
+    var was2 = p.x;
+    p.x = nowSet();
+    if (save$5()) toast("「" + p.n + "」を上書き保存しました");
+    else p.x = was2;
+    draw$1();
+  },
+  xpName: function(v) {
+    var p = mine$4(+v);
+    if (p) nameDlg$1("名前を変更", p.n, "変更", function(n) {
+      p.n = freeName(n, names$2(p));
+      save$5();
+      draw$1();
+    });
+  },
+  xpDup: function(v) {
+    var i = +v, p = mine$4(i), q2 = add$6(p ? p.n : D$6.presets[i].n, S.preset === i ? nowSet() : p.x, p ? i - nb() + 1 : null);
+    if (q2) {
+      S.preset = nb() + MY.indexOf(q2);
+      draw$1();
+    }
+  },
+  xpUp: function(v) {
+    move$1(v, -1);
+  },
+  xpDown: function(v) {
+    move$1(v, 1);
+  },
+  xpFile: function(v) {
+    var p = mine$4(+v);
+    if (!p) return;
+    var b4 = new Blob([toFile(p)], { type: "application/json" }), u = URL.createObjectURL(b4);
+    saveJob({ n: p.n.replace(/[\\/:*?"<>|]/g, "_") + ".json", blob: b4, url: u });
+    setTimeout(function() {
+      URL.revokeObjectURL(u);
+    }, 6e4);
+  },
+  xpDel: function(v) {
+    var p = mine$4(+v);
+    if (p) ask("プリセットを削除しますか", "「" + p.n + "」を削除します。元に戻せません。", "削除", function() {
+      var cur2 = mine$4(S.preset);
+      MY = MY.filter(function(q2) {
+        return q2 !== p;
+      });
+      save$5();
+      if (cur2 === p) {
+        S.preset = 0;
+        pickPreset(0);
+      } else {
+        if (cur2) S.preset = nb() + MY.indexOf(cur2);
+        draw$1();
+      }
+    });
+  },
+  xpLoad: function() {
+    var i = document.createElement("input");
+    i.type = "file";
+    i.accept = ".json,application/json";
+    i.multiple = true;
+    i.onchange = function() {
+      Promise.all([].map.call(i.files, function(f2) {
+        return f2.size > 1e5 ? null : f2.text().then(fromFile);
+      })).then(function(L2) {
+        var ok2 = L2.filter(Boolean), n = ok2.filter(function(r) {
+          return add$6(r.n, r.x);
+        }).length;
+        draw$1();
+        toast(n < L2.length ? (n ? n + " 件を読み込みました。" : "") + "プリセットのファイルではないものがありました" : n + " 件のプリセットを読み込みました");
+      });
+    };
+    i.click();
+  },
+  xpTune: function() {
+    tuneOpen();
+  },
+  xpTab: function(v) {
+    TAB$1 = v;
+    tuneDraw();
+  },
+  xpReset: function() {
+    var i = S.preset;
+    S.x.tune = {};
+    var s = setOf(i);
+    if (s) {
+      if (!s.audio === !S.x.audio) {
+        S.x.res = s.res;
+        S.x.fps = s.fps;
+        S.x.br = s.br;
+        S.x.au = s.au;
+      }
+      S.x.tune = Object.assign({}, s.tune || {});
+    }
+    draw$1();
+    tuneDraw();
+  }
+};
+var TAB$1 = "v";
+function encs(cb) {
+  if (!HOST || ENC) return;
+  ENC = [];
+  HOST.sys.encoders().then(function(L2) {
+    ENC = L2 || [];
+    if (cb) cb();
+  }).catch(function() {
+  });
+}
+function autoEnc() {
+  return (ENC || []).filter(function(e) {
+    return !/_(nvenc|qsv|amf)$/.test(e);
+  })[0] || "";
+}
+function codec() {
+  var f2 = xFmt();
+  return f2 ? f2[1] : "";
+}
+function keys$1() {
+  var f2 = xFmt(), t2 = S.x.tune || {};
+  return HOST && f2 && f2[1] !== "dvd" ? tuneKeys(f2[1], t2.encoder || autoEnc(), f2[2]) : [];
+}
+function levels() {
+  var w = String(S.x.res).split("×");
+  return levelsFor(+w[0] || 1920, +w[1] || 1080, num$2(S.x.fps) || 30);
+}
+function jobTune() {
+  return useTune(S.x.tune || {}, keys$1(), levels());
+}
+function tuneOn() {
+  return Object.keys(jobTune()).length;
+}
+function noEst() {
+  return jobTune().rate === "quality";
+}
+function tuneBtn() {
+  encs(function() {
+    draw$1();
+  });
+  var n = tuneOn();
+  return '<div style="padding:8px 0 2px">' + btn("詳しい設定…" + (n ? "（" + n + " 項目を変更）" : ""), "xpTune", "", "", "", "width:100%") + "</div>";
+}
+function tuneOpen() {
+  encs(tuneDraw);
+  TAB$1 = S.x.audio ? "a" : "v";
+  tuneDraw(true);
+}
+function row$6(n, c, d) {
+  return '<div class="xtr"><span>' + n + "</span><div>" + c + '</div><small class="t2">' + (d || "") + "</small></div>";
+}
+function pick$6(k, opts2, cur2) {
+  return '<select class="inp" data-xt="' + k + '">' + opts2.map(function(o) {
+    return '<option value="' + h(o[0]) + '"' + (String(o[0]) === String(cur2 == null ? "" : cur2) ? " selected" : "") + ">" + h(o[1]) + "</option>";
+  }).join("") + "</select>";
+}
+function numb(k, v, a, b4, st, u) {
+  return '<span class="row" style="gap:6px"><input class="inp" type="number" data-xt="' + k + '" value="' + v + '" min="' + a + '" max="' + b4 + '" step="' + st + '" style="width:96px"><span class="mu">' + u + "</span></span>";
+}
+function chk$1(k, on2, l) {
+  return '<label class="ck"><input type="checkbox" data-xt="' + k + '"' + (on2 ? " checked" : "") + "> " + l + "</label>";
+}
+function tuneDraw(open2) {
+  var d = document.getElementById("dlg");
+  if (!open2 && (d.hidden || !d.querySelector(".xtd"))) return;
+  var x = S.x, t2 = x.tune || {}, K2 = keys$1(), on2 = function(k) {
+    return K2.indexOf(k) >= 0;
+  }, c = codec(), wh = String(x.res).split("×"), raw = c === "prores" || c === "mjpeg" || c === "pcm", q2 = on2("rate") && t2.rate === "quality", o = "";
+  if (TAB$1 === "v") {
+    o += row$6("画面の大きさ", '<span class="row" style="gap:6px"><input class="inp" type="number" data-xt="w" value="' + wh[0] + '" min="64" max="7680" step="2" style="width:84px" aria-label="幅">×<input class="inp" type="number" data-xt="h" value="' + wh[1] + '" min="64" max="7680" step="2" style="width:84px" aria-label="高さ"></span>', "px");
+    o += row$6("フレームレート", numb("fps", num$2(x.fps), 1, 120, "any", "fps"));
+    if (on2("encoder")) o += row$6("エンコーダー", pick$6("encoder", [["", "自動" + (autoEnc() ? "（" + (ENC_NAMES[autoEnc()] || autoEnc()) + "）" : "")]].concat((ENC || []).map(function(e) {
+      return [e, ENC_NAMES[e] || e];
+    }), t2.encoder && (ENC || []).indexOf(t2.encoder) < 0 ? [[t2.encoder, (ENC_NAMES[t2.encoder] || t2.encoder) + "（この PC では使えません）"]] : []), t2.encoder), "グラフィックボードの機能を選ぶと、速く書き出せます");
+    if (on2("rate")) o += row$6("品質の決め方", pick$6("rate", [["", "標準"], ["vbr", "ビットレート（可変）"], ["cbr", "ビットレート（固定）"], ["quality", "画質で決める"]], t2.rate), t2.rate === "quality" ? "ファイルの大きさは、映像の内容で変わります" : "");
+    if (q2) o += row$6("画質", numb("quality", t2.quality || 70, 1, 100, 1, "1〜100"), "大きいほどきれいで、ファイルも大きくなります");
+    else if (!raw) o += row$6("ビットレート", numb("br", num$2(x.br), 0.5, 400, 0.1, "Mbps"));
+    if (on2("maxRate") && t2.rate === "vbr") o += row$6("最大ビットレート", numb("maxRate", t2.maxRate ? t2.maxRate / 1e6 : "", 0.5, 400, 0.1, "Mbps"), "空欄で、エンコーダーに任せます");
+    if (on2("speed")) o += row$6("速さと画質", pick$6("speed", [["fast", "速さを優先"], ["", "標準"], ["good", "画質を優先"], ["best", "最高画質（遅い）"]], t2.speed));
+    if (on2("profile")) o += row$6("プロファイル", pick$6("profile", [["", "自動"], ["baseline", "Baseline"], ["main", "Main"], ["high", "High"]], t2.profile), "古い機器で再生できないときは、Main か Baseline にします");
+    if (on2("level")) {
+      var L2 = levels();
+      o += row$6("レベル", pick$6("level", [["", "自動"]].concat(L2.map(function(v) {
+        return [v, v];
+      })), L2.indexOf(t2.level) < 0 ? "" : t2.level), "今の大きさとフレームレートで使えるものだけ表示します");
+    }
+    if (on2("gop")) o += row$6("キーフレームの間隔", numb("gop", t2.gop || 2, 0.1, 20, 0.1, "秒"), "短いほど編集・早送りがしやすく、画質は下がります");
+    if (on2("bframes") && t2.profile !== "baseline") o += row$6("B フレーム", pick$6("bframes", [["", "自動"], [0, "0"], [1, "1"], [2, "2"], [3, "3"], [4, "4"]], t2.bframes), "0 にすると、対応していない機器でも再生しやすくなります");
+    if (on2("prores")) o += row$6("ProRes の種類", pick$6("prores", [["proxy", "422 Proxy（軽い）"], ["lt", "422 LT"], ["", "422"], ["hq", "422 HQ（高画質）"]], t2.prores));
+    if (on2("mjpeg")) o += row$6("画質", pick$6("mjpeg", [["low", "軽い"], ["", "標準"], ["high", "高画質"]], t2.mjpeg));
+    if (on2("tag")) o += row$6("色の情報", chk$1("tag", t2.tag, "BT.709 と書き込む"), "再生ソフトによって色が変わって見えるときに使います");
+  } else {
+    if (c === "pcm" || c === "prores") o += on2("bits24") ? row$6("ビット数", pick$6("bits24", [["", "16 bit"], ["1", "24 bit"]], t2.bits24 ? "1" : "")) : "";
+    else if (c !== "mjpeg") o += row$6("ビットレート", numb("au", num$2(x.au), 64, 512, 1, "kbps"));
+    if (on2("rateHz")) o += row$6("サンプリング周波数", pick$6("rateHz", [["", "プロジェクト設定に合わせる"], [44100, "44.1 kHz"], [48e3, "48 kHz"]], t2.rateHz));
+    if (on2("mono")) o += row$6("チャンネル", pick$6("mono", [["", "ステレオ"], ["1", "モノラル"]], t2.mono ? "1" : ""));
+    if (on2("noFast")) o += row$6("Web での再生", chk$1("fast", !t2.noFast, "すぐに再生が始まる形にする"), "情報をファイルの先頭に置きます");
+  }
+  if (!HOST) o += '<p class="t2" style="margin:14px 0 0">ブラウザ版では、エンコーダーなどの細かい設定は使えません。デスクトップ版で設定できます。</p>';
+  var foc = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.xt : "", sc = d.querySelector(".xtl"), top = sc ? sc.scrollTop : 0;
+  d.innerHTML = '<div class="dlg xtd" role="dialog" aria-modal="true" aria-labelledby="dlgT" style="width:680px"><h2 id="dlgT">詳しい設定</h2><div class="seg" role="group" aria-label="設定の種類" style="margin-bottom:10px">' + (x.audio ? [["a", "音声"]] : [["v", "映像"], ["a", "音声・ファイル"]]).map(function(z) {
+    return btn(z[1], "xpTab", z[0], "s" + (TAB$1 === z[0] ? " on" : ""));
+  }).join("") + '</div><div class="xtl">' + o + '</div><div class="row" style="gap:8px;margin-top:16px">' + btn("プリセットの値に戻す", "xpReset", "", "sec") + '<span class="grow"></span>' + btn("閉じる", "dlgNo", "", "pri") + "</div></div>";
+  d.hidden = false;
+  d.querySelector(".xtl").scrollTop = top;
+  var f2 = foc && d.querySelector('[data-xt="' + foc + '"]');
+  if (f2) f2.focus();
+  else if (open2) d.querySelector(".pri").focus();
+}
+function setTune(k, el2) {
+  var x = S.x, t2 = x.tune = Object.assign({}, x.tune), v = el2.value, n = parseFloat(v), lim2 = function(a, b4) {
+    return Math.min(b4, Math.max(a, n));
+  }, ok2 = isFinite(n);
+  if (k === "w" || k === "h") {
+    if (ok2) {
+      var wh = String(x.res).split("×");
+      wh[k === "w" ? 0 : 1] = Math.round(lim2(64, 7680) / 2) * 2;
+      x.res = wh.join("×");
+    }
+  } else if (k === "fps") {
+    if (ok2) x.fps = +lim2(1, 120).toFixed(3) + " fps";
+  } else if (k === "br") {
+    if (ok2) x.br = +lim2(0.5, 400).toFixed(3) + " Mbps";
+  } else if (k === "au") {
+    if (ok2) x.au = Math.round(lim2(64, 512)) + " kbps";
+  } else if (k === "fast") {
+    if (el2.checked) delete t2.noFast;
+    else t2.noFast = true;
+  } else if (k === "tag") {
+    if (el2.checked) t2.tag = true;
+    else delete t2.tag;
+  } else if (k === "bits24" || k === "mono") {
+    if (v) t2[k] = true;
+    else delete t2[k];
+  } else if (v === "") delete t2[k];
+  else if (k === "maxRate") t2[k] = lim2(0.5, 400) * 1e6;
+  else if (k === "gop") {
+    t2[k] = lim2(0.1, 20);
+    if (t2[k] === 2) delete t2[k];
+  } else if (k === "quality") t2[k] = Math.round(lim2(1, 100));
+  else if (k === "bframes" || k === "rateHz") t2[k] = +v;
+  else t2[k] = v;
+  draw$1();
+  tuneDraw();
+}
+document.addEventListener("change", function(e) {
+  var k = e.target && e.target.dataset && e.target.dataset.xt;
+  if (k) setTune(k, e.target);
+});
 var L$2 = null;
 function refresh$2() {
   if (!HOST || !HOST.storeLicense) return Promise.resolve(null);
@@ -13123,12 +13685,12 @@ function numberIn(s) {
   return m ? parseFloat(m[0]) : 0;
 }
 const HD = 1920 * 1080 * 30;
-function videoBits(codec, w, h2, fps, picked2) {
+function videoBits(codec2, w, h2, fps, picked2) {
   const k = w * h2 * fps / HD;
-  return codec === "prores" ? 147e6 * k : codec === "mjpeg" ? 6e7 * k : picked2;
+  return codec2 === "prores" ? 147e6 * k : codec2 === "mjpeg" ? 6e7 * k : picked2;
 }
-function audioBits(codec, rate, picked2) {
-  return codec === "prores" || codec === "mjpeg" || codec === "pcm" ? rate * 32 : picked2;
+function audioBits(codec2, rate, picked2) {
+  return codec2 === "prores" || codec2 === "mjpeg" || codec2 === "pcm" ? rate * 32 : picked2;
 }
 function workBytes(seconds, v, a, dvd) {
   return seconds * (48e3 * 8 + (dvd ? v * 2 + a + dvd * 2 : (v + a) * 2) / 8);
@@ -13583,7 +14145,7 @@ function parseVmd(buf) {
     return n;
   };
   const B2 = {}, E2 = {};
-  let last2 = 0, nb = 0;
+  let last2 = 0, nb2 = 0;
   for (let n = n32(111); n > 0; n--, p += 111) {
     const nm = mmdName(sjis(u.subarray(p, p + 15))), t2 = v.getUint32(p + 15, true) / 30, q2 = [-f2(p + 31), -f2(p + 35), f2(p + 39), f2(p + 43)], i = u.subarray(p + 47, p + 63);
     (B2[nm] = B2[nm] || []).push({ t: t2, q: Math.hypot(...q2) > 1e-6 ? qn(q2) : I$3, p: [f2(p + 19), f2(p + 23), -f2(p + 27)], b: i });
@@ -13624,7 +14186,7 @@ function parseVmd(buf) {
   KI2.sort(by);
   C2.sort(by);
   Object.keys(B2).forEach((n) => {
-    if (B2[n].some((k) => k.q[3] < 1 - 1e-9 || k.p.some((x) => Math.abs(x) > 1e-6))) nb++;
+    if (B2[n].some((k) => k.q[3] < 1 - 1e-9 || k.p.some((x) => Math.abs(x) > 1e-6))) nb2++;
   });
   const loc = (n, t2) => {
     const L2 = B2[n];
@@ -13649,7 +14211,7 @@ function parseVmd(buf) {
     });
     return w;
   };
-  const has2 = Object.keys(B2).length > 0, m = { k: "vmd", d: last2, n: nb, ex: Object.keys(E2).filter((n) => E2[n].some((k) => k.v > 0)), at: (t2) => {
+  const has2 = Object.keys(B2).length > 0, m = { k: "vmd", d: last2, n: nb2, ex: Object.keys(E2).filter((n) => E2[n].some((k) => k.v > 0)), at: (t2) => {
     const w = face(t2);
     if (!has2) return { q: {}, p: null, w };
     return { ...fromMmd((n) => loc(n, t2), ikAt(t2)), w };
@@ -14695,7 +15257,7 @@ function write$2(p) {
   const o = new Out(), h2 = p.header, utf82 = h2.encoding === 1, te = new TextEncoder(), S2 = p.softBodies || [];
   const size2 = (n, was2, top) => Math.max(was2 === 1 || was2 === 2 || was2 === 4 ? was2 : 1, top ? n <= 256 ? 1 : n <= 65536 ? 2 : 4 : n <= 128 ? 1 : n <= 32768 ? 2 : 4);
   const vs = size2(p.vertices.length, h2.vertexIndexSize, true), ts = size2(p.textures.length, h2.textureIndexSize, false), ms2 = size2(p.materials.length, h2.materialIndexSize, false), bs = size2(p.bones.length, h2.boneIndexSize, false), fs = size2(p.morphs.length, h2.morphIndexSize, false), rs = size2(p.rigidBodies.length, h2.rigidBodyIndexSize, false);
-  const str = (s) => {
+  const str2 = (s) => {
     s = s || "";
     if (utf82) {
       const b4 = te.encode(s);
@@ -14708,18 +15270,18 @@ function write$2(p) {
       for (let i = 0; i < s.length; i++) o.u16(s.charCodeAt(i));
     }
   }, two2 = (x) => {
-    str(x.name);
-    str(x.englishName);
+    str2(x.name);
+    str2(x.englishName);
   };
   [80, 77, 88, 32].forEach((x) => o.u8(x));
   o.f(h2.version > 2.05 ? 2.1 : 2);
   o.u8(8);
   o.u8(utf82 ? 1 : 0);
   [h2.additionalVec4Count || 0, vs, ts, ms2, bs, fs, rs].forEach((x) => o.u8(x));
-  str(h2.modelName);
-  str(h2.englishModelName);
-  str(h2.comment);
-  str(h2.englishComment);
+  str2(h2.modelName);
+  str2(h2.englishModelName);
+  str2(h2.comment);
+  str2(h2.englishComment);
   o.i32(p.vertices.length);
   p.vertices.forEach((v) => {
     o.fs(v.position);
@@ -14743,7 +15305,7 @@ function write$2(p) {
   o.i32(p.indices.length);
   for (let i = 0; i < p.indices.length; i++) o.id(p.indices[i], vs);
   o.i32(p.textures.length);
-  p.textures.forEach(str);
+  p.textures.forEach(str2);
   o.i32(p.materials.length);
   p.materials.forEach((a) => {
     two2(a);
@@ -14761,7 +15323,7 @@ function write$2(p) {
     o.u8(sh ? 1 : 0);
     if (sh) o.u8(a.toonTextureIndex);
     else o.id(a.toonTextureIndex, ts);
-    str(a.comment);
+    str2(a.comment);
     o.i32(a.indexCount);
   });
   o.i32(p.bones.length);
@@ -22898,7 +23460,7 @@ function init$U() {
     seqRen: function() {
       if (lockHere()) return no();
       var id2 = seqId(P), n = seqName();
-      nameDlg$1("シーケンス名を変更", n, "変更", function(v) {
+      nameDlg$2("シーケンス名を変更", n, "変更", function(v) {
         if (v === n) return;
         mark();
         nameSeq(P, id2, v);
@@ -26019,7 +26581,7 @@ var EXPR_ACT = {
     if (!c) return toast("キャラクターのクリップを選んでください");
     var m = M$1(c.m), e = takeExpr(c, m, exOf(m), mixes(m), at(c));
     if (!Object.keys(e).length) return toast("表情が付いていません。インスペクタの「表情」で調整してから保存してください");
-    nameDlg$1("今の表情を保存", "表情 " + (mine$1().length + 1), "保存", function(n) {
+    nameDlg$2("今の表情を保存", "表情 " + (mine$1().length + 1), "保存", function(n) {
       var L2 = mine$1();
       L2.push({ id: "ez" + Date.now().toString(36), name: n, e });
       if (store$3(L2)) {
@@ -26032,7 +26594,7 @@ var EXPR_ACT = {
     var q2 = mine$1().filter(function(x) {
       return x.id === id2;
     })[0];
-    if (q2) nameDlg$1("名前を変更", q2.name, "変更", function(n) {
+    if (q2) nameDlg$2("名前を変更", q2.name, "変更", function(n) {
       var L2 = mine$1();
       L2.forEach(function(x) {
         if (x.id === id2) x.name = n;
@@ -36745,10 +37307,10 @@ function addNote(inst, p, v, d, on2, t0, L2, R2, n, sr) {
       }
     }
     if (I2.nz && ea < I2.nz[1] * 7) {
-      const na = I2.nz[0] * amp * Math.exp(-ea / I2.nz[1]), nb = I2.nz[0] * amp * Math.exp(-eb / I2.nz[1]);
+      const na = I2.nz[0] * amp * Math.exp(-ea / I2.nz[1]), nb2 = I2.nz[0] * amp * Math.exp(-eb / I2.nz[1]);
       const rel = env(ea) > 0 ? 1 : 0;
       for (let j2 = o; j2 < o + m; j2++) {
-        const s = noise(I2.nz[2], k0 - o + j2, p * 7919) * (na + (nb - na) / STEP$1 * j2) * rel;
+        const s = noise(I2.nz[2], k0 - o + j2, p * 7919) * (na + (nb2 - na) / STEP$1 * j2) * rel;
         L2[i - o + j2] += s;
         R2[i - o + j2] += s;
       }
@@ -37845,6 +38407,7 @@ function pickTile(id2) {
     S.x = presetX(S.preset);
     S.x.range = o.range;
     S.x.lufs = o.lufs;
+    S.x.tune = o.tune;
     S.x.crTxt = o.crTxt;
     if (o.fileAuto === false) {
       S.x.fileAuto = false;
@@ -37870,7 +38433,8 @@ function codecName(l) {
 function estBits() {
   var f2 = xFmt(), b4 = xBits(), c = f2 ? f2[1] : "", wh = String(S.x.res).split("×");
   if (!HOST) return b4;
-  return { v: S.x.audio ? 0 : videoBits(c, +wh[0] || 1920, +wh[1] || 1080, num$2(S.x.fps) || 30, b4.v), a: audioBits(c, ps().ar, b4.a) };
+  var t2 = jobTune(), raw = c === "prores" || c === "mjpeg" || c === "pcm";
+  return { v: S.x.audio ? 0 : videoBits(c, +wh[0] || 1920, +wh[1] || 1080, num$2(S.x.fps) || 30, b4.v) * ({ proxy: 0.31, lt: 0.7, hq: 1.5 }[t2.prores] || { high: 1.4, low: 0.6 }[t2.mjpeg] || 1), a: audioBits(c, t2.rateHz || ps().ar, b4.a) * (raw && t2.mono ? 0.5 : 1) * (t2.bits24 ? 1.5 : 1) };
 }
 var SPC = { v: null, at: 0 };
 function spaceCheck(sec2) {
@@ -38306,7 +38870,7 @@ function deskReq(j2) {
   delete proj.seq;
   var BK = set2.audio ? P.clips : bakeMotion(P.clips, fpsNum(set2.fps), W2 / H2), SP = splitSpeedClips(BK, set2.fps), CL2 = set2.audio ? SP : splitFxClips(SP, set2.fps);
   proj.clips = JSON.parse(JSON.stringify(CL2));
-  var req2 = { id: j2.id, out: j2.out, project: proj, titles: [], width: W2, height: H2, fps: String(set2.fps), from: set2.from || 0, to, audioOnly: !!set2.audio, videoBitrate: Math.round(set2.v || 8e6), audioBitrate: Math.round(set2.a || 192e3), audioRate: ps().ar, lufs: set2.lufs != null ? set2.lufs : null, dvd: set2.dvd || null, codec: set2.dvd || set2.audio ? null : set2.mime };
+  var req2 = { id: j2.id, out: j2.out, project: proj, titles: [], width: W2, height: H2, fps: String(set2.fps), from: set2.from || 0, to, audioOnly: !!set2.audio, videoBitrate: Math.round(set2.v || 8e6), audioBitrate: Math.round(set2.a || 192e3), audioRate: set2.tune && set2.tune.rateHz || ps().ar, tune: set2.tune || null, lufs: set2.lufs != null ? set2.lufs : null, dvd: set2.dvd || null, codec: set2.dvd || set2.audio ? null : set2.mime };
   var inRange = CL2.filter(function(c) {
     return cEnd(c) > (set2.from || 0) && c.start < to;
   });
@@ -38595,7 +39159,7 @@ function init$K() {
       ["DVD（DVD-Video）", "dvd", "iso", "dvd"],
       ["ISO ファイル（DVD-Video）", "dvd", "iso", "iso"]
     ];
-    AM = [["M4A（AAC）", "aac", "m4a", "m4a"], ["WAV（PCM 16 bit）", "pcm", "wav", "wav"], ["MP3", "mp3", "mp3", "mp3"]];
+    AM = [["M4A（AAC）", "aac", "m4a", "m4a"], ["WAV（PCM）", "pcm", "wav", "wav"], ["MP3", "mp3", "mp3", "mp3"]];
     HOST.export.onJob(deskEvent);
     HOST.export.codecs().then(function(c) {
       if (!c) return;
@@ -44759,7 +45323,7 @@ var POSE_ACT = {
   poseSave: function() {
     var c = S.sel.map(C$1).filter(isChara)[0];
     if (!c) return toast("キャラクターのクリップを選んでください");
-    nameDlg$1("今のポーズを保存", "ポーズ " + (mine().length + 1), "保存", function(n) {
+    nameDlg$2("今のポーズを保存", "ポーズ " + (mine().length + 1), "保存", function(n) {
       var L2 = mine();
       L2.push({ id: "pz" + Date.now().toString(36), name: n, d: takeOf(c) });
       if (store$1(L2)) {
@@ -44772,7 +45336,7 @@ var POSE_ACT = {
     var q2 = mine().filter(function(x) {
       return x.id === id2;
     })[0];
-    if (q2) nameDlg$1("名前を変更", q2.name, "変更", function(n) {
+    if (q2) nameDlg$2("名前を変更", q2.name, "変更", function(n) {
       var L2 = mine();
       L2.forEach(function(x) {
         if (x.id === id2) x.name = n;
@@ -53780,8 +54344,8 @@ const trimLeftRegex = /^\s*/g;
 const trimLeft = (s) => s.replace(trimLeftRegex, "");
 const fromCamelCaseRegex = /([A-Z])/g;
 const fromCamelCase = (s, separator) => trimLeft(s.replace(fromCamelCaseRegex, (match2) => `${separator}${toLowerCase(match2)}`));
-const _encodeUtf8Polyfill = (str) => {
-  const encodedString = unescape(encodeURIComponent(str));
+const _encodeUtf8Polyfill = (str2) => {
+  const encodedString = unescape(encodeURIComponent(str2));
   const len2 = encodedString.length;
   const buf = new Uint8Array(len2);
   for (let i = 0; i < len2; i++) {
@@ -53794,7 +54358,7 @@ const utf8TextEncoder = (
   /** @type {TextEncoder} */
   typeof TextEncoder !== "undefined" ? new TextEncoder() : null
 );
-const _encodeUtf8Native = (str) => utf8TextEncoder.encode(str);
+const _encodeUtf8Native = (str2) => utf8TextEncoder.encode(str2);
 const encodeUtf8 = utf8TextEncoder ? _encodeUtf8Native : _encodeUtf8Polyfill;
 let utf8TextDecoder = typeof TextDecoder === "undefined" ? null : new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 if (utf8TextDecoder && utf8TextDecoder.decode(new Uint8Array()).length === 1) {
@@ -53866,19 +54430,19 @@ const writeVarInt = (encoder, num2) => {
 };
 const _strBuffer = new Uint8Array(3e4);
 const _maxStrBSize = _strBuffer.length / 3;
-const _writeVarStringNative = (encoder, str) => {
-  if (str.length < _maxStrBSize) {
-    const written = utf8TextEncoder.encodeInto(str, _strBuffer).written || 0;
+const _writeVarStringNative = (encoder, str2) => {
+  if (str2.length < _maxStrBSize) {
+    const written = utf8TextEncoder.encodeInto(str2, _strBuffer).written || 0;
     writeVarUint(encoder, written);
     for (let i = 0; i < written; i++) {
       write(encoder, _strBuffer[i]);
     }
   } else {
-    writeVarUint8Array(encoder, encodeUtf8(str));
+    writeVarUint8Array(encoder, encodeUtf8(str2));
   }
 };
-const _writeVarStringPolyfill = (encoder, str) => {
-  const encodedString = unescape(encodeURIComponent(str));
+const _writeVarStringPolyfill = (encoder, str2) => {
+  const encodedString = unescape(encodeURIComponent(str2));
   const len2 = encodedString.length;
   writeVarUint(encoder, len2);
   for (let i = 0; i < len2; i++) {
@@ -54605,11 +55169,11 @@ const int31 = (gen, min2, max2) => int32(gen, min2, max2);
 const letter = (gen) => fromCharCode(int31(gen, 97, 122));
 const word = (gen, minLen = 0, maxLen = 20) => {
   const len2 = int31(gen, minLen, maxLen);
-  let str = "";
+  let str2 = "";
   for (let i = 0; i < len2; i++) {
-    str += letter(gen);
+    str2 += letter(gen);
   }
-  return str;
+  return str2;
 };
 const oneOf = (gen, array) => array[int31(gen, 0, array.length - 1)];
 const schemaSymbol = Symbol("0schema");
@@ -54846,7 +55410,7 @@ const $$literal = $constructedBy($Literal);
 const _regexEscape = (
   /** @type {any} */
   RegExp.escape || /** @type {(str:string) => string} */
-  ((str) => str.replace(/[().|&,$^[\]]/g, (s) => "\\" + s))
+  ((str2) => str2.replace(/[().|&,$^[\]]/g, (s) => "\\" + s))
 );
 const _schemaStringTemplateToRegex = (s) => {
   if ($string.check(s)) {
@@ -59869,16 +60433,16 @@ class YText extends AbstractType {
    */
   toString() {
     this.doc ?? warnPrematureAccess();
-    let str = "";
+    let str2 = "";
     let n = this._start;
     while (n !== null) {
       if (!n.deleted && n.countable && n.content.constructor === ContentString) {
-        str += /** @type {ContentString} */
+        str2 += /** @type {ContentString} */
         n.content.str;
       }
       n = n.right;
     }
-    return str;
+    return str2;
   }
   /**
    * Returns the unformatted string representation of this YText type.
@@ -59939,22 +60503,22 @@ class YText extends AbstractType {
       /** @type {Doc} */
       this.doc
     );
-    let str = "";
+    let str2 = "";
     let n = this._start;
     function packStr() {
-      if (str.length > 0) {
+      if (str2.length > 0) {
         const attributes = {};
         let addAttributes = false;
         currentAttributes.forEach((value, key2) => {
           addAttributes = true;
           attributes[key2] = value;
         });
-        const op = { insert: str };
+        const op = { insert: str2 };
         if (addAttributes) {
           op.attributes = attributes;
         }
         ops.push(op);
-        str = "";
+        str2 = "";
       }
     }
     const computeDelta = () => {
@@ -59977,7 +60541,7 @@ class YText extends AbstractType {
                 packStr();
                 currentAttributes.delete("ychange");
               }
-              str += /** @type {ContentString} */
+              str2 += /** @type {ContentString} */
               n.content.str;
               break;
             }
@@ -60942,21 +61506,21 @@ class YXmlText extends YText {
         nestedNodes.push({ nodeName, attrs });
       }
       nestedNodes.sort((a, b4) => a.nodeName < b4.nodeName ? -1 : 1);
-      let str = "";
+      let str2 = "";
       for (let i = 0; i < nestedNodes.length; i++) {
         const node2 = nestedNodes[i];
-        str += `<${node2.nodeName}`;
+        str2 += `<${node2.nodeName}`;
         for (let j2 = 0; j2 < node2.attrs.length; j2++) {
           const attr = node2.attrs[j2];
-          str += ` ${attr.key}="${attr.value}"`;
+          str2 += ` ${attr.key}="${attr.value}"`;
         }
-        str += ">";
+        str2 += ">";
       }
-      str += delta.insert;
+      str2 += delta.insert;
       for (let i = nestedNodes.length - 1; i >= 0; i--) {
-        str += `</${nestedNodes[i].nodeName}>`;
+        str2 += `</${nestedNodes[i].nodeName}>`;
       }
-      return str;
+      return str2;
     }).join("");
   }
   /**
@@ -61673,8 +62237,8 @@ class ContentString {
   /**
    * @param {string} str
    */
-  constructor(str) {
-    this.str = str;
+  constructor(str2) {
+    this.str = str2;
   }
   /**
    * @return {number}
@@ -72007,22 +72571,22 @@ function drawTitle(cx, W2, H2, ti, t2) {
       cx.save();
       cx.font = fontOf(sg.st);
       var sf = sfsOf(sg.st), L2 = lookOf(sg.st), fill2 = sg.st && sg.st.fill;
-      var bw = BW * sf / fs, d0 = function(str, xx, yy) {
-        if (L2) return drawLookText(cx, str, xx, yy, sf, L2, bw);
+      var bw = BW * sf / fs, d0 = function(str2, xx, yy) {
+        if (L2) return drawLookText(cx, str2, xx, yy, sf, L2, bw);
         if (mode === "outl") {
           cx.lineWidth = sf * 0.18 + bw;
           cx.strokeStyle = "rgba(0,0,0,.85)";
-          cx.strokeText(str, xx, yy);
+          cx.strokeText(str2, xx, yy);
           cx.fillStyle = fill2 || "#fff";
         } else cx.fillStyle = fill2 || fsty;
         if (bw) {
           cx.save();
           cx.lineWidth = bw;
           cx.strokeStyle = cx.fillStyle;
-          cx.strokeText(str, xx, yy);
+          cx.strokeText(str2, xx, yy);
           cx.restore();
         }
-        cx.fillText(str, xx, yy);
+        cx.fillText(str2, xx, yy);
       };
       if (one2) {
         var pre = "";
@@ -74578,7 +75142,7 @@ function newJob() {
     toast("タイムラインにクリップがありません");
     return null;
   }
-  var x = S.x, b4 = xBits(), j2 = { id: uid("j"), n: (x.file || "書き出し").replace(/[\\/:*?"<>|]/g, "_") + "." + f2[2], st: "wait", p: 0, set: { from: rg[0], to: rg[1], audio: x.audio, res: x.res, fps: num$2(x.fps) || 30, v: b4.v, a: b4.a, mime: f2[1], lufs: lufsOf(x.lufs) }, crTxt: x.crTxt ? creditTextNow() : "" };
+  var x = S.x, b4 = xBits(), j2 = { id: uid("j"), n: (x.file || "書き出し").replace(/[\\/:*?"<>|]/g, "_") + "." + f2[2], st: "wait", p: 0, set: { from: rg[0], to: rg[1], audio: x.audio, res: x.res, fps: num$2(x.fps) || 30, v: b4.v, a: b4.a, mime: f2[1], lufs: lufsOf(x.lufs), tune: HOST && !isDvd() ? jobTune() : null }, crTxt: x.crTxt ? creditTextNow() : "" };
   if (xTile() === "dvd" && !burnDrive()) {
     toast("DVD に書き込めるドライブが見つかりません");
     return null;
@@ -74610,7 +75174,7 @@ function bb(q2) {
 function init$e() {
   R.export = function() {
     if (!S.x) S.x = presetX(S.preset);
-    if (S.x.fileAuto !== false) S.x.file = defFile(D$6.presets[S.preset]);
+    if (S.x.fileAuto !== false) S.x.file = defFile(presetFile());
     var x = S.x, f2 = xFmt(), bits = estBits(), dur2 = progDur(), rg = xRange(), dvd = isDvd();
     if (dvd) burnLoad(false);
     var est = (dvd ? (dvdBitrate(rg[1] - rg[0]) || 0) + DVD_AUDIO : bits.v + bits.a) * (rg[1] - rg[0]) / 8, burn = xTile() === "dvd", ck = checks(), nw = ck.filter(function(c) {
@@ -74624,9 +75188,7 @@ function init$e() {
       return q2.id === S.xplay;
     })[0];
     var mon = pl ? '<video src="' + pl.url + '" controls autoplay style="height:calc(225px + var(--xh,0px)*.5);width:auto;aspect-ratio:16/9;max-width:100%;object-fit:contain;background:#000"></video><button class="b s" style="position:absolute;right:8px;top:8px"' + A("xback") + ">プレビューに戻る</button>" : "<canvas data-prog " + canvasAttrs() + ' style="height:calc(225px + var(--xh,0px)*.5);width:auto;aspect-ratio:var(--ar,16/9);max-width:100%;object-fit:contain;display:block"></canvas>';
-    return (dvd ? chapPanel() : '<div class="pn l" style="width:280px">' + ph("書き出しプリセット（用途別）") + '<div class="scroll">' + D$6.presets.map(function(p, i) {
-      return '<div class="li' + (S.preset === i ? " selr" : "") + '" role="button" tabindex="0"' + A("preset", i) + ' style="padding:16px 16px 14px;border-bottom:1px solid var(--dv)"><div style="font-size:13px">' + h(p.n) + '</div><div class="t2" style="margin-top:8px">' + h(p.d) + "</div></div>";
-    }).join("") + '<div style="padding:14px">' + btn("＋ プリセットを追加", "todo", "", "", "", "width:100%") + "</div></div></div>") + '<div class="pc">' + ph("プレビュー　シーケンス全体", '<span class="x">' + (x.audio ? "音声のみ" : dvd ? "DVD　" + (dvdPal() ? "PAL" : "NTSC") + "　" + dvdAspect() : h(x.res) + "　" + h(x.fps)) + "　" + mmss(dur2) + "</span>") + '<div class="mon" style="height:calc(246px + var(--xh,0px)*.5)">' + mon + '<div style="position:absolute;left:0;right:0;bottom:0;height:7px;background:var(--bg0)"><i data-bar="edit" style="display:block;height:7px;width:' + (dur2 ? S.t.edit / dur2 * 100 : 0) + '%;background:var(--ac)"></i></div></div><div class="tp" style="border-top:0"><span class="tc" style="width:220px"><span data-time="edit">' + tc(S.t.edit) + "</span> / " + tc(dur2) + '</span><span class="mid">' + ibtn("toStart", "先頭へ", "top") + playBtn(E.playing) + ibtn("nextCut", "末尾へ", "end") + '</span><span class="end" style="width:220px"></span></div><div class="xb"><div class="xl">' + ph("書き出し前のチェック", nw ? '<span style="font-weight:400" class="t-wn">要確認 ' + nw + "件</span>" : '<span class="t-ok" style="font-weight:400">問題なし</span>') + '<div class="scroll xcks">' + ck.map(function(c) {
+    return (dvd ? chapPanel() : presetPanel()) + '<div class="pc">' + ph("プレビュー　シーケンス全体", '<span class="x">' + (x.audio ? "音声のみ" : dvd ? "DVD　" + (dvdPal() ? "PAL" : "NTSC") + "　" + dvdAspect() : h(x.res) + "　" + h(x.fps)) + "　" + mmss(dur2) + "</span>") + '<div class="mon" style="height:calc(246px + var(--xh,0px)*.5)">' + mon + '<div style="position:absolute;left:0;right:0;bottom:0;height:7px;background:var(--bg0)"><i data-bar="edit" style="display:block;height:7px;width:' + (dur2 ? S.t.edit / dur2 * 100 : 0) + '%;background:var(--ac)"></i></div></div><div class="tp" style="border-top:0"><span class="tc" style="width:220px"><span data-time="edit">' + tc(S.t.edit) + "</span> / " + tc(dur2) + '</span><span class="mid">' + ibtn("toStart", "先頭へ", "top") + playBtn(E.playing) + ibtn("nextCut", "末尾へ", "end") + '</span><span class="end" style="width:220px"></span></div><div class="xb"><div class="xl">' + ph("書き出し前のチェック", nw ? '<span style="font-weight:400" class="t-wn">要確認 ' + nw + "件</span>" : '<span class="t-ok" style="font-weight:400">問題なし</span>') + '<div class="scroll xcks">' + ck.map(function(c) {
       return '<div class="xck"><span class="chip ' + (c[0] === "ok" ? "c-ok" : c[0] === "wn" ? "c-wn" : "c-er") + '" style="text-align:center">' + (c[0] === "ok" ? "OK" : c[0] === "wn" ? "警告" : "エラー") + "</span><span>" + h(c[1]) + '</span><span class="d">' + h(c[2]) + '</span><span style="text-align:right">' + (c[3] ? btn(c[3], c[4], "", "s") : "") + "</span></div>";
     }).join("") + "</div>" + ph("書き出しキュー", X && X.run && !HOST ? '<span class="x">書き出し中はこのタブを表示したままにしてください</span>' : "") + '<div class="scroll xq">' + (S.queue.length ? S.queue.map(function(q2) {
       var st, btns;
@@ -74644,11 +75206,11 @@ function init$e() {
         btns = (HOST ? "" : ibt(q2.st === "pause" ? "再開" : "一時停止", "xpause", q2.id, "s")) + (q2.step === "close" ? "" : ibt("中止", "xcancel", q2.id, "s"));
       }
       return '<div class="row" data-qrow="' + q2.id + '" style="height:43px;gap:12px;padding:0 16px;border-bottom:1px solid var(--dv)"><span style="width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + h(q2.n) + '">' + h(q2.n) + '</span><span class="grow">' + st + '</span><span class="row" style="gap:6px">' + btns + "</span></div>";
-    }).join("") : "") + '</div></div><div class="xr">' + ph("出力形式") + '<div class="scroll xts">' + tiles() + '</div></div></div></div><div class="pn r" style="width:' + insWidth() + 'px">' + ph(dvd ? "DVD の設定" : "書き出し設定", dvd ? "" : '<span class="x">' + h(D$6.presets[S.preset].n) + "</span>") + '<div class="scroll" style="padding:4px 14px">' + (seqMulti() ? [["シーケンス", seqBtn("w")]] : []).concat(burn ? [] : [["ファイル名", '<span class="row" style="gap:6px"><input class="inp grow" aria-label="ファイル名" data-in="xfile" value="' + h(x.file) + '"><span class="mu">.' + ext + "</span></span>"]]).concat([["範囲", sel("範囲", D$6.opts.range, x.range || "シーケンス全体", "width:100%", "xrange")]].concat(dvd || !f2 ? [] : [["コーデック", cds.length > 1 ? sel("コーデック", cds.map(codecName), codecName(f2[0]), "width:100%", "xcodec") : "<span>" + h(codecName(f2[0])) + "</span>"]])).concat(dvd ? (burn ? [["ドライブ", burnTargets().length ? sel("ドライブ", burnTargets(), burnTarget(), "width:100%", "xdst") : '<span class="mu">見つかりません</span>']] : []).concat([["方式", sel("方式", DVD_STD, DVD_STD[dvdPal() ? 1 : 0], "width:100%", "xdstd")], ["画面の比率", sel("画面の比率", DVD_ASP, DVD_ASP[dvdAspect() === "4:3" ? 1 : 0], "width:100%", "xasp")], ["チャプター", sel("チャプター", CHAPS, x.chap || CHAPS[0], "width:100%", "xchap")], ["ディスク名", '<input class="inp" style="width:100%" aria-label="ディスク名" data-in="xdisc" value="' + h(x.disc != null ? x.disc : x.file) + '">']]) : x.audio ? raw ? [] : [["音声", sel("音声", D$6.opts.au, x.au, "width:100%", "xau")]] : [["解像度", sel("解像度", D$6.opts.res, x.res, "width:100%", "xres")], ["フレームレート", sel("フレームレート", D$6.opts.fps, x.fps, "width:100%", "xfps")]].concat(raw ? [] : [["ビットレート", sel("ビットレート", D$6.opts.br, x.br, "width:100%", "xbr")], ["音声", sel("音声", D$6.opts.au, x.au, "width:100%", "xau")]])).concat([["ラウドネス", sel("ラウドネス", ["そのまま"].concat(LUFS_TARGETS.map(function(t2) {
+    }).join("") : "") + '</div></div><div class="xr">' + ph("出力形式") + '<div class="scroll xts">' + tiles() + '</div></div></div></div><div class="pn r" style="width:' + insWidth() + 'px">' + ph(dvd ? "DVD の設定" : "書き出し設定", dvd ? "" : '<span class="x">' + h(presetName()) + "</span>") + '<div class="scroll" style="padding:4px 14px">' + (seqMulti() ? [["シーケンス", seqBtn("w")]] : []).concat(burn ? [] : [["ファイル名", '<span class="row" style="gap:6px"><input class="inp grow" aria-label="ファイル名" data-in="xfile" value="' + h(x.file) + '"><span class="mu">.' + ext + "</span></span>"]]).concat([["範囲", sel("範囲", D$6.opts.range, x.range || "シーケンス全体", "width:100%", "xrange")]].concat(dvd || !f2 ? [] : [["コーデック", cds.length > 1 ? sel("コーデック", cds.map(codecName), codecName(f2[0]), "width:100%", "xcodec") : "<span>" + h(codecName(f2[0])) + "</span>"]])).concat(dvd ? (burn ? [["ドライブ", burnTargets().length ? sel("ドライブ", burnTargets(), burnTarget(), "width:100%", "xdst") : '<span class="mu">見つかりません</span>']] : []).concat([["方式", sel("方式", DVD_STD, DVD_STD[dvdPal() ? 1 : 0], "width:100%", "xdstd")], ["画面の比率", sel("画面の比率", DVD_ASP, DVD_ASP[dvdAspect() === "4:3" ? 1 : 0], "width:100%", "xasp")], ["チャプター", sel("チャプター", CHAPS, x.chap || CHAPS[0], "width:100%", "xchap")], ["ディスク名", '<input class="inp" style="width:100%" aria-label="ディスク名" data-in="xdisc" value="' + h(x.disc != null ? x.disc : x.file) + '">']]) : x.audio ? raw ? [] : [["音声", sel("音声", D$6.opts.au, x.au, "width:100%", "xau")]] : [["解像度", sel("解像度", D$6.opts.res, x.res, "width:100%", "xres")], ["フレームレート", sel("フレームレート", D$6.opts.fps, x.fps, "width:100%", "xfps")]].concat(raw ? [] : [["ビットレート", sel("ビットレート", D$6.opts.br, x.br, "width:100%", "xbr")], ["音声", sel("音声", D$6.opts.au, x.au, "width:100%", "xau")]])).concat([["ラウドネス", sel("ラウドネス", ["そのまま"].concat(LUFS_TARGETS.map(function(t2) {
       return t2[1];
     })), x.lufs || "そのまま", "width:100%", "xlufs")]]).concat(creditCount() && !burn ? [["クレジット", '<label class="ck"><input type="checkbox" data-in="xcrtxt"' + (x.crTxt ? " checked" : "") + "> 文も保存する</label>"]] : []).map(function(r) {
       return '<div style="display:grid;grid-template-columns:100px 1fr;align-items:center;height:40px"><span class="t2">' + r[0] + "</span>" + r[1] + "</div>";
-    }).join("") + '<div class="box" style="margin-top:12px;padding:14px;border:1px solid var(--dv);line-height:1.9">推定サイズ　約 ' + mb(est || 0) + (HOST ? "<br>" : "<br>書き出しにかかる時間　約 " + mmss(rg[1] - rg[0]) + "（実際の長さと同じ）<br>") + '</div></div><div class="row" style="gap:8px;padding:12px 16px;border-top:1px solid var(--dv)">' + btn("キューに追加", "qadd", "", "sec", "", "flex:1;height:36px") + btn(burn ? "書き込み" : "書き出し", "xrun", "", "pri", "", "flex:1;height:36px") + "</div></div>";
+    }).join("") + (dvd || !f2 ? "" : tuneBtn()) + '<div class="box" style="margin-top:12px;padding:14px;border:1px solid var(--dv);line-height:1.9">推定サイズ　' + (noEst() ? "映像の内容で変わります" : "約 " + mb(est || 0)) + (HOST ? "<br>" : "<br>書き出しにかかる時間　約 " + mmss(rg[1] - rg[0]) + "（実際の長さと同じ）<br>") + '</div></div><div class="row" style="gap:8px;padding:12px 16px;border-top:1px solid var(--dv)">' + btn("キューに追加", "qadd", "", "sec", "", "flex:1;height:36px") + btn(burn ? "書き込み" : "書き出し", "xrun", "", "pri", "", "flex:1;height:36px") + "</div></div>";
   };
 }
 var RAW = /* @__PURE__ */ Object.assign({ "../../../../LICENSE": () => __vitePreload(() => Promise.resolve().then(() => LICENSE_raw$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/98.css-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => _98_cssLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/babylon-mmd-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => babylonMmdLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/deepfilternet-LICENSE-MIT.txt": () => __vitePreload(() => Promise.resolve().then(() => deepfilternetLICENSEMIT$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/ffmpeg-COPYING.LGPLv2.1.txt": () => __vitePreload(() => Promise.resolve().then(() => ffmpegCOPYING_LGPLv2_1$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/biz-udpgothic-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => bizUdpgothicOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/dela-gothic-one-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => delaGothicOneOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/dotgothic16-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => dotgothic16OFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/hachi-maru-pop-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => hachiMaruPopOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/kaisei-decol-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => kaiseiDecolOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/kiwi-maru-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => kiwiMaruOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/klee-one-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => kleeOneOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/m-plus-rounded-1c-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => mPlusRounded1cOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/mochiy-pop-one-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => mochiyPopOneOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/murecho-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => murechoOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/noto-sans-jp-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => notoSansJpOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/noto-serif-jp-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => notoSerifJpOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/rampart-one-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => rampartOneOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/reggae-one-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => reggaeOneOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/rocknroll-one-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => rocknrollOneOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/shippori-mincho-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => shipporiMinchoOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/yomogi-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => yomogiOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/yusei-magic-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => yuseiMagicOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/zen-antique-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => zenAntiqueOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/zen-kaku-gothic-new-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => zenKakuGothicNewOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/zen-maru-gothic-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => zenMaruGothicOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/fonts/zen-old-mincho-OFL.txt": () => __vitePreload(() => Promise.resolve().then(() => zenOldMinchoOFL$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/libraries.md": () => __vitePreload(() => Promise.resolve().then(() => libraries$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/meshoptimizer-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => meshoptimizerLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/onnxruntime-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => onnxruntimeLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/opencv-COPYRIGHT.txt": () => __vitePreload(() => Promise.resolve().then(() => opencvCOPYRIGHT$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/rnnoise-COPYING.txt": () => __vitePreload(() => Promise.resolve().then(() => rnnoiseCOPYING$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/spectrum-tokens-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => spectrumTokensLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/three-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => threeLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/three-mmd-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => threeMmdLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/three-vrm-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => threeVrmLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/whisper.cpp-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => whisper_cppLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]), "../../licenses/yunet-LICENSE.txt": () => __vitePreload(() => Promise.resolve().then(() => yunetLICENSE$1), true ? void 0 : void 0).then((m) => m["default"]) });
@@ -74895,7 +75457,7 @@ function stem(n) {
 function nameFrom(n) {
   if (!NP.named && n) NP.name = stem(n);
 }
-function card(act2, v, on2, pic2, title, sub2, desc) {
+function card(act2, v, on2, pic2, title, sub2, desc2) {
   return '<button class="npc' + (on2 ? " on" : "") + '"' + A(act2, v) + ' aria-pressed="' + on2 + '"><span class="npp">' + SV(PIC[pic2], 56) + "</span><b>" + h(title) + '</b><span class="npz">' + h(sub2) + "</span></button>";
 }
 function render$1() {
@@ -76262,9 +76824,7 @@ function init$d() {
       pickTile(v);
     },
     preset: function(v) {
-      S.preset = +v;
-      S.x = presetX(S.preset);
-      draw$1();
+      pickPreset(v);
     },
     qadd: function() {
       var j2 = newJob();
@@ -76594,7 +77154,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 20:07"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 20:58"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -76858,7 +77418,7 @@ function init$d() {
     },
     projRename: function() {
       var cur2 = projName() || (P.sample ? D$6.title : "");
-      nameDlg$1("プロジェクト名を変更", cur2, "変更", function(name2) {
+      nameDlg$2("プロジェクト名を変更", cur2, "変更", function(name2) {
         if (name2 === cur2) return;
         P.name = name2;
         changed();
@@ -76885,7 +77445,7 @@ function init$d() {
   };
   Object.assign(ACT, PKG_ACT);
   Object.assign(ACT, MDE_ACT);
-  Object.assign(ACT, HOLD_ACT, POSE_ACT, EXPR_ACT);
+  Object.assign(ACT, XP_ACT, HOLD_ACT, POSE_ACT, EXPR_ACT);
 }
 const SHAPE_DESC = ["ゆっくり始まり、だんだん速くなる", "速く始まり、だんだんゆっくり止まる", "ゆっくり始まり、ゆっくり止まる", "速く始まり、途中でゆっくりになって、また速くなる"];
 const KIND_DESC = {
@@ -79101,14 +79661,14 @@ function requireTrees() {
       s.bi_valid -= 8;
     }
   };
-  const gen_bitlen = (s, desc) => {
-    const tree2 = desc.dyn_tree;
-    const max_code = desc.max_code;
-    const stree = desc.stat_desc.static_tree;
-    const has_stree = desc.stat_desc.has_stree;
-    const extra = desc.stat_desc.extra_bits;
-    const base2 = desc.stat_desc.extra_base;
-    const max_length = desc.stat_desc.max_length;
+  const gen_bitlen = (s, desc2) => {
+    const tree2 = desc2.dyn_tree;
+    const max_code = desc2.max_code;
+    const stree = desc2.stat_desc.static_tree;
+    const has_stree = desc2.stat_desc.has_stree;
+    const extra = desc2.stat_desc.extra_bits;
+    const base2 = desc2.stat_desc.extra_base;
+    const max_length = desc2.stat_desc.max_length;
     let h2;
     let n, m;
     let bits;
@@ -79327,11 +79887,11 @@ function requireTrees() {
     }
     send_code(s, END_BLOCK, ltree);
   };
-  const build_tree = (s, desc) => {
-    const tree2 = desc.dyn_tree;
-    const stree = desc.stat_desc.static_tree;
-    const has_stree = desc.stat_desc.has_stree;
-    const elems = desc.stat_desc.elems;
+  const build_tree = (s, desc2) => {
+    const tree2 = desc2.dyn_tree;
+    const stree = desc2.stat_desc.static_tree;
+    const has_stree = desc2.stat_desc.has_stree;
+    const elems = desc2.stat_desc.elems;
     let n, m;
     let max_code = -1;
     let node2;
@@ -79354,7 +79914,7 @@ function requireTrees() {
         s.static_len -= stree[node2 * 2 + 1];
       }
     }
-    desc.max_code = max_code;
+    desc2.max_code = max_code;
     for (n = s.heap_len >> 1; n >= 1; n--) {
       pqdownheap(s, tree2, n);
     }
@@ -79398,7 +79958,7 @@ function requireTrees() {
       1
       /*SMALLEST*/
     ];
-    gen_bitlen(s, desc);
+    gen_bitlen(s, desc2);
     gen_codes(tree2, max_code, s.bl_count);
   };
   const scan_tree = (s, tree2, max_code) => {
@@ -79928,7 +80488,7 @@ function requireDeflate$1() {
   };
   const fill_window = (s) => {
     const _w_size = s.w_size;
-    let n, more2, str;
+    let n, more2, str2;
     do {
       more2 = s.window_size - s.lookahead - s.strstart;
       if (s.strstart >= _w_size + (_w_size - MIN_LOOKAHEAD)) {
@@ -79948,14 +80508,14 @@ function requireDeflate$1() {
       n = read_buf(s.strm, s.window, s.strstart + s.lookahead, more2);
       s.lookahead += n;
       if (s.lookahead + s.insert >= MIN_MATCH) {
-        str = s.strstart - s.insert;
-        s.ins_h = s.window[str];
-        s.ins_h = HASH(s, s.ins_h, s.window[str + 1]);
+        str2 = s.strstart - s.insert;
+        s.ins_h = s.window[str2];
+        s.ins_h = HASH(s, s.ins_h, s.window[str2 + 1]);
         while (s.insert) {
-          s.ins_h = HASH(s, s.ins_h, s.window[str + MIN_MATCH - 1]);
-          s.prev[str & s.w_mask] = s.head[s.ins_h];
-          s.head[s.ins_h] = str;
-          str++;
+          s.ins_h = HASH(s, s.ins_h, s.window[str2 + MIN_MATCH - 1]);
+          s.prev[str2 & s.w_mask] = s.head[s.ins_h];
+          s.head[s.ins_h] = str2;
+          str2++;
           s.insert--;
           if (s.lookahead + s.insert < MIN_MATCH) {
             break;
@@ -80847,15 +81407,15 @@ function requireDeflate$1() {
     strm.input = dictionary;
     fill_window(s);
     while (s.lookahead >= MIN_MATCH) {
-      let str = s.strstart;
+      let str2 = s.strstart;
       let n = s.lookahead - (MIN_MATCH - 1);
       do {
-        s.ins_h = HASH(s, s.ins_h, s.window[str + MIN_MATCH - 1]);
-        s.prev[str & s.w_mask] = s.head[s.ins_h];
-        s.head[s.ins_h] = str;
-        str++;
+        s.ins_h = HASH(s, s.ins_h, s.window[str2 + MIN_MATCH - 1]);
+        s.prev[str2 & s.w_mask] = s.head[s.ins_h];
+        s.head[s.ins_h] = str2;
+        str2++;
       } while (--n);
-      s.strstart = str;
+      s.strstart = str2;
       s.lookahead = MIN_MATCH - 1;
       fill_window(s);
     }
@@ -80939,15 +81499,15 @@ function requireStrings() {
     _utf8len[q2] = q2 >= 252 ? 6 : q2 >= 248 ? 5 : q2 >= 240 ? 4 : q2 >= 224 ? 3 : q2 >= 192 ? 2 : 1;
   }
   _utf8len[254] = _utf8len[254] = 1;
-  strings.string2buf = (str) => {
+  strings.string2buf = (str2) => {
     if (typeof TextEncoder === "function" && TextEncoder.prototype.encode) {
-      return new TextEncoder().encode(str);
+      return new TextEncoder().encode(str2);
     }
-    let buf, c, c2, m_pos, i, str_len = str.length, buf_len = 0;
+    let buf, c, c2, m_pos, i, str_len = str2.length, buf_len = 0;
     for (m_pos = 0; m_pos < str_len; m_pos++) {
-      c = str.charCodeAt(m_pos);
+      c = str2.charCodeAt(m_pos);
       if ((c & 64512) === 55296 && m_pos + 1 < str_len) {
-        c2 = str.charCodeAt(m_pos + 1);
+        c2 = str2.charCodeAt(m_pos + 1);
         if ((c2 & 64512) === 56320) {
           c = 65536 + (c - 55296 << 10) + (c2 - 56320);
           m_pos++;
@@ -80957,9 +81517,9 @@ function requireStrings() {
     }
     buf = new Uint8Array(buf_len);
     for (i = 0, m_pos = 0; i < buf_len; m_pos++) {
-      c = str.charCodeAt(m_pos);
+      c = str2.charCodeAt(m_pos);
       if ((c & 64512) === 55296 && m_pos + 1 < str_len) {
-        c2 = str.charCodeAt(m_pos + 1);
+        c2 = str2.charCodeAt(m_pos + 1);
         if ((c2 & 64512) === 56320) {
           c = 65536 + (c - 55296 << 10) + (c2 - 56320);
           m_pos++;
@@ -86868,8 +87428,8 @@ function requireDescriptor() {
       const version = (0, psdReader_1.readUint32)(reader);
       if (version !== 16)
         throw new Error(`Invalid descriptor version: ${version}`);
-      const desc = (0, psdReader_1.readWithinSection)(reader, () => readDescriptorStructure(reader, includeClass));
-      return desc;
+      const desc2 = (0, psdReader_1.readWithinSection)(reader, () => readDescriptorStructure(reader, includeClass));
+      return desc2;
     }
     function writeVersionAndDescriptor(writer, name2, classID, descriptor2, root = "") {
       (0, psdWriter_1.writeUint32)(writer, 16);
@@ -86881,12 +87441,12 @@ function requireDescriptor() {
     function xyToHorzVrtc(xy2) {
       return { Hrzn: xy2.x, Vrtc: xy2.y };
     }
-    function descBoundsToBounds(desc) {
+    function descBoundsToBounds(desc2) {
       return {
-        top: parseUnits(desc["Top "]),
-        left: parseUnits(desc.Left),
-        right: parseUnits(desc.Rght),
-        bottom: parseUnits(desc.Btom)
+        top: parseUnits(desc2["Top "]),
+        left: parseUnits(desc2.Left),
+        right: parseUnits(desc2.Rght),
+        bottom: parseUnits(desc2.Btom)
       };
     }
     function boundsToDescBounds(bounds) {
@@ -88358,66 +88918,66 @@ function requireImageResources() {
     );
     addHandler(1082, (target2) => target2.printInformation !== void 0, (reader, target2) => {
       var _a, _b;
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
       target2.printInformation = {
-        printerName: desc.printerName || "",
-        renderingIntent: Inte.decode((_a = desc.Inte) !== null && _a !== void 0 ? _a : "Inte.Img ")
+        printerName: desc2.printerName || "",
+        renderingIntent: Inte.decode((_a = desc2.Inte) !== null && _a !== void 0 ? _a : "Inte.Img ")
       };
       const info = target2.printInformation;
-      if (desc.PstS !== void 0)
-        info.printerManagesColors = desc.PstS;
-      if (desc.ClrS === "ClrS.Grys")
+      if (desc2.PstS !== void 0)
+        info.printerManagesColors = desc2.PstS;
+      if (desc2.ClrS === "ClrS.Grys")
         info.printerProfileColorSpace = "grayscale";
-      if (desc["Nm  "] !== void 0)
-        info.printerProfile = desc["Nm  "];
-      if (desc.MpBl !== void 0)
-        info.blackPointCompensation = desc.MpBl;
-      if (desc.printSixteenBit !== void 0)
-        info.printSixteenBit = desc.printSixteenBit;
-      if (desc.hardProof !== void 0)
-        info.hardProof = desc.hardProof;
-      if (desc.printProofSetup) {
-        if ("Bltn" in desc.printProofSetup) {
-          info.proofSetup = { builtin: desc.printProofSetup.Bltn.split(".")[1] };
+      if (desc2["Nm  "] !== void 0)
+        info.printerProfile = desc2["Nm  "];
+      if (desc2.MpBl !== void 0)
+        info.blackPointCompensation = desc2.MpBl;
+      if (desc2.printSixteenBit !== void 0)
+        info.printSixteenBit = desc2.printSixteenBit;
+      if (desc2.hardProof !== void 0)
+        info.hardProof = desc2.hardProof;
+      if (desc2.printProofSetup) {
+        if ("Bltn" in desc2.printProofSetup) {
+          info.proofSetup = { builtin: desc2.printProofSetup.Bltn.split(".")[1] };
         } else {
           info.proofSetup = {
-            profile: desc.printProofSetup.profile,
-            renderingIntent: Inte.decode((_b = desc.printProofSetup.Inte) !== null && _b !== void 0 ? _b : "Inte.Img "),
-            blackPointCompensation: !!desc.printProofSetup.MpBl,
-            paperWhite: !!desc.printProofSetup.paperWhite
+            profile: desc2.printProofSetup.profile,
+            renderingIntent: Inte.decode((_b = desc2.printProofSetup.Inte) !== null && _b !== void 0 ? _b : "Inte.Img "),
+            blackPointCompensation: !!desc2.printProofSetup.MpBl,
+            paperWhite: !!desc2.printProofSetup.paperWhite
           };
         }
       }
     }, (writer, target2) => {
       const info = target2.printInformation;
-      const desc = {};
+      const desc2 = {};
       if (info.printerManagesColors) {
-        desc.PstS = true;
+        desc2.PstS = true;
       } else {
         if (info.hardProof !== void 0)
-          desc.hardProof = !!info.hardProof;
-        desc.ClrS = info.printerProfileColorSpace === "grayscale" ? "ClrS.Grys" : "ClrS.RGBC";
+          desc2.hardProof = !!info.hardProof;
+        desc2.ClrS = info.printerProfileColorSpace === "grayscale" ? "ClrS.Grys" : "ClrS.RGBC";
         if (info.printerProfile !== void 0)
-          desc["Nm  "] = info.printerProfile;
+          desc2["Nm  "] = info.printerProfile;
       }
-      desc.Inte = Inte.encode(info.renderingIntent);
+      desc2.Inte = Inte.encode(info.renderingIntent);
       if (!info.printerManagesColors && info.blackPointCompensation !== void 0)
-        desc.MpBl = !!info.blackPointCompensation;
-      desc.printSixteenBit = !!info.printSixteenBit;
-      desc.printerName = info.printerName || "";
+        desc2.MpBl = !!info.blackPointCompensation;
+      desc2.printSixteenBit = !!info.printSixteenBit;
+      desc2.printerName = info.printerName || "";
       if (info.proofSetup && "profile" in info.proofSetup) {
-        desc.printProofSetup = {
+        desc2.printProofSetup = {
           profile: info.proofSetup.profile || "",
           Inte: Inte.encode(info.proofSetup.renderingIntent),
           MpBl: !!info.proofSetup.blackPointCompensation,
           paperWhite: !!info.proofSetup.paperWhite
         };
       } else if (info.proofSetup) {
-        desc.printProofSetup = {
+        desc2.printProofSetup = {
           Bltn: `builtinProof.${info.proofSetup.builtin || "proofCMYK"}`
         };
       }
-      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "printOutput", desc);
+      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "printOutput", desc2);
     });
     addHandler(
       1083,
@@ -88425,41 +88985,41 @@ function requireImageResources() {
       // Print style
       (target2) => target2.printStyle !== void 0,
       (reader, target2) => {
-        const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
+        const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
         target2.printStyle = {
-          caption: desc.Cptn,
-          calibrationBars: desc.Clbr,
-          registrationMarks: desc.RgsM,
-          cornerCropMarks: desc.CrnC,
-          centerCropMarks: desc.CntC,
-          labels: desc.Lbls,
-          negative: desc.Ngtv,
-          emulsionDown: desc.EmlD,
-          interpolate: desc.Intr,
-          backgroundColor: (0, descriptor_1.parseColor)(desc.Bckg),
-          border: (0, descriptor_1.parseUnits)(desc.BrdT),
-          bleed: (0, descriptor_1.parseUnits)(desc["Bld "]),
-          resolution: (0, descriptor_1.parseUnits)(desc.Rslt),
-          vectorData: desc.vectorData,
-          pagePosition: desc.PgPs === "PgPs.PgPC" ? "centered" : desc.PgPs,
-          left: (0, descriptor_1.parseUnits)(desc.Left),
-          top: (0, descriptor_1.parseUnits)(desc["Top "]),
-          scale: (0, descriptor_1.parsePercent)(desc["Scl "])
+          caption: desc2.Cptn,
+          calibrationBars: desc2.Clbr,
+          registrationMarks: desc2.RgsM,
+          cornerCropMarks: desc2.CrnC,
+          centerCropMarks: desc2.CntC,
+          labels: desc2.Lbls,
+          negative: desc2.Ngtv,
+          emulsionDown: desc2.EmlD,
+          interpolate: desc2.Intr,
+          backgroundColor: (0, descriptor_1.parseColor)(desc2.Bckg),
+          border: (0, descriptor_1.parseUnits)(desc2.BrdT),
+          bleed: (0, descriptor_1.parseUnits)(desc2["Bld "]),
+          resolution: (0, descriptor_1.parseUnits)(desc2.Rslt),
+          vectorData: desc2.vectorData,
+          pagePosition: desc2.PgPs === "PgPs.PgPC" ? "centered" : desc2.PgPs,
+          left: (0, descriptor_1.parseUnits)(desc2.Left),
+          top: (0, descriptor_1.parseUnits)(desc2["Top "]),
+          scale: (0, descriptor_1.parsePercent)(desc2["Scl "])
         };
-        if (desc.cropWhenPrinting !== void 0) {
-          target2.printStyle.cropWhenPrinting = desc.cropWhenPrinting;
+        if (desc2.cropWhenPrinting !== void 0) {
+          target2.printStyle.cropWhenPrinting = desc2.cropWhenPrinting;
           target2.printStyle.cropRect = {
-            top: desc.cropRectTop || 0,
-            left: desc.cropRectLeft || 0,
-            bottom: desc.cropRectBottom || 0,
-            right: desc.cropRectRight || 0
+            top: desc2.cropRectTop || 0,
+            left: desc2.cropRectLeft || 0,
+            bottom: desc2.cropRectBottom || 0,
+            right: desc2.cropRectRight || 0
           };
         }
       },
       (writer, target2) => {
         var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
         const style = target2.printStyle;
-        const desc = {
+        const desc2 = {
           Cptn: !!style.caption,
           Clbr: !!style.calibrationBars,
           RgsM: !!style.registrationMarks,
@@ -88480,13 +89040,13 @@ function requireImageResources() {
           "Scl ": (0, descriptor_1.unitsPercentF)((_b = style.scale) !== null && _b !== void 0 ? _b : 1)
         };
         if (style.cropWhenPrinting !== void 0 || style.cropRect) {
-          desc.cropWhenPrinting = !!style.cropWhenPrinting;
-          desc.cropRectBottom = (_d = (_c = style.cropRect) === null || _c === void 0 ? void 0 : _c.bottom) !== null && _d !== void 0 ? _d : 0;
-          desc.cropRectLeft = (_f = (_e = style.cropRect) === null || _e === void 0 ? void 0 : _e.left) !== null && _f !== void 0 ? _f : 0;
-          desc.cropRectRight = (_h = (_g = style.cropRect) === null || _g === void 0 ? void 0 : _g.right) !== null && _h !== void 0 ? _h : 0;
-          desc.cropRectTop = (_k = (_j = style.cropRect) === null || _j === void 0 ? void 0 : _j.top) !== null && _k !== void 0 ? _k : 0;
+          desc2.cropWhenPrinting = !!style.cropWhenPrinting;
+          desc2.cropRectBottom = (_d = (_c = style.cropRect) === null || _c === void 0 ? void 0 : _c.bottom) !== null && _d !== void 0 ? _d : 0;
+          desc2.cropRectLeft = (_f = (_e = style.cropRect) === null || _e === void 0 ? void 0 : _e.left) !== null && _f !== void 0 ? _f : 0;
+          desc2.cropRectRight = (_h = (_g = style.cropRect) === null || _g === void 0 ? void 0 : _g.right) !== null && _h !== void 0 ? _h : 0;
+          desc2.cropRectTop = (_k = (_j = style.cropRect) === null || _j === void 0 ? void 0 : _j.top) !== null && _k !== void 0 ? _k : 0;
         }
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "printOutputOptions", desc);
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "printOutputOptions", desc2);
       }
     );
     addHandler(1005, (target2) => target2.resolutionInfo !== void 0, (reader, target2) => {
@@ -88883,8 +89443,8 @@ function requireImageResources() {
       // Count Information
       (target2) => target2.countInformation !== void 0,
       (reader, target2) => {
-        const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-        target2.countInformation = desc.countGroupList.map((g2) => ({
+        const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+        target2.countInformation = desc2.countGroupList.map((g2) => ({
           color: { r: g2["Rd  "], g: g2["Grn "], b: g2["Bl  "] },
           name: g2["Nm  "],
           size: g2["Rds "],
@@ -88894,7 +89454,7 @@ function requireImageResources() {
         }));
       },
       (writer, target2) => {
-        const desc = {
+        const desc2 = {
           Vrsn: 1,
           countGroupList: target2.countInformation.map((g2) => ({
             "Rd  ": g2.color.r,
@@ -88907,7 +89467,7 @@ function requireImageResources() {
             countObjectList: g2.points.map((p) => ({ "X   ": p.x, "Y   ": p.y }))
           }))
         };
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "Cnt ", desc);
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "Cnt ", desc2);
       }
     );
     addHandler(1024, (target2) => target2.layerState !== void 0, (reader, target2) => target2.layerState = (0, psdReader_1.readUint16)(reader), (writer, target2) => (0, psdWriter_1.writeUint16)(writer, target2.layerState));
@@ -89069,9 +89629,9 @@ function requireImageResources() {
       // Layer Comps
       (target2) => target2.layerComps !== void 0,
       (reader, target2) => {
-        const desc = (0, descriptor_1.readVersionAndDescriptor)(reader, true);
+        const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader, true);
         target2.layerComps = { list: [] };
-        for (const item of desc.list) {
+        for (const item of desc2.list) {
           target2.layerComps.list.push({
             id: item.compID,
             name: item["Nm  "],
@@ -89082,12 +89642,12 @@ function requireImageResources() {
           if (item.Expn !== void 0)
             target2.layerComps.list[target2.layerComps.list.length - 1].expanded = item.Expn;
         }
-        if (desc.lastAppliedComp !== void 0)
-          target2.layerComps.lastApplied = desc.lastAppliedComp;
+        if (desc2.lastAppliedComp !== void 0)
+          target2.layerComps.lastApplied = desc2.lastAppliedComp;
       },
       (writer, target2) => {
         const layerComps = target2.layerComps;
-        const desc = { list: [] };
+        const desc2 = { list: [] };
         for (const item of layerComps.list) {
           const t2 = {};
           t2._classID = "Comp";
@@ -89098,11 +89658,11 @@ function requireImageResources() {
           t2.capturedInfo = item.capturedInfo;
           if (item.expanded !== void 0)
             t2.Expn = !!item.expanded;
-          desc.list.push(t2);
+          desc2.list.push(t2);
         }
         if (layerComps.lastApplied !== void 0)
-          desc.lastAppliedComp = layerComps.lastApplied;
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "CompList", desc);
+          desc2.lastAppliedComp = layerComps.lastApplied;
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "CompList", desc2);
       }
     );
     helpers_1.MOCK_HANDLERS && addHandler(
@@ -89149,20 +89709,20 @@ function requireImageResources() {
       // Onion Skins
       (target2) => target2.onionSkins !== void 0,
       (reader, target2) => {
-        const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
+        const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
         target2.onionSkins = {
-          enabled: desc.enab,
-          framesBefore: desc.numBefore,
-          framesAfter: desc.numAfter,
-          frameSpacing: desc.Spcn,
-          minOpacity: desc.minOpacity / 100,
-          maxOpacity: desc.maxOpacity / 100,
-          blendMode: (0, helpers_1.arrayItem)(onionSkinsBlendModes, desc.BlnM) || "normal"
+          enabled: desc2.enab,
+          framesBefore: desc2.numBefore,
+          framesAfter: desc2.numAfter,
+          frameSpacing: desc2.Spcn,
+          minOpacity: desc2.minOpacity / 100,
+          maxOpacity: desc2.maxOpacity / 100,
+          blendMode: (0, helpers_1.arrayItem)(onionSkinsBlendModes, desc2.BlnM) || "normal"
         };
       },
       (writer, target2) => {
         const onionSkins = target2.onionSkins;
-        const desc = {
+        const desc2 = {
           Vrsn: 1,
           enab: onionSkins.enabled,
           numBefore: onionSkins.framesBefore,
@@ -89172,7 +89732,7 @@ function requireImageResources() {
           maxOpacity: Math.round(onionSkins.maxOpacity * 100),
           BlnM: Math.max(0, onionSkinsBlendModes.indexOf(onionSkins.blendMode))
         };
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
       }
     );
     addHandler(
@@ -89182,21 +89742,21 @@ function requireImageResources() {
       (target2) => target2.timelineInformation !== void 0,
       (reader, target2) => {
         var _a, _b;
-        const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
+        const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
         target2.timelineInformation = {
-          enabled: desc.enab,
-          frameStep: (0, descriptor_1.frac)(desc.frameStep),
-          frameRate: desc.frameRate,
-          time: (0, descriptor_1.frac)(desc.time),
-          duration: (0, descriptor_1.frac)(desc.duration),
-          workInTime: (0, descriptor_1.frac)(desc.workInTime),
-          workOutTime: (0, descriptor_1.frac)(desc.workOutTime),
-          repeats: desc.LCnt,
-          hasMotion: desc.hasMotion,
-          globalTracks: (0, descriptor_1.parseTrackList)(desc.globalTrackList, reader)
+          enabled: desc2.enab,
+          frameStep: (0, descriptor_1.frac)(desc2.frameStep),
+          frameRate: desc2.frameRate,
+          time: (0, descriptor_1.frac)(desc2.time),
+          duration: (0, descriptor_1.frac)(desc2.duration),
+          workInTime: (0, descriptor_1.frac)(desc2.workInTime),
+          workOutTime: (0, descriptor_1.frac)(desc2.workOutTime),
+          repeats: desc2.LCnt,
+          hasMotion: desc2.hasMotion,
+          globalTracks: (0, descriptor_1.parseTrackList)(desc2.globalTrackList, reader)
         };
-        if ((_b = (_a = desc.audioClipGroupList) === null || _a === void 0 ? void 0 : _a.audioClipGroupList) === null || _b === void 0 ? void 0 : _b.length) {
-          target2.timelineInformation.audioClipGroups = desc.audioClipGroupList.audioClipGroupList.map((g2) => ({
+        if ((_b = (_a = desc2.audioClipGroupList) === null || _a === void 0 ? void 0 : _a.audioClipGroupList) === null || _b === void 0 ? void 0 : _b.length) {
+          target2.timelineInformation.audioClipGroups = desc2.audioClipGroupList.audioClipGroupList.map((g2) => ({
             id: g2.groupID,
             muted: g2.muted,
             audioClips: g2.audioClipList.map(({ clipID, timeScope, muted, audioLevel: audioLevel2, frameReader }) => ({
@@ -89223,7 +89783,7 @@ function requireImageResources() {
       (writer, target2) => {
         var _a;
         const timeline = target2.timelineInformation;
-        const desc = {
+        const desc2 = {
           Vrsn: 1,
           enab: timeline.enabled,
           frameStep: timeline.frameStep,
@@ -89265,7 +89825,7 @@ function requireImageResources() {
           },
           hasMotion: timeline.hasMotion
         };
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc, "anim");
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2, "anim");
       }
     );
     addHandler(
@@ -89274,10 +89834,10 @@ function requireImageResources() {
       // Sheet Disclosure
       (target2) => target2.sheetDisclosure !== void 0,
       (reader, target2) => {
-        const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
+        const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
         target2.sheetDisclosure = {};
-        if (desc.sheetTimelineOptions) {
-          target2.sheetDisclosure.sheetTimelineOptions = desc.sheetTimelineOptions.map((o) => ({
+        if (desc2.sheetTimelineOptions) {
+          target2.sheetDisclosure.sheetTimelineOptions = desc2.sheetTimelineOptions.map((o) => ({
             sheetID: o.sheetID,
             sheetDisclosed: o.sheetDisclosed,
             lightsDisclosed: o.lightsDisclosed,
@@ -89288,9 +89848,9 @@ function requireImageResources() {
       },
       (writer, target2) => {
         const disclosure = target2.sheetDisclosure;
-        const desc = { Vrsn: 1 };
+        const desc2 = { Vrsn: 1 };
         if (disclosure.sheetTimelineOptions) {
-          desc.sheetTimelineOptions = disclosure.sheetTimelineOptions.map((d) => ({
+          desc2.sheetTimelineOptions = disclosure.sheetTimelineOptions.map((d) => ({
             Vrsn: 2,
             sheetID: d.sheetID,
             sheetDisclosed: d.sheetDisclosed,
@@ -89299,7 +89859,7 @@ function requireImageResources() {
             materialsDisclosed: d.materialsDisclosed
           }));
         }
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
       }
     );
     addHandler(
@@ -89407,13 +89967,13 @@ function requireImageResources() {
             });
           }
           if (leftBytes()) {
-            const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
+            const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
             const slicesById = /* @__PURE__ */ new Map();
             for (const s of slices) {
               if (!slicesById.has(s.id))
                 slicesById.set(s.id, s);
             }
-            desc.slices.forEach((d) => {
+            desc2.slices.forEach((d) => {
               const slice = slicesById.get(d.sliceID);
               if (slice) {
                 slice.topOutset = d.topOutset;
@@ -89424,13 +89984,13 @@ function requireImageResources() {
             });
           }
         } else if (version === 7 || version === 8) {
-          const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
+          const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
           if (!target2.slices)
             target2.slices = [];
           target2.slices.push({
-            groupName: (_a = desc.baseName) !== null && _a !== void 0 ? _a : "",
-            bounds: boundsFromBounds(desc.bounds),
-            slices: desc.slices.map((s) => {
+            groupName: (_a = desc2.baseName) !== null && _a !== void 0 ? _a : "",
+            bounds: boundsFromBounds(desc2.bounds),
+            slices: desc2.slices.map((s) => {
               var _a2;
               return Object.assign(Object.assign({}, s["Nm  "] ? { name: s["Nm  "] } : {}), { id: s.sliceID, groupId: s.groupID, associatedLayerId: (_a2 = s.associatedLayer) !== null && _a2 !== void 0 ? _a2 : 0, origin: descriptor_1.ESliceOrigin.decode(s.origin), type: descriptor_1.ESliceType.decode(s.Type), bounds: boundsFromBounds(s.bounds), url: s.url, target: s.null, message: s.Msge, altTag: s.altTag, cellTextIsHTML: s.cellTextIsHTML, cellText: s.cellText, horizontalAlignment: descriptor_1.ESliceHorzAlign.decode(s.horzAlign), verticalAlignment: descriptor_1.ESliceVertAlign.decode(s.vertAlign), backgroundColorType: descriptor_1.ESliceBGColorType.decode(s.bgColorType), backgroundColor: s.bgColor ? { r: s.bgColor["Rd  "], g: s.bgColor["Grn "], b: s.bgColor["Bl  "], a: s.bgColor.alpha } : { r: 0, g: 0, b: 0, a: 0 }, topOutset: s.topOutset || 0, leftOutset: s.leftOutset || 0, bottomOutset: s.bottomOutset || 0, rightOutset: s.rightOutset || 0 });
             })
@@ -89481,7 +90041,7 @@ function requireImageResources() {
           (0, psdWriter_1.writeUint8)(writer, g2);
           (0, psdWriter_1.writeUint8)(writer, b4);
         }
-        const desc = {
+        const desc2 = {
           bounds: boundsToBounds(bounds),
           slices: []
         };
@@ -89495,9 +90055,9 @@ function requireImageResources() {
           slice.leftOutset = s.leftOutset || 0;
           slice.bottomOutset = s.bottomOutset || 0;
           slice.rightOutset = s.rightOutset || 0;
-          desc.slices.push(slice);
+          desc2.slices.push(slice);
         });
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc, "slices");
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2, "slices");
       }
     );
     addHandler(1064, (target2) => target2.pixelAspectRatio !== void 0, (reader, target2) => {
@@ -89749,11 +90309,11 @@ function requireImageResources() {
       writeUtf8String(writer, target2.imageReadyDataSets);
     });
     addHandler(1088, (target2) => target2.pathSelectionState !== void 0, (reader, target2, _left) => {
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-      target2.pathSelectionState = desc["null"];
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+      target2.pathSelectionState = desc2["null"];
     }, (writer, target2) => {
-      const desc = { "null": (0, descriptor_1.pathSelectionStateToReference)(target2.pathSelectionState) };
-      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+      const desc2 = { "null": (0, descriptor_1.pathSelectionStateToReference)(target2.pathSelectionState) };
+      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
     });
     addHandler(
       1025,
@@ -89805,8 +90365,8 @@ function requireImageResources() {
         return !!((_a = target2.savedPaths) === null || _a === void 0 ? void 0 : _a.some((path2) => path2.vectorOrigination));
       },
       (reader, target2, left) => {
-        const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-        desc.keyRootDescriptorList.forEach((item, i) => {
+        const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+        desc2.keyRootDescriptorList.forEach((item, i) => {
           var _a, _b;
           const keyDescriptorList = (0, additionalInfo_1.parseKeyDescriptorList)(item);
           if (!keyDescriptorList.length)
@@ -89821,13 +90381,13 @@ function requireImageResources() {
         (0, psdReader_1.skipBytes)(reader, left());
       },
       (writer, target2) => {
-        const desc = {
+        const desc2 = {
           keyRootDescriptorList: target2.savedPaths.slice(0, MAX_SAVED_PATHS).map((path2) => {
             var _a, _b;
             return (0, additionalInfo_1.serializeKeyDescriptorList)((_b = (_a = path2.vectorOrigination) === null || _a === void 0 ? void 0 : _a.keyDescriptorList) !== null && _b !== void 0 ? _b : []);
           })
         };
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
       },
       { name: () => "OriginDataIRB" }
     );
@@ -89881,9 +90441,9 @@ function requireImageResources() {
               const key4 = (0, psdReader_1.readSignature)(reader);
               (0, psdReader_1.readSection)(reader, 1, (left3) => {
                 if (key4 === "AnDs") {
-                  const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
+                  const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
                   target2.animations = {
-                    frames: desc.FrIn.map((x) => {
+                    frames: desc2.FrIn.map((x) => {
                       const frame2 = {
                         id: x.FrID,
                         delay: (x.FrDl || 0) / 100,
@@ -89896,15 +90456,15 @@ function requireImageResources() {
                         frame2.globalAltitude = x.FrGL;
                       return frame2;
                     }),
-                    animations: desc.FSts.map((x) => ({
+                    animations: desc2.FSts.map((x) => ({
                       id: x.FsID,
                       frames: x.FsFr,
                       repeats: x.LCnt,
                       activeFrame: x.AFrm || 0
                     }))
                   };
-                  if (desc.AFSt !== void 0)
-                    target2.animations.activeAnimation = desc.AFSt;
+                  if (desc2.AFSt !== void 0)
+                    target2.animations.activeAnimation = desc2.AFSt;
                   (0, psdReader_1.skipBytes)(reader, left3());
                 } else if (key4 === "Roll") {
                   const bytes2 = (0, psdReader_1.readBytes)(reader, left3());
@@ -89947,7 +90507,7 @@ function requireImageResources() {
             (0, psdWriter_1.writeSignature)(writer, "8BIM");
             (0, psdWriter_1.writeSignature)(writer, "AnDs");
             (0, psdWriter_1.writeSection)(writer, 1, () => {
-              const desc = Object.assign(Object.assign({}, target2.animations.activeAnimation !== void 0 ? { AFSt: target2.animations.activeAnimation } : {}), { FrIn: [], FSts: [] });
+              const desc2 = Object.assign(Object.assign({}, target2.animations.activeAnimation !== void 0 ? { AFSt: target2.animations.activeAnimation } : {}), { FrIn: [], FSts: [] });
               for (let i = 0; i < target2.animations.frames.length; i++) {
                 const f2 = target2.animations.frames[i];
                 const frame2 = {
@@ -89960,7 +90520,7 @@ function requireImageResources() {
                   frame2.FrGA = f2.globalAngle;
                 if (f2.globalAltitude !== void 0)
                   frame2.FrGL = f2.globalAltitude;
-                desc.FrIn.push(frame2);
+                desc2.FrIn.push(frame2);
               }
               for (let i = 0; i < target2.animations.animations.length; i++) {
                 const a = target2.animations.animations[i];
@@ -89970,9 +90530,9 @@ function requireImageResources() {
                   FsFr: a.frames,
                   LCnt: a.repeats | 0
                 };
-                desc.FSts.push(anim2);
+                desc2.FSts.push(anim2);
               }
-              (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+              (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
             });
             (0, psdWriter_1.writeSignature)(writer, "8BIM");
             (0, psdWriter_1.writeSignature)(writer, "Roll");
@@ -93599,8 +94159,8 @@ function requireAdditionalInfo() {
     });
     addHandler("vscg", (target2) => target2.vectorFill !== void 0 && target2.vectorStroke !== void 0, (reader, target2, left) => {
       (0, psdReader_1.readSignature)(reader);
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-      target2.vectorFill = (0, descriptor_1.parseVectorContent)(desc);
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+      target2.vectorFill = (0, descriptor_1.parseVectorContent)(desc2);
       (0, psdReader_1.skipBytes)(reader, left());
     }, (writer, target2) => {
       const { descriptor: descriptor2, key: key2 } = (0, descriptor_1.serializeVectorContent)(target2.vectorFill);
@@ -93765,9 +94325,9 @@ function requireAdditionalInfo() {
         rectangleCornerD: (0, descriptor_1.xyToHorzVrtc)(corners2[3])
       };
     }
-    function parseKeyDescriptorList(desc) {
+    function parseKeyDescriptorList(desc2) {
       const keyDescriptorList = [];
-      for (const i of desc.keyDescriptorList) {
+      for (const i of desc2.keyDescriptorList) {
         const item = {};
         if (i.keyShapeInvalidated != null)
           item.keyShapeInvalidated = i.keyShapeInvalidated;
@@ -93831,11 +94391,11 @@ function requireAdditionalInfo() {
       return keyDescriptorList;
     }
     function serializeKeyDescriptorList(keyDescriptorList) {
-      const desc = { keyDescriptorList: [] };
+      const desc2 = { keyDescriptorList: [] };
       for (let i = 0; i < keyDescriptorList.length; i++) {
         const item = keyDescriptorList[i];
-        desc.keyDescriptorList.push({});
-        const out = desc.keyDescriptorList[desc.keyDescriptorList.length - 1];
+        desc2.keyDescriptorList.push({});
+        const out = desc2.keyDescriptorList[desc2.keyDescriptorList.length - 1];
         if (item.keyOriginType != null)
           out.keyOriginType = item.keyOriginType;
         if (item.keyOriginResolution != null)
@@ -93908,30 +94468,30 @@ function requireAdditionalInfo() {
           out.keyShapeInvalidated = item.keyShapeInvalidated;
         out.keyOriginIndex = i;
       }
-      return desc;
+      return desc2;
     }
     addHandler("vogk", hasKey("vectorOrigination"), (reader, target2, left) => {
       if ((0, psdReader_1.readInt32)(reader) !== 1)
         throw new Error(`Invalid vogk version`);
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-      target2.vectorOrigination = { keyDescriptorList: parseKeyDescriptorList(desc) };
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+      target2.vectorOrigination = { keyDescriptorList: parseKeyDescriptorList(desc2) };
       (0, psdReader_1.skipBytes)(reader, left());
     }, (writer, target2) => {
-      const desc = serializeKeyDescriptorList(target2.vectorOrigination.keyDescriptorList);
+      const desc2 = serializeKeyDescriptorList(target2.vectorOrigination.keyDescriptorList);
       (0, psdWriter_1.writeInt32)(writer, 1);
-      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
     });
     addHandler("lmfx", (target2) => target2.effects !== void 0 && !isGroupLayer(target2) && hasMultiEffects(target2.effects), (reader, target2, left) => {
       const version = (0, psdReader_1.readUint32)(reader);
       if (version !== 0)
         throw new Error("Invalid lmfx version");
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-      target2.effects = (0, descriptor_1.parseEffects)(desc, reader);
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+      target2.effects = (0, descriptor_1.parseEffects)(desc2, reader);
       (0, psdReader_1.skipBytes)(reader, left());
     }, (writer, target2) => {
-      const desc = (0, descriptor_1.serializeEffects)(target2.effects, writer, true);
+      const desc2 = (0, descriptor_1.serializeEffects)(target2.effects, writer, true);
       (0, psdWriter_1.writeUint32)(writer, 0);
-      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
     });
     addHandler("lrFX", hasKey("effects"), (reader, target2, left) => {
       if (!target2.effects)
@@ -94177,38 +94737,38 @@ function requireAdditionalInfo() {
       shallow: "shallow",
       deep: "deep"
     });
-    function parseLayerStateBlendOptions(desc, target2) {
-      if (desc["Md  "] !== void 0)
-        target2.blendMode = descriptor_1.BlnM.decode(desc["Md  "]);
-      if (desc.Opct !== void 0)
-        target2.opacity = (0, descriptor_1.parsePercent)(desc.Opct);
-      if (desc.fillOpacity !== void 0)
-        target2.fillOpacity = (0, descriptor_1.parsePercent)(desc.fillOpacity);
-      if (desc.blendInterior !== void 0)
-        target2.blendInteriorElements = desc.blendInterior;
-      if (desc.blendClipped !== void 0)
-        target2.blendClippedElements = desc.blendClipped;
-      if (desc.knockout !== void 0)
-        target2.knockout = knockoutType.decode(desc.knockout);
+    function parseLayerStateBlendOptions(desc2, target2) {
+      if (desc2["Md  "] !== void 0)
+        target2.blendMode = descriptor_1.BlnM.decode(desc2["Md  "]);
+      if (desc2.Opct !== void 0)
+        target2.opacity = (0, descriptor_1.parsePercent)(desc2.Opct);
+      if (desc2.fillOpacity !== void 0)
+        target2.fillOpacity = (0, descriptor_1.parsePercent)(desc2.fillOpacity);
+      if (desc2.blendInterior !== void 0)
+        target2.blendInteriorElements = desc2.blendInterior;
+      if (desc2.blendClipped !== void 0)
+        target2.blendClippedElements = desc2.blendClipped;
+      if (desc2.knockout !== void 0)
+        target2.knockout = knockoutType.decode(desc2.knockout);
     }
     function serializeLayerStateBlendOptions(source) {
-      const desc = {};
+      const desc2 = {};
       if (source.blendMode !== void 0)
-        desc["Md  "] = descriptor_1.BlnM.encode(source.blendMode);
+        desc2["Md  "] = descriptor_1.BlnM.encode(source.blendMode);
       if (source.opacity !== void 0)
-        desc.Opct = (0, descriptor_1.unitsPercentF)(source.opacity);
+        desc2.Opct = (0, descriptor_1.unitsPercentF)(source.opacity);
       if (source.fillOpacity !== void 0)
-        desc.fillOpacity = (0, descriptor_1.unitsPercentF)(source.fillOpacity);
+        desc2.fillOpacity = (0, descriptor_1.unitsPercentF)(source.fillOpacity);
       if (source.blendInteriorElements !== void 0)
-        desc.blendInterior = !!source.blendInteriorElements;
+        desc2.blendInterior = !!source.blendInteriorElements;
       if (source.blendClippedElements !== void 0)
-        desc.blendClipped = !!source.blendClippedElements;
+        desc2.blendClipped = !!source.blendClippedElements;
       if (source.knockout !== void 0)
-        desc.knockout = knockoutType.encode(source.knockout);
-      return Object.keys(desc).length ? desc : void 0;
+        desc2.knockout = knockoutType.encode(source.knockout);
+      return Object.keys(desc2).length ? desc2 : void 0;
     }
-    function parseLayerStateSpecific(desc, target2) {
-      const settings = desc.textLayerSettings;
+    function parseLayerStateSpecific(desc2, target2) {
+      const settings = desc2.textLayerSettings;
       if (settings) {
         target2.text = {
           warp: {
@@ -94221,14 +94781,14 @@ function requireAdditionalInfo() {
           warpRect: settings.textLayerSettingsWarpRect || [0, 0, 0, 0]
         };
       }
-      if (desc.placedLayerSettings)
-        target2.placedLayerCompId = desc.placedLayerSettings.placedLayerCompID;
+      if (desc2.placedLayerSettings)
+        target2.placedLayerCompId = desc2.placedLayerSettings.placedLayerCompID;
     }
     function serializeLayerStateSpecific(source) {
-      const desc = {};
+      const desc2 = {};
       const text2 = source.text;
       if (text2) {
-        desc.textLayerSettings = {
+        desc2.textLayerSettings = {
           warpStyle: descriptor_1.warpStyle.encode(text2.warp.style),
           warpValue: text2.warp.value || 0,
           warpPerspective: text2.warp.perspective || 0,
@@ -94238,8 +94798,8 @@ function requireAdditionalInfo() {
         };
       }
       if (source.placedLayerCompId !== void 0)
-        desc.placedLayerSettings = { placedLayerCompID: source.placedLayerCompId };
-      return Object.keys(desc).length ? desc : void 0;
+        desc2.placedLayerSettings = { placedLayerCompID: source.placedLayerCompId };
+      return Object.keys(desc2).length ? desc2 : void 0;
     }
     addHandler(
       "shmd",
@@ -94260,14 +94820,14 @@ function requireAdditionalInfo() {
             (0, psdReader_1.readSection)(reader, 1, (left2) => {
               var _a, _b, _c;
               if (key2 === "cust") {
-                const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-                if (desc.layerTime !== void 0)
-                  target2.timestamp = desc.layerTime;
+                const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+                if (desc2.layerTime !== void 0)
+                  target2.timestamp = desc2.layerTime;
               } else if (key2 === "mlst") {
-                const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
+                const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
                 target2.animationFrames = [];
-                for (let i2 = 0; i2 < desc.LaSt.length; i2++) {
-                  const f2 = desc.LaSt[i2];
+                for (let i2 = 0; i2 < desc2.LaSt.length; i2++) {
+                  const f2 = desc2.LaSt[i2];
                   const frame2 = { frames: f2.FrLs };
                   if (f2.enab !== void 0)
                     frame2.enable = f2.enab;
@@ -94298,28 +94858,28 @@ function requireAdditionalInfo() {
                   unifyLayerVisibility: (flags & 4) !== 0
                 };
               } else if (key2 === "tmln") {
-                const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-                const timeScope = desc.timeScope;
+                const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+                const timeScope = desc2.timeScope;
                 const timeline = {
                   start: (0, descriptor_1.frac)(timeScope.Strt),
                   duration: (0, descriptor_1.frac)(timeScope.duration),
                   inTime: (0, descriptor_1.frac)(timeScope.inTime),
                   outTime: (0, descriptor_1.frac)(timeScope.outTime),
-                  autoScope: desc.autoScope,
-                  audioLevel: desc.audioLevel
+                  autoScope: desc2.autoScope,
+                  audioLevel: desc2.audioLevel
                 };
-                if (desc.trackList) {
-                  timeline.tracks = (0, descriptor_1.parseTrackList)(desc.trackList, reader);
+                if (desc2.trackList) {
+                  timeline.tracks = (0, descriptor_1.parseTrackList)(desc2.trackList, reader);
                 }
                 target2.timeline = timeline;
               } else if (key2 === "cmls") {
-                const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
+                const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
                 target2.comps = {
                   settings: []
                 };
-                if (desc.origFXRefPoint)
-                  target2.comps.originalEffectsReferencePoint = { x: desc.origFXRefPoint.Hrzn, y: desc.origFXRefPoint.Vrtc };
-                for (const item of desc.layerSettings) {
+                if (desc2.origFXRefPoint)
+                  target2.comps.originalEffectsReferencePoint = { x: desc2.origFXRefPoint.Hrzn, y: desc2.origFXRefPoint.Vrtc };
+                for (const item of desc2.layerSettings) {
                   target2.comps.settings.push({ compList: item.compList });
                   const t2 = target2.comps.settings[target2.comps.settings.length - 1];
                   if ("enab" in item)
@@ -94338,9 +94898,9 @@ function requireAdditionalInfo() {
                     parseLayerStateSpecific(item.layerSpecific, t2);
                 }
               } else if (key2 === "extn") {
-                const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-                if (desc.generatorSettings)
-                  target2.generatorSettings = parseGeneratorSettings(desc.generatorSettings);
+                const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+                if (desc2.generatorSettings)
+                  target2.generatorSettings = parseGeneratorSettings(desc2.generatorSettings);
               } else {
                 reader.logMissingFeatures && reader.log('Unhandled "shmd" section key', key2);
               }
@@ -94378,7 +94938,7 @@ function requireAdditionalInfo() {
           (0, psdWriter_1.writeUint8)(writer, 0);
           (0, psdWriter_1.writeZeros)(writer, 3);
           (0, psdWriter_1.writeSection)(writer, 2, () => {
-            const desc = {
+            const desc2 = {
               LaID: getLayerId(target2, options),
               LaSt: []
             };
@@ -94404,9 +94964,9 @@ function requireAdditionalInfo() {
               const blendOptions = serializeLayerStateBlendOptions(f2);
               if (blendOptions)
                 frame2.blendOptions = blendOptions;
-              desc.LaSt.push(frame2);
+              desc2.LaSt.push(frame2);
             }
-            (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc, descriptor_1.layerStateRoot);
+            (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2, descriptor_1.layerStateRoot);
           }, true);
         }
         if (animationFrameFlags) {
@@ -94426,7 +94986,7 @@ function requireAdditionalInfo() {
           (0, psdWriter_1.writeUint8)(writer, 0);
           (0, psdWriter_1.writeZeros)(writer, 3);
           (0, psdWriter_1.writeSection)(writer, 2, () => {
-            const desc = {
+            const desc2 = {
               Vrsn: 1,
               timeScope: {
                 Vrsn: 1,
@@ -94439,10 +94999,10 @@ function requireAdditionalInfo() {
               audioLevel: timeline.audioLevel
             };
             if (timeline.tracks) {
-              desc.trackList = (0, descriptor_1.serializeTrackList)(timeline.tracks, writer);
+              desc2.trackList = (0, descriptor_1.serializeTrackList)(timeline.tracks, writer);
             }
-            desc.LyrI = getLayerId(target2, options);
-            (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc, "anim");
+            desc2.LyrI = getLayerId(target2, options);
+            (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2, "anim");
           }, true);
         }
         if (timestamp !== void 0) {
@@ -94451,10 +95011,10 @@ function requireAdditionalInfo() {
           (0, psdWriter_1.writeUint8)(writer, 0);
           (0, psdWriter_1.writeZeros)(writer, 3);
           (0, psdWriter_1.writeSection)(writer, 2, () => {
-            const desc = {
+            const desc2 = {
               layerTime: timestamp
             };
-            (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "metadata", desc);
+            (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "metadata", desc2);
           }, true);
         }
         if (comps) {
@@ -94463,12 +95023,12 @@ function requireAdditionalInfo() {
           (0, psdWriter_1.writeUint8)(writer, 0);
           (0, psdWriter_1.writeZeros)(writer, 3);
           (0, psdWriter_1.writeSection)(writer, 2, () => {
-            const desc = {};
+            const desc2 = {};
             if (comps.originalEffectsReferencePoint) {
-              desc.origFXRefPoint = { Hrzn: comps.originalEffectsReferencePoint.x, Vrtc: comps.originalEffectsReferencePoint.y };
+              desc2.origFXRefPoint = { Hrzn: comps.originalEffectsReferencePoint.x, Vrtc: comps.originalEffectsReferencePoint.y };
             }
-            desc.LyrI = getLayerId(target2, options);
-            desc.layerSettings = [];
+            desc2.LyrI = getLayerId(target2, options);
+            desc2.layerSettings = [];
             for (const item of comps.settings) {
               const t2 = {};
               if (item.enabled !== void 0)
@@ -94490,9 +95050,9 @@ function requireAdditionalInfo() {
               if (layerSpecific)
                 t2.layerSpecific = layerSpecific;
               t2.compList = item.compList;
-              desc.layerSettings.push(t2);
+              desc2.layerSettings.push(t2);
             }
-            (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc, descriptor_1.layerStateRoot);
+            (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2, descriptor_1.layerStateRoot);
           }, true);
         }
         if (generatorSettings) {
@@ -94507,34 +95067,34 @@ function requireAdditionalInfo() {
       }
     );
     addHandler("PxSc", hasKey("pixelSource"), (reader, target2) => {
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader, true);
-      if (desc.pixelSourceType === 1986285651) {
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader, true);
+      if (desc2.pixelSourceType === 1986285651) {
         target2.pixelSource = {
           type: "vdPS",
-          origin: { x: desc.origin.Hrzn, y: desc.origin.Vrtc },
+          origin: { x: desc2.origin.Hrzn, y: desc2.origin.Vrtc },
           interpretation: {
-            interpretAlpha: desc.interpretation.interpretAlpha.split(".")[1],
-            profile: desc.interpretation.profile
+            interpretAlpha: desc2.interpretation.interpretAlpha.split(".")[1],
+            profile: desc2.interpretation.profile
           },
           frameReader: {
             type: "QTFR",
             link: {
-              name: desc.frameReader["Lnk "]["Nm  "],
-              fullPath: desc.frameReader["Lnk "].fullPath,
-              originalPath: desc.frameReader["Lnk "].originalPath,
-              relativePath: desc.frameReader["Lnk "].relPath,
-              alias: desc.frameReader["Lnk "].alis
+              name: desc2.frameReader["Lnk "]["Nm  "],
+              fullPath: desc2.frameReader["Lnk "].fullPath,
+              originalPath: desc2.frameReader["Lnk "].originalPath,
+              relativePath: desc2.frameReader["Lnk "].relPath,
+              alias: desc2.frameReader["Lnk "].alis
             },
-            mediaDescriptor: desc.frameReader.mediaDescriptor
+            mediaDescriptor: desc2.frameReader.mediaDescriptor
           },
-          showAlteredVideo: desc.showAlteredVideo
+          showAlteredVideo: desc2.showAlteredVideo
         };
       } else {
         reader.log(`Unknown pixelSourceType`);
       }
     }, (writer, target2) => {
       const source = target2.pixelSource;
-      const desc = {
+      const desc2 = {
         _name: "",
         _classID: "PixelSource",
         pixelSourceType: 1986285651,
@@ -94569,32 +95129,32 @@ function requireAdditionalInfo() {
         },
         showAlteredVideo: source.showAlteredVideo
       };
-      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "PixelSource", desc);
+      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "PixelSource", desc2);
     });
     addHandler("vstk", hasKey("vectorStroke"), (reader, target2, left) => {
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
       target2.vectorStroke = {
-        strokeEnabled: desc.strokeEnabled,
-        fillEnabled: desc.fillEnabled,
-        lineWidth: (0, descriptor_1.parseUnits)(desc.strokeStyleLineWidth),
-        lineDashOffset: (0, descriptor_1.parseUnits)(desc.strokeStyleLineDashOffset),
-        miterLimit: desc.strokeStyleMiterLimit,
-        lineCapType: descriptor_1.strokeStyleLineCapType.decode(desc.strokeStyleLineCapType),
-        lineJoinType: descriptor_1.strokeStyleLineJoinType.decode(desc.strokeStyleLineJoinType),
-        lineAlignment: descriptor_1.strokeStyleLineAlignment.decode(desc.strokeStyleLineAlignment),
-        scaleLock: desc.strokeStyleScaleLock,
-        strokeAdjust: desc.strokeStyleStrokeAdjust,
-        lineDashSet: (desc.strokeStyleLineDashSet || []).map(descriptor_1.parseUnits),
-        blendMode: descriptor_1.BlnM.decode(desc.strokeStyleBlendMode),
-        opacity: (0, descriptor_1.parsePercent)(desc.strokeStyleOpacity),
-        content: (0, descriptor_1.parseVectorContent)(desc.strokeStyleContent),
-        resolution: desc.strokeStyleResolution
+        strokeEnabled: desc2.strokeEnabled,
+        fillEnabled: desc2.fillEnabled,
+        lineWidth: (0, descriptor_1.parseUnits)(desc2.strokeStyleLineWidth),
+        lineDashOffset: (0, descriptor_1.parseUnits)(desc2.strokeStyleLineDashOffset),
+        miterLimit: desc2.strokeStyleMiterLimit,
+        lineCapType: descriptor_1.strokeStyleLineCapType.decode(desc2.strokeStyleLineCapType),
+        lineJoinType: descriptor_1.strokeStyleLineJoinType.decode(desc2.strokeStyleLineJoinType),
+        lineAlignment: descriptor_1.strokeStyleLineAlignment.decode(desc2.strokeStyleLineAlignment),
+        scaleLock: desc2.strokeStyleScaleLock,
+        strokeAdjust: desc2.strokeStyleStrokeAdjust,
+        lineDashSet: (desc2.strokeStyleLineDashSet || []).map(descriptor_1.parseUnits),
+        blendMode: descriptor_1.BlnM.decode(desc2.strokeStyleBlendMode),
+        opacity: (0, descriptor_1.parsePercent)(desc2.strokeStyleOpacity),
+        content: (0, descriptor_1.parseVectorContent)(desc2.strokeStyleContent),
+        resolution: desc2.strokeStyleResolution
       };
       (0, psdReader_1.skipBytes)(reader, left());
     }, (writer, target2) => {
       var _a, _b, _c;
       const stroke = target2.vectorStroke;
-      const desc = {
+      const desc2 = {
         strokeStyleVersion: 2,
         strokeEnabled: !!stroke.strokeEnabled,
         fillEnabled: !!stroke.fillEnabled,
@@ -94612,38 +95172,38 @@ function requireAdditionalInfo() {
         strokeStyleContent: (0, descriptor_1.serializeVectorContent)(stroke.content || { type: "color", color: { r: 0, g: 0, b: 0 } }).descriptor,
         strokeStyleResolution: (_c = stroke.resolution) !== null && _c !== void 0 ? _c : 72
       };
-      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "strokeStyle", desc);
+      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "strokeStyle", desc2);
     });
     addHandler(
       "artb",
       // per-layer arboard info
       hasKey("artboard"),
       (reader, target2, left) => {
-        const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-        const rect = desc.artboardRect;
+        const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+        const rect = desc2.artboardRect;
         target2.artboard = {
           rect: { top: rect["Top "], left: rect.Left, bottom: rect.Btom, right: rect.Rght },
-          guideIndices: desc.guideIndeces,
-          presetName: desc.artboardPresetName
+          guideIndices: desc2.guideIndeces,
+          presetName: desc2.artboardPresetName
         };
-        if (desc["Clr "])
-          target2.artboard.color = (0, descriptor_1.parseColor)(desc["Clr "]);
-        if (desc.artboardBackgroundType !== void 0)
-          target2.artboard.backgroundType = desc.artboardBackgroundType;
+        if (desc2["Clr "])
+          target2.artboard.color = (0, descriptor_1.parseColor)(desc2["Clr "]);
+        if (desc2.artboardBackgroundType !== void 0)
+          target2.artboard.backgroundType = desc2.artboardBackgroundType;
         (0, psdReader_1.skipBytes)(reader, left());
       },
       (writer, target2) => {
         var _a;
         const artboard = target2.artboard;
         const rect = artboard.rect;
-        const desc = {
+        const desc2 = {
           artboardRect: { "Top ": rect.top, Left: rect.left, Btom: rect.bottom, Rght: rect.right },
           guideIndeces: artboard.guideIndices || [],
           artboardPresetName: artboard.presetName || "",
           "Clr ": (0, descriptor_1.serializeColor)(artboard.color),
           artboardBackgroundType: (_a = artboard.backgroundType) !== null && _a !== void 0 ? _a : 1
         };
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "artboard", desc);
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "artboard", desc2);
       }
     );
     addHandler("sn2P", hasKey("usingAlignedRendering"), (reader, target2) => target2.usingAlignedRendering = !!(0, psdReader_1.readUint32)(reader), (writer, target2) => (0, psdWriter_1.writeUint32)(writer, target2.usingAlignedRendering ? 1 : 0));
@@ -94683,7 +95243,7 @@ function requireAdditionalInfo() {
     }
     function encodeWarp(warp2) {
       const bounds = warp2.bounds;
-      const desc = Object.assign(Object.assign({ warpStyle: descriptor_1.warpStyle.encode(warp2.style) }, warp2.values ? { warpValues: warp2.values } : { warpValue: warp2.value || 0 }), { warpPerspective: warp2.perspective || 0, warpPerspectiveOther: warp2.perspectiveOther || 0, warpRotate: descriptor_1.Ornt.encode(warp2.rotate), bounds: (
+      const desc2 = Object.assign(Object.assign({ warpStyle: descriptor_1.warpStyle.encode(warp2.style) }, warp2.values ? { warpValues: warp2.values } : { warpValue: warp2.value || 0 }), { warpPerspective: warp2.perspective || 0, warpPerspectiveOther: warp2.perspectiveOther || 0, warpRotate: descriptor_1.Ornt.encode(warp2.rotate), bounds: (
         /*1 ? { // testing
             _classID: 'classFloatRect',
             'Top ': bounds && bounds.top && bounds.top.value || 0,
@@ -94700,16 +95260,16 @@ function requireAdditionalInfo() {
       ), uOrder: warp2.uOrder || 0, vOrder: warp2.vOrder || 0 });
       const isQuilt = isQuiltWarp(warp2);
       if (isQuilt) {
-        const desc2 = desc;
-        desc2.deformNumRows = warp2.deformNumRows || 0;
-        desc2.deformNumCols = warp2.deformNumCols || 0;
+        const desc22 = desc2;
+        desc22.deformNumRows = warp2.deformNumRows || 0;
+        desc22.deformNumCols = warp2.deformNumCols || 0;
       }
       const customEnvelopeWarp = warp2.customEnvelopeWarp;
       if (customEnvelopeWarp) {
         const meshPoints = customEnvelopeWarp.meshPoints || [];
         if (isQuilt) {
-          const desc2 = desc;
-          desc2.customEnvelopeWarp = {
+          const desc22 = desc2;
+          desc22.customEnvelopeWarp = {
             _name: "",
             _classID: "customEnvelopeWarp",
             quiltSliceX: [{
@@ -94726,7 +95286,7 @@ function requireAdditionalInfo() {
             ]
           };
         } else {
-          desc.customEnvelopeWarp = {
+          desc2.customEnvelopeWarp = {
             _name: "",
             _classID: "customEnvelopeWarp",
             meshPoints: [
@@ -94736,7 +95296,7 @@ function requireAdditionalInfo() {
           };
         }
       }
-      return desc;
+      return desc2;
     }
     addHandler(
       "PlLd",
@@ -94824,10 +95384,10 @@ function requireAdditionalInfo() {
     function uint8ToPoints(array) {
       return arrayToPoints(uint8ToFloat32(array));
     }
-    function hrznVrtcToPoint(desc) {
+    function hrznVrtcToPoint(desc2) {
       return {
-        x: (0, descriptor_1.parseUnits)(desc.Hrzn),
-        y: (0, descriptor_1.parseUnits)(desc.Vrtc)
+        x: (0, descriptor_1.parseUnits)(desc2.Hrzn),
+        y: (0, descriptor_1.parseUnits)(desc2.Vrtc)
       };
     }
     function pointToHrznVrtc(point) {
@@ -94914,11 +95474,11 @@ function requireAdditionalInfo() {
     ];
     const cameraRawCurveKeys = ["Crv ", "CrvR", "CrvG", "CrvB"];
     const cameraRawFilterID = 2783;
-    function parseCameraRawSettings(desc, reader) {
+    function parseCameraRawSettings(desc2, reader) {
       var _a;
       const settings = {};
       for (const [path2, key2] of cameraRawSettings) {
-        let value = desc[key2];
+        let value = desc2[key2];
         if (value === void 0)
           continue;
         if (key2 === "WBal") {
@@ -94935,7 +95495,7 @@ function requireAdditionalInfo() {
           target2 = target2[parts2[i]] = (_a = target2[parts2[i]]) !== null && _a !== void 0 ? _a : {};
         target2[parts2[parts2.length - 1]] = value;
       }
-      for (const key2 of Object.keys(desc)) {
+      for (const key2 of Object.keys(desc2)) {
         if (key2 !== "_name" && key2 !== "_classID" && !cameraRawSettings.some((s) => s[1] === key2)) {
           reader.logMissingFeatures && reader.log(`Unhandled Camera Raw Filter setting: ${key2}`);
         }
@@ -94943,7 +95503,7 @@ function requireAdditionalInfo() {
       return settings;
     }
     function serializeCameraRawSettings(settings) {
-      const desc = { _name: "", _classID: descriptor_1.cameraRawFilterClassID };
+      const desc2 = { _name: "", _classID: descriptor_1.cameraRawFilterClassID };
       for (const [path2, key2] of cameraRawSettings) {
         let value = settings;
         for (const part3 of path2.split("."))
@@ -94957,9 +95517,9 @@ function requireAdditionalInfo() {
         } else if (typeof value === "number" && key2 !== "Ex12" && key2 !== "ShpR") {
           value = Math.round(value);
         }
-        desc[key2] = value;
+        desc2[key2] = value;
       }
-      return desc;
+      return desc2;
     }
     function parseFilterFXItem(f2, reader) {
       const base2 = {
@@ -95435,14 +95995,14 @@ function requireAdditionalInfo() {
         }
       }
     }
-    function parseFilterFX(desc, reader) {
+    function parseFilterFX(desc2, reader) {
       return {
-        enabled: desc.enab,
-        validAtPosition: desc.validAtPosition,
-        maskEnabled: desc.filterMaskEnable,
-        maskLinked: desc.filterMaskLinked,
-        maskExtendWithWhite: desc.filterMaskExtendWithWhite,
-        list: desc.filterFXList.map((x) => parseFilterFXItem(x, reader)).filter((x) => !!x)
+        enabled: desc2.enab,
+        validAtPosition: desc2.validAtPosition,
+        maskEnabled: desc2.filterMaskEnable,
+        maskLinked: desc2.filterMaskLinked,
+        maskExtendWithWhite: desc2.filterMaskExtendWithWhite,
+        list: desc2.filterFXList.map((x) => parseFilterFXItem(x, reader)).filter((x) => !!x)
       };
     }
     function uvRadius(t2) {
@@ -96056,38 +96616,38 @@ function requireAdditionalInfo() {
         const version = (0, psdReader_1.readInt32)(reader);
         if (version !== 4 && version !== 5)
           throw new Error(`Invalid SoLd version`);
-        const desc = (0, descriptor_1.readVersionAndDescriptor)(reader, true);
+        const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader, true);
         target2.placedLayer = {
-          id: desc.Idnt,
-          placed: desc.placed,
-          type: (0, helpers_1.arrayItem)(placedLayerTypes, desc.Type),
-          pageNumber: desc.PgNm,
-          totalPages: desc.totalPages,
-          frameStep: (0, descriptor_1.frac)(desc.frameStep),
-          duration: (0, descriptor_1.frac)(desc.duration),
-          frameCount: desc.frameCount,
-          transform: desc.Trnf,
-          width: desc["Sz  "].Wdth,
-          height: desc["Sz  "].Hght,
-          resolution: (0, descriptor_1.parseUnits)(desc.Rslt),
-          warp: parseWarp(desc.quiltWarp || desc.warp)
+          id: desc2.Idnt,
+          placed: desc2.placed,
+          type: (0, helpers_1.arrayItem)(placedLayerTypes, desc2.Type),
+          pageNumber: desc2.PgNm,
+          totalPages: desc2.totalPages,
+          frameStep: (0, descriptor_1.frac)(desc2.frameStep),
+          duration: (0, descriptor_1.frac)(desc2.duration),
+          frameCount: desc2.frameCount,
+          transform: desc2.Trnf,
+          width: desc2["Sz  "].Wdth,
+          height: desc2["Sz  "].Hght,
+          resolution: (0, descriptor_1.parseUnits)(desc2.Rslt),
+          warp: parseWarp(desc2.quiltWarp || desc2.warp)
         };
-        if (desc.nonAffineTransform && desc.nonAffineTransform.some((x, i) => x !== desc.Trnf[i])) {
-          target2.placedLayer.nonAffineTransform = desc.nonAffineTransform;
+        if (desc2.nonAffineTransform && desc2.nonAffineTransform.some((x, i) => x !== desc2.Trnf[i])) {
+          target2.placedLayer.nonAffineTransform = desc2.nonAffineTransform;
         }
-        if (desc.Crop)
-          target2.placedLayer.crop = desc.Crop;
-        if (desc.comp)
-          target2.placedLayer.comp = desc.comp;
-        if (desc.compInfo) {
+        if (desc2.Crop)
+          target2.placedLayer.crop = desc2.Crop;
+        if (desc2.comp)
+          target2.placedLayer.comp = desc2.comp;
+        if (desc2.compInfo) {
           target2.placedLayer.compInfo = {
-            compID: desc.compInfo.compID,
-            originalCompID: desc.compInfo.originalCompID
+            compID: desc2.compInfo.compID,
+            originalCompID: desc2.compInfo.originalCompID
           };
         }
-        if (desc.filterFX)
-          target2.placedLayer.filter = parseFilterFX(desc.filterFX, reader);
-        if (desc.Impr)
+        if (desc2.filterFX)
+          target2.placedLayer.filter = parseFilterFX(desc2.filterFX, reader);
+        if (desc2.Impr)
           target2.placedLayer.imported = true;
         (0, psdReader_1.skipBytes)(reader, left());
       },
@@ -96106,7 +96666,7 @@ function requireAdditionalInfo() {
         const bounds = warp2.bounds;
         const width = placed.width || (bounds ? bounds.right.value - bounds.left.value : 0);
         const height = placed.height || (bounds ? bounds.bottom.value - bounds.top.value : 0);
-        const desc = Object.assign(Object.assign({ Idnt: placed.id, placed: (_a = placed.placed) !== null && _a !== void 0 ? _a : placed.id, PgNm: placed.pageNumber || 1, totalPages: placed.totalPages || 1 }, placed.crop ? { Crop: placed.crop } : {}), {
+        const desc2 = Object.assign(Object.assign({ Idnt: placed.id, placed: (_a = placed.placed) !== null && _a !== void 0 ? _a : placed.id, PgNm: placed.pageNumber || 1, totalPages: placed.totalPages || 1 }, placed.crop ? { Crop: placed.crop } : {}), {
           frameStep: placed.frameStep || { numerator: 0, denominator: 600 },
           duration: placed.duration || { numerator: 0, denominator: 600 },
           frameCount: placed.frameCount || 0,
@@ -96125,7 +96685,7 @@ function requireAdditionalInfo() {
           Rslt: placed.resolution ? (0, descriptor_1.unitsValue)(placed.resolution, "resolution") : { units: "Density", value: 72 }
         });
         if (placed.filter) {
-          desc.filterFX = {
+          desc2.filterFX = {
             _name: "",
             _classID: "filterFXStyle",
             enab: placed.filter.enabled,
@@ -96138,8 +96698,8 @@ function requireAdditionalInfo() {
         }
         if (placed.warp && isQuiltWarp(placed.warp)) {
           const quiltWarp = encodeWarp(placed.warp);
-          desc.quiltWarp = quiltWarp;
-          desc.warp = {
+          desc2.quiltWarp = quiltWarp;
+          desc2.warp = {
             warpStyle: "warpStyle.warpNone",
             warpValue: quiltWarp.warpValue,
             warpPerspective: quiltWarp.warpPerspective,
@@ -96150,15 +96710,15 @@ function requireAdditionalInfo() {
             vOrder: quiltWarp.vOrder
           };
         } else {
-          delete desc.quiltWarp;
+          delete desc2.quiltWarp;
         }
         if (placed.comp)
-          desc.comp = placed.comp;
+          desc2.comp = placed.comp;
         if (placed.compInfo)
-          desc.compInfo = placed.compInfo;
+          desc2.compInfo = placed.compInfo;
         if (placed.imported)
-          desc.Impr = {};
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc, desc.quiltWarp ? "quiltWarp" : "warp");
+          desc2.Impr = {};
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2, desc2.quiltWarp ? "quiltWarp" : "warp");
       }
     );
     const soLdHandler = exports.infoHandlersMap["SoLd"];
@@ -96526,20 +97086,20 @@ function requireAdditionalInfo() {
           (0, psdWriter_1.writeSignature)(writer, file2.creator ? `${file2.creator}    `.substring(0, 4) : "\0\0\0\0");
           (0, psdWriter_1.writeUint64)(writer, !external && file2.data ? file2.data.byteLength : 0);
           if (file2.descriptor && file2.descriptor.compInfo) {
-            const desc = {
+            const desc2 = {
               compInfo: {
                 compID: file2.descriptor.compInfo.compID,
                 originalCompID: file2.descriptor.compInfo.originalCompID
               }
             };
             (0, psdWriter_1.writeUint8)(writer, 1);
-            (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+            (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
           } else {
             (0, psdWriter_1.writeUint8)(writer, 0);
           }
           if (external) {
-            const desc = Object.assign(Object.assign({ descVersion: 2, "Nm  ": (_b = (_a = file2.linkedFile) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : "", fullPath: (_d = (_c = file2.linkedFile) === null || _c === void 0 ? void 0 : _c.fullPath) !== null && _d !== void 0 ? _d : "" }, ((_e = file2.linkedFile) === null || _e === void 0 ? void 0 : _e.alias) !== void 0 ? { alis: file2.linkedFile.alias } : {}), { originalPath: (_g = (_f = file2.linkedFile) === null || _f === void 0 ? void 0 : _f.originalPath) !== null && _g !== void 0 ? _g : "", relPath: (_j = (_h = file2.linkedFile) === null || _h === void 0 ? void 0 : _h.relativePath) !== null && _j !== void 0 ? _j : "" });
-            (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "ExternalFileLink", desc);
+            const desc2 = Object.assign(Object.assign({ descVersion: 2, "Nm  ": (_b = (_a = file2.linkedFile) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : "", fullPath: (_d = (_c = file2.linkedFile) === null || _c === void 0 ? void 0 : _c.fullPath) !== null && _d !== void 0 ? _d : "" }, ((_e = file2.linkedFile) === null || _e === void 0 ? void 0 : _e.alias) !== void 0 ? { alis: file2.linkedFile.alias } : {}), { originalPath: (_g = (_f = file2.linkedFile) === null || _f === void 0 ? void 0 : _f.originalPath) !== null && _g !== void 0 ? _g : "", relPath: (_j = (_h = file2.linkedFile) === null || _h === void 0 ? void 0 : _h.relativePath) !== null && _j !== void 0 ? _j : "" });
+            (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "ExternalFileLink", desc2);
           }
           if (external && version > 3) {
             const time = file2.time ? new Date(file2.time) : /* @__PURE__ */ new Date();
@@ -96589,11 +97149,11 @@ function requireAdditionalInfo() {
         (0, psdReader_1.skipBytes)(reader, left());
         return;
       }
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader, true);
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader, true);
       const imageResources2 = (_a = psd2.imageResources) !== null && _a !== void 0 ? _a : psd2.imageResources = {};
       const savedPaths = (_b = imageResources2.savedPaths) !== null && _b !== void 0 ? _b : imageResources2.savedPaths = [];
-      for (let i = 0; i < desc.pathList.length && i < savedPaths.length; i++) {
-        const { pathUnicodeName, pathSymmetryClass } = desc.pathList[i];
+      for (let i = 0; i < desc2.pathList.length && i < savedPaths.length; i++) {
+        const { pathUnicodeName, pathSymmetryClass } = desc2.pathList[i];
         const path2 = savedPaths[i];
         if (imageResources2.clippingPath && imageResources2.clippingPath.name === path2.name) {
           imageResources2.clippingPath.name = pathUnicodeName;
@@ -96604,7 +97164,7 @@ function requireAdditionalInfo() {
       }
       (0, psdReader_1.skipBytes)(reader, left());
     }, (writer, _target, psd2) => {
-      const desc = {
+      const desc2 = {
         pathList: psd2.imageResources.savedPaths.map((path2) => Object.assign({ _name: "", _classID: "pathInfoClass", pathUnicodeName: path2.name }, path2.symmetryMode ? {
           pathSymmetryClass: {
             _name: "",
@@ -96613,7 +97173,7 @@ function requireAdditionalInfo() {
           }
         } : {}))
       };
-      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "pathsDataClass", desc);
+      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "pathsDataClass", desc2);
     });
     addHandler("lyvr", hasKey("version"), (reader, target2) => target2.version = (0, psdReader_1.readUint32)(reader), (writer, target2) => (0, psdWriter_1.writeUint32)(writer, target2.version));
     addHandler(
@@ -96625,14 +97185,14 @@ function requireAdditionalInfo() {
         const version = (0, psdReader_1.readUint32)(reader);
         if (version !== 0)
           throw new Error(`Invalid lfxs version`);
-        const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-        target2.effects = (0, descriptor_1.parseEffects)(desc, reader);
+        const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+        target2.effects = (0, descriptor_1.parseEffects)(desc2, reader);
         (0, psdReader_1.skipBytes)(reader, left());
       },
       (writer, target2) => {
-        const desc = (0, descriptor_1.serializeEffects)(target2.effects, writer, true);
+        const desc2 = (0, descriptor_1.serializeEffects)(target2.effects, writer, true);
         (0, psdWriter_1.writeUint32)(writer, 0);
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
       }
     );
     function adjustmentType(type) {
@@ -96823,21 +97383,21 @@ function requireAdditionalInfo() {
       (0, psdWriter_1.writeZeros)(writer, 2);
     });
     addHandler("vibA", adjustmentType("vibrance"), (reader, target2, left) => {
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
       target2.adjustment = { type: "vibrance" };
-      if (desc.vibrance !== void 0)
-        target2.adjustment.vibrance = desc.vibrance;
-      if (desc.Strt !== void 0)
-        target2.adjustment.saturation = desc.Strt;
+      if (desc2.vibrance !== void 0)
+        target2.adjustment.vibrance = desc2.vibrance;
+      if (desc2.Strt !== void 0)
+        target2.adjustment.saturation = desc2.Strt;
       (0, psdReader_1.skipBytes)(reader, left());
     }, (writer, target2) => {
       const info = target2.adjustment;
-      const desc = {};
+      const desc2 = {};
       if (info.vibrance !== void 0)
-        desc.vibrance = info.vibrance;
+        desc2.vibrance = info.vibrance;
       if (info.saturation !== void 0)
-        desc.Strt = info.saturation;
-      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+        desc2.Strt = info.saturation;
+      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
     });
     function readHueChannel(reader) {
       return {
@@ -96928,25 +97488,25 @@ function requireAdditionalInfo() {
       (0, psdWriter_1.writeZeros)(writer, 1);
     });
     addHandler("blwh", adjustmentType("black & white"), (reader, target2, left) => {
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
       target2.adjustment = {
         type: "black & white",
-        reds: desc["Rd  "],
-        yellows: desc.Yllw,
-        greens: desc["Grn "],
-        cyans: desc["Cyn "],
-        blues: desc["Bl  "],
-        magentas: desc.Mgnt,
-        useTint: !!desc.useTint,
-        presetKind: desc.bwPresetKind,
-        presetFileName: desc.blackAndWhitePresetFileName
+        reds: desc2["Rd  "],
+        yellows: desc2.Yllw,
+        greens: desc2["Grn "],
+        cyans: desc2["Cyn "],
+        blues: desc2["Bl  "],
+        magentas: desc2.Mgnt,
+        useTint: !!desc2.useTint,
+        presetKind: desc2.bwPresetKind,
+        presetFileName: desc2.blackAndWhitePresetFileName
       };
-      if (desc.tintColor !== void 0)
-        target2.adjustment.tintColor = (0, descriptor_1.parseColor)(desc.tintColor);
+      if (desc2.tintColor !== void 0)
+        target2.adjustment.tintColor = (0, descriptor_1.parseColor)(desc2.tintColor);
       (0, psdReader_1.skipBytes)(reader, left());
     }, (writer, target2) => {
       const info = target2.adjustment;
-      const desc = {
+      const desc2 = {
         "Rd  ": info.reds || 0,
         Yllw: info.yellows || 0,
         "Grn ": info.greens || 0,
@@ -96958,7 +97518,7 @@ function requireAdditionalInfo() {
         bwPresetKind: info.presetKind || 0,
         blackAndWhitePresetFileName: info.presetFileName || ""
       };
-      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
     });
     addHandler("phfl", adjustmentType("photo filter"), (reader, target2, left) => {
       const version = (0, psdReader_1.readUint16)(reader);
@@ -97053,51 +97613,51 @@ function requireAdditionalInfo() {
     addHandler("clrL", adjustmentType("color lookup"), (reader, target2, left) => {
       if ((0, psdReader_1.readUint16)(reader) !== 1)
         throw new Error("Invalid clrL version");
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
       target2.adjustment = { type: "color lookup" };
       const info = target2.adjustment;
-      if (desc.lookupType !== void 0)
-        info.lookupType = colorLookupType.decode(desc.lookupType);
-      if (desc["Nm  "] !== void 0)
-        info.name = desc["Nm  "];
-      if (desc.Dthr !== void 0)
-        info.dither = desc.Dthr;
-      if (desc.profile !== void 0)
-        info.profile = desc.profile;
-      if (desc.LUTFormat !== void 0)
-        info.lutFormat = LUTFormatType.decode(desc.LUTFormat);
-      if (desc.dataOrder !== void 0)
-        info.dataOrder = colorLookupOrder.decode(desc.dataOrder);
-      if (desc.tableOrder !== void 0)
-        info.tableOrder = colorLookupOrder.decode(desc.tableOrder);
-      if (desc.LUT3DFileData !== void 0)
-        info.lut3DFileData = desc.LUT3DFileData;
-      if (desc.LUT3DFileName !== void 0)
-        info.lut3DFileName = desc.LUT3DFileName;
+      if (desc2.lookupType !== void 0)
+        info.lookupType = colorLookupType.decode(desc2.lookupType);
+      if (desc2["Nm  "] !== void 0)
+        info.name = desc2["Nm  "];
+      if (desc2.Dthr !== void 0)
+        info.dither = desc2.Dthr;
+      if (desc2.profile !== void 0)
+        info.profile = desc2.profile;
+      if (desc2.LUTFormat !== void 0)
+        info.lutFormat = LUTFormatType.decode(desc2.LUTFormat);
+      if (desc2.dataOrder !== void 0)
+        info.dataOrder = colorLookupOrder.decode(desc2.dataOrder);
+      if (desc2.tableOrder !== void 0)
+        info.tableOrder = colorLookupOrder.decode(desc2.tableOrder);
+      if (desc2.LUT3DFileData !== void 0)
+        info.lut3DFileData = desc2.LUT3DFileData;
+      if (desc2.LUT3DFileName !== void 0)
+        info.lut3DFileName = desc2.LUT3DFileName;
       (0, psdReader_1.skipBytes)(reader, left());
     }, (writer, target2) => {
       const info = target2.adjustment;
-      const desc = {};
+      const desc2 = {};
       if (info.lookupType !== void 0)
-        desc.lookupType = colorLookupType.encode(info.lookupType);
+        desc2.lookupType = colorLookupType.encode(info.lookupType);
       if (info.name !== void 0)
-        desc["Nm  "] = info.name;
+        desc2["Nm  "] = info.name;
       if (info.dither !== void 0)
-        desc.Dthr = info.dither;
+        desc2.Dthr = info.dither;
       if (info.profile !== void 0)
-        desc.profile = info.profile;
+        desc2.profile = info.profile;
       if (info.lutFormat !== void 0)
-        desc.LUTFormat = LUTFormatType.encode(info.lutFormat);
+        desc2.LUTFormat = LUTFormatType.encode(info.lutFormat);
       if (info.dataOrder !== void 0)
-        desc.dataOrder = colorLookupOrder.encode(info.dataOrder);
+        desc2.dataOrder = colorLookupOrder.encode(info.dataOrder);
       if (info.tableOrder !== void 0)
-        desc.tableOrder = colorLookupOrder.encode(info.tableOrder);
+        desc2.tableOrder = colorLookupOrder.encode(info.tableOrder);
       if (info.lut3DFileData !== void 0)
-        desc.LUT3DFileData = info.lut3DFileData;
+        desc2.LUT3DFileData = info.lut3DFileData;
       if (info.lut3DFileName !== void 0)
-        desc.LUT3DFileName = info.lut3DFileName;
+        desc2.LUT3DFileName = info.lut3DFileName;
       (0, psdWriter_1.writeUint16)(writer, 1);
-      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
     });
     addHandler("nvrt", adjustmentType("invert"), (reader, target2, left) => {
       target2.adjustment = { type: "invert" };
@@ -97293,24 +97853,24 @@ function requireAdditionalInfo() {
         return false;
       return a.type === "brightness/contrast" && !a.useLegacy || (a.type === "levels" || a.type === "curves" || a.type === "exposure" || a.type === "channel mixer" || a.type === "hue/saturation") && a.presetFileName !== void 0;
     }, (reader, target2, left) => {
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-      if (desc.Vrsn !== 1)
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+      if (desc2.Vrsn !== 1)
         throw new Error("Invalid CgEd version");
-      if ("presetFileName" in desc) {
-        target2.adjustment = Object.assign(Object.assign({}, target2.adjustment), { presetKind: desc.presetKind, presetFileName: desc.presetFileName });
-      } else if ("curvesPresetFileName" in desc) {
-        target2.adjustment = Object.assign(Object.assign({}, target2.adjustment), { presetKind: desc.curvesPresetKind, presetFileName: desc.curvesPresetFileName });
-      } else if ("mixerPresetFileName" in desc) {
-        target2.adjustment = Object.assign(Object.assign({}, target2.adjustment), { presetKind: desc.mixerPresetKind, presetFileName: desc.mixerPresetFileName });
+      if ("presetFileName" in desc2) {
+        target2.adjustment = Object.assign(Object.assign({}, target2.adjustment), { presetKind: desc2.presetKind, presetFileName: desc2.presetFileName });
+      } else if ("curvesPresetFileName" in desc2) {
+        target2.adjustment = Object.assign(Object.assign({}, target2.adjustment), { presetKind: desc2.curvesPresetKind, presetFileName: desc2.curvesPresetFileName });
+      } else if ("mixerPresetFileName" in desc2) {
+        target2.adjustment = Object.assign(Object.assign({}, target2.adjustment), { presetKind: desc2.mixerPresetKind, presetFileName: desc2.mixerPresetFileName });
       } else {
         target2.adjustment = {
           type: "brightness/contrast",
-          brightness: desc.Brgh,
-          contrast: desc.Cntr,
-          meanValue: desc.means,
-          useLegacy: !!desc.useLegacy,
-          labColorOnly: !!desc["Lab "],
-          auto: !!desc.Auto
+          brightness: desc2.Brgh,
+          contrast: desc2.Cntr,
+          meanValue: desc2.means,
+          useLegacy: !!desc2.useLegacy,
+          labColorOnly: !!desc2["Lab "],
+          auto: !!desc2.Auto
         };
       }
       (0, psdReader_1.skipBytes)(reader, left());
@@ -97318,28 +97878,28 @@ function requireAdditionalInfo() {
       var _a, _b, _c, _d;
       const info = target2.adjustment;
       if (info.type === "levels" || info.type === "exposure" || info.type === "hue/saturation") {
-        const desc = {
+        const desc2 = {
           Vrsn: 1,
           presetKind: (_a = info.presetKind) !== null && _a !== void 0 ? _a : 1,
           presetFileName: info.presetFileName || ""
         };
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
       } else if (info.type === "curves") {
-        const desc = {
+        const desc2 = {
           Vrsn: 1,
           curvesPresetKind: (_b = info.presetKind) !== null && _b !== void 0 ? _b : 1,
           curvesPresetFileName: info.presetFileName || ""
         };
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
       } else if (info.type === "channel mixer") {
-        const desc = {
+        const desc2 = {
           Vrsn: 1,
           mixerPresetKind: (_c = info.presetKind) !== null && _c !== void 0 ? _c : 1,
           mixerPresetFileName: info.presetFileName || ""
         };
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
       } else if (info.type === "brightness/contrast") {
-        const desc = {
+        const desc2 = {
           Vrsn: 1,
           Brgh: info.brightness || 0,
           Cntr: info.contrast || 0,
@@ -97348,7 +97908,7 @@ function requireAdditionalInfo() {
           useLegacy: !!info.useLegacy,
           Auto: !!info.auto
         };
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
       } else {
         throw new Error("Unhandled CgEd case");
       }
@@ -97521,29 +98081,29 @@ function requireAdditionalInfo() {
       // document-wide artboard info
       (target2) => target2.artboards !== void 0,
       (reader, target2, left) => {
-        const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-        const artboards = target2.artboards = { count: desc["Cnt "] };
-        if (desc.autoExpandOffset)
-          artboards.autoExpandOffset = { horizontal: desc.autoExpandOffset.Hrzn, vertical: desc.autoExpandOffset.Vrtc };
-        if (desc.origin)
-          artboards.origin = { horizontal: desc.origin.Hrzn, vertical: desc.origin.Vrtc };
-        if (desc.autoExpandEnabled !== void 0)
-          artboards.autoExpandEnabled = desc.autoExpandEnabled;
-        if (desc.autoNestEnabled !== void 0)
-          artboards.autoNestEnabled = desc.autoNestEnabled;
-        if (desc.autoPositionEnabled !== void 0)
-          artboards.autoPositionEnabled = desc.autoPositionEnabled;
-        artboards.shrinkwrapOnSaveEnabled = !!desc.shrinkwrapOnSaveEnabled;
-        if (desc.docDefaultNewArtboardBackgroundColor)
-          artboards.docDefaultNewArtboardBackgroundColor = (0, descriptor_1.parseColor)(desc.docDefaultNewArtboardBackgroundColor);
-        if (desc.docDefaultNewArtboardBackgroundType !== void 0)
-          artboards.docDefaultNewArtboardBackgroundType = desc.docDefaultNewArtboardBackgroundType;
+        const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+        const artboards = target2.artboards = { count: desc2["Cnt "] };
+        if (desc2.autoExpandOffset)
+          artboards.autoExpandOffset = { horizontal: desc2.autoExpandOffset.Hrzn, vertical: desc2.autoExpandOffset.Vrtc };
+        if (desc2.origin)
+          artboards.origin = { horizontal: desc2.origin.Hrzn, vertical: desc2.origin.Vrtc };
+        if (desc2.autoExpandEnabled !== void 0)
+          artboards.autoExpandEnabled = desc2.autoExpandEnabled;
+        if (desc2.autoNestEnabled !== void 0)
+          artboards.autoNestEnabled = desc2.autoNestEnabled;
+        if (desc2.autoPositionEnabled !== void 0)
+          artboards.autoPositionEnabled = desc2.autoPositionEnabled;
+        artboards.shrinkwrapOnSaveEnabled = !!desc2.shrinkwrapOnSaveEnabled;
+        if (desc2.docDefaultNewArtboardBackgroundColor)
+          artboards.docDefaultNewArtboardBackgroundColor = (0, descriptor_1.parseColor)(desc2.docDefaultNewArtboardBackgroundColor);
+        if (desc2.docDefaultNewArtboardBackgroundType !== void 0)
+          artboards.docDefaultNewArtboardBackgroundType = desc2.docDefaultNewArtboardBackgroundType;
         (0, psdReader_1.skipBytes)(reader, left());
       },
       (writer, target2) => {
         var _a, _b, _c, _d, _e;
         const artb = target2.artboards;
-        const desc = {
+        const desc2 = {
           "Cnt ": artb.count,
           autoExpandOffset: artb.autoExpandOffset ? { Hrzn: artb.autoExpandOffset.horizontal, Vrtc: artb.autoExpandOffset.vertical } : { Hrzn: 0, Vrtc: 0 },
           origin: artb.origin ? { Hrzn: artb.origin.horizontal, Vrtc: artb.origin.vertical } : { Hrzn: 0, Vrtc: 0 },
@@ -97554,7 +98114,7 @@ function requireAdditionalInfo() {
           docDefaultNewArtboardBackgroundColor: (0, descriptor_1.serializeColor)(artb.docDefaultNewArtboardBackgroundColor),
           docDefaultNewArtboardBackgroundType: (_e = artb.docDefaultNewArtboardBackgroundType) !== null && _e !== void 0 ? _e : 1
         };
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc, "artd");
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2, "artd");
       }
     );
     function isGroupLayer(target2) {
@@ -97567,73 +98127,73 @@ function requireAdditionalInfo() {
       const version = (0, psdReader_1.readUint32)(reader);
       if (version !== 0)
         throw new Error(`Invalid lfx2 version`);
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-      target2.effects = (0, descriptor_1.parseEffects)(desc, reader);
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+      target2.effects = (0, descriptor_1.parseEffects)(desc2, reader);
       (0, psdReader_1.skipBytes)(reader, left());
     }, (writer, target2) => {
-      const desc = (0, descriptor_1.serializeEffects)(target2.effects, writer, true);
+      const desc2 = (0, descriptor_1.serializeEffects)(target2.effects, writer, true);
       (0, psdWriter_1.writeUint32)(writer, 0);
-      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
     });
     addHandler("cinf", hasKey("compositorUsed"), (reader, target2, left) => {
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-      function enumValue(desc2) {
-        return desc2.split(".")[1];
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+      function enumValue(desc3) {
+        return desc3.split(".")[1];
       }
       target2.compositorUsed = {
-        description: desc.description,
-        reason: desc.reason,
-        engine: enumValue(desc.Engn)
+        description: desc2.description,
+        reason: desc2.reason,
+        engine: enumValue(desc2.Engn)
       };
-      if (desc.Vrsn)
-        target2.compositorUsed.version = desc.Vrsn;
-      if (desc.psVersion)
-        target2.compositorUsed.photoshopVersion = desc.psVersion;
-      if (desc.enableCompCore)
-        target2.compositorUsed.enableCompCore = enumValue(desc.enableCompCore);
-      if (desc.enableCompCoreGPU)
-        target2.compositorUsed.enableCompCoreGPU = enumValue(desc.enableCompCoreGPU);
-      if (desc.enableCompCoreThreads)
-        target2.compositorUsed.enableCompCoreThreads = enumValue(desc.enableCompCoreThreads);
-      if (desc.compCoreSupport)
-        target2.compositorUsed.compCoreSupport = enumValue(desc.compCoreSupport);
-      if (desc.compCoreGPUSupport)
-        target2.compositorUsed.compCoreGPUSupport = enumValue(desc.compCoreGPUSupport);
+      if (desc2.Vrsn)
+        target2.compositorUsed.version = desc2.Vrsn;
+      if (desc2.psVersion)
+        target2.compositorUsed.photoshopVersion = desc2.psVersion;
+      if (desc2.enableCompCore)
+        target2.compositorUsed.enableCompCore = enumValue(desc2.enableCompCore);
+      if (desc2.enableCompCoreGPU)
+        target2.compositorUsed.enableCompCoreGPU = enumValue(desc2.enableCompCoreGPU);
+      if (desc2.enableCompCoreThreads)
+        target2.compositorUsed.enableCompCoreThreads = enumValue(desc2.enableCompCoreThreads);
+      if (desc2.compCoreSupport)
+        target2.compositorUsed.compCoreSupport = enumValue(desc2.compCoreSupport);
+      if (desc2.compCoreGPUSupport)
+        target2.compositorUsed.compCoreGPUSupport = enumValue(desc2.compCoreGPUSupport);
       (0, psdReader_1.skipBytes)(reader, left());
     }, (writer, target2) => {
       const cinf = target2.compositorUsed;
-      const desc = {
+      const desc2 = {
         Vrsn: cinf.version || { major: 1, minor: 0, fix: 0 }
       };
       if (cinf.photoshopVersion)
-        desc.psVersion = cinf.photoshopVersion;
-      desc.description = cinf.description;
-      desc.reason = cinf.reason;
-      desc.Engn = `Engn.${cinf.engine}`;
+        desc2.psVersion = cinf.photoshopVersion;
+      desc2.description = cinf.description;
+      desc2.reason = cinf.reason;
+      desc2.Engn = `Engn.${cinf.engine}`;
       if (cinf.enableCompCore)
-        desc.enableCompCore = `enable.${cinf.enableCompCore}`;
+        desc2.enableCompCore = `enable.${cinf.enableCompCore}`;
       if (cinf.enableCompCoreGPU)
-        desc.enableCompCoreGPU = `enable.${cinf.enableCompCoreGPU}`;
+        desc2.enableCompCoreGPU = `enable.${cinf.enableCompCoreGPU}`;
       if (cinf.enableCompCoreThreads)
-        desc.enableCompCoreThreads = `enable.${cinf.enableCompCoreThreads}`;
+        desc2.enableCompCoreThreads = `enable.${cinf.enableCompCoreThreads}`;
       if (cinf.compCoreSupport)
-        desc.compCoreSupport = `reason.${cinf.compCoreSupport}`;
+        desc2.compCoreSupport = `reason.${cinf.compCoreSupport}`;
       if (cinf.compCoreGPUSupport)
-        desc.compCoreGPUSupport = `reason.${cinf.compCoreGPUSupport}`;
-      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc);
+        desc2.compCoreGPUSupport = `reason.${cinf.compCoreGPUSupport}`;
+      (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", desc2);
     });
     addHandler("extn", (target2) => target2.generatorSettings !== void 0 && isDocument(target2), (reader, target2, left) => {
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-      if (desc.generatorSettings)
-        target2.generatorSettings = parseGeneratorSettings(desc.generatorSettings);
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+      if (desc2.generatorSettings)
+        target2.generatorSettings = parseGeneratorSettings(desc2.generatorSettings);
       (0, psdReader_1.skipBytes)(reader, left());
     }, (writer, target2) => {
       (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "null", serializeGeneratorSettings(target2.generatorSettings));
     });
     addHandler("extd", () => false, (reader, target2, left) => {
-      const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-      if (desc.generatorSettings && target2.generatorSettings === void 0) {
-        target2.generatorSettings = parseGeneratorSettings(desc.generatorSettings);
+      const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+      if (desc2.generatorSettings && target2.generatorSettings === void 0) {
+        target2.generatorSettings = parseGeneratorSettings(desc2.generatorSettings);
       }
       (0, psdReader_1.skipBytes)(reader, left());
     }, () => {
@@ -97643,34 +98203,34 @@ function requireAdditionalInfo() {
       // frame tool group
       hasKey("framedGroup"),
       (reader, target2, left) => {
-        const desc = (0, descriptor_1.readVersionAndDescriptor)(reader);
-        const rect = desc.framedGroupRect;
+        const desc2 = (0, descriptor_1.readVersionAndDescriptor)(reader);
+        const rect = desc2.framedGroupRect;
         target2.framedGroup = {
           rect: { top: rect["Top "], left: rect.Left, bottom: rect.Btom, right: rect.Rght },
-          type: desc.framedGroupType
+          type: desc2.framedGroupType
         };
-        if (desc.LockPPI !== void 0)
-          target2.framedGroup.lockPPI = desc.LockPPI;
-        if (desc.PreferredResolution !== void 0)
-          target2.framedGroup.preferredResolution = desc.PreferredResolution;
-        if (desc.SavedIteratedName !== void 0)
-          target2.framedGroup.savedIteratedName = desc.SavedIteratedName;
+        if (desc2.LockPPI !== void 0)
+          target2.framedGroup.lockPPI = desc2.LockPPI;
+        if (desc2.PreferredResolution !== void 0)
+          target2.framedGroup.preferredResolution = desc2.PreferredResolution;
+        if (desc2.SavedIteratedName !== void 0)
+          target2.framedGroup.savedIteratedName = desc2.SavedIteratedName;
         (0, psdReader_1.skipBytes)(reader, left());
       },
       (writer, target2) => {
         const group2 = target2.framedGroup;
         const rect = group2.rect;
-        const desc = {
+        const desc2 = {
           framedGroupRect: { _name: "", _classID: "classFloatRect", "Top ": rect.top, Left: rect.left, Btom: rect.bottom, Rght: rect.right },
           framedGroupType: group2.type
         };
         if (group2.lockPPI !== void 0)
-          desc.LockPPI = group2.lockPPI;
+          desc2.LockPPI = group2.lockPPI;
         if (group2.preferredResolution !== void 0)
-          desc.PreferredResolution = group2.preferredResolution;
+          desc2.PreferredResolution = group2.preferredResolution;
         if (group2.savedIteratedName !== void 0)
-          desc.SavedIteratedName = group2.savedIteratedName;
-        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "framedGroup", desc);
+          desc2.SavedIteratedName = group2.savedIteratedName;
+        (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "framedGroup", desc2);
       }
     );
     addHandler("anFX", hasKey("animationEffects"), (reader, target2, left) => {
@@ -99034,91 +99594,91 @@ function requireAbr() {
   function parsePercentOr(x, defaultValue) {
     return x === void 0 ? defaultValue : (0, descriptor_1.parsePercent)(x);
   }
-  function parseDynamics(desc) {
+  function parseDynamics(desc2) {
     var _a, _b;
     return {
-      control: (_a = (0, helpers_1.arrayItem)(dynamicsControl, desc === null || desc === void 0 ? void 0 : desc.bVTy)) !== null && _a !== void 0 ? _a : "off",
-      steps: (_b = desc === null || desc === void 0 ? void 0 : desc.fStp) !== null && _b !== void 0 ? _b : 25,
-      jitter: parsePercentOr(desc === null || desc === void 0 ? void 0 : desc.jitter, 0),
-      minimum: parsePercentOr(desc === null || desc === void 0 ? void 0 : desc["Mnm "], 0)
+      control: (_a = (0, helpers_1.arrayItem)(dynamicsControl, desc2 === null || desc2 === void 0 ? void 0 : desc2.bVTy)) !== null && _a !== void 0 ? _a : "off",
+      steps: (_b = desc2 === null || desc2 === void 0 ? void 0 : desc2.fStp) !== null && _b !== void 0 ? _b : 25,
+      jitter: parsePercentOr(desc2 === null || desc2 === void 0 ? void 0 : desc2.jitter, 0),
+      minimum: parsePercentOr(desc2 === null || desc2 === void 0 ? void 0 : desc2["Mnm "], 0)
     };
   }
-  function parseBrushShape(desc) {
+  function parseBrushShape(desc2) {
     var _a;
-    switch (desc._classID) {
+    switch (desc2._classID) {
       case "computedBrush": {
         return {
           type: "computed",
-          size: (0, descriptor_1.parseUnitsToNumber)(desc.Dmtr, "Pixels"),
-          angle: (0, descriptor_1.parseAngle)(desc.Angl),
-          roundness: (0, descriptor_1.parsePercent)(desc.Rndn),
-          spacingOn: desc.Intr,
-          spacing: (0, descriptor_1.parsePercent)(desc.Spcn),
-          flipX: desc.flipX,
-          flipY: desc.flipY,
-          hardness: (0, descriptor_1.parsePercent)(desc.Hrdn)
+          size: (0, descriptor_1.parseUnitsToNumber)(desc2.Dmtr, "Pixels"),
+          angle: (0, descriptor_1.parseAngle)(desc2.Angl),
+          roundness: (0, descriptor_1.parsePercent)(desc2.Rndn),
+          spacingOn: desc2.Intr,
+          spacing: (0, descriptor_1.parsePercent)(desc2.Spcn),
+          flipX: desc2.flipX,
+          flipY: desc2.flipY,
+          hardness: (0, descriptor_1.parsePercent)(desc2.Hrdn)
         };
       }
       case "sampledBrush": {
         return {
           type: "sampled",
-          size: (0, descriptor_1.parseUnitsToNumber)(desc.Dmtr, "Pixels"),
-          angle: (0, descriptor_1.parseAngle)(desc.Angl),
-          roundness: (0, descriptor_1.parsePercent)(desc.Rndn),
-          spacingOn: !!desc.Intr,
-          spacing: (0, descriptor_1.parsePercent)(desc.Spcn),
-          flipX: !!desc.flipX,
-          flipY: !!desc.flipY,
-          name: (_a = desc["Nm  "]) !== null && _a !== void 0 ? _a : "",
-          sampledData: desc.sampledData
+          size: (0, descriptor_1.parseUnitsToNumber)(desc2.Dmtr, "Pixels"),
+          angle: (0, descriptor_1.parseAngle)(desc2.Angl),
+          roundness: (0, descriptor_1.parsePercent)(desc2.Rndn),
+          spacingOn: !!desc2.Intr,
+          spacing: (0, descriptor_1.parsePercent)(desc2.Spcn),
+          flipX: !!desc2.flipX,
+          flipY: !!desc2.flipY,
+          name: (_a = desc2["Nm  "]) !== null && _a !== void 0 ? _a : "",
+          sampledData: desc2.sampledData
         };
       }
       case "dBrush":
         return {
           type: "dynamic",
-          shape: (0, helpers_1.arrayItem)(dynamicBrushShapeShapes, desc["Shp "]),
-          angle: (0, descriptor_1.parseAngle)(desc.Angl),
-          size: (0, descriptor_1.parseUnitsToNumber)(desc.Dmtr, "Pixels"),
-          density: (0, descriptor_1.parsePercent)(desc.Dnst),
-          length: (0, descriptor_1.parsePercent)(desc.Lngt),
-          clumping: (0, descriptor_1.parsePercent)(desc.clumping),
-          thickness: (0, descriptor_1.parsePercent)(desc.thickness),
-          stiffness: (0, descriptor_1.parsePercent)(desc.stiffness),
-          physics: desc.physics,
-          spacing: (0, descriptor_1.parsePercent)(desc.Spcn),
-          spacingOn: desc.Intr,
-          flipX: desc.flipX,
-          flipY: desc.flipY
+          shape: (0, helpers_1.arrayItem)(dynamicBrushShapeShapes, desc2["Shp "]),
+          angle: (0, descriptor_1.parseAngle)(desc2.Angl),
+          size: (0, descriptor_1.parseUnitsToNumber)(desc2.Dmtr, "Pixels"),
+          density: (0, descriptor_1.parsePercent)(desc2.Dnst),
+          length: (0, descriptor_1.parsePercent)(desc2.Lngt),
+          clumping: (0, descriptor_1.parsePercent)(desc2.clumping),
+          thickness: (0, descriptor_1.parsePercent)(desc2.thickness),
+          stiffness: (0, descriptor_1.parsePercent)(desc2.stiffness),
+          physics: desc2.physics,
+          spacing: (0, descriptor_1.parsePercent)(desc2.Spcn),
+          spacingOn: desc2.Intr,
+          flipX: desc2.flipX,
+          flipY: desc2.flipY
         };
       case "dTips": {
         return Object.assign(Object.assign({
           type: "tips",
-          angle: (0, descriptor_1.parseAngle)(desc.Angl),
-          size: (0, descriptor_1.parseUnitsToNumber)(desc.Dmtr, "Pixels"),
-          shape: (0, helpers_1.arrayItem)(dynamicBrushShapeShapes, desc["Shp "]),
-          physics: desc.physics,
-          spacing: (0, descriptor_1.parsePercent)(desc.Spcn),
-          spacingOn: desc.Intr,
-          flipX: desc.flipX,
-          flipY: desc.flipY,
+          angle: (0, descriptor_1.parseAngle)(desc2.Angl),
+          size: (0, descriptor_1.parseUnitsToNumber)(desc2.Dmtr, "Pixels"),
+          shape: (0, helpers_1.arrayItem)(dynamicBrushShapeShapes, desc2["Shp "]),
+          physics: desc2.physics,
+          spacing: (0, descriptor_1.parsePercent)(desc2.Spcn),
+          spacingOn: desc2.Intr,
+          flipX: desc2.flipX,
+          flipY: desc2.flipY,
           // tips:
-          tipsType: (0, helpers_1.arrayItem)(tipsBrushShapeShapes, desc.dtipsType),
-          tipsLengthRatio: (0, descriptor_1.parsePercent)(desc.dtipsLengthRatio),
-          tipsHardness: (0, descriptor_1.parsePercent)(desc.dtipsHardness)
-        }, desc.dtipsGridSize && desc.dtipsErodibleTipHeightMap ? {
-          tipsGridSize: desc.dtipsGridSize,
-          tipsErodibleTipHeightMap: parseHeightmap(desc.dtipsErodibleTipHeightMap)
+          tipsType: (0, helpers_1.arrayItem)(tipsBrushShapeShapes, desc2.dtipsType),
+          tipsLengthRatio: (0, descriptor_1.parsePercent)(desc2.dtipsLengthRatio),
+          tipsHardness: (0, descriptor_1.parsePercent)(desc2.dtipsHardness)
+        }, desc2.dtipsGridSize && desc2.dtipsErodibleTipHeightMap ? {
+          tipsGridSize: desc2.dtipsGridSize,
+          tipsErodibleTipHeightMap: parseHeightmap(desc2.dtipsErodibleTipHeightMap)
         } : {}), {
           // airbrush
-          tipsAirbrushCutoffAngle: desc.dtipsAirbrushCutoffAngle,
-          tipsAirbrushGranularity: (0, descriptor_1.parsePercent)(desc.dtipsAirbrushGranularity),
-          tipsAirbrushStreakiness: (0, descriptor_1.parsePercent)(desc.dtipsAirbrushStreakiness),
-          tipsAirbrushSplatSize: (0, descriptor_1.parsePercent)(desc.dtipsAirbrushSplatSize),
-          tipsAirbrushSplatCount: desc.dtipsAirbrushSplatCount
+          tipsAirbrushCutoffAngle: desc2.dtipsAirbrushCutoffAngle,
+          tipsAirbrushGranularity: (0, descriptor_1.parsePercent)(desc2.dtipsAirbrushGranularity),
+          tipsAirbrushStreakiness: (0, descriptor_1.parsePercent)(desc2.dtipsAirbrushStreakiness),
+          tipsAirbrushSplatSize: (0, descriptor_1.parsePercent)(desc2.dtipsAirbrushSplatSize),
+          tipsAirbrushSplatCount: desc2.dtipsAirbrushSplatCount
         });
       }
       default:
-        throw new Error(`Unknown brush classId: ${desc._classID}`);
+        throw new Error(`Unknown brush classId: ${desc2._classID}`);
     }
   }
   function parseHeightmap(array) {
@@ -99185,8 +99745,8 @@ function requireAbr() {
               break;
             }
             case "desc": {
-              const desc = readSectionDescriptor(reader, end2);
-              for (const [index2, brush] of (desc.Brsh || []).entries()) {
+              const desc2 = readSectionDescriptor(reader, end2);
+              for (const [index2, brush] of (desc2.Brsh || []).entries()) {
                 try {
                   const parsed = parseBrush(brush);
                   brushes.push(parsed);
@@ -99206,8 +99766,8 @@ function requireAbr() {
               break;
             }
             case "phry": {
-              const desc = readSectionDescriptor(reader, end2);
-              hierarchy = desc.hierarchy;
+              const desc2 = readSectionDescriptor(reader, end2);
+              hierarchy = desc2.hierarchy;
               break;
             }
             default:
@@ -99704,13 +100264,13 @@ function requireDistEs() {
   (function(exports) {
     var __createBinding = distEs && distEs.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
+      var desc2 = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc2 || ("get" in desc2 ? !m.__esModule : desc2.writable || desc2.configurable)) {
+        desc2 = { enumerable: true, get: function() {
           return m[k];
         } };
       }
-      Object.defineProperty(o, k2, desc);
+      Object.defineProperty(o, k2, desc2);
     }) : (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m[k];
