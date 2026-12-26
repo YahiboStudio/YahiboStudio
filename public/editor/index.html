@@ -2094,6 +2094,8 @@ html.phone .atl-hd{cursor:pointer}
 .prn{display:flex;gap:1px;flex:none}
 html.phone .prl-nm,html.phone .prl-nm+.mu{display:none}
 :root .prl .prl-tb .ib.on[aria-pressed="true"],:root .prl .prl-tb .ib.on[aria-pressed="true"]:hover{background:var(--ac);color:var(--act,#fff)}
+/* アイコンだけのボタン（util.ts の ibt） */
+.b.icb{width:32px;min-width:32px;padding:0!important;flex:none}.b.icb svg{width:16px;height:16px;flex:none}html.touch .b.icb{width:40px;min-width:40px}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -5643,7 +5645,33 @@ const en = {
   "縦書き": "Vertical",
   "トラッカー": "Trackers",
   "変形・動き・複製": "Transform, Motion & Copies",
-  "左右にドラッグで増減（Shift で大きく、Alt で細かく）、クリックで入力": "Drag to change (Shift: larger steps, Alt: finer steps), click to type"
+  "左右にドラッグで増減（Shift で大きく、Alt で細かく）、クリックで入力": "Drag to change (Shift: larger steps, Alt: finer steps), click to type",
+  "」のモーションを付けました": " motion applied",
+  "モデルのモーション": "Model animation",
+  "「{0}」はポリゴンが {1} 個あります。プレビューや書き出しに時間がかかることがあります": '"{0}" has {1} polygons. Preview and export may take longer',
+  "材質 {0}　ポリゴン {1}": "Materials {0}  Polygons {1}",
+  "材質 {0}　表情 {1}　ポリゴン {2}": "Materials {0}  Expressions {1}  Polygons {2}",
+  "モデルのモーションで使われているため、親は変更できません。": "The parent can't be changed because the model's animation uses this bone.",
+  "材質 {0}　ボーン {1}　表情 {2}　ポリゴン {3}": "Materials {0}  Bones {1}  Expressions {2}  Polygons {3}",
+  "材質 {0}　ボーン {1}　ポリゴン {2}": "Materials {0}  Bones {1}  Polygons {2}",
+  "モーション {0}": "Motion {0}",
+  "モーションを削除": "Delete motion",
+  "モーションを追加": "Add motion",
+  "次のモーション": "Next motion",
+  "モーションのファイルを読み込み": "Import motion file",
+  "見つからないモーション": "Missing motion",
+  "「ポーズ」で動かしたボーンは、モーションよりも優先されます。": "Bones you move under Pose take priority over the motion.",
+  "VRMA・VMD・BVH と、ポーズの VPD に対応しています。モーションは、VRM・PMX・PMD のどのキャラクターにも使えます。": "Supports VRMA, VMD and BVH, plus VPD poses. A motion can be used with any VRM, PMX or PMD character.",
+  "モーションのファイル（VRMA・VMD・BVH・VPD）を選んでください": "Choose a motion file (VRMA, VMD, BVH or VPD)",
+  "{0} 件のモーションを読み込みました": "Imported {0} motions",
+  "キャラクターのクリップを選んでから、モーションを付けてください": "Select a character clip, then apply the motion",
+  "モーション・{0}・{1} 秒": "Motion, {0}, {1} s",
+  "カメラのモーション・{0}・{1} 秒": "Camera motion, {0}, {1} s",
+  "VRMA・VMD・BVH・FBX と、ポーズの VPD に対応しています。モーションは、VRM・PMX・PMD・FBX のどのキャラクターにも使えます。": "Supports VRMA, VMD, BVH and FBX, plus VPD poses. A motion can be used with any VRM, PMX, PMD or FBX character.",
+  "モーションのファイル（VRMA・VMD・BVH・FBX・VPD）を選んでください": "Choose a motion file (VRMA, VMD, BVH, FBX or VPD)",
+  "FBX にモーションが入っていません": "The FBX contains no animation",
+  "モーションなし": "No animation",
+  "ポリゴン": "Polygons"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -13550,7 +13578,7 @@ function parseVmd(buf) {
     m.cam = { at: at2, cut: cut2, d: C2[C2.length - 1].t };
     m.d = Math.max(m.d, m.cam.d);
   }
-  if (!has2 && !Object.keys(E2).length && !C2.length) throw new Error("動きが入っていません");
+  if (!has2 && !Object.keys(E2).length && !C2.length) throw new Error("モーションが入っていません");
   return m;
 }
 function parseVpd(buf) {
@@ -13652,7 +13680,7 @@ function parseVrma(buf) {
   const v = new DataView(buf);
   if (buf.byteLength < 20 || v.getUint32(0, true) !== 1179937895) throw new Error("VRMA の形が正しくありません");
   const n = v.getUint32(12, true), js2 = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n))), bin = 20 + n + 8, x = (js2.extensions || {}).VRMC_vrm_animation;
-  if (!x) throw new Error("VRM 用の動きが入っていません");
+  if (!x) throw new Error("VRM 用のモーションが入っていません");
   const acc = (i) => {
     const a = js2.accessors[i], w = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type], o = new Float32Array(a.count * w), b4 = js2.bufferViews[a.bufferView], sz = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5126: 4 }[a.componentType], st = b4.byteStride || sz * w, at2 = bin + (b4.byteOffset || 0) + (a.byteOffset || 0);
     for (let r = 0; r < a.count; r++) for (let c = 0; c < w; c++) {
@@ -13692,7 +13720,7 @@ function parseVrma(buf) {
     if (N2[g2[r].node] && N2[g2[r].node].rp) ex.push([r, g2[r].node]);
   }));
   const f2 = skel(N2, role2, true);
-  if (!Object.keys(role2).length && !ex.length) throw new Error("動きが入っていません");
+  if (!Object.keys(role2).length && !ex.length) throw new Error("モーションが入っていません");
   return { k: "vrma", d, n: Object.keys(role2).filter((r) => N2[role2[r]].rq).length, ex: ex.map((e) => e[0]), at: (t2) => {
     const w = {};
     ex.forEach(([r, i]) => {
@@ -13770,7 +13798,7 @@ function parseBvh(text2) {
       cn += c;
     }
   }
-  if (next2() !== "MOTION" || !/^Frames:?$/i.test(next2() || "")) throw new Error("BVH の動きが見つかりません");
+  if (next2() !== "MOTION" || !/^Frames:?$/i.test(next2() || "")) throw new Error("BVH のモーションが見つかりません");
   if (w[i] === ":") i++;
   const F2 = num2();
   while (i < w.length && !/^Time:?$/i.test(w[i])) i++;
@@ -13804,7 +13832,7 @@ function parseBvh(text2) {
 }
 function fromBones(N2, names2, d, k) {
   const role2 = rolesByName(names2);
-  if (role2.leftUpperLeg == null && role2.leftUpperArm == null) throw new Error("人の動きとして読み取れるボーンの名前がありません");
+  if (role2.leftUpperLeg == null && role2.leftUpperArm == null) throw new Error("人のモーションとして読み取れるボーンの名前がありません");
   const f2 = skel(N2, role2, false), p0 = f2(0).p, base2 = (p) => p && p0 ? sub$3(p, p0) : p;
   return { k, d, n: Object.keys(role2).length, ex: [], at: (t2) => {
     const x = f2(t2);
@@ -16214,7 +16242,7 @@ function fbxMotion(L2, buf) {
   }), a = (root.animations || []).slice().sort(function(x, y) {
     return y.tracks.length * y.duration - x.tracks.length * x.duration;
   })[0];
-  if (!a || !(a.duration > 0)) throw new Error("FBX に動きが入っていません");
+  if (!a || !(a.duration > 0)) throw new Error("FBX にモーションが入っていません");
   root.updateMatrixWorld(true);
   var O = [], N2 = [], by = {}, sc = new L2.Vector3();
   root.traverse(function(o) {
@@ -16288,7 +16316,7 @@ function motsReady(c) {
   return Promise.all(motsOf(c).map(function(e) {
     var m = M$1(e.m);
     return m && m.mot ? load$7(m).wait.catch(function(x) {
-      throw new Error("動き「" + m.n + "」を読み込めませんでした：" + (x && x.message || x));
+      throw new Error("モーション「" + m.n + "」を読み込めませんでした：" + (x && x.message || x));
     }) : null;
   }));
 }
@@ -20112,7 +20140,7 @@ function parseModel(L2, buf, name2, pick2, md) {
       return a.duration > 0;
     });
     return { root: box2, clips, flip: e === "obj" || e === "stl", vrm: r.vx && r.userData ? r.userData.vrm : null, mm: r.mm, rig: r.rig || null, cols: r.cols || null, gb: gb2, bones: r.bones || null, vx: r.vx, meta: Object.assign({ x: +sz.x.toPrecision(6), y: +sz.y.toPrecision(6), z: +sz.z.toPrecision(6), tri: tri2, an: clips.map(function(a, i) {
-      return { n: a.name || "動き " + (i + 1), d: +a.duration.toFixed(4) };
+      return { n: a.name || "モーション " + (i + 1), d: +a.duration.toFixed(4) };
     }) }, r.vx ? { vrm: r.vx } : {}, isFbx(pick2) ? { f: pick2 } : {}), miss: r.miss };
   });
 }
@@ -20520,7 +20548,7 @@ function model$1(L2, buf, name2, file2, path2, pick2, many) {
       sr: "—",
       f: name2,
       size: buf.byteLength,
-      res: "3D・三角形 " + triText(g2.tri),
+      res: "3D・ポリゴン " + triText(g2.tri),
       px: -1,
       ho: "—",
       src: "読み込んだファイル",
@@ -20553,7 +20581,7 @@ function model$1(L2, buf, name2, file2, path2, pick2, many) {
     }))) LIC.push(m.n);
     if (g2.vrm && g2.vrm.miss) MISS.push([m.n, g2.vrm.miss]);
     if (r.miss && r.miss.length) MISS.push([m.n, r.miss]);
-    if (g2.tri > TRI_WARN) toast("「" + m.n + "」は三角形が " + triText(g2.tri) + " 個あります。プレビューや書き出しに時間がかかることがあります");
+    if (g2.tri > TRI_WARN) toast("「" + m.n + "」はポリゴンが " + triText(g2.tri) + " 個あります。プレビューや書き出しに時間がかかることがあります");
     return m;
   });
 }
@@ -22971,13 +22999,13 @@ function who$3(c) {
 }
 function acts$1(c) {
   var own = c.pid === me$1().pid;
-  return own ? btn("編集", "cmEd", c.id, "s") + btn("削除", "cmDel", c.id, "s") : "";
+  return own ? ibt("編集", "cmEd", c.id, "s") + ibt("削除", "cmDel", c.id, "s") : "";
 }
 function row$5(x) {
   var on2 = ON$2 === x.id;
   return '<div class="cmr' + (on2 ? " on" : "") + '" data-cmrow="' + h(x.id) + '"><div class="cmh">' + who$3(x) + '<button class="cmtc" title="この位置へ移動"' + A("cmGo", x.id) + ">" + (P.seqs && sqOf(x) !== seqId(P) ? h(sqName(x)) + " " : "") + tc(x.t) + '</button></div><div class="cmb">' + bodyHtml(x.body) + "</div>" + replies(x.id).map(function(r) {
     return '<div class="cmrp"><div class="cmh">' + who$3(r) + '</div><div class="cmb">' + bodyHtml(r.body) + "</div>" + (on2 && acts$1(r) ? '<div class="cma">' + acts$1(r) + "</div>" : "") + "</div>";
-  }).join("") + '<div class="cma">' + btn("返信", "cmRe", x.id, "s") + btn(x.done ? "未解決に戻す" : "解決", "cmDone", x.id, "s") + (on2 ? acts$1(x) : "") + (x.done && x.dname ? '<span class="mu">' + h(x.dname) + "さんが解決</span>" : "") + "</div></div>";
+  }).join("") + '<div class="cma">' + ibt("返信", "cmRe", x.id, "s") + ibt(x.done ? "未解決に戻す" : "解決", "cmDone", x.id, "s") + (on2 ? acts$1(x) : "") + (x.done && x.dname ? '<span class="mu">' + h(x.dname) + "さんが解決</span>" : "") + "</div></div>";
 }
 function cmTab() {
   var n = CM$1 ? pick$4("open").length : 0;
@@ -25860,7 +25888,7 @@ function exprGallery() {
     var key2 = "ez:" + k + ":" + m.id;
     return '<button class="tsl" role="listitem"' + (my ? ' data-ez="' + h(k) + '" data-noi18n' : "") + ' title="' + h(n) + '" aria-label="' + h(n) + '"' + A("exprPut", k) + '><span class="tsb p3" data-p3="' + h(key2) + '">' + (pic3(key2) ? '<img alt="" src="' + pic3(key2) + '">' : "") + '</span><span class="tsn">' + h(n) + "</span></button>";
   };
-  return '<div class="tsh row" style="justify-content:space-between"><span>表情</span>' + btn("今の表情を保存", "exprSave", "", "s") + '</div><div class="tsg" role="list">' + EXPRS.map(function(x) {
+  return '<div class="tsh row" style="justify-content:space-between"><span>表情</span>' + ibt("今の表情を保存", "exprSave", "", "s") + '</div><div class="tsg" role="list">' + EXPRS.map(function(x) {
     return one2(x.k, x.n);
   }).join("") + mine$1().map(function(x) {
     return one2(x.id, x.name, 1);
@@ -26219,7 +26247,7 @@ function openPlayer(id2, key2) {
 var VIEW0 = { ry: 30, rx: -10, z: 1 };
 function ctl3(m) {
   var an = m.glb.an || [];
-  return '<div class="mpc mpc3">' + (an.length ? '<button class="ib mpcp" aria-label="再生" title="再生（Space）">' + PC_IC.play + '</button><select class="inp mp3a" aria-label="モデルの動き"><option value="-1">動きなし</option>' + an.map(function(a, i) {
+  return '<div class="mpc mpc3">' + (an.length ? '<button class="ib mpcp" aria-label="再生" title="再生（Space）">' + PC_IC.play + '</button><select class="inp mp3a" aria-label="モデルのモーション"><option value="-1">モーションなし</option>' + an.map(function(a, i) {
     return '<option value="' + i + '"' + (i ? "" : " selected") + " data-noi18n>" + h(a.n) + "</option>";
   }).join("") + "</select>" : "") + '<span class="mp3h">' + (touchUi() ? "ドラッグで回転、2 本指で拡大・縮小" : "ドラッグで回転、ホイールで拡大・縮小") + '</span><button class="btn s mp3r">元の向きに戻す</button></div>';
 }
@@ -35735,7 +35763,7 @@ function plugParams(sid2, f2) {
     o += '<div class="mxf mxp plp"><span title="' + h(p.name) + '" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(p.name) + "</span>" + (p.readonly ? "<span></span>" : '<input type="range" class="rg" min="' + p.min + '" max="' + p.max + '" step="' + step2 + '" value="' + v + '" style="--p:' + plugPos(p, v) + '%" data-in="plugP" data-s="' + h(sid2) + '" data-f="' + h(f2.id) + '" data-id="' + p.id + '" aria-label="' + h(p.name) + '"' + (auto ? " disabled" : "") + ">") + '<span class="v" data-plt="' + p.id + '" data-noi18n>' + (auto ? "自動" : h(pv2[p.id] != null && pv2[p.id] !== p.v ? String(+(+v).toFixed(3)) : p.text || String(+(+v).toFixed(3)))) + "</span>" + ab + "</div>";
   });
   if (L2.length > PLMAX) o += '<div class="mxnote mu">' + PLMAX + " / " + L2.length + "</div>";
-  if (Object.keys(pv2).length) o += '<div class="row" style="padding:6px 16px">' + btn("すべて初期値に戻す", "plugReset", sid2 + "|" + f2.id, "s") + "</div>";
+  if (Object.keys(pv2).length) o += '<div class="row" style="padding:6px 16px">' + ibt("すべて初期値に戻す", "plugReset", sid2 + "|" + f2.id, "s") + "</div>";
   return o;
 }
 function plugInspector(sid2, f2) {
@@ -35768,7 +35796,7 @@ function fxInspector(sid2, f2) {
     o += '<div class="mxf mxp"><span>' + u[0] + '</span><input type="range" class="rg" min="0" max="1000" step="1" value="' + toPos(k, n, v) + '" style="--p:' + toPos(k, n, v) / 10 + '%" data-in="fxp" data-s="' + h(sid2) + '" data-f="' + h(f2.id) + '" data-k="' + n + '" aria-label="' + u[0] + '"><span class="v" data-fxv="' + n + '">' + fxValText(k, n, v) + "</span></div>";
   });
   var L2 = stripOf(sid2).fx, i = L2.indexOf(f2);
-  var foot2 = '<div class="row mxfoot"><button class="b s' + (f2.off ? " on" : "") + '" aria-pressed="' + !!f2.off + '"' + A("fxBypass", sid2 + "|" + f2.id) + ">バイパス</button>" + btn("上へ", "fxMove", sid2 + "|" + f2.id + "|-1", "s" + (i <= 0 || f2.ins || f2.k === "dn" || L2[i - 1].k === "dn" || L2[i - 1].ins ? " dis" : "")) + btn("下へ", "fxMove", sid2 + "|" + f2.id + "|1", "s" + (i >= L2.length - 1 || f2.ins || f2.k === "dn" ? " dis" : "")) + '<span class="grow"></span>' + btn("削除", "fxDel", sid2 + "|" + f2.id, "s") + "</div>";
+  var foot2 = '<div class="row mxfoot"><button class="b s' + (f2.off ? " on" : "") + '" aria-pressed="' + !!f2.off + '"' + A("fxBypass", sid2 + "|" + f2.id) + ">バイパス</button>" + ibt("上へ", "fxMove", sid2 + "|" + f2.id + "|-1", "s" + (i <= 0 || f2.ins || f2.k === "dn" || L2[i - 1].k === "dn" || L2[i - 1].ins ? " dis" : "")) + ibt("下へ", "fxMove", sid2 + "|" + f2.id + "|1", "s" + (i >= L2.length - 1 || f2.ins || f2.k === "dn" ? " dis" : "")) + '<span class="grow"></span>' + ibt("削除", "fxDel", sid2 + "|" + f2.id, "s") + "</div>";
   return '<div class="ph"><span class="t">' + h(fxLabel(f2)) + '</span><span class="x">' + stripTitle(sid2) + '</span></div><div class="scroll" style="flex:1;padding-top:6px">' + o + "</div>" + foot2;
 }
 function inspector$1() {
@@ -35797,10 +35825,10 @@ function inspector$1() {
     o += '<div class="mxh2">オートメーション</div>';
     [["vol", "音量"], ["pan", "パン"]].forEach(function(q2) {
       var l = autoList(s, q2[0]);
-      o += '<div class="row" style="gap:8px;padding:4px 16px;min-height:30px"><span style="width:70px">' + q2[1] + '</span><span class="mu grow">' + (l ? l.length + " 点" : "なし") + "</span>" + (l ? btn("すべて削除", "auClear", id2 + "|" + q2[0], "s") : "") + "</div>";
+      o += '<div class="row" style="gap:8px;padding:4px 16px;min-height:30px"><span style="width:70px">' + q2[1] + '</span><span class="mu grow">' + (l ? l.length + " 点" : "なし") + "</span>" + (l ? ibt("すべて削除", "auClear", id2 + "|" + q2[0], "s") : "") + "</div>";
     });
   }
-  if (kind === "bus") o += '<div style="padding:12px 16px">' + btn("バスを削除", "busDel", id2, "s") + "</div>";
+  if (kind === "bus") o += '<div style="padding:12px 16px">' + ibt("バスを削除", "busDel", id2, "s") + "</div>";
   return '<div class="ph"><span class="t">' + title + '</span><span class="x">' + sub2 + '</span></div><div class="scroll" style="flex:1;padding-top:6px">' + (kind === "track" ? instSection(T$4(id2)) : "") + o + clipSection() + midSection() + "</div>";
 }
 function lufsBox() {
@@ -40300,7 +40328,7 @@ function rollPart(H2) {
   var tc2 = touchUi(), eb = function(a, i, l) {
     return ibtn(i, l, a);
   };
-  return '<div class="prl" data-prl><div class="prl-tb"><b class="prl-nm">' + h(midName(c)) + '</b><span class="mu">' + h(c.tr) + "</span>" + (PHONE ? "" : tb("sel", "select", "選択") + tb("pen", "pen", "鉛筆") + (tc2 ? tb("rng", "marq", "範囲選択") + '<span class="vsep"></span>' + eb("prDel", "trash", "削除") + btn("複製", "prDup", "", "s") + btn("コピー", "prCopy", "", "s") + btn("貼り付け", "prPaste", "", "s") : "") + '<span class="vsep"></span>') + '<button class="b s' + (P0.snap ? " on" : "") + '" aria-pressed="' + !!P0.snap + '" title="Alt キーを押している間は、そろえずに動かせます"' + A("prSnap") + '>そろえる</button><span class="prn" role="group" aria-label="グリッド">' + GRIDS.map(function(g2) {
+  return '<div class="prl" data-prl><div class="prl-tb"><b class="prl-nm">' + h(midName(c)) + '</b><span class="mu">' + h(c.tr) + "</span>" + (PHONE ? "" : tb("sel", "select", "選択") + tb("pen", "pen", "鉛筆") + (tc2 ? tb("rng", "marq", "範囲選択") + '<span class="vsep"></span>' + eb("prDel", "trash", "削除") + ibt("複製", "prDup", "", "s") + ibt("コピー", "prCopy", "", "s") + ibt("貼り付け", "prPaste", "", "s") : "") + '<span class="vsep"></span>') + '<button class="b s' + (P0.snap ? " on" : "") + '" aria-pressed="' + !!P0.snap + '" title="Alt キーを押している間は、そろえずに動かせます"' + A("prSnap") + '>そろえる</button><span class="prn" role="group" aria-label="グリッド">' + GRIDS.map(function(g2) {
     var on2 = g2[0] === P0.grid;
     return '<button class="ib' + (on2 ? " on" : "") + '" aria-pressed="' + on2 + '" aria-label="' + g2[1] + '" title="' + g2[1] + '"' + A("prGrid", g2[0]) + ">" + noteIc(g2[0], g2[2]) + "</button>";
   }).join("") + "</span>" + (PHONE ? "" : btn("クオンタイズ", "prQuant", "", "s")) + '<span class="vsep"></span><label class="row" style="gap:6px">ベロシティ<input class="inp" type="number" min="1" max="127" step="1" data-in="prVel" aria-label="ベロシティ" style="width:62px"></label><span class="mu" data-prinfo></span><span class="grow"></span>' + ibtn("zin", "拡大", "prZin") + ibtn("zout", "縮小", "prZout") + ibtn("zfit", "全体を表示", "prFit") + '</div><div class="prl-v" data-prv tabindex="0" aria-label="ピアノロール"><canvas data-prc></canvas></div></div>';
@@ -44298,7 +44326,7 @@ function poseForm(c) {
   if (T4.length > 1) out += '<div class="fg"><span>前後の姿勢</span><label class="row" style="gap:6px"><input type="checkbox" data-in="poseGhost"' + (v3s().ghost ? " checked" : "") + ">プレビューに表示</label></div>";
   if (man) out += '<div class="fg"><span>IK</span><label class="row" style="gap:6px"><input type="checkbox" data-in="poseIk"' + (v3s().ik !== false ? " checked" : "") + ">手足を引っぱって動かす</label></div>";
   if (r.x && Object.keys(r.x).length) out += '<div class="fg"><span>髪・服</span><label class="row" style="gap:6px"><input type="checkbox" data-in="poseXb"' + (v3s().xb ? " checked" : "") + ">髪や服のボーンも表示</label></div>";
-  return out + '<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px">' + (man ? btn("左右を反転", "poseFlip", c.id, "s") : "") + btn("コピー", "poseCopy", c.id, "s") + (KEEP$1 ? btn("貼り付け", "posePaste", c.id, "s") : "") + (n && (c[poseKey(n)] || kf.indexOf(poseKey(n)) >= 0 || n === "hips" && (c.bp_hips || kf.indexOf("bp_hips") >= 0)) ? btn("このボーンを元に戻す", "poseBack", c.id + "|" + n, "s") : "") + (hasPose(c) || kf.length ? btn("すべて元に戻す", "poseBack", c.id, "s") : "") + "</div>";
+  return out + '<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px">' + (man ? ibt("左右を反転", "poseFlip", c.id, "s") : "") + ibt("コピー", "poseCopy", c.id, "s") + (KEEP$1 ? ibt("貼り付け", "posePaste", c.id, "s") : "") + (n && (c[poseKey(n)] || kf.indexOf(poseKey(n)) >= 0 || n === "hips" && (c.bp_hips || kf.indexOf("bp_hips") >= 0)) ? ibt("このボーンを元に戻す", "poseBack", c.id + "|" + n, "s") : "") + (hasPose(c) || kf.length ? ibt("すべて元に戻す", "poseBack", c.id, "s") : "") + "</div>";
 }
 var KEEP$1 = null;
 var KEY$1 = "matsuko.myPoses";
@@ -44384,7 +44412,7 @@ function poseGallery() {
     var key2 = "pz:" + k + ":" + id2;
     return '<button class="tsl" role="listitem"' + (my ? ' data-pz="' + h(k) + '" data-noi18n' : "") + ' title="' + h(n) + '" aria-label="' + h(n) + '"' + A("posePut", k) + '><span class="tsb p3" data-p3="' + h(key2) + '">' + (pic3(key2) ? '<img alt="" src="' + pic3(key2) + '">' : "") + '</span><span class="tsn">' + h(n) + "</span></button>";
   };
-  return '<div class="tsh row" style="justify-content:space-between"><span>ポーズ</span>' + btn("今のポーズを保存", "poseSave", "", "s") + '</div><div class="tsg" role="list">' + POSES.map(function(x) {
+  return '<div class="tsh row" style="justify-content:space-between"><span>ポーズ</span>' + ibt("今のポーズを保存", "poseSave", "", "s") + '</div><div class="tsg" role="list">' + POSES.map(function(x) {
     return one2(x.k, x.n);
   }).join("") + mine().map(function(x) {
     return one2(x.id, x.name, 1);
@@ -47937,7 +47965,7 @@ function trackForm(c) {
     return '<option value="' + x.id + '"' + (S.trTarget === x.id ? " selected" : "") + ">" + h(name2(x)) + "</option>";
   }).join("") + '</select></div><div class="fg"><span>範囲内に適用</span><span class="row" style="gap:6px;min-width:0"><select class="inp" data-in="trFx" aria-label="範囲に適用するエフェクト" style="flex:1;min-width:0">' + TR_FX.map(function(x) {
     return '<option value="' + x[0] + '"' + ((S.trFx || "mosaic") === x[0] ? " selected" : "") + ">" + x[1] + "</option>";
-  }).join("") + '</select><label class="row" style="gap:4px;cursor:pointer;white-space:nowrap"><input type="checkbox" data-in="trOut"' + (S.trOut ? " checked" : "") + ' aria-label="範囲外に適用">外側</label>' + btn("掛ける", "trHide", "", "s") + '</span></div><div class="fg"><span>追従</span><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" data-in="trFollowPose"' + (S.trFollowPose !== false ? " checked" : "") + ' aria-label="大きさ・回転も追従させる">大きさ・回転も</label></div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' + btn("追従させる", "trFollow", "", "s") + btn("追跡を消す", "trClear", "", "s") + "</div>" : "") + "</div>";
+  }).join("") + '</select><label class="row" style="gap:4px;cursor:pointer;white-space:nowrap"><input type="checkbox" data-in="trOut"' + (S.trOut ? " checked" : "") + ' aria-label="範囲外に適用">外側</label>' + btn("掛ける", "trHide", "", "s") + '</span></div><div class="fg"><span>追従</span><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" data-in="trFollowPose"' + (S.trFollowPose !== false ? " checked" : "") + ' aria-label="大きさ・回転も追従させる">大きさ・回転も</label></div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' + btn("追従させる", "trFollow", "", "s") + ibt("追跡を消す", "trClear", "", "s") + "</div>" : "") + "</div>";
 }
 var KFR = 0;
 function refreshKfSplit() {
@@ -48152,7 +48180,7 @@ function selTrackRows(c) {
   var run2 = selTracking(clip, key2), info = selTrackInfo(clip, key2), d = info ? info.d : c.slTk && c.slTk.d || "mid";
   return '<div class="fg"><span>追跡</span><span class="row" style="gap:6px">' + btn(TRI.l + "後方へ追う", "selGo", id2 + "|back", "s", "後方へ追跡") + btn("止める", "trStop", "", "s") + btn("前方へ追う" + TRI.r, "selGo", id2 + "|fwd", "s", "前方へ追跡") + '</span></div><div class="fg"><span>キーフレーム</span><span class="seg">' + SEL_DETAIL.map(function(q2) {
     return btn(q2[1], "selDet", id2 + "|" + q2[0], "s" + (d === q2[0] ? " on" : ""));
-  }).join("") + "</span></div>" + (run2 ? '<div class="fg"><span></span><span class="row" style="gap:8px;flex:1"><span class="prog" style="flex:1"><i data-trbar style="width:' + Math.round(TRK$1.job.p * 100) + '%"></i></span><span class="t-ac">追跡中</span></span></div>' : info ? '<div class="fg"><span>状態</span><span><span class="t-ok">追跡済み</span>　' + tc(info.a) + "〜" + tc(info.b) + '</span></div><div class="seldrop" style="padding-left:12px">動きが変わるところだけに ' + info.k + " 個（全 " + info.n + ' フレーム）</div><div class="row" style="justify-content:flex-end">' + btn("追跡の結果を消す", "selTkClear", id2, "s") + "</div>" : "");
+  }).join("") + "</span></div>" + (run2 ? '<div class="fg"><span></span><span class="row" style="gap:8px;flex:1"><span class="prog" style="flex:1"><i data-trbar style="width:' + Math.round(TRK$1.job.p * 100) + '%"></i></span><span class="t-ac">追跡中</span></span></div>' : info ? '<div class="fg"><span>状態</span><span><span class="t-ok">追跡済み</span>　' + tc(info.a) + "〜" + tc(info.b) + '</span></div><div class="seldrop" style="padding-left:12px">動きが変わるところだけに ' + info.k + " 個（全 " + info.n + ' フレーム）</div><div class="row" style="justify-content:flex-end">' + ibt("追跡の結果を消す", "selTkClear", id2, "s") + "</div>" : "");
 }
 function selAutoRows(c) {
   var a = dv(c, "slA") || "color", clip = C$1(String(c.id).split("::")[0]) || c, pick2 = S.selPick === c.id, col = dv(c, "slC");
@@ -48229,7 +48257,7 @@ function controls(c) {
   })[0];
   if (tq) out += fsec("tin", "開始トランジション", null, tq ? '<div class="fg"><span>種類</span><select class="inp" data-in="trk" aria-label="トランジションの種類">' + TRANSITIONS.map(function(x) {
     return '<option value="' + x.id + '"' + (x.id === tq.k ? " selected" : "") + ">" + h(x.name) + "</option>";
-  }).join("") + "</select></div>" + trColorRow(c, tq.k) + numRow("長さ", c, "xd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + btn("削除", "trDel", c.id, "s") + "</div>" : '<div class="mu" style="padding:6px 0">なし</div>', 1);
+  }).join("") + "</select></div>" + trColorRow(c, tq.k) + numRow("長さ", c, "xd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + ibt("削除", "trDel", c.id, "s") + "</div>" : '<div class="mu" style="padding:6px 0">なし</div>', 1);
   out += insEnd + fxs + insClr;
   return out;
 }
@@ -49984,7 +50012,7 @@ function blendRow(c) {
   }).join("") + "</select></div>";
 }
 function motionForm(c) {
-  return motionRows(c) + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + btn("元に戻す", "mreset", c.id, "s") + "</div>";
+  return motionRows(c) + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + ibt("元に戻す", "mreset", c.id, "s") + "</div>";
 }
 function z3(c) {
   return is3d(c) ? numRow("位置 Z", c, "z") : "";
@@ -50145,7 +50173,7 @@ function titleForm(c, multi, motion) {
   '<div class="fg"><span>スタイル</span><select class="inp" data-in="tlook" aria-label="スタイル" style="height:28px;min-width:0;width:100%"><option value="">なし</option>' + (c.look && !presetById(c.lookId) ? '<option value="custom" selected>カスタム</option>' : "") + TITLE_PRESETS.map(function(p) {
     return '<option value="' + p.id + '"' + (c.look && c.lookId === p.id ? " selected" : "") + ">" + h(p.name) + "</option>";
   }).join("") + "</select></div>" + ringRows(c) + /* 背景（文字の後ろの四角）も、スタイルの下に入れる */
-  newsForm(c) + (c.st !== "credit" && c.st !== "shape" ? titleBgForm(c) : "") + (multi ? "" : '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div>') + '<div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px;flex-wrap:wrap">' + (multi ? "" : btn("再生ヘッドへ移動", "tToHead", "", "s")) + btn("削除", "delSel", "", "s") + "</div></div>";
+  newsForm(c) + (c.st !== "credit" && c.st !== "shape" ? titleBgForm(c) : "") + (multi ? "" : '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div>') + '<div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px;flex-wrap:wrap">' + (multi ? "" : ibt("再生ヘッドへ移動", "tToHead", "", "s")) + ibt("削除", "delSel", "", "s") + "</div></div>";
 }
 function newsForm(c) {
   var n = c.look && c.look.news;
@@ -50220,7 +50248,7 @@ function colorForm(c) {
   var ls = cubeState(c), L2 = c.ccLut;
   return '<div class="fg"><span>プリセット</span><select class="inp" data-in="ccPreset" data-cid="' + c.id + '" aria-label="色補正のプリセット"><option value="">選ぶ…</option>' + COLOR_PRESETS.map(function(p) {
     return '<option value="' + p.id + '">' + h(p.name) + "</option>";
-  }).join("") + "</select></div>" + numRow("明るさ", c, "ccExp") + numRow("コントラスト", c, "ccCon") + numRow("彩度", c, "ccSat") + numRow("色温度", c, "ccTemp") + numRow("色かぶり", c, "ccTint") + numRow("ガンマ", c, "ccGam") + '<div class="fg"><span>LUT</span><span class="row" style="gap:6px;min-width:0">' + (L2 ? '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + h(L2.path || L2.name) + '">' + h(L2.name) + "</span>" + (ls === "missing" ? '<span class="t-wn" style="white-space:nowrap">再読み込みしてください</span>' : ls === "error" ? '<span class="t-wn" style="white-space:nowrap">読めません</span>' : "") + btn("解除", "ccLutOff", c.id, "s") : '<span class="mu">なし</span>') + btn(L2 ? "変更…" : "読み込む…", "ccLut", c.id, "s") + "</span></div>" + (L2 ? numRow("適用量", c, "ccLutAmt") : "") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + btn("元に戻す", "ccReset", c.id, "s") + "</div>";
+  }).join("") + "</select></div>" + numRow("明るさ", c, "ccExp") + numRow("コントラスト", c, "ccCon") + numRow("彩度", c, "ccSat") + numRow("色温度", c, "ccTemp") + numRow("色かぶり", c, "ccTint") + numRow("ガンマ", c, "ccGam") + '<div class="fg"><span>LUT</span><span class="row" style="gap:6px;min-width:0">' + (L2 ? '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + h(L2.path || L2.name) + '">' + h(L2.name) + "</span>" + (ls === "missing" ? '<span class="t-wn" style="white-space:nowrap">再読み込みしてください</span>' : ls === "error" ? '<span class="t-wn" style="white-space:nowrap">読めません</span>' : "") + btn("解除", "ccLutOff", c.id, "s") : '<span class="mu">なし</span>') + btn(L2 ? "変更…" : "読み込む…", "ccLut", c.id, "s") + "</span></div>" + (L2 ? numRow("適用量", c, "ccLutAmt") : "") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + ibt("元に戻す", "ccReset", c.id, "s") + "</div>";
 }
 function shapeForm(c) {
   var k = sv$1(c, "spK"), chk2 = '<input type="checkbox" data-in="fxChk" data-cid="' + c.id + '" data-k="spFillOn"' + (+sv$1(c, "spFillOn") ? " checked" : "") + ' aria-label="塗りつぶす" style="justify-self:start">';
@@ -50335,7 +50363,7 @@ function modelForm(c) {
     }).join("") + "</select></div>";
   };
   if (p) r += sel22("形", "md", MODELS) + numRow("幅", c, "mdW") + numRow("高さ", c, "mdH") + (c.md === "tor" ? numRow("太さ", c, "mdK") : c.md === "pln" ? "" : numRow("奥行き", c, "mdD"));
-  else r += numRow("大きさ", c, "mdS") + (g2 ? kv("三角形", triText(g2.tri)) + '<div class="fg"><span>材質</span>' + btn("モデルを編集", "mdeOpen", m.id, "s") + "</div>" : "");
+  else r += numRow("大きさ", c, "mdS") + (g2 ? kv("ポリゴン", triText(g2.tri)) + '<div class="fg"><span>材質</span>' + btn("モデルを編集", "mdeOpen", m.id, "s") + "</div>" : "");
   r += sub3("質感") + sel22("種類", "mdM", (p ? [] : [["own", "もとのまま"]]).concat([["col", "単色"], ["img", "画像"], ["clip", "クリップ"]]));
   if (md === "img") r += sel22("画像", "mdI", [["", "（選ぶ）"]].concat(imgs.map(function(x) {
     return [x.id, x.n];
@@ -50344,7 +50372,7 @@ function modelForm(c) {
   if (md === "col") r += colorRow("色", c, "mdC");
   if (md !== "own") r += numRow("粗さ", c, "mdR") + numRow("金属感", c, "mdT") + numRow("発光", c, "mdE");
   r += numRow("不透明度", c, "mdO");
-  if (an.length) r += sub3("モデルの動き") + sel22("動き", "mdA", [[-1, "なし"]].concat(an.map(function(a, i) {
+  if (an.length) r += sub3("モデルのモーション") + sel22("モーション", "mdA", [[-1, "なし"]].concat(an.map(function(a, i) {
     return [i, a.n + "（" + a.d.toFixed(1) + " 秒）"];
   }))) + (+mv$1(c, "mdA") >= 0 ? sel22("終わったあと", "mdL", [["loop", "繰り返す"], ["once", "最後の姿勢で止める"]]) + numRow("速さ", c, "mdV") + numRow("始まり", c, "mdF") : "");
   return r;
@@ -50478,7 +50506,7 @@ function camForm(c) {
   var f2 = num3(c, "fl", S.t.edit), fw = Math.round(2 * Math.atan(18 / f2) * 1800 / Math.PI) / 10;
   return '<div class="fg"><span>種類</span><select class="inp" data-in="cam1" data-cid="' + c.id + '" aria-label="カメラの種類"><option value="">目標点を見る</option><option value="1"' + (c.c1 ? " selected" : "") + ">向きを直接決める</option></select></div>" + sub3("カメラの位置") + numRow("位置 X", c, "cx") + numRow("位置 Y", c, "cy") + numRow("位置 Z", c, "cz") + (c.c1 ? sub3("向き") + numRow("上下の向き", c, "ca") + numRow("左右の向き", c, "cb") : sub3("目標点") + numRow("目標点 X", c, "tx") + numRow("目標点 Y", c, "ty") + numRow("目標点 Z", c, "tz")) + numRow("傾き", c, "cr") + sub3("レンズ") + '<div class="fg"><span>レンズの見本</span><select class="inp" data-in="lens3" data-cid="' + c.id + '" aria-label="レンズの見本"><option value="">選ぶ…</option>' + LENS.map(function(x) {
     return '<option value="' + x + '"' + (x === f2 ? " selected" : "") + ">" + x + " mm</option>";
-  }).join("") + "</select></div>" + numRow("焦点距離", c, "fl") + kv("画角（横）", fw + "°") + chk3(c, "平行投影", "co", 1) + numRow("シャッター角", c, "mb") + sub3("動き") + pickRow$1(c, "プリセット", "camMv", CAM_MOVES) + pathRow(c) + sub3("親子付け") + parRow(c);
+  }).join("") + "</select></div>" + numRow("焦点距離", c, "fl") + kv("画角（横）", fw + "°") + chk3(c, "平行投影", "co", 1) + numRow("シャッター角", c, "mb") + sub3("モーション") + pickRow$1(c, "プリセット", "camMv", CAM_MOVES) + pathRow(c) + sub3("親子付け") + parRow(c);
 }
 function sel4(c, label2, key2, list2) {
   return '<div class="fg"><span>' + label2 + '</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="' + key2 + '" aria-label="' + label2 + '">' + list2.map(function(x) {
@@ -50560,24 +50588,24 @@ function inspector0() {
     var tot = L2.reduce(function(a2, x) {
       return a2 + cLen(x);
     }, 0);
-    return { name: L2.length + " 個を選択", html: fsec("clip", "選んだクリップ", null, kv("数", L2.length + " 個") + kv("合計の長さ", mmss(tot)) + '<div class="row" style="gap:6px;flex-wrap:wrap;padding:8px 12px 2px">' + btn("削除", "delSel", "", "s") + btn("リップル削除", "rdel", "", "s") + btn(L2.some(function(x) {
+    return { name: L2.length + " 個を選択", html: fsec("clip", "選んだクリップ", null, kv("数", L2.length + " 個") + kv("合計の長さ", mmss(tot)) + '<div class="row" style="gap:6px;flex-wrap:wrap;padding:8px 12px 2px">' + ibt("削除", "delSel", "", "s") + ibt("リップル削除", "rdel", "", "s") + ibt(L2.some(function(x) {
       return x.link;
-    }) ? "リンク解除" : "リンク", "lnk", "", "s") + btn("コピー", "copy", "", "s") + "</div>") };
+    }) ? "リンク解除" : "リンク", "lnk", "", "s") + ibt("コピー", "copy", "", "s") + "</div>") };
   }
   if (isModel(c) && c.type === "title") return { name: (MODELS.filter(function(x) {
     return x[0] === c.md;
-  })[0] || [0, "3D の物"])[1], html: fsec("clip", "クリップ", null, '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px">' + btn("再生ヘッドへ移動", "tToHead", "", "s") + btn("削除", "delSel", "", "s") + "</div>") + fsec("motion", "モーション・不透明度", null, motionForm(c), 1) + fsec("md3", "形と質感", null, modelForm(c), 1) + fsec("place3", "3D", null, place3Form(c), 1) };
-  if (isShape(c)) return { name: "図形", html: fsec("clip", "クリップ", null, '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px">' + btn("再生ヘッドへ移動", "tToHead", "", "s") + btn("削除", "delSel", "", "s") + "</div>") + fsec("shape", "図形", null, motionRows(c) + shapeForm(c), 1) + fsec("place3", "3D", null, place3Form(c), 1) + fsec("solid", "立体化", null, solidForm(c), 1) + tanimSec(c) };
+  })[0] || [0, "3D の物"])[1], html: fsec("clip", "クリップ", null, '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px">' + ibt("再生ヘッドへ移動", "tToHead", "", "s") + ibt("削除", "delSel", "", "s") + "</div>") + fsec("motion", "モーション・不透明度", null, motionForm(c), 1) + fsec("md3", "形と質感", null, modelForm(c), 1) + fsec("place3", "3D", null, place3Form(c), 1) };
+  if (isShape(c)) return { name: "図形", html: fsec("clip", "クリップ", null, '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px">' + ibt("再生ヘッドへ移動", "tToHead", "", "s") + ibt("削除", "delSel", "", "s") + "</div>") + fsec("shape", "図形", null, motionRows(c) + shapeForm(c), 1) + fsec("place3", "3D", null, place3Form(c), 1) + fsec("solid", "立体化", null, solidForm(c), 1) + tanimSec(c) };
   if (c.type === "trans") return { name: "トランジション", html: fsec("trans", "トランジション", null, '<div class="fg"><span>種類</span><select class="inp" data-in="trk" aria-label="トランジションの種類">' + TRANSITIONS.map(function(x) {
     return '<option value="' + x.id + '"' + (x.id === c.tk ? " selected" : "") + ">" + h(x.name) + "</option>";
-  }).join("") + "</select></div>" + trColorRow(c, c.tk) + '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(2) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.1" data-in="tdur" value="' + cLen(c).toFixed(2) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px;padding-top:8px">' + btn("再生ヘッドへ移動", "tToHead", "", "s") + btn("削除", "delSel", "", "s") + "</div>") };
+  }).join("") + "</select></div>" + trColorRow(c, c.tk) + '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(2) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.1" data-in="tdur" value="' + cLen(c).toFixed(2) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px;padding-top:8px">' + ibt("再生ヘッドへ移動", "tToHead", "", "s") + ibt("削除", "delSel", "", "s") + "</div>") };
   if (c.type === "title") return { name: "テロップ", html: fsec("clip", "テロップ", null, titleForm(c, 0, titleMotion(c)), 1) + (c.st !== "credit" ? fsec("place3", "3D", null, place3Form(c), 1) + (c.d3 ? fsec("char3", "文字の 3D アニメーション", null, charForm(c), 1) : "") + fsec("solid", "立体化", null, solidForm(c), 1) + tanimSec(c) : "") };
   var m = c.m ? M$1(c.m) : null, a = pair2 ? L2.filter(function(x) {
     return T$4(x.tr).kind === "a";
   })[0] : T$4(c.tr).kind === "a" ? c : null, v = T$4(c.tr).kind === "v" ? c : null;
-  var info = kv("素材", h(m ? m.n : c.label || "—")) + kv("トラック", c.tr + (a && v ? " / " + a.tr : "")) + kv("開始", tc(c.start)) + (c.type === "media" && !c.nt ? kv("イン", tc(mediaAt(c, c.in)), "cinf-in") + kv("アウト", tc(mediaAt(c, c.out)), "cinf-out") : "") + kv("長さ", mmss(cLen(c)), "cinf-len") + '<div class="row" style="gap:6px;flex-wrap:wrap;padding:8px 12px 2px">' + btn("再生ヘッドで分割", "split", "", "s") + btn("削除", "delSel", "", "s") + btn("リップル削除", "rdel", "", "s") + (c.link || pair2 ? btn("リンク解除", "lnk", "", "s") : "") + "</div>";
+  var info = kv("素材", h(m ? m.n : c.label || "—")) + kv("トラック", c.tr + (a && v ? " / " + a.tr : "")) + kv("開始", tc(c.start)) + (c.type === "media" && !c.nt ? kv("イン", tc(mediaAt(c, c.in)), "cinf-in") + kv("アウト", tc(mediaAt(c, c.out)), "cinf-out") : "") + kv("長さ", mmss(cLen(c)), "cinf-len") + '<div class="row" style="gap:6px;flex-wrap:wrap;padding:8px 12px 2px">' + ibt("再生ヘッドで分割", "split", "", "s") + ibt("削除", "delSel", "", "s") + ibt("リップル削除", "rdel", "", "s") + (c.link || pair2 ? ibt("リンク解除", "lnk", "", "s") : "") + "</div>";
   var h2 = fsec("clip", "クリップ", null, info);
-  if (speedable(c) && !(v && v.type === "media" && m && m.k === "映像")) h2 += fsec("speed", "再生速度", null, numRow("再生速度", c, "spd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + btn("元に戻す", "spdReset", c.id, "s") + "</div>", 1);
+  if (speedable(c) && !(v && v.type === "media" && m && m.k === "映像")) h2 += fsec("speed", "再生速度", null, numRow("再生速度", c, "spd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + ibt("元に戻す", "spdReset", c.id, "s") + "</div>", 1);
   if (v && v.type === "media") h2 += fsec("motion", "モーション・不透明度", null, motionForm(v), 1);
   if (v && v.type === "media" && m && m.psd) h2 += fsec("tachie", "立ち絵", null, tachieForm(v), 1);
   if (v && isModel(v)) h2 += fsec("md3", "3D モデル", null, modelForm(v), 1) + (m && m.glb && m.glb.vrm ? poseSec(v, fsec) + motSec(v, fsec) + fsec("vrm3", "キャラクター", null, vrmForm(v, m.glb.vrm), 1) + exSecs(v, m.glb.vrm) + fsec("vrml", "利用条件", null, licRows(m.glb.vrm)) : m && m.glb ? poseSec(v, fsec) + motSec(v, fsec) : "");
@@ -50592,7 +50620,7 @@ function inspector0() {
   })[0];
   if (tq) h2 += fsec("trans", "トランジション", null, '<div class="fg"><span>種類</span><select class="inp" data-in="trk" aria-label="トランジションの種類">' + TRANSITIONS.map(function(x) {
     return '<option value="' + x.id + '"' + (x.id === tq.k ? " selected" : "") + ">" + h(x.name) + "</option>";
-  }).join("") + "</select></div>" + trColorRow(v, tq.k) + numRow("長さ", v, "xd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + btn("削除", "trDel", v.id, "s") + "</div>");
+  }).join("") + "</select></div>" + trColorRow(v, tq.k) + numRow("長さ", v, "xd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + ibt("削除", "trDel", v.id, "s") + "</div>");
   if (a) h2 += fsec("audio", "音量", null, numRow("音量", a, "vol") + numRow("フェードイン", a, "fin") + numRow("フェードアウト", a, "fout"));
   if (a && a.nt) h2 += fsec("midi", "MIDI", null, midBtns(a));
   h2 += scriptBox(c);
@@ -51073,7 +51101,9 @@ function init$z() {
       var prev = m.thumb ? '<img src="' + m.thumb + '" alt="" style="width:240px;height:135px;object-fit:contain;display:block">' : m.k === "映像" ? '<div class="th" style="width:240px;height:135px;background:' + m.col[0] + '"></div>' : mthumb(m, 240, 135);
       var miss = m.missing ? '<div class="box" style="margin:10px 12px;border-color:var(--wn)"><div class="t-wn" style="margin-bottom:6px">ファイルが見つかりません</div><div class="mu" style="margin-bottom:10px;word-break:break-all">' + h(m.path || m.f) + "</div>" + btn("再リンク…", "relink", m.id, "pri") + "</div>" : "";
       var canAdd = (m.url || m.sample || HOST && m.file && !m.missing) && (m.k === "映像" || m.k === "画像" || m.k === "音声" && m.url);
-      right = ph("素材の詳細", '<span class="x">' + h(m.n) + "</span>") + '<div class="scroll"><div class="mon" style="height:150px">' + prev + "</div>" + miss + issBox(m) + (canAdd ? '<div class="row" style="gap:8px;padding:10px 12px;border-bottom:1px solid var(--dv)">' + btn(ic("plus", 14) + (m.mot ? m.mot.cam ? "カメラにする" : "キャラクターに付ける" : "タイムラインに追加"), "addtl", m.id, "on", "", "flex:1") + (m.file ? btn("削除", "mdel", m.id) : "") + "</div>" : m.file ? '<div class="row" style="padding:10px 12px;border-bottom:1px solid var(--dv)">' + btn("削除", "mdel", m.id) + "</div>" : "") + (m.shg ? '<div class="row" style="padding:10px 12px;border-bottom:1px solid var(--dv)">' + btn("Shigoro で編集", "shgEdit", m.id, "on", "", "width:100%") + "</div>" : "") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + kv("ファイル", h(m.f)) + (HOST && m.path ? kv("場所", '<span title="' + h(m.path) + '" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">' + h(m.path) + "</span>") : "") + kv(!m.mot && (m.k === "映像" || m.k === "画像") ? "解像度" : "形式", h(m.res || "—")) + kv("長さ", m.d ? hms(m.d) : "—") + kv("記号", '<input class="inp" aria-label="記号" data-in="mcode" data-mid="' + m.id + '" value="' + h(m.file && !m.cSet ? "" : m.c || "") + '" placeholder="' + h(m.c || "") + '" style="height:26px;width:100%">') + kv("ビン", '<select class="inp" aria-label="ビン" data-in="mbin" data-mid="' + m.id + '" style="height:26px;width:100%"><option value="">なし</option>' + bins().map(function(b4) {
+      right = ph("素材の詳細", '<span class="x">' + h(m.n) + "</span>") + '<div class="scroll"><div class="mon" style="height:150px">' + prev + "</div>" + miss + issBox(m) + (canAdd ? '<div class="row" style="gap:8px;padding:10px 12px;border-bottom:1px solid var(--dv)">' + btn(ic("plus", 14) + (m.mot ? m.mot.cam ? "カメラにする" : "キャラクターに付ける" : "タイムラインに追加"), "addtl", m.id, "on", "", "flex:1") + (m.file ? ibt("削除", "mdel", m.id) : "") + "</div>" : m.file ? '<div class="row" style="padding:10px 12px;border-bottom:1px solid var(--dv)">' + ibt("削除", "mdel", m.id) + "</div>" : "") + (m.shg ? '<div class="row" style="padding:10px 12px;border-bottom:1px solid var(--dv)">' + btn("Shigoro で編集", "shgEdit", m.id, "on", "", "width:100%") + "</div>" : "") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + kv("ファイル", h(m.f)) + (HOST && m.path ? kv("場所", '<span title="' + h(m.path) + '" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">' + h(m.path) + "</span>") : "") + kv(!m.mot && (m.k === "映像" || m.k === "画像") ? "解像度" : "形式", h(String(m.res || "—").replace("3D・三角形 ", "3D・ポリゴン ").replace(/^(カメラの)?動き・/, function(a, b4) {
+        return (b4 || "") + "モーション・";
+      }))) + kv("長さ", m.d ? hms(m.d) : "—") + kv("記号", '<input class="inp" aria-label="記号" data-in="mcode" data-mid="' + m.id + '" value="' + h(m.file && !m.cSet ? "" : m.c || "") + '" placeholder="' + h(m.c || "") + '" style="height:26px;width:100%">') + kv("ビン", '<select class="inp" aria-label="ビン" data-in="mbin" data-mid="' + m.id + '" style="height:26px;width:100%"><option value="">なし</option>' + bins().map(function(b4) {
         return '<option value="' + b4.id + '"' + (m.bin === b4.id ? " selected" : "") + ">" + h(b4.name) + "</option>";
       }).join("") + "</select>") + (m.size ? kv("サイズ", mb(m.size)) : "") + (m.px !== -1 || m.file ? kv("プロキシ", px) : "") + "</div>" + ph("権利情報", r ? '<span style="font-weight:400">' + stl(r[0], r[1]) + "</span>" : "") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + kv("状態", '<select class="inp" aria-label="権利の状態" data-in="rights" style="height:26px;width:100%">' + [["ok", "許可済み"], ["wn", "要確認"], ["free", "フリー素材"], ["own", "自社収録"]].map(function(o) {
         return '<option value="' + o[0] + '"' + (m.r === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
@@ -65949,7 +65979,7 @@ function init$q() {
         if (k === "camMv") camMove(mc3, e.target.value, wm3[0] / wm3[1]);
         else charMove(mc3, e.target.value);
         changed();
-        toast("「" + nm3 + "」の動きを付けました");
+        toast("「" + nm3 + "」のモーションを付けました");
       }
     } else if (k === "path3") {
       var pc3 = C$1(e.target.dataset.cid);
@@ -72742,6 +72772,11 @@ function ph(t2, x) {
 function btn(label2, act2, v, cls, aria, style) {
   return '<button class="b' + (cls ? " " + cls : "") + '"' + (act2 ? A(act2, v) : "") + (aria ? ' aria-label="' + h(aria) + '"' : "") + (style ? ' style="' + style + '"' : "") + ">" + label2 + "</button>";
 }
+var BICON = { "左右を反転": "flipH", "コピー": "copy", "貼り付け": "paste", "複製": "dup", "リンク": "link", "リンク解除": "unlink", "再生ヘッドへ移動": "toHead", "再生ヘッドで分割": "split", "リップル削除": "rdel", "クリップの長さを合わせる": "fitLen", "上へ": "up", "下へ": "down", "編集": "pen", "返信": "reply", "解決": "check", "未解決に戻す": "rev", "再生": "play", "一時停止": "pause", "再開": "play", "中止": "stop", "取り消し": "close", "元に戻す": "reload", "すべて元に戻す": "reload", "すべて初期値に戻す": "reload" };
+function ibt(label2, act2, v, cls) {
+  var n = BICON[label2] || (/削除$|を消す$/.test(label2) ? "trash" : /を元に戻す$/.test(label2) ? "rev" : /を保存$/.test(label2) ? "save" : "");
+  return n ? '<button class="b icb' + (cls ? " " + cls : "") + '" aria-label="' + label2 + '" title="' + label2 + '"' + A(act2, v) + ">" + ic(n) + "</button>" : btn(label2, act2, v, cls);
+}
 function ibtn(icon2, label2, act2, cls) {
   return '<button class="ib' + (cls ? " " + cls : "") + '" aria-label="' + label2 + '" title="' + label2 + '"' + (act2 ? A(act2) : "") + ">" + ic(icon2) + "</button>";
 }
@@ -72818,6 +72853,19 @@ function init$g() {
     select: '<path d="M6 3l12 9-5 1 3 6-2.5 1-3-6-4 3z"/>',
     split: '<path d="M11 3h2v18h-2zM4 7l5 5-5 5zM20 7l-5 5 5 5z"/>',
     pen: '<path d="M3 21v-4.2L15.6 4.2l4.2 4.2L7.2 21zM17 2.8l1-1a1.4 1.4 0 012 0l2.2 2.2a1.4 1.4 0 010 2l-1 1z"/>',
+    flipH: '<path fill-rule="evenodd" d="M11 3h2v3h-2zm0 5h2v3h-2zm0 5h2v3h-2zm0 5h2v3h-2zM9 6v12H2zm6 0v12h7zm2 7.2V16h1.6z"/>',
+    copy: '<path fill-rule="evenodd" d="M4 3h11v3h-2V5H6v10h1v2H4zm5 5h11v13H9zm2 2v9h7v-9z"/>',
+    paste: '<path fill-rule="evenodd" d="M9 2h6v2h4v5h-2V6h-2v2H9V6H7v13h3v2H5V4h4zm3 9h9v11h-9zm2 2v7h5v-7z"/>',
+    dup: '<path fill-rule="evenodd" d="M3 3h12v4h-2V5H5v8h2v2H3zm6 6h12v12H9zm5 2v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/>',
+    save: '<path fill-rule="evenodd" d="M4 4h12.5L20 7.5V20H4zm2 2v12h1v-5h10v5h1V8.3L15.7 6H15v4H8V6zm4 0v2h3V6zm-1 9v3h6v-3z"/>',
+    link: '<path d="M7 7h4v2H7a3 3 0 0 0 0 6h4v2H7A5 5 0 0 1 7 7zm6 0h4a5 5 0 0 1 0 10h-4v-2h4a3 3 0 0 0 0-6h-4zM8 11h8v2H8z"/>',
+    unlink: '<path d="M7 7h3v2H7a3 3 0 0 0 0 6h3v2H7A5 5 0 0 1 7 7zm7 0h3a5 5 0 0 1 0 10h-3v-2h3a3 3 0 0 0 0-6h-3zM11 2h2v4h-2zm0 16h2v4h-2z"/>',
+    toHead: '<path d="M14 3h8v5l-3 3v10h-2V11l-3-3zM7 8l5 5-5 5v-4H2v-2h5z"/>',
+    fitLen: '<path d="M3 5h2v14H3zm16 0h2v14h-2zM10 8v3h4V8l4 4-4 4v-3h-4v3l-4-4z"/>',
+    up: '<path d="M12 5l7 7-1.4 1.4L13 8.8V20h-2V8.800l-4.600 4.600L5 12z"/>',
+    down: '<path d="M12 19l-7-7 1.400-1.400L11 15.200V4h2v11.200l4.600-4.600L19 12z"/>',
+    reply: '<path d="M10 5v4c7 0 10 4 11 10-2.500-3.500-6-5-11-5v4l-7-6.500z"/>',
+    check: '<path d="M9.500 16.200 5.300 12l-1.400 1.400 5.600 5.600L20.600 7.900l-1.400-1.400z"/>',
     trash: '<path d="M8 4h8l1 2h4v2H3V6h4zM5 9h14l-1 12H6z"/>',
     hand: '<path d="M9 11V5.5a1.5 1.5 0 013 0V10h1V4.5a1.5 1.5 0 013 0V10h1V6.5a1.5 1.5 0 013 0V15c0 4-3 7-7 7-3 0-5-1.5-6-4l-2-4a1.5 1.5 0 012.5-1.5L9 14z"/>',
     text: '<path d="M5 5h14v3h-5.5v11h-3V8H5z"/>',
@@ -72865,7 +72913,7 @@ function make(buf, name2, file2, path2, fm) {
     sr: "—",
     f: f2,
     size: buf.byteLength,
-    res: (cam ? "カメラの動き" : "動き") + "・" + KIND[mo.k] + "・" + mo.d.toFixed(1) + " 秒",
+    res: (cam ? "カメラのモーション" : "モーション") + "・" + KIND[mo.k] + "・" + mo.d.toFixed(1) + " 秒",
     px: -1,
     ho: "—",
     src: "読み込んだファイル",
@@ -72912,7 +72960,7 @@ function run(list2, read2, each, done2) {
     if (added.length) {
       S.media = added[0].id;
       S.bin = "all";
-      if (!bad) toast(added.length + " 件の動きを読み込みました");
+      if (!bad) toast(added.length + " 件のモーションを読み込みました");
       saveP();
       draw$1();
     }
@@ -72955,7 +73003,7 @@ function motPaths(paths, each, done2, fbx) {
   });
 }
 function pickMotion(cid) {
-  var no2 = "動きのファイル（VRMA・VMD・BVH・FBX・VPD）を選んでください", put2 = function(L2) {
+  var no2 = "モーションのファイル（VRMA・VMD・BVH・FBX・VPD）を選んでください", put2 = function(L2) {
     var c = cid && C$1(cid);
     (L2 || []).forEach(function(m) {
       if (c || S.sel.map(C$1).some(can$1)) useMotion(m, null, null, c);
@@ -72989,7 +73037,7 @@ function useMotion(m, at2, tid, c) {
     var L2 = P.clips.filter(can$1);
     if (L2.length === 1) c = L2[0];
   }
-  if (!c) return toast("キャラクターのクリップを選んでから、動きを付けてください");
+  if (!c) return toast("キャラクターのクリップを選んでから、モーションを付けてください");
   if (locked(c)) return toast("ロックされたトラックです");
   var had2 = motsOf(c), s = Math.max(c.in, Math.min(c.out - 0.1, srcTime(c, at2 != null ? at2 : S.t.edit))), t2 = had2.length ? s : c.in, was2 = had2.filter(function(e2) {
     return Math.abs(e2.t - t2) < 0.02;
@@ -73074,10 +73122,10 @@ function motList() {
   }), c = S.sel.map(C$1).filter(can$1)[0], ch = c ? M$1(c.m) : P.media.filter(function(m) {
     return m.glb && m.glb.vrm;
   })[0];
-  return '<h4 class="tsh">動き</h4>' + (L2.length ? '<div class="tsg" role="list">' + L2.map(function(m) {
+  return '<h4 class="tsh">モーション</h4>' + (L2.length ? '<div class="tsg" role="list">' + L2.map(function(m) {
     var k = "mo:" + m.id + ":" + (ch ? ch.id : "");
     return '<button class="tsl" role="listitem" data-am="' + m.id + '" title="' + h(m.n) + '" aria-label="' + h(m.n) + '"' + A("moPut", m.id) + '><span class="tsb p3" data-p3="' + k + '">' + (pic3(k) ? '<img alt="" src="' + pic3(k) + '">' : "") + '</span><span class="tsn" data-noi18n>' + h(m.n) + "</span></button>";
-  }).join("") + "</div>" : "") + '<button class="b" style="width:100%;margin-top:8px"' + A("moPick", "") + '>動きのファイルを読み込み</button><p class="mu" style="margin:8px 0 0">VRMA・VMD・BVH・FBX と、ポーズの VPD に対応しています。動きは、VRM・PMX・PMD・FBX のどのキャラクターにも使えます。</p>';
+  }).join("") + "</div>" : "") + '<button class="b" style="width:100%;margin-top:8px"' + A("moPick", "") + '>モーションのファイルを読み込み</button><p class="mu" style="margin:8px 0 0">VRMA・VMD・BVH・FBX と、ポーズの VPD に対応しています。モーションは、VRM・PMX・PMD・FBX のどのキャラクターにも使えます。</p>';
 }
 function num(c, e, k, l, v, u, o) {
   return '<div class="fg"><span>' + l + '</span><span class="row" style="gap:6px"><input class="inp" type="number" style="width:88px" data-in="mosN" data-cid="' + c.id + '" data-i="' + e.id + '" data-k="' + k + '" value="' + v + '" min="' + o[0] + '" max="' + o[1] + '" step="' + o[2] + '" aria-label="' + l + '"><span class="mu">' + u + "</span></span></div>";
@@ -73090,15 +73138,15 @@ function motSec(c, sec2) {
     var gone = e && !M02.some(function(m) {
       return m.id === e.m;
     });
-    return '<select class="inp" data-in="mosM" data-cid="' + c.id + '" data-i="' + (e ? e.id : "") + '" aria-label="動き"' + (e || M02.length ? "" : " disabled") + ">" + (e ? "" : '<option value="">' + (M02.length ? "（選ぶ）" : "まだありません") + "</option>") + (gone ? '<option value="' + h(e.m) + '" selected>見つからない動き</option>' : "") + M02.map(function(m) {
+    return '<select class="inp" data-in="mosM" data-cid="' + c.id + '" data-i="' + (e ? e.id : "") + '" aria-label="モーション"' + (e || M02.length ? "" : " disabled") + ">" + (e ? "" : '<option value="">' + (M02.length ? "（選ぶ）" : "まだありません") + "</option>") + (gone ? '<option value="' + h(e.m) + '" selected>見つからないモーション</option>' : "") + M02.map(function(m) {
       return '<option value="' + m.id + '"' + (e && e.m === m.id ? " selected" : "") + " data-noi18n>" + h(m.n) + "</option>";
     }).join("") + "</select>";
   };
   var r = L2.map(function(e, i) {
     var m = M$1(e.m), id2 = c.id + "|" + e.id;
-    return '<div class="fsub' + (i ? "" : " first") + '">動き ' + (i + 1) + '</div><div class="fg"><span>動き</span>' + sel5(e) + "</div>" + (m && m.mot ? '<div class="fg"><span>長さ</span><span>' + m.mot.d.toFixed(1) + " <span>秒</span></span></div>" : "") + num(c, e, "t", "始める時刻", +(e.t - c.in).toFixed(2), "秒", [0, 36e3, 0.1]) + (i || e.x ? num(c, e, "x", "つなぎ", e.x || 0, "秒", [0, 10, 0.1]) : "") + num(c, e, "v", "速さ", e.v == null ? 100 : e.v, "%", [1, 1e3, 5]) + num(c, e, "f", "使い始める位置", e.f || 0, "秒", [0, 36e3, 0.1]) + num(c, e, "w", "強さ", e.w == null ? 100 : e.w, "%", [0, 100, 5]) + '<div class="fg"><span>終わったあと</span><select class="inp" data-in="mosL" data-cid="' + c.id + '" data-i="' + e.id + '" aria-label="終わったあと"><option value="">繰り返す</option><option value="once"' + (e.l === "once" ? " selected" : "") + '>最後の姿勢で止める</option></select></div><div class="fg"><span>移動</span><label class="row" style="gap:6px"><input type="checkbox" data-in="mosP" data-cid="' + c.id + '" data-i="' + e.id + '"' + (+e.p ? " checked" : "") + '>その場で動かす</label></div><div class="row" style="gap:6px;justify-content:flex-end;margin-top:6px">' + (m && m.mot && m.mot.d ? btn("クリップの長さを合わせる", "moFit", id2, "s") : "") + btn("動きを削除", "moDel", id2, "s") + "</div>";
+    return '<div class="fsub' + (i ? "" : " first") + '">モーション ' + (i + 1) + '</div><div class="fg"><span>モーション</span>' + sel5(e) + "</div>" + (m && m.mot ? '<div class="fg"><span>長さ</span><span>' + m.mot.d.toFixed(1) + " <span>秒</span></span></div>" : "") + num(c, e, "t", "始める時刻", +(e.t - c.in).toFixed(2), "秒", [0, 36e3, 0.1]) + (i || e.x ? num(c, e, "x", "つなぎ", e.x || 0, "秒", [0, 10, 0.1]) : "") + num(c, e, "v", "速さ", e.v == null ? 100 : e.v, "%", [1, 1e3, 5]) + num(c, e, "f", "使い始める位置", e.f || 0, "秒", [0, 36e3, 0.1]) + num(c, e, "w", "強さ", e.w == null ? 100 : e.w, "%", [0, 100, 5]) + '<div class="fg"><span>終わったあと</span><select class="inp" data-in="mosL" data-cid="' + c.id + '" data-i="' + e.id + '" aria-label="終わったあと"><option value="">繰り返す</option><option value="once"' + (e.l === "once" ? " selected" : "") + '>最後の姿勢で止める</option></select></div><div class="fg"><span>移動</span><label class="row" style="gap:6px"><input type="checkbox" data-in="mosP" data-cid="' + c.id + '" data-i="' + e.id + '"' + (+e.p ? " checked" : "") + '>その場で動かす</label></div><div class="row" style="gap:6px;justify-content:flex-end;margin-top:6px">' + (m && m.mot && m.mot.d ? ibt("クリップの長さを合わせる", "moFit", id2, "s") : "") + ibt("モーションを削除", "moDel", id2, "s") + "</div>";
   }).join("");
-  return sec2("mot3", "動き", null, r + (L2.length ? '<div class="fsub">動きを追加</div>' : "") + '<div class="fg"><span>' + (L2.length ? "次の動き" : "動き") + "</span>" + sel5(null) + '</div><div class="fg"><span></span>' + btn("動きのファイルを読み込み", "moPick", c.id, "s") + "</div>" + (L2.length ? '<p class="mu" style="margin:6px 0 0">「ポーズ」で動かしたボーンは、動きよりも優先されます。</p>' : ""), 1);
+  return sec2("mot3", "モーション", null, r + (L2.length ? '<div class="fsub">モーションを追加</div>' : "") + '<div class="fg"><span>' + (L2.length ? "次のモーション" : "モーション") + "</span>" + sel5(null) + '</div><div class="fg"><span></span>' + btn("モーションのファイルを読み込み", "moPick", c.id, "s") + "</div>" + (L2.length ? '<p class="mu" style="margin:6px 0 0">「ポーズ」で動かしたボーンは、モーションよりも優先されます。</p>' : ""), 1);
 }
 function edit(c, id2, f2) {
   c.mos = motsOf(c).map(function(e) {
@@ -73308,7 +73356,7 @@ function formHtml(m, ps2) {
       return "<span" + (nt && v ? " data-noi18n" : "") + ">" + h(valTxt(k, v)) + "</span>";
     };
     return kv(x[1], t2(p.base[k]) + " → " + t2(e[k]));
-  }).join("") + '<div class="row" style="justify-content:flex-end;padding:8px 12px">' + btn("この材質を元に戻す", "mdeReset", p.i, "s") + "</div>" : '<p class="mu" style="margin:0 12px">変更はありません</p>');
+  }).join("") + '<div class="row" style="justify-content:flex-end;padding:8px 12px">' + ibt("この材質を元に戻す", "mdeReset", p.i, "s") + "</div>" : '<p class="mu" style="margin:0 12px">変更はありません</p>');
 }
 function noMod(m) {
   var x = m.glb.vrm, L2 = x && x.lic || [];
@@ -73411,8 +73459,8 @@ function hitForm(m, b4) {
     return b4.ch[t2[0]] == null;
   }).map(function(t2) {
     return '<option data-noi18n value="' + t2[0] + '"' + (t2[0] === y.b ? " selected" : "") + ">" + h(boneName(m, b4.list, t2[0])) + "</option>";
-  }).join("") + "</select></div>" + numRow("半径", c, "mcV") + numRow("長さ", c, "mcL")) + fsec("mdeCB", "位置", null, pos + note("モデルの高さを 100% とした、ボーンからの位置です。")) + foot([btn("この当たりを削除", "mdeRst", y.k, "s")]);
-  return fsec("mdeCA", "体の当たり", null, chkRow(c, "髪や服が当たる", "mcO", 1) + (+c.mcO ? "" : numRow("大きさ", c, "mcR") + (y.cap ? numRow("長さ", c, "mcH") : ""))) + (+c.mcO ? "" : fsec("mdeCB", "位置", null, pos + note("モデルの高さを 100% とした、もとの位置からの差です。"))) + (m[y.k] ? foot([btn("この当たりを元に戻す", "mdeRst", y.k, "s")]) : "");
+  }).join("") + "</select></div>" + numRow("半径", c, "mcV") + numRow("長さ", c, "mcL")) + fsec("mdeCB", "位置", null, pos + note("モデルの高さを 100% とした、ボーンからの位置です。")) + foot([ibt("この当たりを削除", "mdeRst", y.k, "s")]);
+  return fsec("mdeCA", "体の当たり", null, chkRow(c, "髪や服が当たる", "mcO", 1) + (+c.mcO ? "" : numRow("大きさ", c, "mcR") + (y.cap ? numRow("長さ", c, "mcH") : ""))) + (+c.mcO ? "" : fsec("mdeCB", "位置", null, pos + note("モデルの高さを 100% とした、もとの位置からの差です。"))) + (m[y.k] ? foot([ibt("この当たりを元に戻す", "mdeRst", y.k, "s")]) : "");
 }
 function roleCh(m, b4, i) {
   return !!b4.hum && Object.keys(m).some(function(k) {
@@ -73442,7 +73490,7 @@ function form2(m) {
         return '<div class="mdmx">' + numRow(h(exN(m, y)), other(m, k + "|" + encodeURIComponent(y)), "mnV") + '<button class="b s" aria-label="組み合わせから削除" title="組み合わせから削除"' + A("mdeCut", y) + ">×</button></div>";
       }).join("") + (rest.length ? '<div class="fg"><span>表情を追加</span><select class="inp" data-in="mdeAdd" aria-label="表情を追加"><option value="">選んでください</option>' + rest.map(function(y) {
         return '<option value="' + h(y) + '">' + h(exN(m, y)) + "</option>";
-      }).join("") + "</select></div>" : "")) + foot([btn("この表情を削除", "mdeDel", "", "s")]);
+      }).join("") + "</select></div>" : "")) + foot([ibt("この表情を削除", "mdeDel", "", "s")]);
     }
     c = other(m, "mx_" + exEnc(n));
     return fsec("mdeXA", "基本", null, nameRow(c, "mxN") + numRow("強さ", c, "mxS")) + foot([btn("この表情から新しい表情を作成", "mdeNew", n, "s")].concat(m["mx_" + exEnc(n)] ? [btn("この表情を元に戻す", "mdeRst", "mx_" + exEnc(n), "s")] : []));
@@ -73459,7 +73507,7 @@ function form2(m) {
       return !under(b4.par, t2[0], i);
     }).map(function(t2) {
       return '<option data-noi18n value="' + t2[0] + '"' + (t2[0] === b4.par[i] ? " selected" : "") + ">" + h(boneName(m, b4.list, t2[0])) + "</option>";
-    }).join("") + "</select></div>" + (B2.an ? note("モデルの動きで使われているため、親は変更できません。") : "");
+    }).join("") + "</select></div>" + (B2.an ? note("モデルのモーションで使われているため、親は変更できません。") : "");
     if (R2) r += '<div class="fg"><span>人型の部位</span><select class="inp" data-in="mdeRole" data-k="role" data-i="' + i + '" aria-label="人型の部位"><option value="">なし</option>' + BONES.filter(function(y) {
       return x && x.v.indexOf("pm") === 0 || y[0] !== "lowerBody";
     }).map(function(y) {
@@ -73469,7 +73517,7 @@ function form2(m) {
     if (!R2 || role2) r += fsec("mdeBC", "動かせる範囲", null, chkRow(c, "範囲を決める", "mbL") + (+c.mbL ? [["曲げ", "mbA"], ["ひねり", "mbB"], [/^(left|right)/.test(role2) ? "開き" : "傾き", "mbC"]].map(function(y) {
       return numRow(y[0] + "（最小）", c, y[1] + "0") + numRow(y[0] + "（最大）", c, y[1] + "1");
     }).join("") : "") + note("ポーズを付けるときの範囲です。"));
-    return r + (m["mb_" + i] || roleCh(m, b4, i) ? foot([btn("このボーンを元に戻す", "mdeRst", "mb_" + i, "s")]) : "");
+    return r + (m["mb_" + i] || roleCh(m, b4, i) ? foot([ibt("このボーンを元に戻す", "mdeRst", "mb_" + i, "s")]) : "");
   }
   if (v.cs) return hitForm(m, b4);
   var s = (b4.sway || []).filter(function(y) {
@@ -73477,7 +73525,7 @@ function form2(m) {
   })[0];
   if (!s) return b4.sway && b4.sway.length ? none("モデルか、左の一覧から揺れる部分を選んでください。") : "";
   c = other(m, "ms_" + s[0]);
-  return fsec("mdeWA", "揺れ", null, chkRow(c, "揺れる", "msO", 1) + (+c.msO ? "" : numRow("硬さ", c, "msK") + numRow("重さ", c, "msG") + numRow("抵抗", c, "msD") + numRow("当たりの大きさ", c, "msR")) + kv("ボーンの数", String(s[1]))) + (m["ms_" + s[0]] ? foot([btn("この揺れを元に戻す", "mdeRst", "ms_" + s[0], "s")]) : "");
+  return fsec("mdeWA", "揺れ", null, chkRow(c, "揺れる", "msO", 1) + (+c.msO ? "" : numRow("硬さ", c, "msK") + numRow("重さ", c, "msG") + numRow("抵抗", c, "msD") + numRow("当たりの大きさ", c, "msR")) + kv("ボーンの数", String(s[1]))) + (m["ms_" + s[0]] ? foot([ibt("この揺れを元に戻す", "mdeRst", "ms_" + s[0], "s")]) : "");
 }
 var DOTS = [];
 function drawBones(x, L2, m, k) {
@@ -73581,9 +73629,9 @@ function html(m, ps2) {
   })[1], bl = bones(m), sn = v.tab === "ex" ? v.xs && exN(m, v.xs) : v.tab === "bone" ? bl && bl.list[v.bs] && boneName(m, bl.list, v.bs) : v.tab === "sway" ? bl && (v.cs ? (hitRows(m, bl).filter(function(y) {
     return y.k === v.cs;
   })[0] || {}).n : v.ws >= 0 && boneName(m, bl.list, v.ws)) : "";
-  return '<div class="mdbar"><span class="mdbx"><b>モデルを編集</b><span class="x" data-noi18n>' + h(m.n) + '</span><span class="mu">もとのファイルは変更されません</span>' + (noMod(m) ? '<span class="t-wn">改変が禁止されているモデルです。利用条件を確認してください</span>' : "") + '<span class="grow"></span>' + (x ? btn("利用条件", "mdeLic", "", "s") : "") + (x && /^pm/.test(x.v) ? btn("PMX を書き出し", "mdeOut", "", "s" + (ps2 && !OUT ? "" : " dis")) : "") + btn("すべて元に戻す", "mdeAll", "", "s" + (editedKeys(m).length ? "" : " dis")) + "</span>" + btn("完了", "mdeDone", "", "s pri") + '</div><div class="mdbody' + (v.pane ? " mdset" : "") + '"><div class="pn l mdl"><div class="mdtabs" role="tablist">' + TABS.map(function(t2) {
+  return '<div class="mdbar"><span class="mdbx"><b>モデルを編集</b><span class="x" data-noi18n>' + h(m.n) + '</span><span class="mu">もとのファイルは変更されません</span>' + (noMod(m) ? '<span class="t-wn">改変が禁止されているモデルです。利用条件を確認してください</span>' : "") + '<span class="grow"></span>' + (x ? btn("利用条件", "mdeLic", "", "s") : "") + (x && /^pm/.test(x.v) ? btn("PMX を書き出し", "mdeOut", "", "s" + (ps2 && !OUT ? "" : " dis")) : "") + ibt("すべて元に戻す", "mdeAll", "", "s" + (editedKeys(m).length ? "" : " dis")) + "</span>" + btn("完了", "mdeDone", "", "s pri") + '</div><div class="mdbody' + (v.pane ? " mdset" : "") + '"><div class="pn l mdl"><div class="mdtabs" role="tablist">' + TABS.map(function(t2) {
     return '<button role="tab" aria-selected="' + (t2[0] === v.tab) + '"' + A("mdeTab", t2[0]) + ">" + t2[1] + "</button>";
-  }).join("") + '</div><div style="padding:8px"><input class="inp" type="search" placeholder="' + tn + 'を検索" aria-label="' + tn + 'を検索" data-in="mdeQ" value="' + h(v.q) + '" style="width:100%"></div><div class="scroll" data-mdrows>' + (!mt ? rows2(m) : ps2 ? rowsHtml(m, ps2) : "") + "</div>" + (v.tab === "ex" && x && x.ex && x.ex.length ? '<div style="padding:8px">' + btn("新しい表情を作成", "mdeNew", "", "s") + "</div>" : v.tab === "sway" && bl && bl.sway && bl.sway.length ? '<div style="padding:8px">' + btn("体の当たりを追加", "mdeHit", "", "s") + "</div>" : "") + '<div class="mdft mu">' + (ps2 ? "材質 " + ps2.list.length : "") + (bl ? "　ボーン " + bl.list.length : "") + (x && x.ex && x.ex.length ? "　表情 " + x.ex.length : "") + "　三角形 " + triText(g2.tri) + '</div></div><div class="pc mdc"><div class="mdtb"><select class="inp" data-in="mdeView" aria-label="向き">' + (v.v ? "" : '<option value="" selected>自由な向き</option>') + VIEWS.map(function(q2) {
+  }).join("") + '</div><div style="padding:8px"><input class="inp" type="search" placeholder="' + tn + 'を検索" aria-label="' + tn + 'を検索" data-in="mdeQ" value="' + h(v.q) + '" style="width:100%"></div><div class="scroll" data-mdrows>' + (!mt ? rows2(m) : ps2 ? rowsHtml(m, ps2) : "") + "</div>" + (v.tab === "ex" && x && x.ex && x.ex.length ? '<div style="padding:8px">' + btn("新しい表情を作成", "mdeNew", "", "s") + "</div>" : v.tab === "sway" && bl && bl.sway && bl.sway.length ? '<div style="padding:8px">' + btn("体の当たりを追加", "mdeHit", "", "s") + "</div>" : "") + '<div class="mdft mu">' + (ps2 ? "材質 " + ps2.list.length : "") + (bl ? "　ボーン " + bl.list.length : "") + (x && x.ex && x.ex.length ? "　表情 " + x.ex.length : "") + "　ポリゴン " + triText(g2.tri) + '</div></div><div class="pc mdc"><div class="mdtb"><select class="inp" data-in="mdeView" aria-label="向き">' + (v.v ? "" : '<option value="" selected>自由な向き</option>') + VIEWS.map(function(q2) {
     return '<option value="' + q2[0] + '"' + (q2[0] === v.v ? " selected" : "") + ">" + q2[1] + "</option>";
   }).join("") + "</select>" + btn("全体を表示", "mdeFit", "", "s") + (mt ? '<button class="b s' + (v.solo ? " on" : "") + '" aria-pressed="' + v.solo + '"' + A("mdeSolo") + ">選んだ材質だけ表示</button>" : v.tab === "sway" && bl && bl.sway && bl.sway.length ? btn(PL ? "停止" : "揺れを確認", "mdePlay", "", "s") : "") + '<span class="grow"></span><span class="mu mdhint">' + (touchUi() ? "モデルをタップして選択／ドラッグで回転／2 本指で拡大・移動" : "モデルをクリックして選択／ドラッグで回転／ホイールで拡大") + '</span></div><div class="mdv" data-mdv><canvas data-mdcv tabindex="0" aria-label="モデル"></canvas>' + (ps2 ? p ? mt || sn ? '<span class="mdbg">選択中：<span' + (mt ? noT(p, e) : " data-noi18n") + ">" + h(mt ? e && e.mtN || p.n : sn) + "</span></span>" : "" : "" : '<span class="mdbg">' + (m.missing ? "ファイルが見つかりません" : "読み込み中…") + "</span>") + "</div>" + (ex.length ? '<div class="mdex"><span class="mu">表情の確認</span>' + [""].concat(ex).map(function(n) {
     return '<button class="mdth' + (v.ex === n ? " on" : "") + '" aria-pressed="' + (v.ex === n) + '"' + A("mdeEx", n) + '><canvas width="240" height="150" data-mdth="' + h(n) + '"></canvas><span' + (n && (exNameOf(m, n) || exLabel(n) === n) ? " data-noi18n" : "") + ">" + (n ? h(exN(m, n)) : "ふつう") + "</span></button>";
@@ -74473,16 +74521,16 @@ function init$e() {
       var st, btns;
       if (q2.st === "done") {
         st = '<span class="t-ok">' + (q2.burned ? "書き込み完了　" : "完了　") + q2.at + "　" + mb(q2.size) + (q2.secs != null ? "（" + mmss(q2.secs) + "で書き出し）" : "") + "</span>";
-        btns = (q2.set.dvd ? bb(q2) + (q2.burn ? btn("削除", "xdel", q2.id, "s") : "") : /\.(mp4|m4a|webm|wav|mp3)$/i.test(q2.n) ? btn("再生", "xview", q2.id, "s") : "") + (HOST ? "" : btn("保存", "xsave", q2.id, "s on"));
+        btns = (q2.set.dvd ? bb(q2) + (q2.burn ? ibt("削除", "xdel", q2.id, "s") : "") : /\.(mp4|m4a|webm|wav|mp3)$/i.test(q2.n) ? ibt("再生", "xview", q2.id, "s") : "") + (HOST ? "" : btn("保存", "xsave", q2.id, "s on"));
       } else if (q2.st === "wait") {
         st = '<span class="mu">待機中</span>';
-        btns = btn("取り消し", "xdel", q2.id, "s");
+        btns = ibt("取り消し", "xdel", q2.id, "s");
       } else if (q2.st === "err") {
         st = '<span class="t-er">' + h(q2.msg || "失敗しました") + "</span>";
-        btns = bb(q2) + btn("削除", "xdel", q2.id, "s");
+        btns = bb(q2) + ibt("削除", "xdel", q2.id, "s");
       } else {
         st = '<span class="row" style="gap:8px"><span class="prog" style="width:200px"><i data-q="' + q2.id + '" style="width:' + q2.p + '%"></i></span><span class="t-ac" style="white-space:nowrap" data-qt="' + q2.id + '">' + (q2.step ? stepText(q2) : Math.round(q2.p) + "%") + (q2.st === "pause" ? "（一時停止中）" : "") + "</span></span>";
-        btns = (HOST ? "" : btn(q2.st === "pause" ? "再開" : "一時停止", "xpause", q2.id, "s")) + (q2.step === "close" ? "" : btn("中止", "xcancel", q2.id, "s"));
+        btns = (HOST ? "" : ibt(q2.st === "pause" ? "再開" : "一時停止", "xpause", q2.id, "s")) + (q2.step === "close" ? "" : ibt("中止", "xcancel", q2.id, "s"));
       }
       return '<div class="row" data-qrow="' + q2.id + '" style="height:43px;gap:12px;padding:0 16px;border-bottom:1px solid var(--dv)"><span style="width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + h(q2.n) + '">' + h(q2.n) + '</span><span class="grow">' + st + '</span><span class="row" style="gap:6px">' + btns + "</span></div>";
     }).join("") : "") + '</div></div><div class="xr">' + ph("出力形式") + '<div class="scroll xts">' + tiles() + '</div></div></div></div><div class="pn r" style="width:' + insWidth() + 'px">' + ph(dvd ? "DVD の設定" : "書き出し設定", dvd ? "" : '<span class="x">' + h(D$6.presets[S.preset].n) + "</span>") + '<div class="scroll" style="padding:4px 14px">' + (seqMulti() ? [["シーケンス", seqBtn("w")]] : []).concat(burn ? [] : [["ファイル名", '<span class="row" style="gap:6px"><input class="inp grow" aria-label="ファイル名" data-in="xfile" value="' + h(x.file) + '"><span class="mu">.' + ext + "</span></span>"]]).concat([["範囲", sel("範囲", D$6.opts.range, x.range || "シーケンス全体", "width:100%", "xrange")]].concat(dvd || !f2 ? [] : [["コーデック", cds.length > 1 ? sel("コーデック", cds.map(codecName), codecName(f2[0]), "width:100%", "xcodec") : "<span>" + h(codecName(f2[0])) + "</span>"]])).concat(dvd ? (burn ? [["ドライブ", burnTargets().length ? sel("ドライブ", burnTargets(), burnTarget(), "width:100%", "xdst") : '<span class="mu">見つかりません</span>']] : []).concat([["方式", sel("方式", DVD_STD, DVD_STD[dvdPal() ? 1 : 0], "width:100%", "xdstd")], ["画面の比率", sel("画面の比率", DVD_ASP, DVD_ASP[dvdAspect() === "4:3" ? 1 : 0], "width:100%", "xasp")], ["チャプター", sel("チャプター", CHAPS, x.chap || CHAPS[0], "width:100%", "xchap")], ["ディスク名", '<input class="inp" style="width:100%" aria-label="ディスク名" data-in="xdisc" value="' + h(x.disc != null ? x.disc : x.file) + '">']]) : x.audio ? raw ? [] : [["音声", sel("音声", D$6.opts.au, x.au, "width:100%", "xau")]] : [["解像度", sel("解像度", D$6.opts.res, x.res, "width:100%", "xres")], ["フレームレート", sel("フレームレート", D$6.opts.fps, x.fps, "width:100%", "xfps")]].concat(raw ? [] : [["ビットレート", sel("ビットレート", D$6.opts.br, x.br, "width:100%", "xbr")], ["音声", sel("音声", D$6.opts.au, x.au, "width:100%", "xau")]])).concat([["ラウドネス", sel("ラウドネス", ["そのまま"].concat(LUFS_TARGETS.map(function(t2) {
@@ -76435,7 +76483,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 10:47"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 11:11"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -77601,7 +77649,7 @@ function takePanel() {
   var devSel = '<select class="inp" data-in="recDev" aria-label="入力"' + (lv ? " disabled" : "") + ">" + (devs.length ? devs.map(function(d) {
     return '<option value="' + h(d.id) + '"' + (d.id === RC.dev ? " selected" : "") + ">" + h(d.name) + "</option>";
   }).join("") : '<option value="">' + (RC.devs ? HOST ? "マイクが見つかりません" : "既定のマイク" : "読み込み中…") + "</option>") + "</select>";
-  return '<div class="ph"><span class="t">' + h(row3 ? nn[row3.id] || "台本行" : "行なし") + '</span><span class="x">' + L2.length + ' テイク</span></div><div class="scroll" style="flex:1;padding:6px 0">' + takeRows(L2) + '</div><div class="row mxfoot">' + btn("削除", "takeDel", sel5 ? sel5.id : "", "s" + (sel5 ? "" : " dis")) + '<span class="grow"></span>' + btn("タイムラインに配置", "takePlace", sel5 ? sel5.id : "", "s" + (sel5 ? "" : " dis")) + '</div><div class="mxh2">入力</div><div class="mxf"><span>マイク</span>' + devSel + '</div><div class="mxf"><span>ゲイン</span>' + gainSlider(0) + '</div><div class="mxf"><span>レベル</span><span style="display:flex;flex-direction:column;gap:5px;min-width:0;width:100%"><span class="lvl"><i data-lvl="0" style="width:' + (RC.on ? lvPct(RC.lv[0]) : 0) + '%"></i></span><span class="lvl"><i data-lvl="1" style="width:' + (RC.on ? lvPct(RC.lv[1]) : 0) + '%"></i></span></span></div><div style="height:10px"></div>';
+  return '<div class="ph"><span class="t">' + h(row3 ? nn[row3.id] || "台本行" : "行なし") + '</span><span class="x">' + L2.length + ' テイク</span></div><div class="scroll" style="flex:1;padding:6px 0">' + takeRows(L2) + '</div><div class="row mxfoot">' + ibt("削除", "takeDel", sel5 ? sel5.id : "", "s" + (sel5 ? "" : " dis")) + '<span class="grow"></span>' + btn("タイムラインに配置", "takePlace", sel5 ? sel5.id : "", "s" + (sel5 ? "" : " dis")) + '</div><div class="mxh2">入力</div><div class="mxf"><span>マイク</span>' + devSel + '</div><div class="mxf"><span>ゲイン</span>' + gainSlider(0) + '</div><div class="mxf"><span>レベル</span><span style="display:flex;flex-direction:column;gap:5px;min-width:0;width:100%"><span class="lvl"><i data-lvl="0" style="width:' + (RC.on ? lvPct(RC.lv[0]) : 0) + '%"></i></span><span class="lvl"><i data-lvl="1" style="width:' + (RC.on ? lvPct(RC.lv[1]) : 0) + '%"></i></span></span></div><div style="height:10px"></div>';
 }
 function rightPanel() {
   var rt = S.audRt === "tk" || S.audRt === "au" ? S.audRt : "tr";
