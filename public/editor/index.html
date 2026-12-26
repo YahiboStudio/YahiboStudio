@@ -42001,14 +42001,15 @@ function geomOf(c, ar, cw, ch) {
   var kf = c.kf ? Object.assign({}, c.kf) : null;
   if (kf) delete kf.rot;
   var flat = Object.assign({}, c, { rot: 0, kf });
-  var b4 = boundsOf(flat, ar);
-  if (!b4) return null;
+  var b4 = boundsOf(flat, ar), tiny = propVal(c, "scale") < 5;
+  if (!b4 && !tiny) return null;
   var px = 0.5 + propVal(c, "x") / 100, py = 0.5 + propVal(c, "y") / 100, a = propVal(c, "rot") * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+  if (!b4) b4 = [px, py, 0, 0];
   var rot2 = function(fx, fy) {
     var ux = (fx - px) * ar, uy = fy - py;
     return [px + (ux * co - uy * si) / ar, py + ux * si + uy * co];
   };
-  var gx2 = 6 / Math.max(1, cw), gy2 = 6 / Math.max(1, ch), x0 = b4[0] - gx2, y0 = b4[1] - gy2, x1 = b4[0] + b4[2] + gx2, y1 = b4[1] + b4[3] + gy2, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  var gx2 = Math.max(6 / Math.max(1, cw), tiny ? 18 / Math.max(1, cw) - b4[2] / 2 : 0), gy2 = Math.max(6 / Math.max(1, ch), tiny ? 18 / Math.max(1, ch) - b4[3] / 2 : 0), x0 = b4[0] - gx2, y0 = b4[1] - gy2, x1 = b4[0] + b4[2] + gx2, y1 = b4[1] + b4[3] + gy2, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
   var pts = [[x0, y0], [mx, y0], [x1, y0], [x1, my], [x1, y1], [mx, y1], [x0, y1], [x0, my]].map(function(q2) {
     return rot2(q2[0], q2[1]);
   });
@@ -42271,7 +42272,7 @@ function onColorBtn(e) {
 var LAST$2 = { id: null, t: 0 };
 function dragHandle(c, hd, f2, e) {
   var g2 = GEO, piv = [f2.left + g2.piv[0] * f2.bw, f2.top + g2.piv[1] * f2.bh], s0 = propVal(c, "scale"), r0 = propVal(c, "rot");
-  var txt = c.type === "title" && c.st !== "shape", fz0 = txt ? propVal(c, "fsz") : 0;
+  var txt = c.type === "title" && c.st !== "shape" && propVal(c, "scale") >= 1, fz0 = txt ? propVal(c, "fsz") : 0;
   var shapeMode = e.altKey && hd !== "r" && c.type === "title" && c.st === "shape";
   if (shapeMode) {
     var hi = +hd.slice(1), useW = hi !== 1 && hi !== 5, useH = hi !== 3 && hi !== 7, k = f2.bh / 1080 * Math.max(0.01, s0 / 100), a = -r0 * Math.PI / 180, moved2 = false;
@@ -42282,8 +42283,8 @@ function dragHandle(c, hd, f2, e) {
         document.body.style.cursor = CURS[hi];
       }
       var dx = ev2.clientX - piv[0], dy = ev2.clientY - piv[1], lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
-      if (useW) setProp(c.id, "spW", Math.max(4, Math.round(Math.abs(lx) * 2 / k)));
-      if (useH) setProp(c.id, "spH", Math.max(4, Math.round(Math.abs(ly) * 2 / k)));
+      if (useW) setProp(c.id, "spW", Math.max(1, Math.round(Math.abs(lx) * 2 / k)));
+      if (useH) setProp(c.id, "spH", Math.max(1, Math.round(Math.abs(ly) * 2 / k)));
     };
     var up2 = function() {
       removeEventListener("pointermove", mv2);
@@ -42315,9 +42316,9 @@ function dragHandle(c, hd, f2, e) {
         setProp(c.id, "fsz", Math.max(1, Math.round(fz)));
         return;
       }
-      var sc = s0 * k2;
+      var dn2 = k2 * d0, sc = s0 < 1 ? s0 + (dn2 - d0) / f2.bw * 200 : d0 > 24 ? s0 * Math.max(0, dn2 - 6) / (d0 - 6) : s0 * k2;
       if (ev2.shiftKey) sc = Math.round(sc / 5) * 5;
-      setProp(c.id, "scale", +Math.max(1, sc).toFixed(1));
+      setProp(c.id, "scale", +Math.max(0, sc).toFixed(2));
     }
   };
   var up3 = function() {
@@ -42539,7 +42540,7 @@ function scaleGesture(phase, k) {
     if (!onPage$2() || ED) return false;
     var c = selClip();
     if (!c) return false;
-    var txt = c.type === "title" && c.st !== "shape";
+    var txt = c.type === "title" && c.st !== "shape" && propVal(c, "scale") >= 1;
     SG = { c, txt, v0: propVal(c, txt ? "fsz" : "scale"), moved: false };
     return true;
   }
@@ -42550,7 +42551,10 @@ function scaleGesture(phase, k) {
       mark();
     }
     if (SG.txt) setProp(SG.c.id, "fsz", Math.max(1, Math.round(SG.v0 * k)));
-    else setProp(SG.c.id, "scale", +Math.max(1, SG.v0 * k).toFixed(1));
+    else {
+      var sv2 = Math.max(1, SG.v0) * k;
+      setProp(SG.c.id, "scale", sv2 < 0.5 || !SG.v0 && k <= 1 ? 0 : +sv2.toFixed(2));
+    }
     return true;
   }
   if (SG.moved) changed();
@@ -42898,6 +42902,15 @@ function box8(c, cam) {
   });
   return o;
 }
+function gripOf(c) {
+  return c.type === "title" ? 60 : 10;
+}
+function grip(c) {
+  if (hasPos(c) || !(num3(c, "scale", S.t.edit) < 1)) return c;
+  var kf = c.kf ? Object.assign({}, c.kf) : null;
+  if (kf) delete kf.scale;
+  return Object.assign({}, c, { scale: gripOf(c), kf });
+}
 function corners(c, cam) {
   if (isModel(c)) {
     var s3 = sizeOf(c), m3 = wm(c, null, cam);
@@ -43193,7 +43206,7 @@ function gizmo$1(p, c) {
   if (!q2) return null;
   var tool2 = v3s().tool;
   if (CAMT[tool2] || hasPos(c)) tool2 = "move";
-  var u = unitAt(p.cam, O) / p.k, ax = axesOf(hasPos(c) && v3s().ax === "local" ? "world" : tool2 === "scale" ? "local" : v3s().ax, hasPos(c) ? null : wm(c), p.cam), R2 = 74 * u;
+  var u = unitAt(p.cam, O) / p.k, ax = axesOf(hasPos(c) && v3s().ax === "local" ? "world" : tool2 === "scale" ? "local" : v3s().ax, hasPos(c) ? null : wm(grip(c)), p.cam), R2 = 74 * u;
   return { tool: tool2, O, ax, R: R2, tips: ax.map(function(a) {
     return add$2(O, a, R2);
   }), see: ax.map(function(a) {
@@ -43251,7 +43264,7 @@ function drawGizmo(x, o, p, c) {
 function drawSel3(x, o, p, c) {
   if (poseOn(c)) return drawPose(x, o, p, c, HOT);
   if (!hasPos(c)) {
-    var L2 = corners(c, shotCam(camClip(S.t.edit), S.t.edit, aspect(), C$1));
+    var L2 = corners(grip(c), shotCam(camClip(S.t.edit), S.t.edit, aspect(), C$1));
     if (L2) {
       o.loop(L2, "rgba(0,0,0,.45)", 3);
       o.loop(L2, "#fff", 1.25);
@@ -43467,7 +43480,7 @@ function partAt(p, pt, slack) {
   var hk = handleAt3(c, near2) || keyAt(p, c, near2);
   if (hk) return hk;
   if (!cam && !isNull3(c)) {
-    var q4 = corners(c, shotCam(camClip(S.t.edit), S.t.edit, aspect(), C$1));
+    var q4 = corners(grip(c), shotCam(camClip(S.t.edit), S.t.edit, aspect(), C$1));
     if (q4 && q4.some(function(v) {
       return near2(v);
     })) return { k: "cn", c };
@@ -43644,7 +43657,8 @@ function dragPart(p, e, a) {
   if (a.k === "cn" || a.k === "gc" && g2.tool === "scale") {
     var q0 = project(p.cam, pivot(c)), r0 = Math.hypot(pt[0] - q0[0], pt[1] - q0[1]), s0 = num3(c, "scale", T02);
     return drag$2(p, e, "nwse-resize", function(q2, ev2, px) {
-      var k = a.k === "cn" ? Math.hypot(q2[0] - q0[0], q2[1] - q0[1]) / Math.max(1, r0) : Math.exp((px[0] - px[1]) / 200), v = Math.max(1, s0 * k);
+      var k = a.k === "cn" ? Math.hypot(q2[0] - q0[0], q2[1] - q0[1]) / Math.max(1, r0) : Math.exp((px[0] - px[1]) / 200), v = s0 < 1 ? s0 + gripOf(c) * (k - 1) : s0 * k;
+      if (v < 1) v = 0;
       put$4(c, "scale", ev2.shiftKey ? Math.round(v / 5) * 5 : v);
     });
   }
@@ -45700,7 +45714,7 @@ function blurUnit(buf, x, c, u, k, title, r) {
   }
 }
 function rsScale(c) {
-  return c && +c.rsOn ? [Math.max(0.01, dv(c, "rsW") / 100), Math.max(0.01, dv(c, "rsH") / 100)] : [1, 1];
+  return c && +c.rsOn ? [Math.max(0, dv(c, "rsW") / 100), Math.max(0, dv(c, "rsH") / 100)] : [1, 1];
 }
 function loopN(c) {
   return Math.max(1, Math.min(5, Math.round(+dv(c, "lpN") || 1)));
@@ -50634,12 +50648,12 @@ function init$A() {
     bgO: { min: 0, max: 100, step: 1, unit: "%", def: 60, dec: 0 },
     bgP: { min: 0, max: 200, step: 1, unit: "px", def: 24, dec: 0 },
     bgR: { min: 0, max: 200, step: 1, unit: "px", def: 8, dec: 0 },
-    fsz: { min: 12, max: 300, step: 1, unit: "px", def: 59, dec: 0 },
+    fsz: { min: 1, max: 300, step: 1, unit: "px", def: 59, dec: 0 },
     lh: { min: 80, max: 300, step: 5, unit: "%", def: 135, dec: 0 },
     ls: { min: -20, max: 100, step: 1, unit: "px", def: 0, dec: 0 },
     x: { min: -100, max: 100, step: 1, unit: "%", def: 0, dec: 1 },
     y: { min: -100, max: 100, step: 1, unit: "%", def: 0, dec: 1 },
-    scale: { min: 10, max: 400, step: 1, unit: "%", def: 100, dec: 1 },
+    scale: { min: 0, max: 400, step: 1, unit: "%", def: 100, dec: 1 },
     rot: { min: -180, max: 180, step: 1, unit: "°", def: 0, dec: 1 },
     op: { min: 0, max: 100, step: 1, unit: "%", def: 100, dec: 1 },
     vol: { min: -60, max: 15, step: 0.1, unit: "dB", def: 0, dec: 1 },
@@ -50766,14 +50780,14 @@ function init$A() {
     bvW: { min: 0, max: 60, step: 0.5, unit: "px", def: 0, dec: 1 },
     bvL: { min: 0, max: 100, step: 1, unit: "%", def: 60, dec: 0 },
     maskH: { min: 2, max: 100, step: 1, unit: "%", def: 100, dec: 0 },
-    spW: { min: 4, max: 3840, step: 2, unit: "px", def: 420, dec: 0 },
-    spH: { min: 4, max: 2160, step: 2, unit: "px", def: 420, dec: 0 },
+    spW: { min: 1, max: 3840, step: 2, unit: "px", def: 420, dec: 0 },
+    spH: { min: 1, max: 2160, step: 2, unit: "px", def: 420, dec: 0 },
     spR: { min: 0, max: 500, step: 1, unit: "px", def: 0, dec: 0 },
     mkR: { min: 0, max: 100, step: 1, unit: "%", def: 0, dec: 0 },
     mkN: { min: 3, max: 64, step: 1, unit: "", def: 5, dec: 0 },
     mkIn: { min: 5, max: 95, step: 1, unit: "%", def: 45, dec: 0 },
     spSW: { min: 0, max: 540, step: 0.5, unit: "px", def: 0, dec: 1 },
-    spSz: { min: 4, max: 3840, step: 2, unit: "px", def: 420, dec: 0 },
+    spSz: { min: 1, max: 3840, step: 2, unit: "px", def: 420, dec: 0 },
     mb: { min: 0, max: 360, step: 1, unit: "°", def: 180, dec: 0 },
     bdAng: { min: 0, max: 360, step: 1, unit: "°", def: 90, dec: 0 },
     spStAng: { min: 0, max: 360, step: 1, unit: "°", def: 90, dec: 0 },
@@ -50783,8 +50797,8 @@ function init$A() {
     rbX: { min: -50, max: 50, step: 0.5, unit: "%", def: 0, dec: 1 },
     rbY: { min: -50, max: 50, step: 0.5, unit: "%", def: 0, dec: 1 },
     lbR: { min: 0, max: 100, step: 0.5, unit: "px", def: 0, dec: 1 },
-    rsW: { min: 1, max: 400, step: 1, unit: "%", def: 100, dec: 0 },
-    rsH: { min: 1, max: 400, step: 1, unit: "%", def: 100, dec: 0 },
+    rsW: { min: 0, max: 400, step: 1, unit: "%", def: 100, dec: 0 },
+    rsH: { min: 0, max: 400, step: 1, unit: "%", def: 100, dec: 0 },
     lpX: { min: -200, max: 200, step: 0.5, unit: "%", def: 0, dec: 1 },
     lpY: { min: -200, max: 200, step: 0.5, unit: "%", def: 0, dec: 1 },
     lpN: { min: 1, max: 5, step: 1, unit: "", def: 2, dec: 0 },
@@ -76421,7 +76435,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 00:25"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 10:47"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
