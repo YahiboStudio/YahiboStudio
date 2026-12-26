@@ -2095,7 +2095,7 @@ html.phone .atl-hd{cursor:pointer}
 html.phone .prl-nm,html.phone .prl-nm+.mu{display:none}
 :root .prl .prl-tb .ib.on[aria-pressed="true"],:root .prl .prl-tb .ib.on[aria-pressed="true"]:hover{background:var(--ac);color:var(--act,#fff)}
 /* アイコンだけのボタン（util.ts の ibt） */
-.b.icb{width:32px;min-width:32px;padding:0!important;flex:none}.b.icb svg{width:16px;height:16px;flex:none}html.touch .b.icb{width:40px;min-width:40px}
+.b.icb{width:28px;min-width:28px;padding:0!important;flex:none;background:none!important;border-color:transparent!important;color:var(--tx2)}.b.icb:not(:focus-visible){box-shadow:none!important}.b.icb:hover{background:var(--bg4)!important;color:var(--tx)}.b.icb:focus-visible{box-shadow:0 0 0 2px var(--ac)}.b.icb svg{width:16px;height:16px;flex:none}html.touch .b.icb{width:40px;min-width:40px}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -44316,11 +44316,11 @@ function poseForm(c) {
     out += numRow("曲げ", q2, "bnB") + numRow("ひねり", q2, "bnT") + numRow(side ? "開き" : "傾き", q2, "bnO") + (n === "hips" ? numRow("左右", q2, "bnX") + numRow("上下", q2, "bnY") + numRow("前後", q2, "bnZ") : "");
   }
   var nav2 = function(d, l, i, off2) {
-    return '<button class="b s" aria-label="' + l + '" title="' + l + '"' + A("poseKfGo", c.id + "|" + d) + (off2 ? " disabled" : "") + ">" + i + "</button>";
+    return '<button class="b s icb" aria-label="' + l + '" title="' + l + '"' + A("poseKfGo", c.id + "|" + d) + (off2 ? " disabled" : "") + ">" + i + "</button>";
   }, has2 = groupAt(c, POSE_ALL), kl = "今の姿勢にキーフレームを追加／削除";
   out += '<div class="fg"><span>キーフレーム</span><span class="row" style="gap:4px">' + nav2(-1, "前のキーフレーム", TRI.l, !T4.some(function(t2) {
     return t2 < s - 4e-3;
-  })) + '<button class="b s" aria-label="' + kl + '" title="' + kl + '" aria-pressed="' + has2 + '"' + A("poseKf", c.id) + ">" + diamond(has2) + "</button>" + nav2(1, "次のキーフレーム", TRI.r, !T4.some(function(t2) {
+  })) + '<button class="b s icb" aria-label="' + kl + '" title="' + kl + '" aria-pressed="' + has2 + '"' + A("poseKf", c.id) + ">" + diamond(has2) + "</button>" + nav2(1, "次のキーフレーム", TRI.r, !T4.some(function(t2) {
     return t2 > s + 4e-3;
   })) + "</span></div>";
   if (T4.length > 1) out += '<div class="fg"><span>前後の姿勢</span><label class="row" style="gap:6px"><input type="checkbox" data-in="poseGhost"' + (v3s().ghost ? " checked" : "") + ">プレビューに表示</label></div>";
@@ -76483,7 +76483,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 11:11"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 11:17"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
