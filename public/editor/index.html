@@ -2096,6 +2096,9 @@ html.phone .prl-nm,html.phone .prl-nm+.mu{display:none}
 :root .prl .prl-tb .ib.on[aria-pressed="true"],:root .prl .prl-tb .ib.on[aria-pressed="true"]:hover{background:var(--ac);color:var(--act,#fff)}
 /* アイコンだけのボタン（util.ts の ibt） */
 .b.icb{width:28px;min-width:28px;padding:0!important;flex:none;background:none!important;border-color:transparent!important;color:var(--tx2)}.b.icb:not(:focus-visible){box-shadow:none!important}.b.icb:hover{background:var(--bg4)!important;color:var(--tx)}.b.icb:focus-visible{box-shadow:0 0 0 2px var(--ac)}.b.icb svg{width:16px;height:16px;flex:none}html.touch .b.icb{width:40px;min-width:40px}
+/* キーフレーム編集の見出し（△▽ で開閉） */
+.kffold{display:flex;align-items:center;gap:6px;height:100%;padding:0 8px 0 0;border:0;background:none;color:var(--tx);font:inherit;font-weight:500;cursor:pointer;flex:none}.kffold svg{color:var(--tx2)}.kffold:hover svg{color:var(--ac)}
+.kfttl.shut{border-top:1px solid var(--ln);border-bottom:0}html.touch .kfttl.shut{height:36px}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -5672,7 +5675,10 @@ const en = {
   "FBX にモーションが入っていません": "The FBX contains no animation",
   "モーションなし": "No animation",
   "ポリゴン": "Polygons",
-  "3D モデルのトラックは、いつも 3D です": "A track with a 3D model is always 3D"
+  "3D モデルのトラックは、いつも 3D です": "A track with a 3D model is always 3D",
+  "キーフレーム編集": "Keyframe Editor",
+  "キーフレーム編集を開く": "Open Keyframe Editor",
+  "キーフレーム編集を閉じる": "Close Keyframe Editor"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -41318,7 +41324,7 @@ function sheetTool(k, icon2, name2, st, v) {
   return tool("phOpen", k + (st ? "," + st + "," + v : ""), icon2, name2, on2 ? "on" : "");
 }
 function fxBar() {
-  var m = S.fxTl === "tl" || S.fxTl === "split" ? S.fxTl : "kf", sh = S.phSheet, bf = S.ba === "before";
+  var m = S.fxTl === "tl" ? "tl" : "kf", sh = S.phSheet, bf = S.ba === "before";
   return sheetTool("l", "fx", "エフェクト") + sheetTool("r", "adj", "コントロール") + tool("phTl", "kf", "key", "キーフレーム", !sh && m === "kf" ? "on" : "") + tool("phTl", "tl", "tl", "タイムライン", !sh && m === "tl" ? "on" : "") + tool("ba", bf ? "after" : "before", "ba", "適用前", bf ? "on" : "") + tool("split", null, "split", "分割");
 }
 function audioBar() {
@@ -47990,23 +47996,21 @@ function onFocusDown(e) {
   else if (e.target.closest(".kfwrap,.kfrail,[data-fxtl]")) S.fxFoc = "kf";
 }
 function tlMode() {
-  return S.fxTl === "tl" || S.fxTl === "split" ? S.fxTl : "kf";
+  var v = S.fxTl;
+  return v === "tl" ? v : onPhone() ? "kf" : "split";
 }
-function tlModeBtns() {
-  var m = tlMode(), b4 = function(v, label2, svg) {
-    return '<button class="b s ico' + (m === v ? " on" : "") + '" aria-label="' + label2 + '" title="' + label2 + '" aria-pressed="' + (m === v) + '"' + A("fxTl", v) + ">" + svg + "</button>";
-  };
-  var sv2 = function(p) {
-    return '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">' + p + "</svg>";
-  };
-  return '<span class="seg">' + b4("kf", "キーフレーム", sv2('<path d="M8 3l4 5-4 5-4-5z"/>')) + b4("tl", "タイムライン", sv2('<rect x="2" y="3" width="12" height="3"/><rect x="2" y="10" width="8" height="3"/>')) + b4("split", "両方を表示", sv2('<rect x="2" y="2" width="12" height="12"/><path d="M2 8h12"/>')) + "</span>";
+function onPhone() {
+  return document.documentElement.classList.contains("phone");
+}
+function kfHead(c, open2) {
+  return '<div class="kfttl' + (open2 ? "" : " shut") + '"><button class="kffold" aria-expanded="' + open2 + '" title="キーフレーム編集を' + (open2 ? "閉じる" : "開く") + '"' + A("fxTl", open2 ? "tl" : "split") + '><svg width="12" height="10" viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="' + (open2 ? "M1.5 2h9L6 8.500z" : "M1.5 8h9L6 1.500z") + '"/></svg><span>キーフレーム編集</span></button><span class="x">' + (c ? h(clipName$1(c)) : "") + "</span>" + (open2 && c ? kfTitleTools(c) : "") + "</div>";
 }
 function lowerArea(c) {
-  var m = tlMode(), tl = tlPanel(m === "split");
-  var kf = '<div style="flex:1;min-height:0;display:flex">' + kfRail(c) + '<div class="kfwrap' + (m === "split" ? " kfnoru" : "") + '" style="flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden"><div class="kfttl"><span>キーフレーム</span><span class="x">' + h(clipName$1(c)) + "</span>" + (c ? kfTitleTools(c) : "") + "</div>" + kfTimeline(c) + "</div></div>";
+  var m = tlMode();
+  if (m === "tl") return '<div style="flex:1;min-height:0;display:flex;flex-direction:column">' + tlPanel(true) + "</div>" + kfHead(c, false) + tlFoot();
+  var kf = '<div style="flex:1;min-height:0;display:flex">' + kfRail(c) + '<div class="kfwrap' + (m === "split" ? " kfnoru" : "") + '" style="flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden">' + kfHead(c, true) + kfTimeline(c) + "</div></div>";
   if (m === "kf") return kf;
-  if (m === "tl") return tl;
-  return "<div " + pvh("fxS", 260, true) + ';flex:none;position:relative;display:flex;flex-direction:column;border-bottom:1px solid var(--ln)">' + tl + vsplitter("fxS") + "</div>" + kf + tlFoot();
+  return "<div " + pvh("fxS", 260, true) + ';flex:none;position:relative;display:flex;flex-direction:column;border-bottom:1px solid var(--ln)">' + tlPanel(true) + vsplitter("fxS") + "</div>" + kf + tlFoot();
 }
 var UNIT_TITLE = { sel: "選択範囲", glow: "発光", flash: "閃光", dclip: "斜めクリッピング", sharp: "シャープ", ripple: "波紋", rgbs: "色ずれ", mono: "単色化", icomp: "画像・動画合成", seg: "人物の切り抜き", face: "顔を隠す", fade: "フェード", chroma: "クロマキー", rsz: "リサイズ", flip: "左右反転", loop: "画像ループ", color: "色補正", fxblur: "ぼかし", fxmosaic: "モザイク", rblur: "放射ブラー", lblur: "レンズブラー", mblur: "モーションブラー", vig: "周辺を暗く", stBorder: "縁取り", stGrad: "グラデーション", stBevel: "凸エッジ", stCrop: "クリッピング", stMask: "マスク", stShadow: "シャドー" };
 var UNIT_KEYS = {
@@ -48794,7 +48798,7 @@ function init$E() {
     var c = fxClip(), after = S.ba !== "before";
     E.noFx = after || !c ? null : c.id;
     if (c && S.sel.indexOf(c.id) < 0) autoSel3(S.sel = [c.id]);
-    return '<div class="pn l" style="width:' + pw("fxL") + 'px">' + splitter("fxL", "l") + ph("エフェクト") + '<div style="padding:10px 12px"><input class="inp" type="search" placeholder="エフェクトを検索" aria-label="エフェクトを検索" data-in="fxq" value="' + h(S.fxq || "") + '" style="width:100%"></div><div class="scroll">' + libPanel(c) + '</div></div><div class="pc">' + ph("プレビュー", '<span class="x">' + h(clipName$1(c)) + '</span><span class="seg">' + btn("適用前", "ba", "before", "s" + (after ? "" : " on")) + btn("適用後", "ba", "after", "s" + (after ? " on" : "")) + "</span>") + bar3() + '<div class="mon' + monCls3() + '" ' + pvh("fxP", 290) + '"><canvas data-prog ' + canvasAttrs() + " " + pvh("fxP", 270) + ';width:auto;aspect-ratio:var(--ar,16/9);max-width:100%;object-fit:contain;display:block"></canvas>' + (c && ((isVideoClip(c) || c.fc) && HOST || selList(c).length || c.type === "adj" && (c.maskS === "path" || S.pDraw && S.pDraw.cid === c.id)) ? '<canvas data-trov="' + c.id + '" style="position:absolute;' + (S.trSel || S.pDraw && S.pDraw.cid === c.id ? "cursor:crosshair" : S.trDets && S.trDets.cid === c.id || c.fc && c.fcT === "sel" ? "cursor:pointer" : "pointer-events:none") + '"></canvas>' : "") + canvas3() + vsplitter("fxP") + '</div><div class="tp"><span class="row" style="gap:10px">' + tlModeBtns() + '<span class="tc" data-time="edit">' + tc(S.t.edit) + "</span>" + seqBtn() + '</span><span class="mid">' + ibtn("inPt", "イン点を設定（I キー）", "pin") + ibtn("outPt", "アウト点を設定（O キー）", "pout") + '<span class="vsep"></span>' + ibtn("toStart", "前のカットへ", "fxPrevCut") + ibtn("back", "1フレーム戻る（←）", "fb") + playBtn(E.playing) + ibtn("fwd", "1フレーム進む（→）", "ff") + ibtn("nextCut", "次のカットへ", "fxNextCut") + '<span class="vsep"></span>' + ibtn("split", "再生ヘッドで分割（S キー）", "split") + '</span><span class="end"></span></div>' + lowerArea(c) + "</div>" + (insClosed() ? '<div class="pn r insc"><button class="ib" aria-label="エフェクトコントロールを開く" title="エフェクトコントロールを開く"' + A("insToggle") + ">" + ic("chevL", 16) + '</button><span class="vt">エフェクトコントロール</span></div>' : '<div class="pn r" style="width:' + insWidth() + 'px">' + ph("エフェクトコントロール", '<span class="x">' + h(clipName$1(c)) + '</span><button class="ib" aria-label="エフェクトコントロールを閉じる" title="エフェクトコントロールを閉じる"' + A("insToggle") + ">" + ic("chevR", 16) + "</button>") + '<div class="scroll">' + controls(c) + "</div></div>");
+    return '<div class="pn l" style="width:' + pw("fxL") + 'px">' + splitter("fxL", "l") + ph("エフェクト") + '<div style="padding:10px 12px"><input class="inp" type="search" placeholder="エフェクトを検索" aria-label="エフェクトを検索" data-in="fxq" value="' + h(S.fxq || "") + '" style="width:100%"></div><div class="scroll">' + libPanel(c) + '</div></div><div class="pc">' + ph("プレビュー", '<span class="x">' + h(clipName$1(c)) + '</span><span class="seg">' + btn("適用前", "ba", "before", "s" + (after ? "" : " on")) + btn("適用後", "ba", "after", "s" + (after ? " on" : "")) + "</span>") + bar3() + '<div class="mon' + monCls3() + '" ' + pvh("fxP", 290) + '"><canvas data-prog ' + canvasAttrs() + " " + pvh("fxP", 270) + ';width:auto;aspect-ratio:var(--ar,16/9);max-width:100%;object-fit:contain;display:block"></canvas>' + (c && ((isVideoClip(c) || c.fc) && HOST || selList(c).length || c.type === "adj" && (c.maskS === "path" || S.pDraw && S.pDraw.cid === c.id)) ? '<canvas data-trov="' + c.id + '" style="position:absolute;' + (S.trSel || S.pDraw && S.pDraw.cid === c.id ? "cursor:crosshair" : S.trDets && S.trDets.cid === c.id || c.fc && c.fcT === "sel" ? "cursor:pointer" : "pointer-events:none") + '"></canvas>' : "") + canvas3() + vsplitter("fxP") + '</div><div class="tp"><span class="row tpl"><span class="tc" data-time="edit">' + tc(S.t.edit) + "</span>" + (onPhone() && tlMode() === "kf" ? "" : tlTools()) + seqBtn() + '</span><span class="mid">' + ibtn("inPt", "イン点を設定（I キー）", "pin") + ibtn("outPt", "アウト点を設定（O キー）", "pout") + '<span class="vsep"></span>' + ibtn("toStart", "前のカットへ", "fxPrevCut") + ibtn("back", "1フレーム戻る（←）", "fb") + playBtn(E.playing) + ibtn("fwd", "1フレーム進む（→）", "ff") + ibtn("nextCut", "次のカットへ", "fxNextCut") + '<span class="vsep"></span>' + ibtn("split", "再生ヘッドで分割（S キー）", "split") + '</span><span class="end"></span></div>' + lowerArea(c) + "</div>" + (insClosed() ? '<div class="pn r insc"><button class="ib" aria-label="エフェクトコントロールを開く" title="エフェクトコントロールを開く"' + A("insToggle") + ">" + ic("chevL", 16) + '</button><span class="vt">エフェクトコントロール</span></div>' : '<div class="pn r" style="width:' + insWidth() + 'px">' + ph("エフェクトコントロール", '<span class="x">' + h(clipName$1(c)) + '</span><button class="ib" aria-label="エフェクトコントロールを閉じる" title="エフェクトコントロールを閉じる"' + A("insToggle") + ">" + ic("chevR", 16) + "</button>") + '<div class="scroll">' + controls(c) + "</div></div>");
   };
 }
 var KEY = "matsuko.fontPrefs";
@@ -50539,6 +50543,9 @@ function selTimed() {
   var c = primary();
   return c && (c.type === "title" || c.type === "trans") ? c : null;
 }
+function tlTools() {
+  return '<button class="ib tlib' + (S.snap ? " on" : "") + '" aria-pressed="' + S.snap + '"' + A("snapT") + ' title="スナップ（N キー）" aria-label="スナップ">' + ic("magnet", 16) + '</button><button class="ib tlib" aria-label="トラックを追加" title="トラックを追加"' + A("addTrk") + ">" + ic("addTrk", 16) + "</button>";
+}
 function tlPanel(compact) {
   var tools = [["select", "選択", keyOf("tSel")], ["split", "分割", keyOf("tSplit")], ["trash", "削除", ""], ["hand", "ハンド", keyOf("tHand")], ["text", "文字", ""]], rngOn = P.pin != null || P.pout != null;
   return '<div style="flex:1;min-height:0;display:flex"><div class="tlside" style="width:' + (compact ? "36px" : "44px") + ";flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:" + (compact ? "4px" : "6px") + ';background:var(--bg1);border-right:1px solid var(--ln)">' + tools.map(function(t2) {
@@ -50905,7 +50912,7 @@ function init$A() {
       left = '<div class="scroll">' + cat2("std", "標準テキストスタイル", styleGallery()) + cat2("news", "ニュース風", styleGallery("ニュース風")) + cat2("mine", "マイテンプレート", myGallery()) + "</div>";
     }
     var ins = inspector();
-    return '<div class="pn l" style="width:' + leftWidth() + 'px">' + splitter("editL", "l") + assetTabs(S.etab === "text" || S.etab === "trans" || S.etab === "shape" || S.etab === "three" ? S.etab : "assets") + left + '</div><div class="pc" style="background:var(--bg0)"><div ' + (S.pvMax ? 'class="pvmax" ' : "") + pvh("editP", 280) + ';flex:none;display:flex;flex-direction:column;background:var(--bg1)">' + ph("プレビュー", '<span class="x">全長 ' + mmss(progDur()) + "</span>") + bar3() + '<div class="mon' + monCls3() + '" style="flex:1;min-height:0"><canvas data-prog ' + canvasAttrs() + " " + pvh("editP", 203) + ';width:auto;aspect-ratio:var(--ar,16/9);max-width:100%;object-fit:contain;display:block"></canvas>' + canvas3() + vsplitter("editP") + '</div><div class="tp" style="height:34px;border-bottom:0;padding:0 12px"><span class="row tpl"><span class="tc" data-time="edit">' + tc(S.t.edit) + '</span><button class="ib tlib' + (S.snap ? " on" : "") + '" aria-pressed="' + S.snap + '"' + A("snapT") + ' title="スナップ（N キー）" aria-label="スナップ">' + ic("magnet", 16) + '</button><button class="ib tlib" aria-label="トラックを追加" title="トラックを追加"' + A("addTrk") + ">" + ic("addTrk", 16) + "</button>" + seqBtn() + '</span><span class="mid">' + ibtn("inPt", "イン点を設定（I キー）", "pin") + ibtn("outPt", "アウト点を設定（O キー）", "pout") + '<span class="vsep"></span>' + ibtn("prevCut", "前の編集点へ（↑）", "prev") + ibtn("back", "1フレーム戻る（←）", "fb") + playBtn(E.playing) + ibtn("fwd", "1フレーム進む（→）", "ff") + ibtn("nextCut", "次の編集点へ（↓）", "next") + '<span class="vsep"></span>' + ibtn("split", "再生ヘッドで分割（S キー）", "split") + '</span><span class="end row" style="justify-content:flex-end;gap:6px"><button class="b s" style="height:24px;padding:0 8px;border:0;background:none;color:var(--mu)" title="プレビューの画質"' + A("psOpen") + ">" + pqLabel() + "</button>" + ibtn(S.pvMax ? "shrink" : "full", S.pvMax ? "プレビューを元に戻す（" + (keyOf("pvMax") || "Esc") + " キー）" : "プレビューを最大化（" + keyOf("pvMax") + " キー）", "pvMax", S.pvMax ? "on" : "") + "</span></div></div>" + tlPanel() + "</div>" + /* インスペクタ：幅は固定（前にドラッグで広げられた最大の幅の 85%）。見出しの右のボタンで閉じて、細い帯にできる */
+    return '<div class="pn l" style="width:' + leftWidth() + 'px">' + splitter("editL", "l") + assetTabs(S.etab === "text" || S.etab === "trans" || S.etab === "shape" || S.etab === "three" ? S.etab : "assets") + left + '</div><div class="pc" style="background:var(--bg0)"><div ' + (S.pvMax ? 'class="pvmax" ' : "") + pvh("editP", 280) + ';flex:none;display:flex;flex-direction:column;background:var(--bg1)">' + ph("プレビュー", '<span class="x">全長 ' + mmss(progDur()) + "</span>") + bar3() + '<div class="mon' + monCls3() + '" style="flex:1;min-height:0"><canvas data-prog ' + canvasAttrs() + " " + pvh("editP", 203) + ';width:auto;aspect-ratio:var(--ar,16/9);max-width:100%;object-fit:contain;display:block"></canvas>' + canvas3() + vsplitter("editP") + '</div><div class="tp" style="height:34px;border-bottom:0;padding:0 12px"><span class="row tpl"><span class="tc" data-time="edit">' + tc(S.t.edit) + "</span>" + tlTools() + seqBtn() + '</span><span class="mid">' + ibtn("inPt", "イン点を設定（I キー）", "pin") + ibtn("outPt", "アウト点を設定（O キー）", "pout") + '<span class="vsep"></span>' + ibtn("prevCut", "前の編集点へ（↑）", "prev") + ibtn("back", "1フレーム戻る（←）", "fb") + playBtn(E.playing) + ibtn("fwd", "1フレーム進む（→）", "ff") + ibtn("nextCut", "次の編集点へ（↓）", "next") + '<span class="vsep"></span>' + ibtn("split", "再生ヘッドで分割（S キー）", "split") + '</span><span class="end row" style="justify-content:flex-end;gap:6px"><button class="b s" style="height:24px;padding:0 8px;border:0;background:none;color:var(--mu)" title="プレビューの画質"' + A("psOpen") + ">" + pqLabel() + "</button>" + ibtn(S.pvMax ? "shrink" : "full", S.pvMax ? "プレビューを元に戻す（" + (keyOf("pvMax") || "Esc") + " キー）" : "プレビューを最大化（" + keyOf("pvMax") + " キー）", "pvMax", S.pvMax ? "on" : "") + "</span></div></div>" + tlPanel() + "</div>" + /* インスペクタ：幅は固定（前にドラッグで広げられた最大の幅の 85%）。見出しの右のボタンで閉じて、細い帯にできる */
     (insClosed() ? '<div class="pn r insc"><button class="ib" aria-label="インスペクタを開く" title="インスペクタを開く"' + A("insToggle") + ">" + ic("chevL", 16) + '</button><span class="vt">インスペクタ</span></div>' : asrTab() ? '<div class="pn r" style="width:' + insWidth() + 'px">' + insHead("") + asrPanel() + "</div>" : cmOn() ? '<div class="pn r" style="width:' + insWidth() + 'px">' + insHead("") + cmPanel() + "</div>" : '<div class="pn r" style="width:' + insWidth() + 'px">' + insHead(h(ins.name)) + '<div class="scroll">' + ins.html + (P.sample ? '<div style="padding:10px 16px 12px"><div style="font-weight:500;margin-bottom:6px">コメント</div><div class="box"><span class="t-lb">山本（講師）</span><br>質問テロップを入れて意図を伝えましょう。</div></div>' : "") + "</div></div>");
   };
 }
@@ -76497,7 +76504,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 11:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 11:38"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
