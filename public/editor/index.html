@@ -51570,7 +51570,7 @@ function cmPrep(pv2, onp) {
     var L2 = P.media.filter(function(m) {
       return m.file && (!HOST || m.path && !m.missing);
     });
-    var out = {}, tm = isTm(pv2), slim = 0, ids2 = {}, use = {};
+    var out = {}, tm = isTm(pv2), slim2 = 0, ids2 = {}, use = {};
     if (tm) shareNote(true, L2);
     Object.keys(have2).forEach(function(k) {
       ids2[have2[k].id] = 1;
@@ -51610,8 +51610,8 @@ function cmPrep(pv2, onp) {
             out[m.id] = { pv: pv2, id: x.lt.id, n: x.lt.n || key2, size: x.size };
             return;
           }
-          if (tm && x.size && x.size <= SLIM && slim + x.size <= 3 * 1048576) {
-            slim += x.size;
+          if (tm && x.size && x.size <= SLIM && slim2 + x.size <= 3 * 1048576) {
+            slim2 += x.size;
             return;
           }
           progressSet(0, "素材を送っています " + (i + 1) + "／" + L2.length + "：" + (m.f || m.n || ""));
@@ -79610,7 +79610,7 @@ function init$e() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/27 21:09"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/27 22:03"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -103891,9 +103891,9 @@ async function open(h2, id2 = null, meta2 = null) {
     const r = tb.getBoundingClientRect();
     if (r.top <= 0 && r.height && r.height < 60) el2.style.top = r.bottom + "px";
   }
-  el2.innerHTML = `<div class="ydt"><button type="button" class="b" data-yd="close" aria-label="絵コンテに戻る"><span class="ydk0">絵コンテに</span>戻る</button>${btn("undo", "un", "元に戻す（Ctrl+Z）")}${btn("redo", "re", "やり直す（Ctrl+Y）")}<i class="yds"></i><label class="ydr"><span>太さ</span><input type="range" min="0" max="100" data-ydr="s"><output></output></label><label class="ydr ydo">濃さ<input type="range" min="5" max="100" step="5" data-ydr="o"><output></output></label><i class="yds"></i><div class="ydc"></div><i class="yds"></i><button type="button" class="b" data-yd="press" aria-expanded="false">筆圧</button>${btn("lay", "lay", "レイヤー（L）", ' aria-expanded="false"')}${btn("flow", "flow", "コマの並び（F）", ' aria-expanded="false"')}<span class="ydg"></span><span class="ydn"><button type="button" class="ydi" data-yd="prev" title="前のコマ" aria-label="前のコマ">${sv("back")}</button><b></b><button type="button" class="ydi" data-yd="next" title="次のコマ" aria-label="次のコマ">${sv("next")}</button>${btn("add", "plus", "新しいコマ")}</span></div>
+  el2.innerHTML = `<div class="ydt"><span class="ydtl">${btn("close", "back", "絵コンテに戻る")}<i class="yds"></i>${btn("undo", "un", "元に戻す（Ctrl+Z）")}${btn("redo", "re", "やり直す（Ctrl+Y）")}<i class="yds"></i><button type="button" class="ydpb" data-yd="line" title="色・太さ・濃さ（S）" aria-label="色・太さ・濃さ" aria-expanded="false"><i></i><span></span></button></span><span class="ydn"><button type="button" class="ydi" data-yd="prev" title="前のコマ（,）" aria-label="前のコマ">${sv("back")}</button><b></b><button type="button" class="ydi" data-yd="next" title="次のコマ（.）" aria-label="次のコマ">${sv("next")}</button></span><span class="ydtr">${btn("add", "plus", "新しいコマ（Shift+N）")}${btn("lay", "lay", "レイヤー（L）", ' aria-expanded="false"')}${btn("flow", "flow", "コマの並び（F）", ' aria-expanded="false"')}</span></div>
 <div class="ydl">${btn("pen", "pen", "ペン（P）")}${btn("pencil", "pencil", "鉛筆（N）")}${btn("era", "era", "消しゴム（E）")}${btn("fill", "fill", "塗りつぶし（G）")}${btn("shape", "shape", "図形（U）")}${btn("text", "text", "文字（T）")}<i></i>${btn("sel", "sel", "選択して移動・拡大・回転（V）")}${btn("cam", "cam", "カメラワークの枠（C）")}${btn("hand", "hand", "移動（H・スペース）")}<i></i>${btn("clr", "clr", "このレイヤーをすべて消す")}</div>
-<div class="ydm"><canvas></canvas><button type="button" class="b ydbx" data-yd="bare" hidden>メニューを表示</button><span class="ydst" role="status"></span><span class="ydwh" role="status" hidden></span><div class="ydf" hidden><span>指は移動と拡大に使います</span><button type="button" class="b" data-yd="finger">指で描く</button></div><div class="ydb" hidden></div><div class="ydkh" role="dialog" aria-label="操作の一覧" hidden></div><div class="ydz">${btn("keys", "help", "操作の一覧（?）", ' aria-expanded="false"')}${btn("zo", "minus", "縮小")}<span></span>${btn("zi", "plus", "拡大")}${btn("fit", "fit", "全体を表示（0）")}</div><div class="ydp" hidden></div><div class="ydp ydy" hidden></div><div class="ydp ydx1" hidden></div></div>
+<div class="ydm"><canvas></canvas><button type="button" class="b ydbx" data-yd="bare" hidden>メニューを表示</button><span class="ydst" role="status"></span><span class="ydwh" role="status" hidden></span><div class="ydf" hidden><span>指は移動と拡大に使います</span><button type="button" class="b" data-yd="finger">指で描く</button></div><div class="ydb" hidden></div><div class="ydkh" role="dialog" aria-label="操作の一覧" hidden></div><div class="ydz">${btn("keys", "help", "操作の一覧（?）", ' aria-expanded="false"')}${btn("zo", "minus", "縮小")}<span></span>${btn("zi", "plus", "拡大")}${btn("fit", "fit", "全体を表示（0）")}</div><div class="ydp" hidden></div><div class="ydp ydy" hidden></div><div class="ydp ydx1" hidden></div><div class="ydp ydpn" hidden><div class="ydc"></div><label class="ydr"><span>太さ</span><input type="range" min="0" max="100" data-ydr="s"><output></output></label><label class="ydr"><span>濃さ</span><input type="range" min="5" max="100" step="5" data-ydr="o"><output></output></label><button type="button" class="b" data-yd="press" aria-expanded="false">筆圧と指の設定…</button></div></div>
 <div class="ydw2" hidden><div class="ydk">${btn("play", "play", "続けて再生（Enter）")}${btn("onion", "onion", "前のコマを薄く表示（O）")}${btn("info", "info", "コマの情報（M）", ' aria-expanded="false"')}${btn("dup", "dup", "コマを複製（Ctrl+D）")}${btn("mvl", "left", "コマを前へ移動")}${btn("mvr", "right", "コマを後へ移動")}<span></span></div><div class="ydsq" role="group" aria-label="コマの並び"></div></div>`;
   document.body.appendChild(el2);
   document.activeElement?.blur?.();
@@ -103907,6 +103907,7 @@ async function open(h2, id2 = null, meta2 = null) {
   D.fw = el2.querySelector(".ydw2");
   D.sq = el2.querySelector(".ydsq");
   D.kh = el2.querySelector(".ydkh");
+  D.pn = el2.querySelector(".ydpn");
   if (D.set.tool === "hand") D.set.tool = "pen";
   D.ly.hidden = !(D.set.lay ?? innerWidth > 1240) || innerWidth < 900;
   D.fw.hidden = !(D.set.flow ?? (innerWidth >= 900 && innerHeight >= 700));
@@ -104539,8 +104540,14 @@ function ui() {
     el2.dataset.col = String(col) + s.cc;
     q2(".ydc").innerHTML = COL.map((x, i2) => `<button type="button" data-ydc="${x}" style="background:${x}" aria-label="${["黒", "グレー", "薄いグレー", "赤", "青"][i2]}" aria-pressed="${x === col}"${col ? "" : " disabled"}></button>`).join("") + `<label style="background:${s.cc}"${own ? ' class="on"' : ""} title="カスタムカラー"><input type="color" value="${s.cc}" aria-label="カスタムカラー"${col ? "" : " disabled"}></label>`;
   }
+  const pb = q2("[data-yd=line]");
+  pb.disabled = !c;
+  pb.firstChild.style.background = col || "transparent";
+  pb.lastChild.textContent = c ? c.s + " px" : "";
+  if (!c) lineUi(false);
+  q2(".ydt [data-yd=add]").hidden = !D.fw.hidden;
   const L2 = D.h.ids(), i = D.id ? L2.indexOf(D.id) : -1;
-  q2(".ydn b").textContent = i < 0 ? innerWidth < 561 ? "新規" : "新しいコマ" : `${i + 1} / ${L2.length}`;
+  q2(".ydn b").textContent = i < 0 ? "新規" : `${i + 1} / ${L2.length}`;
   const dis2 = (k, v) => {
     q2(`[data-yd=${k}]`).disabled = !!v;
   };
@@ -104582,13 +104589,26 @@ function pick(t2) {
   ui();
   dirty();
 }
+const slim = () => innerWidth < 1100 || matchMedia("(pointer:coarse)").matches;
+function lineUi(on2) {
+  on2 = on2 ?? D.pn.hidden;
+  D.pn.hidden = !on2;
+  D.el.querySelector("[data-yd=line]").setAttribute("aria-expanded", on2);
+  if (!on2) return;
+  press(false);
+  if (innerWidth < 900) {
+    D.ly.hidden = D.nf.hidden = true;
+    D.el.querySelector("[data-yd=lay]").setAttribute("aria-expanded", false);
+  }
+}
 function press(on2) {
   const b4 = D.el.querySelector("[data-yd=press]");
   on2 = on2 ?? D.pp.hidden;
   D.pp.hidden = !on2;
   b4.setAttribute("aria-expanded", on2);
   if (!on2) return;
-  D.ly.hidden = D.nf.hidden = true;
+  D.ly.hidden = D.nf.hidden = D.pn.hidden = true;
+  D.el.querySelector("[data-yd=line]").setAttribute("aria-expanded", false);
   ui();
   const s = D.set;
   D.pp.innerHTML = `<b>筆圧</b><label><input type="checkbox" data-ydk="pr"${s.pr ? " checked" : ""}> 筆圧で太さと濃さを変える</label><label class="ydr">感度<input type="range" min="1" max="5" data-ydk="k" value="${6 - s.k}"><output>${["かたい", "少しかたい", "標準", "少しやわらかい", "やわらかい"][5 - s.k]}</output></label><label><input type="checkbox" data-ydk="finger"${finger() ? " checked" : ""}> 指で描く</label><label><input type="checkbox" data-ydk="ge"${gest() ? " checked" : ""}> 指のジェスチャーを使う</label><p>ペンを使うと、「指で描く」は自動でオフになり、指は移動と拡大に使えます。描く画面を開き直すと、元に戻ります。</p><b>筆圧の確認</b><p>用紙に線を描くと、ここに表示されます。</p><div class="ydq"><i></i></div><p class="ydx">入力：なし</p>`;
@@ -105001,7 +105021,7 @@ function gUp(cancel2, act2) {
 }
 const KEYS = [
   ["指のジェスチャー", [["2 本指でタップ", "元に戻す"], ["3 本指でタップ", "やり直す"], ["4 本指でタップ", "メニューを隠す・表示"], ["3 本指で左右にスワイプ", "次・前のコマ"], ["2 本指で動かす", "移動・拡大・縮小"], ["1 本指で長押し", "色を取得"]]],
-  ["道具", [["P・N・E", "ペン・鉛筆・消しゴム"], ["X", "消しゴムと前の道具を切り替え"], ["G・U・T", "塗りつぶし・図形・文字"], ["Shift+U", "図形の種類を切り替え"], ["V・C・H", "選択・カメラワーク・移動"], ["スペース（押している間）", "移動"], ["[ ・ ]", "太さ"], ["Shift+[ ・ Shift+]", "濃さ"], ["1〜5", "色を選ぶ"], ["I ・ Alt+クリック", "色を取得"]]],
+  ["道具", [["P・N・E", "ペン・鉛筆・消しゴム"], ["X", "消しゴムと前の道具を切り替え"], ["G・U・T", "塗りつぶし・図形・文字"], ["Shift+U", "図形の種類を切り替え"], ["V・C・H", "選択・カメラワーク・移動"], ["スペース（押している間）", "移動"], ["S", "色・太さ・濃さ"], ["[ ・ ]", "太さ"], ["Shift+[ ・ Shift+]", "濃さ"], ["1〜5", "色を選ぶ"], ["I ・ Alt+クリック", "色を取得"]]],
   ["編集", [["Ctrl+Z", "元に戻す"], ["Ctrl+Y ・ Ctrl+Shift+Z", "やり直す"], ["Ctrl+A", "すべて選択"], ["Delete", "選んだ所を削除"], ["Ctrl+Delete", "レイヤーの線をすべて削除"], ["矢印キー", "選んだ所を移動"], ["↑・↓（選択していないとき）", "レイヤーを選ぶ"], ["Shift+L", "レイヤーを追加"]]],
   ["コマ", [[", ・ .", "前・次のコマ"], ["Shift+N", "新しいコマ"], ["Ctrl+D", "コマを複製"], ["Enter", "続けて再生"], ["O", "前のコマを薄く表示"], ["M", "コマの情報"]]],
   ["表示", [["Ctrl++ ・ Ctrl+-", "拡大・縮小"], ["0", "全体を表示"], ["L ・ F", "レイヤー・コマの並び"], ["Shift+F", "メニューを隠す・表示"], ["?", "操作の一覧"], ["Esc", "閉じる"]]]
@@ -105034,6 +105054,7 @@ function bind() {
       cv.setPointerCapture(ev2.pointerId);
     } catch {
     }
+    if (!D.pn.hidden && slim()) lineUi(false);
     const had2 = !!D.ta;
     if (had2) endText();
     else el2.focus({ preventScroll: true });
@@ -105256,6 +105277,7 @@ function bind() {
     lay: () => {
       const on22 = D.ly.hidden;
       press(false);
+      if (innerWidth < 900) lineUi(false);
       D.nf.hidden = true;
       D.ly.hidden = !on22;
       D.set.lay = on22;
@@ -105273,6 +105295,7 @@ function bind() {
     info: () => {
       const on22 = D.nf.hidden;
       press(false);
+      if (innerWidth < 900) lineUi(false);
       D.ly.hidden = true;
       D.nf.hidden = !on22;
       info();
@@ -105372,6 +105395,9 @@ function bind() {
       D.kh.hidden = true;
     }
   };
+  act2.line = () => {
+    if (D.set[D.set.tool]) lineUi();
+  };
   act2.wipe = () => {
     drop0();
     act2.clr();
@@ -105407,6 +105433,7 @@ function bind() {
       }
       keep();
       ui();
+      if (slim() && !D.ta) lineUi(false);
       return;
     }
     if (D.busy && b4.dataset.yd !== "close") return;
@@ -105426,7 +105453,7 @@ function bind() {
     }
     if (t2.dataset.ydr === "s") {
       s[s.tool].s = s.tool === "fill" ? Math.round(+t2.value / 5) : toSize(+t2.value);
-      t2.nextElementSibling.textContent = s[s.tool].s + " px";
+      t2.nextElementSibling.textContent = el2.querySelector(".ydpb span").textContent = s[s.tool].s + " px";
       if (D.ta) {
         D.tk.k = { ...D.tk.k, s: s.text.s };
         fitText();
@@ -105436,7 +105463,7 @@ function bind() {
       t2.nextElementSibling.textContent = t2.value + "%";
     } else if (t2.type === "color") {
       s.cc = s[s.tool].c = t2.value;
-      t2.parentNode.style.background = t2.value;
+      t2.parentNode.style.background = el2.querySelector(".ydpb i").style.background = t2.value;
       t2.parentNode.classList.add("on");
       el2.querySelectorAll("[data-ydc]").forEach((b4) => b4.setAttribute("aria-pressed", "false"));
       el2.dataset.col = t2.value + t2.value;
@@ -105562,7 +105589,7 @@ function bind() {
         dirty();
       }
     };
-    else f2 = { p: act2.pen, b: act2.pen, n: act2.pencil, e: act2.era, g: act2.fill, u: act2.shape, t: act2.text, v: act2.sel, l: act2.lay, f: act2.flow, c: act2.cam, ...D.sel ? { delete: act2.sdel, backspace: act2.sdel, arrowleft: () => warp([1, 0, 0, 1, e.shiftKey ? -10 : -1, 0]), arrowright: () => warp([1, 0, 0, 1, e.shiftKey ? 10 : 1, 0]), arrowup: () => warp([1, 0, 0, 1, 0, e.shiftKey ? -10 : -1]), arrowdown: () => warp([1, 0, 0, 1, 0, e.shiftKey ? 10 : 1]) } : { arrowup: () => near2(1), arrowdown: () => near2(-1) }, h: act2.hand, 0: fit, pageup: act2.prev, pagedown: act2.next, ",": act2.prev, ".": act2.next, o: act2.onion, m: act2.info, enter: act2.play, i: () => {
+    else f2 = { p: act2.pen, b: act2.pen, n: act2.pencil, e: act2.era, g: act2.fill, u: act2.shape, t: act2.text, v: act2.sel, l: act2.lay, f: act2.flow, c: act2.cam, ...D.sel ? { delete: act2.sdel, backspace: act2.sdel, arrowleft: () => warp([1, 0, 0, 1, e.shiftKey ? -10 : -1, 0]), arrowright: () => warp([1, 0, 0, 1, e.shiftKey ? 10 : 1, 0]), arrowup: () => warp([1, 0, 0, 1, 0, e.shiftKey ? -10 : -1]), arrowdown: () => warp([1, 0, 0, 1, 0, e.shiftKey ? 10 : 1]) } : { arrowup: () => near2(1), arrowdown: () => near2(-1) }, h: act2.hand, 0: fit, pageup: act2.prev, pagedown: act2.next, ",": act2.prev, ".": act2.next, o: act2.onion, m: act2.info, s: act2.line, enter: act2.play, i: () => {
       if (D.hov) pickColor((D.hov[0] - D.v.x) / D.v.s, (D.hov[1] - D.v.y) / D.v.s);
     }, x: () => {
       const t2 = D.set.tool;
@@ -105571,7 +105598,7 @@ function bind() {
         D.last = t2;
         pick("era");
       }
-    }, "?": act2.keys, escape: () => !D.kh.hidden ? helpUi(false) : el2.classList.contains("ydbr") ? act2.bare() : D.sel ? act2.sok() : D.pp.hidden ? close() : press(false) }[k];
+    }, "?": act2.keys, escape: () => !D.kh.hidden ? helpUi(false) : el2.classList.contains("ydbr") ? act2.bare() : D.sel ? act2.sok() : !D.pp.hidden ? press(false) : !D.pn.hidden ? lineUi(false) : close() }[k];
     if (f2) {
       e.preventDefault();
       if (!D.busy) f2();
