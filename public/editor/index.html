@@ -79610,7 +79610,7 @@ function init$e() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/27 22:03"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/27 22:07"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -103144,6 +103144,7 @@ function play(h2, id2 = null, done2 = () => {
       cap.textContent = [`${i + 1} / ${C2.length}`, sc.get(c.sceneId), c.cap].filter(Boolean).join("　");
     }
     R2.value = t2;
+    R2.style.setProperty("--rg", all2 ? t2 / all2 : 0);
     O.textContent = `${clock(Math.floor(t2))} / ${clock(all2)}`;
   };
   const tick2 = (now2) => {
@@ -104514,6 +104515,12 @@ const line2 = (g2, P2, close2) => {
   }
 };
 const tool = () => D.hold || D.set.tool, cur = () => D.set[D.live?.k.t === "era" || D.eraHov ? "era" : tool()] || D.set.pen;
+function fillRange(root) {
+  for (const e of root.querySelectorAll("input[type=range]")) {
+    const a = +e.min || 0, b4 = e.max === "" ? 100 : +e.max;
+    e.style.setProperty("--rg", String(b4 > a ? Math.min(1, Math.max(0, (+e.value - a) / (b4 - a))) : 0));
+  }
+}
 const toSize = (v) => Math.max(1, Math.round(Math.pow(v / 100, 2) * 149 + 1)), fromSize = (s) => Math.round(Math.sqrt((s - 1) / 149) * 100);
 function ui() {
   const s = D.set, t2 = s.tool, el2 = D.el, q2 = (x) => el2.querySelector(x), c = s[t2], gap = t2 === "fill";
@@ -104567,6 +104574,7 @@ function ui() {
   q2("[data-yd=flow]").setAttribute("aria-expanded", !D.fw.hidden);
   layers();
   strip();
+  fillRange(el2);
 }
 function layers() {
   if (D.ly.hidden || !D.doc || D.ly.contains(document.activeElement) && document.activeElement.matches("input")) return;
@@ -104612,6 +104620,7 @@ function press(on2) {
   ui();
   const s = D.set;
   D.pp.innerHTML = `<b>筆圧</b><label><input type="checkbox" data-ydk="pr"${s.pr ? " checked" : ""}> 筆圧で太さと濃さを変える</label><label class="ydr">感度<input type="range" min="1" max="5" data-ydk="k" value="${6 - s.k}"><output>${["かたい", "少しかたい", "標準", "少しやわらかい", "やわらかい"][5 - s.k]}</output></label><label><input type="checkbox" data-ydk="finger"${finger() ? " checked" : ""}> 指で描く</label><label><input type="checkbox" data-ydk="ge"${gest() ? " checked" : ""}> 指のジェスチャーを使う</label><p>ペンを使うと、「指で描く」は自動でオフになり、指は移動と拡大に使えます。描く画面を開き直すと、元に戻ります。</p><b>筆圧の確認</b><p>用紙に線を描くと、ここに表示されます。</p><div class="ydq"><i></i></div><p class="ydx">入力：なし</p>`;
+  fillRange(D.pp);
 }
 function meter(ev2, pr) {
   if (D.pp.hidden) return;
@@ -105442,6 +105451,7 @@ function bind() {
   on2(el2, "input", (e) => {
     const t2 = e.target, s = D.set;
     if (t2 === D.ta) return;
+    if (t2.type === "range") fillRange(t2.parentNode);
     if (t2.dataset.ydf || t2.dataset.ydcam !== void 0) return;
     if (t2.dataset.ydv) {
       if (t2.dataset.ydv === "o") t2.nextElementSibling.textContent = t2.value + "%";
@@ -105622,6 +105632,7 @@ const draw = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty
   camName,
   clock,
   close,
+  fillRange,
   flatten,
   has,
   inUse,
