@@ -1045,6 +1045,8 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 /* 素材ブラウザ（library.ts） */
 .asw{flex:none;display:flex;margin:10px 12px 0}.asw .b{flex:1;min-width:0;padding:0 4px}
 .lbh{flex:none;display:flex;flex-direction:column;gap:8px;padding:8px 12px 8px;border-bottom:1px solid var(--dv)}
+.lbvw{padding-top:0}.lbh:has(+.lbvw){border-bottom:0}.lbcr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:11.5px;color:var(--tx2)}.lbcr button{border:0;background:none;color:inherit;padding:2px 0;font:inherit;cursor:pointer}.lbcr button:hover{color:var(--tx);text-decoration:underline}.lbcr b{color:var(--tx);font-weight:500}
+.lbr.lbdir{cursor:pointer}.lbi.k-dir{background:var(--bg3);color:var(--tx2)}
 .lbseg{display:flex}.lbseg .b{flex:1;padding:0 2px;min-width:0;font-size:10.5px;letter-spacing:-.03em}
 .lbd{padding:10px 14px 4px;font-size:11px;color:var(--tx3,var(--tx2));font-weight:600}
 .lbr{display:flex;align-items:center;gap:10px;padding:6px 12px;cursor:grab;border-radius:6px;margin:0 6px}
@@ -5790,7 +5792,13 @@ const en = {
   "配置したシーケンスをダブルクリックすると、そのシーケンスを開いて編集できます。": "Double-click a placed sequence to open and edit it.",
   "3D の動き": "3D motion",
   "3D の動き（1 文字ずつ）": "3D motion (per character)",
-  "1 文字ずつ、3D で動かします": "Animates each character in 3D"
+  "1 文字ずつ、3D で動かします": "Animates each character in 3D",
+  "並べ替え": "Sort",
+  "新しい順": "Newest first",
+  "古い順": "Oldest first",
+  "サイズの大きい順": "Largest first",
+  "フォルダーごとに表示": "Show by folder",
+  "フォルダー": "Folder"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -10550,7 +10558,7 @@ const isZipFile = (n) => /\.zip$/i.test(String(n || ""));
 const isMmdPart = (n) => /\.(pmx|pmd|png|jpe?g|bmp|tga|gif|webp|dds|sph|spa|txt|md|rtf|pdf|html?)$/i.test(n) || isReadme(n);
 const isReadme = (n) => /(read ?me|お?読み|はじめに|規約|利用|説明|licen[sc]e|terms|copyright)/i.test(baseOf$2(n)) && !/\.(png|jpe?g|bmp|tga|pmx|pmd|vmd|exe|zip)$/i.test(n);
 const baseOf$2 = (p) => String(p).split(/[\\/]/).pop() || "";
-const dirOf = (p) => {
+const dirOf$1 = (p) => {
   const i = p.lastIndexOf("/");
   return i < 0 ? "" : p.slice(0, i + 1);
 };
@@ -10582,7 +10590,7 @@ function finder(files, model2) {
     const b4 = baseOf$2(n);
     (base2[b4] = base2[b4] || []).push(f2);
   });
-  const dir2 = dirOf(normPath(model2));
+  const dir2 = dirOf$1(normPath(model2));
   return (ref) => {
     const r = normPath(ref);
     if (!r) return null;
@@ -36268,6 +36276,47 @@ function expState(exp, now2) {
   const days = Math.ceil((end2 - now2) / DAY$1);
   return { st: end2 < now2 ? "past" : days <= 14 ? "soon" : "", days };
 }
+function dirOf(rel) {
+  const i = String(rel || "").lastIndexOf("/");
+  return i > 0 ? rel.slice(0, i) : "";
+}
+function dirInPc(path2, root) {
+  const n = (x) => String(x || "").replace(/\\/g, "/").replace(/\/+$/, "");
+  const p = dirOf(n(path2)), r = n(root), low2 = p.toLowerCase();
+  const m = low2.lastIndexOf("/yahibo media/");
+  if (m >= 0) return p.slice(m + 14);
+  if (low2.endsWith("/yahibo media")) return "";
+  return r && low2.startsWith(r.toLowerCase() + "/") ? p.slice(r.length + 1) : "";
+}
+function folderView(L2, cur2, dir2) {
+  const by = /* @__PURE__ */ new Map(), files = [], pre = cur2 ? cur2 + "/" : "";
+  L2.forEach((x) => {
+    const d = dir2(x);
+    if (d === cur2) {
+      files.push(x);
+      return;
+    }
+    if (!d.startsWith(pre)) return;
+    const name2 = d.slice(pre.length).split("/")[0], g2 = by.get(name2);
+    if (g2) {
+      g2.n++;
+      g2.at = Math.max(g2.at, x.at || 0);
+    } else by.set(name2, { name: name2, path: pre + name2, n: 1, at: x.at || 0 });
+  });
+  return { dirs: [...by.values()].sort((a, b4) => a.name.localeCompare(b4.name, "ja", { numeric: true })), files };
+}
+function libSort(L2, by) {
+  const nm = (a, b4) => a.name.localeCompare(b4.name, "ja", { numeric: true });
+  return L2.slice().sort(by === "name" ? nm : by === "big" ? (a, b4) => (b4.size || 0) - (a.size || 0) || nm(a, b4) : by === "old" ? (a, b4) => (a.at || Infinity) - (b4.at || Infinity) || nm(a, b4) : (a, b4) => (b4.at || 0) - (a.at || 0) || nm(a, b4));
+}
+function sizeText(n) {
+  const u = [[1 << 30, "GB"], [1 << 20, "MB"], [1024, "KB"]];
+  for (const [d, t2] of u) if (n >= d) {
+    const v = n / d;
+    return (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + " " + t2;
+  }
+  return n > 0 ? n + " B" : "";
+}
 function who$4() {
   var t2 = null;
   try {
@@ -38934,7 +38983,7 @@ function fromItem(x, dests2) {
     return y.id === x.dest;
   })[0] || {}, m = x.meta && typeof x.meta === "object" ? x.meta : null;
   var c = m ? credFromDownload({ url: m.url, page: m.page, at: m.at, ctx: m.site }) : null;
-  return { key: "f:" + x.path, name: x.name, path: x.path, at: m && m.at || x.mt, size: x.size, src: c ? c.name : "", where: d.name || "", cred: c, kind: kindOfName(x.name), dest: x.dest };
+  return { key: "f:" + x.path, name: x.name, path: x.path, at: m && m.at || x.mt, size: x.size, src: c ? c.name : "", where: d.name || "", cred: c, kind: kindOfName(x.name), dest: x.dest, dir: dirInPc(x.path, d.path) };
 }
 function libLoad(force) {
   if (LIB$3.busy || !force && Date.now() - LIB$3.at < 4e3) return;
@@ -39025,10 +39074,54 @@ function libItem(key2) {
   for (var i = 0; i < all2.length; i++) if (all2[i].key === key2) return all2[i];
   return null;
 }
-function kinds(L2, on2) {
-  return '<div class="apchips" role="tablist" aria-label="素材の種類">' + [["", "すべて"]].concat(KDS).map(function(k) {
+var VW = { sort: "new", dir: false };
+try {
+  var vw0 = JSON.parse(localStorage.getItem("matsuko.lib") || "{}");
+  if (/^(new|old|name|big)$/.test(vw0.sort)) VW.sort = vw0.sort;
+  VW.dir = vw0.dir === true;
+} catch (e) {
+}
+function saveVw() {
+  try {
+    localStorage.setItem("matsuko.lib", JSON.stringify(VW));
+  } catch (e) {
+  }
+}
+function libSortSet(v) {
+  VW.sort = v;
+  saveVw();
+  draw$1();
+}
+function libDirMode() {
+  VW.dir = !VW.dir;
+  S.libDir = null;
+  saveVw();
+  draw$1();
+}
+function dirAt(tab2) {
+  var k = tab2 + "|" + (S.libPv || "");
+  return S.libDir && S.libDir.k === k ? S.libDir.p : "";
+}
+function libDirGo(v) {
+  var i = v.indexOf("|", v.indexOf("|") + 1);
+  S.libDir = { k: v.slice(0, i), p: v.slice(i + 1) };
+  draw$1();
+  var e = document.querySelector(".lbsc");
+  if (e) e.scrollTop = 0;
+}
+var ONE = false;
+function dirIn(x) {
+  var d = x.dir || "";
+  return ONE ? d : String(x.where || "").replace(/\//g, "／") + (d ? "/" + d : "");
+}
+var KDP = [["v", "動画"], ["m", "音声"], ["i", "画像"]];
+function kdFor(x, tm) {
+  return tm && x.kd ? x.kd : x.kind === "映像" ? "v" : x.kind === "画像" ? "i" : x.kind === "音声" ? "m" : "";
+}
+function kinds(L2, on2, tm) {
+  return '<div class="apchips" role="tablist" aria-label="素材の種類">' + [["", "すべて"]].concat(tm ? KDS : KDP).map(function(k) {
     var n = L2.filter(function(x) {
-      return !k[0] || x.kd === k[0];
+      return !k[0] || kdFor(x, tm) === k[0];
     }).length;
     return '<button role="tab" class="apchip' + (on2 === k[0] ? " on" : "") + '" aria-selected="' + (on2 === k[0]) + '" data-a="libKd" data-v="' + k[0] + '">' + k[1] + "<span>" + n + "</span></button>";
   }).join("") + "</div>";
@@ -39037,6 +39130,7 @@ function tmLine(x) {
   var d = new Date(x.at || 0);
   return (x.by ? "<span data-noi18n>" + h(x.by) + "</span>・" : "") + h([x.at ? d.getMonth() + 1 + "/" + d.getDate() : "", x.src].concat(S.libPv ? [] : [String(x.where).replace(/^チーム：/, "")]).filter(Boolean).join("・"));
 }
+var DIRI = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h6.5l2 2.5H21v10H3z"/></svg>';
 var KI = { 映像: "film", 音声: "audioF", 画像: "image" };
 function libPanel$1(ic2) {
   var tab2 = S.libTab || (HOST ? "dl" : "cloud");
@@ -39049,31 +39143,51 @@ function libPanel$1(ic2) {
   }).join("") + "</div>";
   var head3 = '<div class="lbh">' + seg2 + '<div class="row" style="gap:6px"><input class="inp grow" type="search" placeholder="素材を検索" aria-label="素材を検索" data-in="libq" value="' + h(S.libq || "") + '" style="height:28px"><button class="b s ico" aria-label="読み込み直す" title="読み込み直す" data-a="libReload">' + ic2("reload", 14) + "</button></div></div>";
   if (tab2 === "sites") return head3 + '<div class="scroll">' + sitesBody() + "</div>";
-  var T02 = tab2 === "team" ? list$1(tab2) : [], kd = tab2 === "team" && T02.some(isT) ? S.libKd || "" : "";
-  if (T02.some(isT)) head3 = head3.replace("</div></div>", "</div>" + kinds(T02, kd) + "</div>");
-  var hv = have(), L2 = libSearch(list$1(tab2), S.libq || "").filter(function(x) {
-    return !kd || x.kd === kd;
-  }), now2 = Date.now();
-  L2.sort(function(a, b4) {
-    return (b4.at || 0) - (a.at || 0);
+  var T02 = list$1(tab2), tm = T02.some(isT), kd = S.libKd || "", fold = VW.dir && tab2 !== "dl", q2 = (S.libq || "").trim();
+  if (!tm && kd === "s") kd = "m";
+  var hv = have(), now2 = Date.now(), cur2 = fold ? dirAt(tab2) : "", dk = tab2 + "|" + (S.libPv || "") + "|";
+  ONE = T02.every(function(x) {
+    return x.where === T02[0].where;
   });
-  var g2 = {}, order = [];
+  var A2 = libSearch(T02, S.libq || "").filter(function(x) {
+    if (!cur2) return true;
+    var d = dirIn(x);
+    return d === cur2 || d.indexOf(cur2 + "/") === 0;
+  });
+  var L2 = libSort(A2.filter(function(x) {
+    return !kd || kdFor(x, tm) === kd;
+  }), VW.sort), dirs = [];
+  if (fold && !q2) {
+    var fv = folderView(L2, cur2, dirIn);
+    L2 = fv.files;
+    dirs = fv.dirs;
+  }
+  head3 += '<div class="lbh lbvw">' + (T02.length ? kinds(A2, kd, tm) : "") + '<div class="row" style="gap:6px"><select class="inp grow" data-in="libsort" aria-label="並べ替え" style="height:26px">' + [["new", "新しい順"], ["old", "古い順"], ["name", "名前順"], ["big", "サイズの大きい順"]].map(function(o) {
+    return '<option value="' + o[0] + '"' + (VW.sort === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
+  }).join("") + "</select>" + (tab2 === "dl" ? "" : '<button class="b s ico' + (fold ? " on" : "") + '" aria-label="フォルダーごとに表示" title="フォルダーごとに表示" aria-pressed="' + fold + '" data-a="libDirMode">' + DIRI + "</button>") + "</div>" + (cur2 ? '<nav class="lbcr" aria-label="フォルダー"><button data-a="libDir" data-v="' + h(dk) + '">すべて</button>' + cur2.split("/").map(function(n, i, a) {
+    var last2 = i === a.length - 1;
+    return '<span aria-hidden="true">/</span>' + (last2 ? "<b data-noi18n>" + h(n) + "</b>" : '<button data-noi18n data-a="libDir" data-v="' + h(dk + a.slice(0, i + 1).join("/")) + '">' + h(n) + "</button>");
+  }).join("") + "</nav>" : "") + "</div>";
+  var g2 = {}, order = [], days = VW.sort === "new" || VW.sort === "old";
   L2.forEach(function(x) {
-    var d = dayLabel(x.at, now2);
+    var d = days ? dayLabel(x.at, now2) : "";
     if (!g2[d]) {
       g2[d] = [];
       order.push(d);
     }
     g2[d].push(x);
   });
-  var body2 = L2.length ? order.map(function(d) {
-    return '<div class="lbd">' + h(d) + "</div>" + g2[d].map(function(x) {
+  var drow = dirs.map(function(d) {
+    return '<div class="lbr lbdir" role="button" tabindex="0" data-a="libDir" data-v="' + h(dk + d.path) + '"><span class="lbi k-dir">' + DIRI + '</span><span class="lbn"><b data-noi18n>' + h(d.name) + '</b><span class="mu">' + d.n + " 件</span></span></div>";
+  }).join("");
+  var body2 = L2.length || drow ? drow + order.map(function(d) {
+    return (d ? '<div class="lbd">' + h(d) + "</div>" : "") + g2[d].map(function(x) {
       var inP = hv[x.path], tags = (inP ? '<span class="chip c-mu">読み込み済み</span>' : now2 - (x.at || 0) < 864e5 ? '<span class="chip c-in">新しい</span>' : "") + (x.cred ? "" : '<span class="chip c-wn">ダウンロード元なし</span>');
-      return '<div class="lbr" data-lib="' + h(x.key) + '" title="' + h(x.path || x.name) + '">' + (x.thumb ? '<span class="lbi lbim"><img src="' + h(x.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></span>' : '<span class="lbi k-' + (KI[x.kind] || "file") + '">' + ic2(KI[x.kind] || "file", 16) + "</span>") + '<span class="lbn"><b>' + h(x.name) + '</b><span class="mu">' + (x.tm ? tmLine(x) : h([x.src, x.where].filter(Boolean).join("・"))) + '</span><span class="lbt">' + tags + "</span></span>" + (x.tm && (x.kind === "映像" || x.kind === "音声") ? '<button class="b s ico" aria-label="「' + h(x.name) + '」を再生" title="再生" data-a="tmPlay" data-v="' + h(x.key) + '">' + ic2("play", 12) + "</button>" : "") + (inP ? "" : '<button class="b s ico" aria-label="「' + h(x.name) + '」をメディアに読み込む" title="メディアに読み込む" data-a="libAdd" data-v="' + h(x.key) + '">' + ic2("plus", 14) + "</button>") + "</div>";
+      return '<div class="lbr" data-lib="' + h(x.key) + '" title="' + h(x.path || x.name) + '">' + (x.thumb ? '<span class="lbi lbim"><img src="' + h(x.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></span>' : '<span class="lbi k-' + (KI[x.kind] || "file") + '">' + ic2(KI[x.kind] || "file", 16) + "</span>") + '<span class="lbn"><b>' + h(x.name) + '</b><span class="mu">' + (x.tm ? tmLine(x) : h([x.src, x.where].filter(Boolean).join("・"))) + (VW.sort === "big" && x.size ? "・" + sizeText(x.size) : "") + '</span><span class="lbt">' + tags + "</span></span>" + (x.tm && (x.kind === "映像" || x.kind === "音声") ? '<button class="b s ico" aria-label="「' + h(x.name) + '」を再生" title="再生" data-a="tmPlay" data-v="' + h(x.key) + '">' + ic2("play", 12) + "</button>" : "") + (inP ? "" : '<button class="b s ico" aria-label="「' + h(x.name) + '」をメディアに読み込む" title="メディアに読み込む" data-a="libAdd" data-v="' + h(x.key) + '">' + ic2("plus", 14) + "</button>") + "</div>";
     }).join("");
-  }).join("") : '<div class="lbe mu">' + (LIB$3.busy && !LIB$3.at || tab2 !== "dl" && libAutoBusy() ? "読み込んでいます…" : S.libq ? "該当する素材はありません" : tab2 === "dl" ? "ダウンロードした素材はありません" : tab2 === "cloud" ? "クラウドの素材はありません" : "チームの素材はありません") + "</div>";
+  }).join("") : '<div class="lbe mu">' + (LIB$3.busy && !LIB$3.at || tab2 !== "dl" && libAutoBusy() ? "読み込んでいます…" : q2 || kd || cur2 ? "該当する素材はありません" : tab2 === "dl" ? "ダウンロードした素材はありません" : tab2 === "cloud" ? "クラウドの素材はありません" : "チームの素材はありません") + "</div>";
   var foot2 = HOST ? '<div class="row lbf" style="flex-wrap:wrap">' + btn("Media Browser を開く", "mbSites") + webBtns(tab2).join("") + "</div>" : webFoot(tab2);
-  return head3 + '<div class="scroll">' + body2 + "</div>" + foot2;
+  return head3 + '<div class="scroll lbsc">' + body2 + "</div>" + foot2;
 }
 function webFoot(tab2) {
   var b4 = webBtns(tab2);
@@ -41093,11 +41207,11 @@ function init$G() {
         return '<option value="' + o[0] + '"' + (m.r === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
       }).join("") + "</select>") + kv("権利者", h(m.ho)) + kv("出典", h(m.src)) + kv("許諾", h(m.pm)) + kv("期限", h(m.ex)) + (m.k !== "台本" ? '<div class="row" style="padding:6px 12px">' + btn("Media Browser で管理", "mbOpen", m.id, "on", "", "width:100%") + "</div>" : "") + "</div>" + (m.glb && !m.missing ? '<div class="row" style="padding:10px 12px;border-bottom:1px solid var(--dv)">' + btn("3D で表示", "mPlay", m.id, "", "", "flex:1") + btn("モデルを編集", "mdeOpen", m.id, "", "", "flex:1") + "</div>" : "") + (m.glb && m.glb.vrm ? ph("利用条件") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + licRows(m.glb.vrm) + "</div>" : "") + ph("ダウンロード元", m.cred ? '<span style="font-weight:400" class="mu">' + h(m.cred.name) + "</span>" : "") + '<div style="padding:6px 0;border-bottom:1px solid var(--dv)">' + (m.cred ? kv("素材サイト", m.cred.su ? '<a href="' + h(m.cred.su) + '" target="_blank" rel="noopener">' + h(m.cred.name) + "</a>" : h(m.cred.name)) + (m.cred.page ? kv("ページ", '<a href="' + h(m.cred.page) + '" target="_blank" rel="noopener" title="' + h(m.cred.page) + '" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">' + h(m.cred.page) + "</a>") : "") + kv("クレジット", h(m.cred.credit || "—")) + kv("取得", m.cred.at ? h(ymd(m.cred.at)) : "—") + kv("規約の写し", m.cred.tat ? h(ymd(m.cred.tat)) : "—") : "") + (!m.cred && credCandOf(m.id) ? kv("候補", h(credCandOf(m.id).name)) : "") + '<div class="row" style="gap:8px;padding:6px 12px;flex-wrap:wrap">' + (!m.cred && credCandOf(m.id) ? btn("「" + h(credCandOf(m.id).name) + "」にする", "credCand", m.id, "pri") : "") + btn(m.cred ? "変更…" : credCandOf(m.id) ? "ほかを選ぶ…" : "素材サイトを選ぶ…", "credPick", m.id) + (m.cred ? btn("解除", "credOff", m.id) : "") + (m.k !== "台本" && m.k !== "テイク" ? btn("似た素材を探す", "mbFind", m.id) : "") + "</div></div>" + orgBox(m) + ph("関連") + '<div style="padding:6px 0">' + kv("台本行", h(m.line)) + kv("タイムライン", h(tlText(m))) + "</div></div>";
     }
-    return '<div class="pn l" style="width:240px">' + ph("ビン") + '<div class="scroll">' + bins$1 + '</div></div><div class="pc' + (where$1() !== "proj" ? " mlibon" : "") + '" data-dz="' + h(where$1() !== "proj" ? cloudDz() : projDz(String(S.bin || "").indexOf("b:") === 0 ? S.bin.slice(2) : "")) + '"><div class="row" style="height:50px;flex:none;gap:10px;padding:0 12px;border-bottom:1px solid var(--dv)"><input class="inp" type="search" placeholder="素材を検索" aria-label="素材を検索" value="' + h(S.mq) + '" data-in="mq" style="width:150px"><select class="inp" aria-label="種別で絞り込み" data-in="mtype">' + [["", "すべての種別"], ["映像", "映像"], ["音声", "音声"], ["テイク", "テイク"], ["画像", "画像"], ["台本", "台本"]].map(function(o) {
+    return '<div class="pn l" style="width:240px">' + ph("ビン") + '<div class="scroll">' + bins$1 + '</div></div><div class="pc' + (where$1() !== "proj" ? " mlibon" : "") + '" data-dz="' + h(where$1() !== "proj" ? cloudDz() : projDz(String(S.bin || "").indexOf("b:") === 0 ? S.bin.slice(2) : "")) + '"><div class="row" style="height:50px;flex:none;gap:10px;padding:0 12px;border-bottom:1px solid var(--dv)"><input class="inp" type="search" placeholder="素材を検索" aria-label="素材を検索" value="' + h(S.mq) + '" data-in="mq" style="width:150px">' + (where$1() !== "proj" ? "" : '<select class="inp" aria-label="種別で絞り込み" data-in="mtype">' + [["", "すべての種別"], ["映像", "映像"], ["音声", "音声"], ["テイク", "テイク"], ["画像", "画像"], ["台本", "台本"]].map(function(o) {
       return '<option value="' + o[0] + '"' + (S.mtype === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
     }).join("") + '</select><select class="inp" aria-label="並び順" data-in="msort">' + [["name", "名前順"], ["len", "長い順"], ["code", "記号順"]].map(function(o) {
       return '<option value="' + o[0] + '"' + (S.msort === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
-    }).join("") + '</select><span class="grow"></span><span class="seg">' + btn("リスト", "mview", "list", S.mview === "list" ? "on" : "") + btn("サムネイル", "mview", "thumb", S.mview === "thumb" ? "on" : "") + "</span>" + btn("素材サイト", "mbSites") + (HOST ? btn("ダウンロードした素材", "mbDl") : "") + btn("＋ 読み込み", "imp") + "</div>" + body2 + '<div class="row" style="height:44px;flex:none;gap:12px;padding:0 16px;border-top:1px solid var(--dv);background:var(--bg2)">' + foot2 + '</div></div><div class="pn r" style="width:' + insWidth() + 'px">' + (right || ph("素材の詳細")) + "</div>";
+    }).join("") + "</select>") + '<span class="grow"></span><span class="seg">' + btn("リスト", "mview", "list", S.mview === "list" ? "on" : "") + btn("サムネイル", "mview", "thumb", S.mview === "thumb" ? "on" : "") + "</span>" + btn("素材サイト", "mbSites") + (HOST ? btn("ダウンロードした素材", "mbDl") : "") + btn("＋ 読み込み", "imp") + "</div>" + body2 + '<div class="row" style="height:44px;flex:none;gap:12px;padding:0 16px;border-top:1px solid var(--dv);background:var(--bg2)">' + foot2 + '</div></div><div class="pn r" style="width:' + insWidth() + 'px">' + (right || ph("素材の詳細")) + "</div>";
   };
 }
 function fillAdj(c) {
@@ -51334,6 +51448,7 @@ function libAuto(force, only) {
         var where2 = cloudName(pv2);
         return { pv: pv2, items: r.items.map(function(x) {
           var it = webItem(pv2, { id: x.id, name: x.name, size: x.size, mt: x.mt, thumb: x.thumb }, x.meta, where2);
+          it.dir = x.picked ? "" : dirOf(x.rel);
           if (isTm(pv2)) {
             it.tm = pv2;
             it.fid = x.id;
@@ -67566,7 +67681,8 @@ function init$q() {
   document.addEventListener("change", function(e) {
     var k = e.target.dataset && e.target.dataset.in;
     if (!k) return;
-    if (k === "mtype") {
+    if (k === "libsort") libSortSet(e.target.value);
+    else if (k === "mtype") {
       S.mtype = e.target.value;
       draw$1();
     } else if (k === "msort") {
@@ -73508,11 +73624,11 @@ function drawTitle(cx, W2, H2, ti, t2) {
     });
     var nU = cols.reduce(function(a, c) {
       return a + c.L.length;
-    }, 0), VW = lh * lines.length, VH2 = Math.max.apply(null, cols.map(function(c) {
+    }, 0), VW2 = lh * lines.length, VH2 = Math.max.apply(null, cols.map(function(c) {
       return c.len;
     }).concat([0]));
     var st = ti.st, q2 = st === "q", sub2 = st === "sub", cen = st === "center", va = al || (cen || sub2 ? "center" : "left");
-    var X2 = q2 ? W2 * 0.06 + pad2 : sub2 || cen ? (W2 - VW) / 2 : W2 * 0.06, Y = q2 ? H2 * 0.07 + pad2 * 0.4 : sub2 ? H2 * 0.92 - VH2 : cen ? (H2 - VH2) / 2 : st === "tl" ? H2 * 0.12 : H2 * 0.9 - VH2, r = [X2, Y, VW, VH2], mode = q2 || sub2 ? "plain" : "outl";
+    var X2 = q2 ? W2 * 0.06 + pad2 : sub2 || cen ? (W2 - VW2) / 2 : W2 * 0.06, Y = q2 ? H2 * 0.07 + pad2 * 0.4 : sub2 ? H2 * 0.92 - VH2 : cen ? (H2 - VH2) / 2 : st === "tl" ? H2 * 0.12 : H2 * 0.9 - VH2, r = [X2, Y, VW2, VH2], mode = q2 || sub2 ? "plain" : "outl";
     cx.save();
     blockAnim(cx, an, r, W2, H2);
     if (BG || !(q2 || sub2)) bgBox(r);
@@ -73520,12 +73636,12 @@ function drawTitle(cx, W2, H2, ti, t2) {
       cx.save();
       cx.globalAlpha *= boxAlpha(an);
       cx.fillStyle = q2 ? "rgba(255,210,60,.92)" : "rgba(0,0,0,.6)";
-      cx.fillRect(X2 - pad2, Y - pad2 * 0.4, VW + pad2 * 2, VH2 + pad2 * 0.8);
+      cx.fillRect(X2 - pad2, Y - pad2 * 0.4, VW2 + pad2 * 2, VH2 + pad2 * 0.8);
       cx.restore();
     }
     var base2 = q2 ? "#1a1400" : "#fff", S0 = [], gi = 0;
     cols.forEach(function(c, i) {
-      var cxx = X2 + VW - lh * (i + 0.5), y02 = Y + (va === "center" ? (VH2 - c.len) / 2 : va === "right" ? VH2 - c.len : 0);
+      var cxx = X2 + VW2 - lh * (i + 0.5), y02 = Y + (va === "center" ? (VH2 - c.len) / 2 : va === "right" ? VH2 - c.len : 0);
       c.L.forEach(function(o2) {
         var cy = y02 + o2.y + (o2.adv - LS) / 2, s = one2 ? chars || cells || only != null ? chStV(gi++, o2, cxx, cy, nU) : { a: 1, dy: 0 } : { a: 1, dy: 0 };
         S0.push({ o: o2, x: cxx, y: cy, a: s.a, dy: s.dy });
@@ -78322,6 +78438,12 @@ function init$d() {
       S.libPv = "";
       draw$1();
     },
+    libDirMode: function() {
+      libDirMode();
+    },
+    libDir: function(v) {
+      libDirGo(v);
+    },
     libPv: function(v) {
       var p = v.split("|");
       S.asrc = "lib";
@@ -78554,7 +78676,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/27 16:13"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/27 17:16"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
