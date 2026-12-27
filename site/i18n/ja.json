@@ -998,7 +998,7 @@
     "updated": "最終更新日：{date}",
     "date": "2026年12月19日",
     "privacy": {
-      "date": "2026年12月25日",
+      "date": "2026年12月27日",
       "title": "プライバシーポリシー",
       "desc": "Yahibo Studio（アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser・Shigoro）が受け取る情報と、その使い方・保存する場所・削除のしかたを説明します。",
       "lead": "Yahibo Studio（以下「本サービス」）は、アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser・Shigoro（Web 版とデスクトップ版）と、このサイトのことです。本サービスを使うときに受け取る情報と、その扱いを説明します。",
@@ -1067,7 +1067,7 @@
         },
         {
           "title": "3. Google のデータの扱い",
-          "text": "Google でログインしたとき、本サービスは「openid」「email」「profile」の範囲で、名前・メールアドレス・アカウントの ID を受け取ります。Google ドライブを使うときは「drive.file」の範囲で、本サービスが作ったファイルと、利用者が選んだファイルだけを読み書きします。ドライブのほかのファイルは見ません。チームの保存先として接続したときは、残りの容量も読み取り、チームのメンバーに表示します。",
+          "text": "Google でログインしたとき、本サービスは「openid」「email」「profile」の範囲で、名前・メールアドレス・アカウントの ID を受け取ります。Google ドライブを使うときは「drive.file」の範囲で、本サービスが作ったファイルと、利用者が選んだファイルだけを読み書きします。ドライブのほかのファイルは見ません。空き容量も読み取り、本人に表示します。チームの保存先として接続したときは、チームのメンバーにも表示します。",
           "list": [
             "Google から受け取ったデータは、上の目的のためだけに使い、広告には使いません。",
             "人がそのデータを読むのは、利用者が許したとき、安全のために必要なとき、法律で求められたときだけです。",
@@ -1077,7 +1077,7 @@
         },
         {
           "title": "4. Microsoft のデータの扱い",
-          "text": "Microsoft でログインしたとき、名前・メールアドレス・アカウントの ID を受け取ります。OneDrive を使うときは、本サービスのフォルダー（Matsuko Editor・Yahibo Studio）のファイルを読み書きします。受け取ったデータの使い方は、Google のデータと同じです。"
+          "text": "Microsoft でログインしたとき、名前・メールアドレス・アカウントの ID を受け取ります。OneDrive を使うときは、本サービスのフォルダー（Matsuko Editor・Yahibo Studio・Yahibo Media）のファイルを読み書きし、空き容量を読み取って本人に表示します。受け取ったデータの使い方は、Google のデータと同じです。"
         },
         {
           "title": "5. 保存する場所と、ほかの会社に任せること",
