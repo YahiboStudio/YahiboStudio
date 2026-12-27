@@ -2779,7 +2779,7 @@ function makeMedia(x) {
 }
 function copyMedia(m, id) {
   const o = JSON.parse(JSON.stringify(m));
-  ["c", "cSet", "bin", "url", "loading", "missing", "proxyPath", "rel", "cm", "ack", "take", "adopt", "sample"].forEach((k) => {
+  ["c", "cSet", "bin", "url", "loading", "missing", "proxyPath", "rel", "cm", "clt", "ack", "take", "adopt", "sample"].forEach((k) => {
     delete o[k];
   });
   o.id = id;
@@ -2847,6 +2847,7 @@ function applyOps(p, ops) {
       delete m.rel;
       delete m.cm;
       delete m.tmf;
+      delete m.clt;
       r.linked.push(m.id);
     } else if (o.t === "swap") {
       const to = by(o.to);
