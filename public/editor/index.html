@@ -5078,7 +5078,7 @@ const en = {
   "{0} 人を招待しました": "Invited {0} people",
   "ユーザー ID を入力してください": "Enter a user ID",
   "あとで決める": "Decide later",
-  "残り {0}（全体 {1}）": "{0} left of {1}",
+  "空き容量 {0}（全体 {1}）": "{0} free of {1}",
   "接続が切れています。接続し直してください。": "Disconnected. Please reconnect.",
   "接続が切れています。ブラウザ版で接続し直してください。": "Disconnected. Please reconnect in the browser version.",
   "接続が切れています。管理者に、接続し直すように伝えてください。": "Disconnected. Ask an administrator to reconnect.",
@@ -5824,7 +5824,11 @@ const en = {
   "元の動画を受け取っています…": "Downloading original videos…",
   "軽い版": "Light",
   "次にクラウドに保存したときから、軽い版も保存します": "Light versions will be saved from the next cloud save",
-  "元の動画を保存する空き容量がありません": "Not enough free space to store the original video"
+  "元の動画を保存する空き容量がありません": "Not enough free space to store the original video",
+  "空き容量": "Free space",
+  "{0}（全体 {1}）": "{0} of {1}",
+  "上限なし": "No limit",
+  "読み取れませんでした": "Could not read"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -32620,7 +32624,7 @@ const gb$1 = (n) => {
 };
 function storeBox(t2, adm) {
   const s = T$4?.st, q2 = s?.quota, on2 = !!t2?.store, con = (l, p = "") => canCon() ? btn$1(l, "conn", "", p || "s") : "";
-  if (on2) return '<div class="ytm-l"><div class="ytm-r"><div class="ytm-n"><b>Google ドライブ</b><span class="ytm-mu"><span data-noi18n>' + h$1(s?.store?.email || "") + "</span>" + (q2 && !q2.lost && q2.limit ? "　残り " + gb$1(q2.limit - q2.used) + "（全体 " + gb$1(q2.limit) + "）" : "") + "</span>" + (q2?.lost ? '<span class="ytm-er">接続が切れています。' + (adm ? canCon() ? "接続し直してください。" : "ブラウザ版で接続し直してください。" : "管理者に、接続し直すように伝えてください。") + "</span>" : "") + "</div>" + (adm ? (q2?.lost ? con("接続し直す") : "") + btn$1("接続を解除…", "stoff", "", "s") : "") + "</div></div>";
+  if (on2) return '<div class="ytm-l"><div class="ytm-r"><div class="ytm-n"><b>Google ドライブ</b><span class="ytm-mu"><span data-noi18n>' + h$1(s?.store?.email || "") + "</span>" + (q2 && !q2.lost && q2.limit ? "　空き容量 " + gb$1(q2.limit - q2.used) + "（全体 " + gb$1(q2.limit) + "）" : "") + "</span>" + (q2?.lost ? '<span class="ytm-er">接続が切れています。' + (adm ? canCon() ? "接続し直してください。" : "ブラウザ版で接続し直してください。" : "管理者に、接続し直すように伝えてください。") + "</span>" : "") + "</div>" + (adm ? (q2?.lost ? con("接続し直す") : "") + btn$1("接続を解除…", "stoff", "", "s") : "") + "</div></div>";
   return '<div class="ytm-l"><div class="ytm-r"><div class="ytm-n"><span>まだありません</span><span class="ytm-mu">' + (adm ? "接続すると、動画のプロジェクトと素材をチームで共有できます。ファイルは、接続した人の Google ドライブに保存されます。" + (canCon() ? "" : "新しい接続は、ブラウザ版で行えます。") : "管理者が接続すると、動画のプロジェクトと素材をチームで共有できます。") + "</span></div>" + (adm ? (s?.stores || []).map((x) => '<button type="button" class="' + E$1.c.b + " " + E$1.c.s + ' ytm-s" data-ytm="stuse" data-v="' + h$1(x) + '"><span data-noi18n>' + h$1(x) + "</span>&nbsp;を使う</button>").join("") + con("Google ドライブを接続") : "") + "</div></div>";
 }
 function loadStore() {
@@ -36613,6 +36617,14 @@ async function cloudProjects(pv2) {
     L2 = (await gFind(pv2, q$1(d) + " in parents", "id,name,size,modifiedTime")).map((x) => ({ id: x.id, name: x.name, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0 }));
   }
   return L2.filter((x) => /\.matsuko$/i.test(x.name) && x.name.indexOf("~$") !== 0).map((x) => Object.assign(x, { pv: pv2 })).sort((a, b4) => b4.mt - a.mt);
+}
+async function cloudQuota(pv2) {
+  if (pv2 === "od") {
+    const q3 = (await okJson(await req("od", GRAPH$1 + "/me/drive?$select=quota"))).quota || {};
+    return { limit: +q3.total || 0, free: Math.max(0, +q3.remaining || 0) };
+  }
+  const q2 = (await okJson(await req(pv2, GAPI$1 + "/about?fields=" + encodeURIComponent("storageQuota(limit,usage)")))).storageQuota || {};
+  return { limit: +q2.limit || 0, free: Math.max(0, (+q2.limit || 0) - (+q2.usage || 0)) };
 }
 async function cloudProjectsAll(pv2) {
   const L2 = [], ok2 = (n) => /\.matsuko$/i.test(n) && n.indexOf("~$") !== 0;
@@ -50582,8 +50594,31 @@ function openItem(i, ok2) {
     else toast("開けませんでした：" + (e && e.message || e));
   });
 }
+var QT = {};
+function quotaText(q2) {
+  return !q2 ? "調べています…" : q2.err ? "読み取れませんでした" : !q2.limit ? "上限なし" : sizeText(q2.free) + "（全体 " + sizeText(q2.limit) + "）";
+}
+function quotaRow(prefRow2) {
+  var L2 = ["od", "gd"].filter(clOk);
+  if (!L2.length) return "";
+  L2.forEach(function(pv2) {
+    var q2 = QT[pv2];
+    if (q2 && (q2.busy || Date.now() - q2.at < 3e5)) return;
+    QT[pv2] = { busy: 1, v: q2 && q2.v };
+    cloudQuota(pv2).catch(function() {
+      return { err: 1 };
+    }).then(function(v) {
+      QT[pv2] = { v, at: v.err ? 0 : Date.now() };
+      var e = document.querySelector('[data-quota="' + pv2 + '"]');
+      if (e) e.textContent = quotaText(v);
+    });
+  });
+  return prefRow2("空き容量", '<span class="t2" style="display:flex;flex-direction:column;gap:4px;text-align:right">' + L2.map(function(pv2) {
+    return "<span>" + (pv2 === "od" ? "OneDrive" : "Google ドライブ") + '　<span data-quota="' + pv2 + '">' + quotaText(QT[pv2].v) + "</span></span>";
+  }).join("") + "</span>");
+}
 function toolPrefs(prefRow2) {
-  return lightPrefs(prefRow2) + (["od", "gd"].some(clOk) ? prefRow2("使っていない素材", btn("調べる…", "tidyOpen", "", "s")) : "");
+  return quotaRow(prefRow2) + lightPrefs(prefRow2) + (["od", "gd"].some(clOk) ? prefRow2("使っていない素材", btn("調べる…", "tidyOpen", "", "s")) : "");
 }
 function odPrefs(prefRow2) {
   function row3(b4, pre) {
@@ -51831,6 +51866,7 @@ function init$C(rerender) {
     gdLogout: function() {
       PV$1 = "gd";
       odLogout().then(function() {
+        QT = {};
         afterCfg();
       });
     },
@@ -51845,6 +51881,7 @@ function init$C(rerender) {
     odLogout: function() {
       PV$1 = "od";
       odLogout().then(function() {
+        QT = {};
         afterCfg();
       });
     },
@@ -79193,7 +79230,7 @@ function init$e() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/27 17:30"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/27 17:46"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
