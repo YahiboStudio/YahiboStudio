@@ -33,6 +33,10 @@ const SCHEMA = [
   // 絵コンテのカードの画像（小さくした JPEG の data URL）。メンバーだけが見られる。カードの中身は sections/cards（画像は入らない）
   'CREATE TABLE IF NOT EXISTS cimgs (pj TEXT NOT NULL, id TEXT NOT NULL, img TEXT NOT NULL, at INTEGER NOT NULL, by TEXT NOT NULL, PRIMARY KEY (pj, id))',
   'CREATE INDEX IF NOT EXISTS cimgs_at ON cimgs (pj, at)',
+  // 絵コンテの線のデータ（ほかのメンバーが続きを描くため）。カードごとに最新のものだけ。data は gzip した JSON の base64、n はその文字数、dw は線の番号（カードの dw と同じ）
+  'CREATE TABLE IF NOT EXISTS cdraws (pj TEXT NOT NULL, id TEXT NOT NULL, dw TEXT NOT NULL, data TEXT NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, by TEXT NOT NULL, PRIMARY KEY (pj, id))',
+  'CREATE INDEX IF NOT EXISTS cdraws_dw ON cdraws (pj, dw)',
+  'CREATE INDEX IF NOT EXISTS cdraws_n ON cdraws (pj, n)',
   // チームの共有フォルダー（OneDrive・Google ドライブ・Dropbox など）へのリンク。中身は置かない（docs/cloud-storage-plan.md の段階 3）
   'CREATE TABLE IF NOT EXISTS links (pj TEXT PRIMARY KEY, url TEXT NOT NULL, by TEXT, at INTEGER NOT NULL)',
   // Yahibo アカウント（MatsukoEditor の docs/account-plan.md）。pid は今の人の ID と同じ（今のユーザーは ms_…、新しいアカウントは ya_…）
@@ -85,6 +89,7 @@ const PEER_MS = 75000; // 画面（team.js）は 30 秒ごとに知らせる
 const MAX_DOC = 1800000; // D1 の 1 行の上限（約 2MB）より少し小さく
 const MAIN = 'main';
 const MAX_TEAM_PJ = 50; // 1 つのチームのプロジェクトの数
+const MAX_CDRAW = 900000, MAX_CDRAWS = 30000000; // 絵コンテの線のデータ 1 コマと、1 つのプロジェクトの合計（圧縮したあとの文字数）の上限
 const MAX_CIMG = 90000, MAX_CIMGS = 300; // 絵コンテの画像 1 枚（data URL の文字数）と、1 つのプロジェクトの枚数の上限
 const MAX_THUMB = 80000; // サムネイル（JPEG の data URL）の上限
 
@@ -376,6 +381,7 @@ async function copyProject(db, pid, src, me, b) {
     }
   }
   await db.prepare('INSERT OR IGNORE INTO cimgs (pj, id, img, at, by) SELECT ?, id, img, at, by FROM cimgs WHERE pj = ?').bind(r.id, src).run();
+  await db.prepare('INSERT OR IGNORE INTO cdraws (pj, id, dw, data, n, at, by) SELECT ?, id, dw, data, n, at, by FROM cdraws WHERE pj = ?').bind(r.id, src).run();
   const t = await db.prepare('SELECT img FROM thumbs WHERE id = ?').bind(src).first();
   if (t) await db.prepare('INSERT INTO thumbs (id, img, at) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING').bind(r.id, t.img, Date.now()).run();
   return r;
@@ -451,6 +457,7 @@ async function deleteProject(db, id) {
     db.prepare('DELETE FROM presence2 WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM thumbs WHERE id = ?').bind(id),
     db.prepare('DELETE FROM cimgs WHERE pj = ?').bind(id),
+    db.prepare('DELETE FROM cdraws WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM links WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM stores WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM edcomments WHERE pj = ?').bind(id),
@@ -493,6 +500,29 @@ async function cardImgs(req, db, pid, id, me) {
     ...D.map((x) => db.prepare("UPDATE cimgs SET img = '', at = ?, by = ? WHERE pj = ? AND id = ?").bind((out[x] = ++at), pid, id, x)),
   ]);
   return json({ ok: true, at: out });
+}
+
+// ---------- 絵コンテの線のデータ ----------
+// GET：{ list:[{id,dw}] }（中身なし）／ GET ?dw=：その番号の線のデータ（なければ data は空）
+// POST { id, dw, data }：カードの線を、新しいものに置き換える。絵コンテを編集できるロールだけ
+async function cardDraws(req, db, pid, id, me) {
+  if (!me) return json({ error: 'メンバーではありません' }, 403);
+  const nm = (x) => typeof x === 'string' && /^[\w-]{1,64}$/.test(x);
+  if (req.method === 'GET') {
+    const dw = new URL(req.url).searchParams.get('dw');
+    if (dw === null) return json({ list: (await db.prepare('SELECT id, dw FROM cdraws WHERE pj = ?').bind(id).all()).results });
+    const r = nm(dw) ? await db.prepare('SELECT data FROM cdraws WHERE pj = ? AND dw = ? LIMIT 1').bind(id, dw).first() : null;
+    return json({ data: r ? r.data : '' });
+  }
+  if (req.method !== 'POST') return json({ error: 'ありません' }, 404);
+  if (!canWrite(me, pid, 'sections/cards', 'set', null, null)) return json({ error: '絵コンテを編集する権限がありません' }, 403);
+  const b = await req.json().catch(() => ({}));
+  if (!nm(b.id) || !nm(b.dw) || typeof b.data !== 'string' || !/^H4sI[A-Za-z0-9+/]+={0,2}$/.test(b.data)) return json({ error: '形が違います' }, 400);
+  if (b.data.length > MAX_CDRAW) return json({ error: '線のデータが大きすぎるため、共有できません' }, 413);
+  const c = await db.prepare('SELECT COALESCE(SUM(n), 0) AS n FROM cdraws WHERE pj = ? AND id <> ?').bind(id, b.id).first();
+  if (c.n + b.data.length > MAX_CDRAWS) return json({ error: 'このプロジェクトで共有できる線のデータの上限に達しました' }, 409);
+  await db.prepare('INSERT INTO cdraws (pj, id, dw, data, n, at, by) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(pj, id) DO UPDATE SET dw = excluded.dw, data = excluded.data, n = excluded.n, at = excluded.at, by = excluded.by').bind(id, b.id, b.dw, b.data, b.data.length, Date.now(), pid).run();
+  return json({ ok: true });
 }
 
 // ---------- 1 つのプロジェクトの中（今までの API） ----------
@@ -711,6 +741,7 @@ async function inProject(req, db, pid, id, route) {
   }
 
   if (route === 'cimg') return cardImgs(req, db, pid, id, open ? { roles: [ADMIN] } : me);
+  if (route === 'cdraw') return cardDraws(req, db, pid, id, open ? { roles: [ADMIN] } : me);
   if (route === 'tstore') return teamStore(req, db, pid, id, open ? { roles: [ADMIN] } : me);
   if (route === 'tmedia' && req.method === 'GET') return me || open ? json({ items: await teamMedia(db, id) }) : json({ error: 'メンバーではありません' }, 403);
   if (route === 'tuse' && req.method === 'POST') return useMedia(req, db, id, open ? { roles: [ADMIN] } : me);

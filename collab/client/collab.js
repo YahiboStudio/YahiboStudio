@@ -156,7 +156,7 @@ function applyRemote(fn) {
   for (const k of changedSecs) before[k] = idsOf(k);
   applying = true;
   try {
-    for (const k of changedSecs) if (known(k)) g('secSet')(k, readSec(doc, k));
+    for (const k of changedSecs) if (known(k)) g('secSet')(k, readSec(doc, k), true); // true：開いたあとに届いた変更
   } finally { applying = false; }
   // 画面に出す
   const structural = [...changedSecs].some((k) => idsOf(k) !== before[k]);
@@ -304,11 +304,26 @@ function newDoc() {
       send(encoding.toUint8Array(e));
     } else {
       drawCursors();
+      tellDraw();
       // オンラインの人の一覧（ヘッダー）を、すぐ描き直す
       if (added.length || removed.length) { clearTimeout(headT); headT = setTimeout(() => { if (typeof g('head') === 'function') g('head')(); }, 100); }
     }
   });
   setMe();
+}
+
+// 絵コンテで、だれがどのコマを描いているか（dr：カードの id）。変わったときだけ、画面に知らせる
+let drSig = '', myDraw = null;
+function drawing() {
+  const o = [];
+  if (aw) aw.getStates().forEach((st, id) => { if (id !== doc.clientID && st && st.name && typeof st.dr === 'string' && st.dr) o.push({ id: st.dr, name: st.name }); });
+  return o;
+}
+function tellDraw() {
+  const s = JSON.stringify(drawing());
+  if (s === drSig) return;
+  drSig = s;
+  dispatchEvent(new Event('ysw-drawing'));
 }
 
 let roleSig = null;
@@ -327,7 +342,7 @@ function setMe() {
   if (roleSig !== null && sig !== roleSig && ws) { roleSig = sig; reconnect(0, false); return; }
   roleSig = sig;
   const st = aw.getLocalState() || {};
-  aw.setLocalState(Object.assign({}, st, { name: c.me.name, uid: c.me.uid, color: colorOf(c.me.uid || c.pid || '') }));
+  aw.setLocalState(Object.assign({ dr: myDraw }, st, { name: c.me.name, uid: c.me.uid, color: colorOf(c.me.uid || c.pid || '') }));
 }
 
 const secEmpty = (k) => (k === 'plan' ? doc.getMap('plan').size === 0 : doc.getArray(k).length === 0);
@@ -569,6 +584,8 @@ W.YSWC = {
   // 同時編集で共有する部分（画面が、キャストを D1 で共有するかを決めるのに使う）
   get secs() { return SECS.filter((k) => !blocked.has(k)); },
   me: setMe,
+  drawing,
+  draw: (id) => { myDraw = id || null; if (aw && ((aw.getLocalState() || {}).dr || null) !== (id || null)) aw.setLocalStateField('dr', id || null); },
   peers: () => {
     if (!aw) return [];
     const o = [];
