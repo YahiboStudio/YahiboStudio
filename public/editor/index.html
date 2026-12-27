@@ -5787,7 +5787,10 @@ const en = {
   "削除したシーケンスを配置したクリップ {0}件は書き出されません": "{0} clips using a deleted sequence won't be exported",
   "選んだクリップを右クリックして「シーケンスにまとめる…」を選ぶと、1 つのクリップとして扱えます。": 'Right-click the selected clips and choose "Combine into Sequence…" to handle them as a single clip.',
   "シーケンスを追加すると、素材のパネルに「シーケンス」が表示され、ほかのシーケンスの中に配置できます。": 'When you add a sequence, "Sequence" appears in the media panel and you can place it inside other sequences.',
-  "配置したシーケンスをダブルクリックすると、そのシーケンスを開いて編集できます。": "Double-click a placed sequence to open and edit it."
+  "配置したシーケンスをダブルクリックすると、そのシーケンスを開いて編集できます。": "Double-click a placed sequence to open and edit it.",
+  "3D の動き": "3D motion",
+  "3D の動き（1 文字ずつ）": "3D motion (per character)",
+  "1 文字ずつ、3D で動かします": "Animates each character in 3D"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -17069,6 +17072,27 @@ function charMove(c, id2) {
   }
   c.kf = { ...c.kf || {}, ...kf };
   return true;
+}
+function charClear(c) {
+  CHAR_KEYS.forEach((k) => {
+    if (c.kf && c.kf[k]) clearKf(c, k);
+    delete c[k];
+  });
+  delete c.ch3;
+}
+const moveSig = (c) => JSON.stringify(CHAR_KEYS.map((k) => {
+  const L2 = c.kf && c.kf[k] || [];
+  return L2.length ? [Math.min(3, L2.length), ...L2.slice(0, 2).flatMap((q2) => [Math.round((q2.t - L2[0].t) * 1e3), q2.v, q2.e || ""])] : c[k] || 0;
+}));
+function charMoveOf(c) {
+  if (!isChar3(c) || !c.d3) return "";
+  const now2 = moveSig(c), base2 = { in: c.in, out: c.out, label: c.label, chD: c.chD };
+  const m = CHAR_MOVES.find(([id2]) => {
+    const o = { ...base2 };
+    charMove(o, id2);
+    return moveSig(o) === now2;
+  });
+  return m ? m[0] : "x";
 }
 const charMoves = (c) => isChar3(c) && CHAR_KEYS.some((k) => c.kf && c.kf[k] && c.kf[k].length > 1);
 function curved(c, keys2) {
@@ -41817,9 +41841,9 @@ FXN.forEach(function(d) {
   UNIT_TITLE[d.id] = d.name;
   UNIT_KEYS[d.id] = fxnKeys(d.id);
 });
-var OFF_KEYS = { seg: ["sgM"], face: ["fcM"], tanim: ["tin", "tout"] };
+var OFF_KEYS = { seg: ["sgM"], face: ["fcM"], tanim: ["tin", "tout", "ch3"] };
 function animOn(c) {
-  return !!(c.tin && c.tin.k || c.tout && c.tout.k);
+  return !!(c.tin && c.tin.k || c.tout && c.tout.k || c.ch3 && c.d3);
 }
 function keyOn(c, key2) {
   return key2 === "tanim" ? animOn(c) : unitOn(c, key2, hasColor(c));
@@ -42019,7 +42043,6 @@ function controls(c) {
   out += insTop;
   if (HOST && HOST.track && isVideoClip(c) && (c.trM || c.track)) out += fsec("track", "トラッキング", null, trackForm(c), 1).replace("</button>", '</button><button class="ib fxx" aria-label="トラッキングを削除" title="削除"' + A("trOff", c.id) + ">" + ic("close", 12) + "</button>");
   if (c.type === "adj" && !isAux(c)) out += fsec("mask", "範囲", null, maskForm(c), 1);
-  if (c.type === "title" && c.st !== "credit") out += tanimSec(c);
   if (c.type !== "adj" && canKf(c) && !(c.type === "title" && !isShape(c))) out += fsec("fxmotion", "モーション", null, motionForm(c), 1);
   var tit = c.type === "title" && c.st !== "credit", fxs = "";
   if (pic2 || tit || c.type === "adj" && !isAux(c)) {
@@ -42033,6 +42056,7 @@ function controls(c) {
     return '<option value="' + x.id + '"' + (x.id === tq.k ? " selected" : "") + ">" + h(x.name) + "</option>";
   }).join("") + "</select></div>" + trColorRow(c, tq.k) + numRow("長さ", c, "xd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + ibt("削除", "trDel", c.id, "s") + "</div>" : '<div class="mu" style="padding:6px 0">なし</div>', 1);
   out += insEnd + fxs + insClr;
+  if (tit) out += tanimSec(c);
   return out;
 }
 var WQ = 0;
@@ -43865,7 +43889,7 @@ function titleAnimForm(c) {
       return '<option value="' + x[0] + '"' + (x[0] === k ? " selected" : "") + ">" + h(x[1]) + "</option>";
     }).join("") + '</select><input class="inp" type="number" min="0.1" max="5" step="0.1" data-in="tanimD" data-key="' + key2 + '" value="' + (a.d || ANIM_DEF) + '" aria-label="' + lb + 'の長さ（秒）" style="width:64px"' + (k ? "" : " disabled") + '><span class="mu">秒</span></span></div>';
   };
-  return '<div style="display:flex;flex-direction:column;gap:6px;padding:4px 0">' + row3("登場", "tin", TITLE_IN) + row3("退場", "tout", TITLE_OUT) + "</div>";
+  return '<div style="display:flex;flex-direction:column;gap:6px;padding:4px 0">' + row3("登場", "tin", TITLE_IN) + row3("退場", "tout", TITLE_OUT) + "</div>" + charForm(c);
 }
 function exSel(c, label2, key2, list2) {
   var v = ev(c, key2);
@@ -44060,9 +44084,12 @@ function shakeForm(c) {
   return chk3(c, "揺らす", "sk", 1) + (c.sk ? numRow("位置の揺れ", c, "skP") + numRow("向きの揺れ", c, "skR") + numRow("速さ", c, "skF") : "");
 }
 function charForm(c) {
-  var r = chk3(c, "1 文字ずつ動かす", "ch3", 1);
-  if (!c.ch3) return r;
-  return r + pickRow$1(c, "プリセット", "charMv", CHAR_MOVES) + numRow("位置 X", c, "chX") + numRow("位置 Y", c, "chY") + numRow("位置 Z", c, "chZ") + numRow("回転 X", c, "chA") + numRow("回転 Y", c, "chB") + numRow("回転 Z", c, "chC") + numRow("不透明度", c, "chO") + sub3("時間差") + numRow("1 文字の遅れ", c, "chD") + sel4(c, "順番", "chN", CHAR_ORD);
+  if (c.st === "shape") return "";
+  var k = charMoveOf(c), r = '<div class="fg"><span>3D の動き</span><select class="inp" data-in="charMv" data-cid="' + c.id + '" aria-label="3D の動き（1 文字ずつ）" title="1 文字ずつ、3D で動かします">' + [["", "なし"]].concat(CHAR_MOVES, [["x", "カスタム"]]).map(function(x) {
+    return '<option value="' + x[0] + '"' + (x[0] === k ? " selected" : "") + ">" + x[1] + "</option>";
+  }).join("") + "</select></div>";
+  if (!k) return r;
+  return r + numRow("位置 X", c, "chX") + numRow("位置 Y", c, "chY") + numRow("位置 Z", c, "chZ") + numRow("回転 X", c, "chA") + numRow("回転 Y", c, "chB") + numRow("回転 Z", c, "chC") + numRow("不透明度", c, "chO") + sub3("時間差") + numRow("1 文字の遅れ", c, "chD") + sel4(c, "順番", "chN", CHAR_ORD);
 }
 var LENS = [15, 20, 24, 35, 50, 85, 135, 200];
 function camForm(c) {
@@ -44142,13 +44169,14 @@ function inspector() {
     if (vc.length === 1 || multiTitles()) r.html += addedFx(vc[0] || c);
   }
   if (c) r.html += fsec("clipclr", "クリップの色", null, colorChips(c), 1);
+  if (c && !NOFX && c.type === "title" && c.st !== "credit" && (S.sel.length === 1 || multiTitles())) r.html += tanimSec(c);
   return r;
 }
 function inspector0() {
   var L2 = S.sel.map(C$1).filter(Boolean), c = primary();
   if (!c) return { name: "", html: fsec("clip", "クリップ", null, "") };
   var mt = multiTitles();
-  if (mt && mt.indexOf(c) >= 0) return { name: "テロップ（" + mt.length + " 個）", html: fsec("clip", "テロップ（" + mt.length + " 個）", null, titleForm(c, 1, titleMotion(c)), 1) + (c.st !== "credit" ? tanimSec(c) : "") };
+  if (mt && mt.indexOf(c) >= 0) return { name: "テロップ（" + mt.length + " 個）", html: fsec("clip", "テロップ（" + mt.length + " 個）", null, titleForm(c, 1, titleMotion(c)), 1) };
   var pair2 = L2.length === 2 && L2[0].link && L2[0].link === L2[1].link;
   if (L2.length > 1 && !pair2) {
     var tot = L2.reduce(function(a2, x) {
@@ -44161,11 +44189,11 @@ function inspector0() {
   if (isModel(c) && c.type === "title") return { name: (MODELS.filter(function(x) {
     return x[0] === c.md;
   })[0] || [0, "3D の物"])[1], html: fsec("clip", "クリップ", null, '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px">' + ibt("再生ヘッドへ移動", "tToHead", "", "s") + ibt("削除", "delSel", "", "s") + "</div>") + fsec("motion", "モーション・不透明度", null, motionForm(c), 1) + fsec("md3", "形と質感", null, modelForm(c), 1) + fsec("place3", "3D", null, place3Form(c), 1) };
-  if (isShape(c)) return { name: "図形", html: fsec("clip", "クリップ", null, '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px">' + ibt("再生ヘッドへ移動", "tToHead", "", "s") + ibt("削除", "delSel", "", "s") + "</div>") + fsec("shape", "図形", null, motionRows(c) + shapeForm(c), 1) + fsec("place3", "3D", null, place3Form(c), 1) + fsec("solid", "立体化", null, solidForm(c), 1) + tanimSec(c) };
+  if (isShape(c)) return { name: "図形", html: fsec("clip", "クリップ", null, '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(1) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.5" data-in="tdur" value="' + cLen(c).toFixed(1) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px">' + ibt("再生ヘッドへ移動", "tToHead", "", "s") + ibt("削除", "delSel", "", "s") + "</div>") + fsec("shape", "図形", null, motionRows(c) + shapeForm(c), 1) + fsec("place3", "3D", null, place3Form(c), 1) + fsec("solid", "立体化", null, solidForm(c), 1) };
   if (c.type === "trans") return { name: "トランジション", html: fsec("trans", "トランジション", null, '<div class="fg"><span>種類</span><select class="inp" data-in="trk" aria-label="トランジションの種類">' + TRANSITIONS.map(function(x) {
     return '<option value="' + x.id + '"' + (x.id === c.tk ? " selected" : "") + ">" + h(x.name) + "</option>";
   }).join("") + "</select></div>" + trColorRow(c, c.tk) + '<div class="fg"><span>開始（秒）</span><input class="inp" type="number" step="0.1" min="0" data-in="tstart" value="' + c.start.toFixed(2) + '" aria-label="開始（秒）"></div><div class="fg"><span>長さ（秒）</span><input class="inp" type="number" step="0.1" min="0.1" data-in="tdur" value="' + cLen(c).toFixed(2) + '" aria-label="長さ（秒）"></div><div class="row" style="gap:8px;padding-top:8px">' + ibt("再生ヘッドへ移動", "tToHead", "", "s") + ibt("削除", "delSel", "", "s") + "</div>") };
-  if (c.type === "title") return { name: "テロップ", html: fsec("clip", "テロップ", null, titleForm(c, 0, titleMotion(c)), 1) + (c.st !== "credit" ? fsec("place3", "3D", null, place3Form(c), 1) + (c.d3 ? fsec("char3", "文字の 3D アニメーション", null, charForm(c), 1) : "") + fsec("solid", "立体化", null, solidForm(c), 1) + tanimSec(c) : "") };
+  if (c.type === "title") return { name: "テロップ", html: fsec("clip", "テロップ", null, titleForm(c, 0, titleMotion(c)), 1) + (c.st !== "credit" ? fsec("place3", "3D", null, place3Form(c), 1) + fsec("solid", "立体化", null, solidForm(c), 1) : "") };
   var m = c.m ? M$1(c.m) : null, a = pair2 ? L2.filter(function(x) {
     return T$4(x.tr).kind === "a";
   })[0] : T$4(c.tr).kind === "a" ? c : null, v = T$4(c.tr).kind === "v" ? c : null;
@@ -67664,13 +67692,25 @@ function init$q() {
         }
         changed();
       }
-    } else if (k === "camMv" || k === "charMv") {
+    } else if (k === "charMv") {
+      var ch0 = C$1(e.target.dataset.cid), chv = e.target.value;
+      if (ch0) {
+        mark();
+        (multiTitles() || [ch0]).forEach(function(x) {
+          if (!chv) return charClear(x);
+          if (x.st === "shape" || x.st === "credit") return;
+          x.ch3 = 1;
+          x.d3 = 1;
+          if (chv !== "x") charMove(x, chv);
+        });
+        changed();
+      }
+    } else if (k === "camMv") {
       var mc3 = C$1(e.target.dataset.cid);
       if (mc3 && e.target.value) {
         var wm3 = seqWH(), nm3 = e.target.selectedOptions[0].textContent;
         mark();
-        if (k === "camMv") camMove(mc3, e.target.value, wm3[0] / wm3[1]);
-        else charMove(mc3, e.target.value);
+        camMove(mc3, e.target.value, wm3[0] / wm3[1]);
         changed();
         toast("「" + nm3 + "」のモーションを付けました");
       }
@@ -78515,7 +78555,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/26 23:36"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/27 16:02"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
