@@ -13573,7 +13573,7 @@ function cloudTab() {
   var sep2 = cur2.indexOf("\\") >= 0 ? "\\" : "/", dest = cur2 === "gd:" ? "Google ドライブ › Matsuko Editor" : cur2 === "od:" ? "OneDrive › Matsuko Editor" : cur2 ? cur2.replace(/[\\/]+$/, "") + sep2 + "Matsuko Editor" : "";
   return "<h3>クラウド</h3>" + prefRow("保存先", row$5(sel$4("pdCloud", opts2, cur2, 220, "クラウドの保存先") + btn("フォルダーを選ぶ…", "pdCloudPick", "", "s"))) + (cur2 ? prefRow("保存する場所", '<span class="pdpath pdval" title="' + h(dest) + '">' + h(dest) + "</span>") : "") + prefRow("見つかったフォルダー", D$3.clouds === "busy" ? '<span class="mu">調べています…</span>' : L2.length ? '<span class="pdclouds">' + L2.map(function(f2) {
     return '<span class="pdcloud" title="' + h(f2.path) + '"><b>' + h(CLOUD_ICON[f2.service] || f2.service) + "</b>" + h(f2.path) + "</span>";
-  }).join("") + "</span>" : '<span class="mu">なし</span>');
+  }).join("") + "</span>" : '<span class="mu">なし</span>') + toolPrefs(prefRow);
 }
 function devTab(t2) {
   if (t2 === "audio") return audioTab();
@@ -50582,13 +50582,16 @@ function openItem(i, ok2) {
     else toast("開けませんでした：" + (e && e.message || e));
   });
 }
+function toolPrefs(prefRow2) {
+  return lightPrefs(prefRow2) + (["od", "gd"].some(clOk) ? prefRow2("使っていない素材", btn("調べる…", "tidyOpen", "", "s")) : "");
+}
 function odPrefs(prefRow2) {
   function row3(b4, pre) {
     var u = b4.user();
     return prefRow2(b4.name, '<span class="row" style="gap:10px;flex-wrap:wrap;justify-content:flex-end">' + (u ? '<span class="t2">' + h(u.name || u.email) + "</span>" + (b4.ready() ? "" : '<span class="t-wn">切れています</span>' + btn("再ログイン", pre + "Login", "", "s")) + btn("ログインの解除", pre + "Logout", "", "s") : '<span class="mu">ログインしていません</span>' + btn("ログイン", pre + "Login", "", "s")) + "</span>");
   }
   var ln = [OD.link ? "OneDrive：" + OD.link : "", OD.glink ? "Google ドライブ：" + OD.glink : ""].filter(Boolean).join("、");
-  return "<h3>クラウド</h3>" + (odOn() ? row3(ODB, "od") : "") + (gdOn() ? row3(GD, "gd") : "") + prefRow2("保存する場所", '<span class="pdpath pdval">' + [odOn() ? "OneDrive" : "", gdOn() ? "Google ドライブ" : ""].filter(Boolean).join("・") + " › " + h(DIR) + "</span>") + lightPrefs(prefRow2) + (["od", "gd"].some(clOk) ? prefRow2("使っていない素材", btn("調べる…", "tidyOpen", "", "s")) : "") + (yahibo() ? prefRow2("Yahibo アカウント", '<span class="t2">' + h(OD.acct || "") + (ln ? "（" + h(ln) + "）" : "") + "</span>") : "");
+  return "<h3>クラウド</h3>" + (odOn() ? row3(ODB, "od") : "") + (gdOn() ? row3(GD, "gd") : "") + prefRow2("保存する場所", '<span class="pdpath pdval">' + [odOn() ? "OneDrive" : "", gdOn() ? "Google ドライブ" : ""].filter(Boolean).join("・") + " › " + h(DIR) + "</span>") + toolPrefs(prefRow2) + (yahibo() ? prefRow2("Yahibo アカウント", '<span class="t2">' + h(OD.acct || "") + (ln ? "（" + h(ln) + "）" : "") + "</span>") : "");
 }
 var GDP = null;
 function deskPack(name2, cm) {
@@ -79190,7 +79193,7 @@ function init$e() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/27 17:28"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/27 17:30"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
