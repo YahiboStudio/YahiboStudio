@@ -21361,7 +21361,7 @@ function toAudio(id2) {
     toast("音声に変換できませんでした：" + (e && e.message || e));
   });
 }
-var SIGS = ["2/4", "3/4", "4/4", "5/4", "6/8", "7/8", "9/8", "12/8"], TAP$1 = [];
+var SIGS = ["2/4", "3/4", "4/4", "5/4", "6/8", "7/8", "9/8", "12/8"], TAP$2 = [];
 function tempoDlg() {
   closeMenu();
   var m = meter$1(), d = document.getElementById("dlg"), sg = m.n + "/" + m.d, L2 = SIGS.indexOf(sg) < 0 ? SIGS.concat([sg]) : SIGS;
@@ -21369,7 +21369,7 @@ function tempoDlg() {
     return "<option" + (x === sg ? " selected" : "") + ">" + x + "</option>";
   }).join("") + '</select></div><p class="mu" style="margin:10px 0 14px">MIDI クリップの位置と長さは、新しいテンポの拍に合わせて変わります。音声と映像のクリップは変わりません。</p><div class="row" style="gap:8px;justify-content:flex-end">' + btn$2("キャンセル", "dlgNo", "", "sec") + btn$2("変更", "mdTempoGo", "", "pri") + "</div></div>";
   d.hidden = false;
-  TAP$1 = [];
+  TAP$2 = [];
   var el2 = d.querySelector("input");
   el2.focus();
   el2.select();
@@ -21394,12 +21394,12 @@ function tempoGo() {
 }
 function tap() {
   var t2 = performance.now();
-  if (TAP$1.length && t2 - TAP$1[TAP$1.length - 1] > 2e3) TAP$1 = [];
-  TAP$1.push(t2);
-  if (TAP$1.length > 8) TAP$1.shift();
-  if (TAP$1.length < 3) return;
+  if (TAP$2.length && t2 - TAP$2[TAP$2.length - 1] > 2e3) TAP$2 = [];
+  TAP$2.push(t2);
+  if (TAP$2.length > 8) TAP$2.shift();
+  if (TAP$2.length < 3) return;
   var el2 = document.querySelector('[data-in="mdBpm"]');
-  if (el2) el2.value = Math.max(20, Math.min(400, Math.round(6e4 * (TAP$1.length - 1) / (t2 - TAP$1[0]))));
+  if (el2) el2.value = Math.max(20, Math.min(400, Math.round(6e4 * (TAP$2.length - 1) / (t2 - TAP$2[0]))));
 }
 function tempoBtn() {
   if (!hasMidi() && !P.mt) return "";
@@ -25958,7 +25958,7 @@ const FN = {
   gt: (a, b4) => a > b4 ? 1 : 0,
   if: (c, a, b4) => c > 0.5 ? a : b4
 };
-const MAC = {
+const MAC$1 = {
   ss: [["e"], "0.5-0.5*cos(PI*clamp(e,0,1))"],
   hash: [["e"], "fract(43.7585*sin(6.2831853*fract((e)*0.618034+0.137)))"],
   mix: [["p", "q", "e"], "(p)*(1-(e))+(q)*(e)"],
@@ -25987,7 +25987,7 @@ function simp(n, env) {
     return { k: "op", o: n.o, a, b: b4 };
   }
   if (n.k === "fn") {
-    const mc = MAC[n.f];
+    const mc = MAC$1[n.f];
     if (mc) {
       const at2 = n.a;
       return simp(
@@ -36155,7 +36155,7 @@ const odScope = () => (load$6("od") || {}).all ? OD_SCOPE0 + ".All" : OD_SCOPE0;
 const GAPI$1 = "https://www.googleapis.com/drive/v3";
 const GUP = "https://www.googleapis.com/upload/drive/v3";
 const FOLDER$1 = "application/vnd.google-apps.folder";
-const KEYS$2 = { od: "matsuko.od", gd: "matsuko.gd" };
+const KEYS$3 = { od: "matsuko.od", gd: "matsuko.gd" };
 const NAMES = { od: "OneDrive", gd: "Google ドライブ" };
 const TEAM = { api: "", who: () => null, list: [] };
 const isTm = (pv2) => typeof pv2 === "string" && pv2.startsWith("tm:");
@@ -36188,15 +36188,15 @@ const CL = { cfg: null };
 const now$3 = () => Math.floor(Date.now() / 1e3);
 function load$6(pv2) {
   try {
-    return JSON.parse(localStorage.getItem(KEYS$2[pv2]) || "null");
+    return JSON.parse(localStorage.getItem(KEYS$3[pv2]) || "null");
   } catch (e) {
     return null;
   }
 }
 function store$3(pv2, v) {
   try {
-    if (v) localStorage.setItem(KEYS$2[pv2], JSON.stringify(v));
-    else localStorage.removeItem(KEYS$2[pv2]);
+    if (v) localStorage.setItem(KEYS$3[pv2], JSON.stringify(v));
+    else localStorage.removeItem(KEYS$3[pv2]);
   } catch (e) {
   }
 }
@@ -39780,7 +39780,7 @@ function thinTrack(pts, tolPos, tolRot) {
   return { kf, still: still2 };
 }
 var SEL_DETAIL = [["low", "少なめ", 1, 1], ["mid", "標準", 0.5, 0.5], ["high", "細かく", 0.2, 0.2]];
-var KEYS$1 = ["slX", "slY", "slW", "slH", "slR"];
+var KEYS$2 = ["slX", "slY", "slW", "slH", "slR"];
 function kfName(key2, k) {
   return key2 === "sel" ? k : key2 + "/" + k;
 }
@@ -39869,7 +39869,7 @@ function thin$1(c, key2, lo, hi) {
   }), dt = detail(p);
   c.kf = c.kf || {};
   var r = thinTrack(R2, dt[2], dt[3]);
-  KEYS$1.forEach(function(k) {
+  KEYS$2.forEach(function(k) {
     var name2 = kfName(key2, k), keep2 = (c.kf[name2] || []).filter(function(f2) {
       return f2.t < lo - 1e-4 || f2.t > hi + 1e-4;
     });
@@ -39888,7 +39888,7 @@ function thin$1(c, key2, lo, hi) {
   p.slTk.sig = sig(c, key2);
 }
 function sig(c, key2) {
-  return KEYS$1.map(function(k) {
+  return KEYS$2.map(function(k) {
     return JSON.stringify(c.kf && c.kf[kfName(key2, k)] || []);
   }).join("|");
 }
@@ -39896,7 +39896,7 @@ function kfCount(c, key2) {
   var p = paramsOf(c, key2), L2 = p && p.slTk && p.slTk.pts || [];
   if (!L2.length) return 0;
   var lo = L2[0][0], hi = L2[L2.length - 1][0], set2 = {};
-  KEYS$1.forEach(function(k) {
+  KEYS$2.forEach(function(k) {
     (c.kf && c.kf[kfName(key2, k)] || []).forEach(function(f2) {
       if (f2.t >= lo - 1e-4 && f2.t <= hi + 1e-4) set2[f2.t.toFixed(3)] = 1;
     });
@@ -45873,13 +45873,13 @@ function rgba(hex2, a) {
   var c = rgb$1(hex2);
   return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
 }
-var CACHE = {}, KEYS = [];
+var CACHE = {}, KEYS$1 = [];
 function cached(key2, make2) {
   if (CACHE[key2]) return CACHE[key2];
   var v = make2();
   CACHE[key2] = v;
-  KEYS.push(key2);
-  if (KEYS.length > 40) delete CACHE[KEYS.shift()];
+  KEYS$1.push(key2);
+  if (KEYS$1.length > 40) delete CACHE[KEYS$1.shift()];
   return v;
 }
 var UNITS = ["sel", "color", "fxblur", "fxmosaic", "rblur", "lblur", "mblur", "vig", "stBorder", "stGrad", "stBevel", "stCrop", "stMask", "stShadow", "rsz", "flip", "loop", "chroma", "glow", "flash", "dclip", "sharp", "ripple", "rgbs", "mono", "icomp", "seg", "face", "fade"].concat(FXN_IDS);
@@ -52633,7 +52633,7 @@ function put$4(o) {
   draw$2();
   var e = document.querySelector("[data-goal]");
   if (e && e !== a) e.value = s.goal ? lenClock(s.goal) : "";
-  note$1();
+  note$2();
 }
 function ro() {
   return !!(S.od && S.od.p === P && S.od.ro);
@@ -52719,7 +52719,7 @@ function noteText() {
   if (sc.team) return teamOk() ? "Scenario Writer の企画書の「尺」と同期します" : "Yahibo Studio にログインすると、Scenario Writer の尺と同期します";
   return sc.name || sc.path ? "台本を取り込むと、企画書の「尺」に合わせます" : "";
 }
-function note$1() {
+function note$2() {
   var e = document.getElementById("goalNote");
   if (e) e.textContent = noteText();
 }
@@ -76563,8 +76563,8 @@ function hitForm(m, b4) {
     return b4.ch[t2[0]] == null;
   }).map(function(t2) {
     return '<option data-noi18n value="' + t2[0] + '"' + (t2[0] === y.b ? " selected" : "") + ">" + h(boneName(m, b4.list, t2[0])) + "</option>";
-  }).join("") + "</select></div>" + numRow("半径", c, "mcV") + numRow("長さ", c, "mcL")) + fsec("mdeCB", "位置", null, pos + note("モデルの高さを 100% とした、ボーンからの位置です。")) + foot$1([ibt("この当たりを削除", "mdeRst", y.k, "s")]);
-  return fsec("mdeCA", "体の当たり", null, chkRow(c, "髪や服が当たる", "mcO", 1) + (+c.mcO ? "" : numRow("大きさ", c, "mcR") + (y.cap ? numRow("長さ", c, "mcH") : ""))) + (+c.mcO ? "" : fsec("mdeCB", "位置", null, pos + note("モデルの高さを 100% とした、もとの位置からの差です。"))) + (m[y.k] ? foot$1([ibt("この当たりを元に戻す", "mdeRst", y.k, "s")]) : "");
+  }).join("") + "</select></div>" + numRow("半径", c, "mcV") + numRow("長さ", c, "mcL")) + fsec("mdeCB", "位置", null, pos + note$1("モデルの高さを 100% とした、ボーンからの位置です。")) + foot$1([ibt("この当たりを削除", "mdeRst", y.k, "s")]);
+  return fsec("mdeCA", "体の当たり", null, chkRow(c, "髪や服が当たる", "mcO", 1) + (+c.mcO ? "" : numRow("大きさ", c, "mcR") + (y.cap ? numRow("長さ", c, "mcH") : ""))) + (+c.mcO ? "" : fsec("mdeCB", "位置", null, pos + note$1("モデルの高さを 100% とした、もとの位置からの差です。"))) + (m[y.k] ? foot$1([ibt("この当たりを元に戻す", "mdeRst", y.k, "s")]) : "");
 }
 function roleCh(m, b4, i) {
   return !!b4.hum && Object.keys(m).some(function(k) {
@@ -76577,7 +76577,7 @@ function nameRow(c, k) {
 function foot$1(L2) {
   return '<div class="row" style="justify-content:flex-end;gap:6px;flex-wrap:wrap;padding:8px 12px">' + L2.join("") + "</div>";
 }
-function note(t2) {
+function note$1(t2) {
   return '<p class="mu" style="margin:0">' + t2 + "</p>";
 }
 function form2(m) {
@@ -76611,16 +76611,16 @@ function form2(m) {
       return !under$1(b4.par, t2[0], i);
     }).map(function(t2) {
       return '<option data-noi18n value="' + t2[0] + '"' + (t2[0] === b4.par[i] ? " selected" : "") + ">" + h(boneName(m, b4.list, t2[0])) + "</option>";
-    }).join("") + "</select></div>" + (B2.an ? note("モデルのモーションで使われているため、親は変更できません。") : "");
+    }).join("") + "</select></div>" + (B2.an ? note$1("モデルのモーションで使われているため、親は変更できません。") : "");
     if (R2) r += '<div class="fg"><span>人型の部位</span><select class="inp" data-in="mdeRole" data-k="role" data-i="' + i + '" aria-label="人型の部位"><option value="">なし</option>' + BONES.filter(function(y) {
       return x && x.v.indexOf("pm") === 0 || y[0] !== "lowerBody";
     }).map(function(y) {
       return '<option value="' + y[0] + '"' + (y[0] === role2 ? " selected" : "") + ">" + y[1] + "</option>";
     }).join("") + "</select></div>";
-    r = fsec("mdeBA", "基本", null, r) + fsec("mdeBB", "位置", null, numRow("左右", c, "mbX") + numRow("上下", c, "mbY") + numRow("前後", c, "mbZ") + note("モデルの高さを 100% とした、もとの位置からの差です。"));
+    r = fsec("mdeBA", "基本", null, r) + fsec("mdeBB", "位置", null, numRow("左右", c, "mbX") + numRow("上下", c, "mbY") + numRow("前後", c, "mbZ") + note$1("モデルの高さを 100% とした、もとの位置からの差です。"));
     if (!R2 || role2) r += fsec("mdeBC", "動かせる範囲", null, chkRow(c, "範囲を決める", "mbL") + (+c.mbL ? [["曲げ", "mbA"], ["ひねり", "mbB"], [/^(left|right)/.test(role2) ? "開き" : "傾き", "mbC"]].map(function(y) {
       return numRow(y[0] + "（最小）", c, y[1] + "0") + numRow(y[0] + "（最大）", c, y[1] + "1");
-    }).join("") : "") + note("ポーズを付けるときの範囲です。"));
+    }).join("") : "") + note$1("ポーズを付けるときの範囲です。"));
     return r + (m["mb_" + i] || roleCh(m, b4, i) ? foot$1([ibt("このボーンを元に戻す", "mdeRst", "mb_" + i, "s")]) : "");
   }
   if (v.cs) return hitForm(m, b4);
@@ -79610,7 +79610,7 @@ function init$e() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/27 20:53"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/27 21:09"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -81358,10 +81358,10 @@ function init$5() {
   });
   AFTER.push(applyPv);
 }
-var LONG_MS = 550, SLOP = 10;
+var LONG_MS = 550, SLOP$1 = 10;
 var LP = null;
 var SWALLOW = null;
-var TAP = null;
+var TAP$1 = null;
 var SYN_DBL = 0;
 function fire(type, el2, x, y, extra) {
   var ev2 = new MouseEvent(type, Object.assign({ bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y, button: type === "contextmenu" ? 2 : 0, buttons: 0 }, extra || {}));
@@ -81409,7 +81409,7 @@ function onMove(e) {
     e.stopImmediatePropagation();
     return;
   }
-  if (LP && e.pointerId === LP.id && Math.hypot(e.clientX - LP.x, e.clientY - LP.y) > SLOP) {
+  if (LP && e.pointerId === LP.id && Math.hypot(e.clientX - LP.x, e.clientY - LP.y) > SLOP$1) {
     clearTimeout(LP.tm);
     LP = null;
   }
@@ -81423,7 +81423,7 @@ function onUp(e) {
     e.stopImmediatePropagation();
     SWALLOW.until = Date.now() + 500;
     SWALLOW.id = null;
-    TAP = null;
+    TAP$1 = null;
     return;
   }
   if (e.pointerType !== "touch" || !e.isTrusted) return;
@@ -81431,12 +81431,12 @@ function onUp(e) {
   clearTimeout(LP && LP.tm);
   LP = null;
   if (!p || p.id !== e.pointerId || TOUCH.n >= 2) {
-    TAP = null;
+    TAP$1 = null;
     return;
   }
   var now2 = Date.now();
-  if (TAP && now2 - TAP.t < 350 && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 30) {
-    TAP = null;
+  if (TAP$1 && now2 - TAP$1.t < 350 && Math.hypot(e.clientX - TAP$1.x, e.clientY - TAP$1.y) < 30) {
+    TAP$1 = null;
     SYN_DBL = now2;
     var x = e.clientX, y = e.clientY, el2 = e.target;
     setTimeout(function() {
@@ -81444,7 +81444,7 @@ function onUp(e) {
     }, 0);
     return;
   }
-  TAP = { x: e.clientX, y: e.clientY, t: now2 };
+  TAP$1 = { x: e.clientX, y: e.clientY, t: now2 };
 }
 function onCancel(e) {
   if (LP && e.pointerId === LP.id) {
@@ -81491,7 +81491,7 @@ function onTStart(e) {
     clearTimeout(LP.tm);
     LP = null;
   }
-  TAP = null;
+  TAP$1 = null;
   var g2 = pinchTarget(e.target);
   if (!g2) return;
   if (g2.k === "roll") rollAbort();
@@ -103819,6 +103819,8 @@ const loadSet = () => {
   }
 };
 const I = {
+  help: '<path d="M8.500 9a3.500 3.500 0 116 2.500c-1.200 1-2.500 1.500-2.500 3.500"/><path d="M12 18.500v.500"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
   next: '<path d="M9 5l7 7-7 7"/>',
   pen: '<path d="M4 20l1.2-4.6L16.4 4.2l3.4 3.4L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/>',
@@ -103891,8 +103893,8 @@ async function open(h2, id2 = null, meta2 = null) {
   }
   el2.innerHTML = `<div class="ydt"><button type="button" class="b" data-yd="close" aria-label="絵コンテに戻る"><span class="ydk0">絵コンテに</span>戻る</button>${btn("undo", "un", "元に戻す（Ctrl+Z）")}${btn("redo", "re", "やり直す（Ctrl+Y）")}<i class="yds"></i><label class="ydr"><span>太さ</span><input type="range" min="0" max="100" data-ydr="s"><output></output></label><label class="ydr ydo">濃さ<input type="range" min="5" max="100" step="5" data-ydr="o"><output></output></label><i class="yds"></i><div class="ydc"></div><i class="yds"></i><button type="button" class="b" data-yd="press" aria-expanded="false">筆圧</button>${btn("lay", "lay", "レイヤー（L）", ' aria-expanded="false"')}${btn("flow", "flow", "コマの並び（F）", ' aria-expanded="false"')}<span class="ydg"></span><span class="ydn"><button type="button" class="ydi" data-yd="prev" title="前のコマ" aria-label="前のコマ">${sv("back")}</button><b></b><button type="button" class="ydi" data-yd="next" title="次のコマ" aria-label="次のコマ">${sv("next")}</button>${btn("add", "plus", "新しいコマ")}</span></div>
 <div class="ydl">${btn("pen", "pen", "ペン（P）")}${btn("pencil", "pencil", "鉛筆（N）")}${btn("era", "era", "消しゴム（E）")}${btn("fill", "fill", "塗りつぶし（G）")}${btn("shape", "shape", "図形（U）")}${btn("text", "text", "文字（T）")}<i></i>${btn("sel", "sel", "選択して移動・拡大・回転（V）")}${btn("cam", "cam", "カメラワークの枠（C）")}${btn("hand", "hand", "移動（H・スペース）")}<i></i>${btn("clr", "clr", "このレイヤーをすべて消す")}</div>
-<div class="ydm"><canvas></canvas><span class="ydst" role="status"></span><span class="ydwh" role="status" hidden></span><div class="ydf" hidden><span>指は移動と拡大に使います</span><button type="button" class="b" data-yd="finger">指で描く</button></div><div class="ydb" hidden></div><div class="ydz">${btn("zo", "minus", "縮小")}<span></span>${btn("zi", "plus", "拡大")}${btn("fit", "fit", "全体を表示（0）")}</div><div class="ydp" hidden></div><div class="ydp ydy" hidden></div><div class="ydp ydx1" hidden></div></div>
-<div class="ydw2" hidden><div class="ydk">${btn("play", "play", "続けて再生")}${btn("onion", "onion", "前のコマを薄く表示")}${btn("info", "info", "コマの情報", ' aria-expanded="false"')}${btn("dup", "dup", "コマを複製")}${btn("mvl", "left", "コマを前へ移動")}${btn("mvr", "right", "コマを後へ移動")}<span></span></div><div class="ydsq" role="group" aria-label="コマの並び"></div></div>`;
+<div class="ydm"><canvas></canvas><button type="button" class="b ydbx" data-yd="bare" hidden>メニューを表示</button><span class="ydst" role="status"></span><span class="ydwh" role="status" hidden></span><div class="ydf" hidden><span>指は移動と拡大に使います</span><button type="button" class="b" data-yd="finger">指で描く</button></div><div class="ydb" hidden></div><div class="ydkh" role="dialog" aria-label="操作の一覧" hidden></div><div class="ydz">${btn("keys", "help", "操作の一覧（?）", ' aria-expanded="false"')}${btn("zo", "minus", "縮小")}<span></span>${btn("zi", "plus", "拡大")}${btn("fit", "fit", "全体を表示（0）")}</div><div class="ydp" hidden></div><div class="ydp ydy" hidden></div><div class="ydp ydx1" hidden></div></div>
+<div class="ydw2" hidden><div class="ydk">${btn("play", "play", "続けて再生（Enter）")}${btn("onion", "onion", "前のコマを薄く表示（O）")}${btn("info", "info", "コマの情報（M）", ' aria-expanded="false"')}${btn("dup", "dup", "コマを複製（Ctrl+D）")}${btn("mvl", "left", "コマを前へ移動")}${btn("mvr", "right", "コマを後へ移動")}<span></span></div><div class="ydsq" role="group" aria-label="コマの並び"></div></div>`;
   document.body.appendChild(el2);
   document.activeElement?.blur?.();
   D.cv = el2.querySelector("canvas");
@@ -103904,6 +103906,7 @@ async function open(h2, id2 = null, meta2 = null) {
   D.nf = el2.querySelector(".ydx1");
   D.fw = el2.querySelector(".ydw2");
   D.sq = el2.querySelector(".ydsq");
+  D.kh = el2.querySelector(".ydkh");
   if (D.set.tool === "hand") D.set.tool = "pen";
   D.ly.hidden = !(D.set.lay ?? innerWidth > 1240) || innerWidth < 900;
   D.fw.hidden = !(D.set.flow ?? (innerWidth >= 900 && innerHeight >= 700));
@@ -104210,7 +104213,7 @@ function save() {
         await write(rev2, d);
         me2.h.mark({ id: me2.id, dw: rev2 });
         me2.bad = false;
-        if (D === me2 && !me2.want) say("");
+        if (D === me2 && !me2.want && me2.st.classList.contains("bad")) say("");
       } catch {
         me2.bad = true;
         if (D === me2) say("描いた線を保存できませんでした。ブラウザの空き容量を確認してください", true);
@@ -104588,7 +104591,7 @@ function press(on2) {
   D.ly.hidden = D.nf.hidden = true;
   ui();
   const s = D.set;
-  D.pp.innerHTML = `<b>筆圧</b><label><input type="checkbox" data-ydk="pr"${s.pr ? " checked" : ""}> 筆圧で太さと濃さを変える</label><label class="ydr">感度<input type="range" min="1" max="5" data-ydk="k" value="${6 - s.k}"><output>${["かたい", "少しかたい", "標準", "少しやわらかい", "やわらかい"][5 - s.k]}</output></label><label><input type="checkbox" data-ydk="finger"${finger() ? " checked" : ""}> 指で描く</label><p>ペンを使うと、「指で描く」は自動でオフになり、指は移動と拡大に使えます。描く画面を開き直すと、元に戻ります。</p><b>筆圧の確認</b><p>用紙に線を描くと、ここに表示されます。</p><div class="ydq"><i></i></div><p class="ydx">入力：なし</p>`;
+  D.pp.innerHTML = `<b>筆圧</b><label><input type="checkbox" data-ydk="pr"${s.pr ? " checked" : ""}> 筆圧で太さと濃さを変える</label><label class="ydr">感度<input type="range" min="1" max="5" data-ydk="k" value="${6 - s.k}"><output>${["かたい", "少しかたい", "標準", "少しやわらかい", "やわらかい"][5 - s.k]}</output></label><label><input type="checkbox" data-ydk="finger"${finger() ? " checked" : ""}> 指で描く</label><label><input type="checkbox" data-ydk="ge"${gest() ? " checked" : ""}> 指のジェスチャーを使う</label><p>ペンを使うと、「指で描く」は自動でオフになり、指は移動と拡大に使えます。描く画面を開き直すと、元に戻ります。</p><b>筆圧の確認</b><p>用紙に線を描くと、ここに表示されます。</p><div class="ydq"><i></i></div><p class="ydx">入力：なし</p>`;
 }
 function meter(ev2, pr) {
   if (D.pp.hidden) return;
@@ -104894,6 +104897,129 @@ function pull(ev2) {
   D.sel.m = mul(m, d.m);
   dirty();
 }
+function pickColor(x, y) {
+  const c = D.set[D.set.tool], { w, h: h2 } = D.doc;
+  if (!c || !c.c || D.busy) return;
+  if (x < 0 || y < 0 || x >= w || y >= h2) return;
+  const g2 = mk(1, 1).getContext("2d");
+  g2.fillStyle = "#fff";
+  g2.fillRect(0, 0, 1, 1);
+  g2.translate(-Math.floor(x), -Math.floor(y));
+  if (D.bg) g2.drawImage(D.bg, 0, 0, w, h2);
+  for (const l of D.doc.L) {
+    const q2 = !l.h && pic(l);
+    if (q2) {
+      g2.globalAlpha = l.o ?? 1;
+      g2.drawImage(q2.g.canvas, 0, 0, w, h2);
+    }
+  }
+  const v = "#" + [...g2.getImageData(0, 0, 1, 1).data].slice(0, 3).map((n) => n.toString(16).padStart(2, "0")).join("");
+  c.c = v;
+  if (!COL.includes(v)) D.set.cc = v;
+  if (D.ta) {
+    D.tk.k = { ...D.tk.k, c: v };
+    fitText();
+  }
+  keep();
+  ui();
+  dirty();
+  note("色を取得しました");
+}
+function note(t2) {
+  say(t2);
+  clearTimeout(D.sayT);
+  const me2 = D;
+  D.sayT = setTimeout(() => {
+    if (D === me2 && me2.st.textContent === t2) say("");
+  }, 1500);
+}
+const TAP = 350, SLOP = 14;
+const gest = () => D.set.ge !== false;
+function gDown(ev2, x, y) {
+  const n = touches().length, now2 = performance.now();
+  clearTimeout(D.lp);
+  if (n === 1) D.ge = { t: now2, n: 1, ok: gest() && now2 - (D.penAt || -1e9) > 700, tap: true, v: { ...D.v }, fit: D.fit, P: /* @__PURE__ */ new Map() };
+  const G2 = D.ge;
+  if (!G2) return;
+  G2.n = Math.max(G2.n, n);
+  if (Math.max(ev2.width || 0, ev2.height || 0) > 70) G2.ok = false;
+  if (now2 - G2.t > 250) G2.tap = false;
+  G2.P.set(ev2.pointerId, [x, y, x, y]);
+  if (n === 1 && G2.ok && D.set[D.set.tool]?.c) {
+    const at2 = pt(ev2), id2 = ev2.pointerId;
+    D.lp = setTimeout(() => {
+      if (!D || D.ge !== G2 || G2.n > 1 || !G2.tap) return;
+      G2.ok = false;
+      if (D.live && D.live.pid === id2) end(id2, true);
+      D.tap = null;
+      pickColor(...at2);
+    }, 550);
+  }
+}
+function gMove(ev2, x, y) {
+  const G2 = D.ge, p = G2 && G2.P.get(ev2.pointerId);
+  if (!p) return;
+  p[2] = x;
+  p[3] = y;
+  if (G2.tap && Math.hypot(x - p[0], y - p[1]) > SLOP) {
+    G2.tap = false;
+    clearTimeout(D.lp);
+  }
+}
+function gUp(cancel2, act2) {
+  const G2 = D.ge;
+  clearTimeout(D.lp);
+  if (!G2) return;
+  if (cancel2) G2.ok = false;
+  if (touches().length) return;
+  D.ge = null;
+  if (!G2.ok || G2.n < 2 || D.busy) return;
+  const ms2 = performance.now() - G2.t, back2 = () => {
+    D.v = G2.v;
+    D.fit = G2.fit;
+    dirty();
+  };
+  if (G2.tap && ms2 < TAP) {
+    back2();
+    if (G2.n === 2) {
+      const un = D.sel || D.hi > 0;
+      act2.undo();
+      note(un ? "元に戻しました" : "元に戻せる操作はありません");
+    } else if (G2.n === 3) {
+      const re = !D.sel && D.hi < D.H.length - 1;
+      act2.redo();
+      note(re ? "やり直しました" : "やり直せる操作はありません");
+    } else if (G2.n === 4) act2.bare();
+  } else if (G2.n === 3 && ms2 < 700) {
+    const M2 = [...G2.P.values()].map((p) => [p[2] - p[0], p[3] - p[1]]), dir2 = Math.sign(M2[0][0]);
+    if (M2.length === 3 && M2.every((m) => m[0] * dir2 > 50 && Math.abs(m[1]) < Math.abs(m[0]) * 0.6)) {
+      back2();
+      if (dir2 < 0) act2.next();
+      else act2.prev();
+    }
+  }
+}
+const KEYS = [
+  ["指のジェスチャー", [["2 本指でタップ", "元に戻す"], ["3 本指でタップ", "やり直す"], ["4 本指でタップ", "メニューを隠す・表示"], ["3 本指で左右にスワイプ", "次・前のコマ"], ["2 本指で動かす", "移動・拡大・縮小"], ["1 本指で長押し", "色を取得"]]],
+  ["道具", [["P・N・E", "ペン・鉛筆・消しゴム"], ["X", "消しゴムと前の道具を切り替え"], ["G・U・T", "塗りつぶし・図形・文字"], ["Shift+U", "図形の種類を切り替え"], ["V・C・H", "選択・カメラワーク・移動"], ["スペース（押している間）", "移動"], ["[ ・ ]", "太さ"], ["Shift+[ ・ Shift+]", "濃さ"], ["1〜5", "色を選ぶ"], ["I ・ Alt+クリック", "色を取得"]]],
+  ["編集", [["Ctrl+Z", "元に戻す"], ["Ctrl+Y ・ Ctrl+Shift+Z", "やり直す"], ["Ctrl+A", "すべて選択"], ["Delete", "選んだ所を削除"], ["Ctrl+Delete", "レイヤーの線をすべて削除"], ["矢印キー", "選んだ所を移動"], ["↑・↓（選択していないとき）", "レイヤーを選ぶ"], ["Shift+L", "レイヤーを追加"]]],
+  ["コマ", [[", ・ .", "前・次のコマ"], ["Shift+N", "新しいコマ"], ["Ctrl+D", "コマを複製"], ["Enter", "続けて再生"], ["O", "前のコマを薄く表示"], ["M", "コマの情報"]]],
+  ["表示", [["Ctrl++ ・ Ctrl+-", "拡大・縮小"], ["0", "全体を表示"], ["L ・ F", "レイヤー・コマの並び"], ["Shift+F", "メニューを隠す・表示"], ["?", "操作の一覧"], ["Esc", "閉じる"]]]
+];
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform || "");
+function helpUi(on2) {
+  const b4 = D.kh;
+  b4.hidden = !on2;
+  D.el.querySelector(".ydz [data-yd=keys]").setAttribute("aria-expanded", !!on2);
+  if (!on2) {
+    D.el.focus({ preventScroll: true });
+    return;
+  }
+  D.pp.hidden = true;
+  D.el.querySelector("[data-yd=press]").setAttribute("aria-expanded", false);
+  if (!b4.innerHTML) b4.innerHTML = `<div class="ydh"><b>操作の一覧</b>${btn("keys", "close", "閉じる（Esc）")}</div><div class="ydkl">${KEYS.map(([t2, L2]) => `<section><b>${t2}</b><dl>${L2.map(([k, n]) => `<dt>${MAC ? k.replace(/Ctrl/g, "⌘").replace(/Alt/g, "Option") : k}</dt><dd>${n}</dd>`).join("")}</dl></section>`).join("")}</div>`;
+  b4.querySelector("button").focus({ preventScroll: true });
+}
 const touches = () => [...D.P.values()].filter((p) => p.t === "touch");
 function bind() {
   const cv = D.cv, el2 = D.el, off2 = D.off = [], on2 = (t2, k, f2, o) => {
@@ -104912,6 +105038,9 @@ function bind() {
     if (had2) endText();
     else el2.focus({ preventScroll: true });
     if (ev2.pointerType === "pen") {
+      D.penAt = performance.now();
+      clearTimeout(D.lp);
+      if (D.ge) D.ge.ok = false;
       ask(false);
       if (!D.pen) {
         D.pen = true;
@@ -104922,6 +105051,7 @@ function bind() {
     D.P.set(ev2.pointerId, { t: ev2.pointerType, x, y });
     if (ev2.pointerType === "touch") {
       if (pen2) return;
+      gDown(ev2, x, y);
       if (touches().length > 1) {
         if (D.live && D.live.touch) end(D.live.pid, true);
         D.tap = D.las = D.camd = null;
@@ -104950,6 +105080,10 @@ function bind() {
       return;
     }
     if (ev2.pointerType === "mouse" && ev2.button !== 0) return;
+    if (ev2.altKey && ev2.pointerType !== "touch" && D.set[tool()]?.c && !D.live) {
+      pickColor(...pt(ev2));
+      return;
+    }
     if (D.live || D.las || D.drag || D.camd) return;
     const t2 = isEra(ev2) ? "era" : tool();
     if (t2 === "sel") {
@@ -104975,6 +105109,8 @@ function bind() {
     if (!D.doc) return;
     if (!D.P.size) D.rect = cv.getBoundingClientRect();
     const p = D.P.get(ev2.pointerId), [x, y] = loc(ev2);
+    if (ev2.pointerType === "pen") D.penAt = performance.now();
+    if (ev2.pointerType === "touch") gMove(ev2, x, y);
     if (ev2.pointerType !== "touch") {
       D.hov = [x, y];
       D.eraHov = isEra(ev2);
@@ -105066,6 +105202,8 @@ function bind() {
       D.pin = null;
       if (!touches().length) D.pan = null;
     }
+    if (ev2.pointerType === "touch") gUp(cancel2, act2);
+    else if (ev2.pointerType === "pen") D.penAt = performance.now();
     dirty();
   };
   on2(cv, "pointerdown", down2);
@@ -105225,6 +105363,19 @@ function bind() {
     era: () => pick("era"),
     hand: () => pick("hand")
   };
+  act2.keys = () => helpUi(D.kh.hidden);
+  act2.bare = () => {
+    const on22 = el2.classList.toggle("ydbr");
+    el2.querySelector("[data-yd=bare]").hidden = !on22;
+    if (on22) {
+      press(false);
+      D.kh.hidden = true;
+    }
+  };
+  act2.wipe = () => {
+    drop0();
+    act2.clr();
+  };
   const mv2 = (d) => {
     if (!D.id || D.busy) return;
     D.h.move(D.id, d);
@@ -105329,6 +105480,13 @@ function bind() {
     const b4 = D.ly.querySelector(".on .ydnm");
     if (b4) b4.textContent = lay().n;
   });
+  const near2 = (d) => {
+    const L2 = D.doc.L, l = L2[L2.indexOf(lay()) + d];
+    if (l) {
+      act2.lsel(l.id);
+      note("レイヤー：" + (l.n || "レイヤー"));
+    }
+  };
   on2(window, "keydown", (e) => {
     if (D.ta && e.target === D.ta) {
       e.stopImmediatePropagation();
@@ -105361,7 +105519,32 @@ function bind() {
       pick("sel");
       act2.sall();
     } : k === "s" ? () => save() : k === "+" || k === "=" || k === ";" ? act2.zi : k === "-" ? act2.zo : k === "o" || k === "p" ? () => {
-    } : null;
+    } : k === "d" ? act2.dup : k === "delete" || k === "backspace" ? act2.wipe : null;
+    else if (e.shiftKey && { l: 1, n: 1, u: 1, f: 1 }[k]) f2 = { l: act2.ladd, f: act2.bare, n: () => {
+      if (!el2.querySelector("[data-yd=add]").disabled) act2.add();
+    }, u: () => {
+      const K2 = ["line", "arrow", "rect", "oval"], c = D.set.shape;
+      if (tool() === "shape") c.k = K2[(K2.indexOf(c.k) + 1) % 4];
+      act2.shape();
+    } }[k];
+    else if (k === "{" || k === "}") f2 = () => {
+      const c = D.set[D.set.tool];
+      if (c && c.o !== void 0) {
+        c.o = Math.min(1, Math.max(0.1, Math.round(c.o * 10 + (k === "}" ? 1 : -1)) / 10));
+        keep();
+        ui();
+        dirty();
+      }
+    };
+    else if (/^[1-5]$/.test(k)) f2 = () => {
+      const c = D.set[D.set.tool];
+      if (c && c.c) {
+        c.c = COL[k - 1];
+        keep();
+        ui();
+        dirty();
+      }
+    };
     else if (k === " ") {
       f2 = () => {
         if (!D.hold && !D.live) {
@@ -105379,7 +105562,16 @@ function bind() {
         dirty();
       }
     };
-    else f2 = { p: act2.pen, b: act2.pen, n: act2.pencil, e: act2.era, g: act2.fill, u: act2.shape, t: act2.text, v: act2.sel, l: act2.lay, f: act2.flow, c: act2.cam, ...D.sel ? { delete: act2.sdel, backspace: act2.sdel, arrowleft: () => warp([1, 0, 0, 1, e.shiftKey ? -10 : -1, 0]), arrowright: () => warp([1, 0, 0, 1, e.shiftKey ? 10 : 1, 0]), arrowup: () => warp([1, 0, 0, 1, 0, e.shiftKey ? -10 : -1]), arrowdown: () => warp([1, 0, 0, 1, 0, e.shiftKey ? 10 : 1]) } : {}, h: act2.hand, 0: fit, pageup: act2.prev, pagedown: act2.next, escape: () => D.sel ? act2.sok() : D.pp.hidden ? close() : press(false) }[k];
+    else f2 = { p: act2.pen, b: act2.pen, n: act2.pencil, e: act2.era, g: act2.fill, u: act2.shape, t: act2.text, v: act2.sel, l: act2.lay, f: act2.flow, c: act2.cam, ...D.sel ? { delete: act2.sdel, backspace: act2.sdel, arrowleft: () => warp([1, 0, 0, 1, e.shiftKey ? -10 : -1, 0]), arrowright: () => warp([1, 0, 0, 1, e.shiftKey ? 10 : 1, 0]), arrowup: () => warp([1, 0, 0, 1, 0, e.shiftKey ? -10 : -1]), arrowdown: () => warp([1, 0, 0, 1, 0, e.shiftKey ? 10 : 1]) } : { arrowup: () => near2(1), arrowdown: () => near2(-1) }, h: act2.hand, 0: fit, pageup: act2.prev, pagedown: act2.next, ",": act2.prev, ".": act2.next, o: act2.onion, m: act2.info, enter: act2.play, i: () => {
+      if (D.hov) pickColor((D.hov[0] - D.v.x) / D.v.s, (D.hov[1] - D.v.y) / D.v.s);
+    }, x: () => {
+      const t2 = D.set.tool;
+      if (t2 === "era") pick(D.last || "pen");
+      else {
+        D.last = t2;
+        pick("era");
+      }
+    }, "?": act2.keys, escape: () => !D.kh.hidden ? helpUi(false) : el2.classList.contains("ydbr") ? act2.bare() : D.sel ? act2.sok() : D.pp.hidden ? close() : press(false) }[k];
     if (f2) {
       e.preventDefault();
       if (!D.busy) f2();
