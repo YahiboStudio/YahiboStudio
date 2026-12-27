@@ -42055,8 +42055,7 @@ function controls(c) {
   if (tq) out += fsec("tin", "開始トランジション", null, tq ? '<div class="fg"><span>種類</span><select class="inp" data-in="trk" aria-label="トランジションの種類">' + TRANSITIONS.map(function(x) {
     return '<option value="' + x.id + '"' + (x.id === tq.k ? " selected" : "") + ">" + h(x.name) + "</option>";
   }).join("") + "</select></div>" + trColorRow(c, tq.k) + numRow("長さ", c, "xd") + '<div class="row" style="justify-content:flex-end;padding-top:8px">' + ibt("削除", "trDel", c.id, "s") + "</div>" : '<div class="mu" style="padding:6px 0">なし</div>', 1);
-  out += insEnd + fxs + insClr;
-  if (tit) out += tanimSec(c);
+  out += insEnd + (tit ? tanimSec(c) : "") + fxs + insClr;
   return out;
 }
 var WQ = 0;
@@ -44162,6 +44161,7 @@ function inspectorSecs(c) {
 }
 function inspector() {
   var r = inspector0(), c = primary();
+  if (c && !NOFX && c.type === "title" && c.st !== "credit" && (S.sel.length === 1 || multiTitles())) r.html += tanimSec(c);
   if (c && !NOFX) {
     var vc = S.sel.map(C$1).filter(function(x) {
       return x && T$4(x.tr).kind === "v";
@@ -44169,7 +44169,6 @@ function inspector() {
     if (vc.length === 1 || multiTitles()) r.html += addedFx(vc[0] || c);
   }
   if (c) r.html += fsec("clipclr", "クリップの色", null, colorChips(c), 1);
-  if (c && !NOFX && c.type === "title" && c.st !== "credit" && (S.sel.length === 1 || multiTitles())) r.html += tanimSec(c);
   return r;
 }
 function inspector0() {
@@ -78555,7 +78554,7 @@ function init$d() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/27 16:02"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.57.0（ブラウザ版）"], ["更新日時", "2026/12/27 16:13"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
