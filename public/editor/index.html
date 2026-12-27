@@ -71675,6 +71675,7 @@ function img(id2) {
     if (!f2) return;
     putImg(w.id, id2, f2, f2.name).then(function() {
       if (W === w && w.d.get("cards", id2, "name") !== f2.name) w.d.set("cards", id2, "name", f2.name);
+      if (W === w && w.d.get("cards", id2, "dw")) w.d.set("cards", id2, "dw", "");
       if (onPage() && tab$1() === "cards") paint$2();
     }, function(e) {
       toast("画像を共有できませんでした：" + String(e && e.message || e));
@@ -79230,7 +79231,7 @@ function init$e() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/27 20:21"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/27 20:39"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
