@@ -6940,12 +6940,12 @@ function wrapClips(p, ids2, id2, name2, mk2) {
   p.seqs = [...p.seqs.slice(0, at2 + 1), { id: id2, name: name2, tracks, clips }, ...p.seqs.slice(at2 + 1)];
   p.clips = p.clips.filter((c) => !pick2.has(c.id));
   const order2 = p.tracks.map((t2) => t2.id), top2 = (k) => order2.filter((x) => kinds2.get(x) === k && used.has(x));
-  const v = top2("v").pop(), a = top2("a")[0], link2 = v && a ? mk2("L") : null, made = [];
-  const add2 = (tr) => made.push({ id: mk2("c"), tr, type: "media", m: PRE + id2, start: t0, in: 0, out: t1 - t0, link: link2 });
+  const v = top2("v").pop(), a = top2("a")[0], link2 = v && a ? mk2("L") : null, made2 = [];
+  const add2 = (tr) => made2.push({ id: mk2("c"), tr, type: "media", m: PRE + id2, start: t0, in: 0, out: t1 - t0, link: link2 });
   if (v) add2(v);
   if (a) add2(a);
-  p.clips.push(...made);
-  return made;
+  p.clips.push(...made2);
+  return made2;
 }
 const EPS$1 = 1e-6;
 const MIN_SPLIT = 0.04;
@@ -7010,7 +7010,7 @@ function splitClip(x, c, t2) {
 }
 function splitList$1(x, list2, t2) {
   const re = {};
-  const made = [];
+  const made2 = [];
   for (const c of list2) {
     const c2 = splitClip(x, c, t2);
     if (!c2) continue;
@@ -7018,9 +7018,9 @@ function splitList$1(x, list2, t2) {
       re[c.link] = re[c.link] || x.id("L");
       c2.link = re[c.link];
     }
-    made.push(c2);
+    made2.push(c2);
   }
-  return made;
+  return made2;
 }
 function splittable$1(p, t2, list2) {
   return list2.filter((c) => !locked$1(p, c) && t2 > c.start + MIN_SPLIT && t2 < cEnd$1(c) - MIN_SPLIT);
@@ -7074,15 +7074,15 @@ function freeAudio$1(p, a, b4) {
 }
 const newClip = (x, m, tid, start2, a, b4, link2) => ({ id: x.id("c"), tr: tid, type: "media", m: m.id, start: start2, in: a, out: b4, link: link2 || null });
 function placeMedia$1(x, m, tid, start2, a, b4, ins) {
-  const p = x.p, tr = trackOf(p, tid), len2 = b4 - a, made = [];
-  if (!tr || tr.lock) return { made, error: "ロックしたトラックには置けません" };
-  if (len2 < 0.05) return { made };
+  const p = x.p, tr = trackOf(p, tid), len2 = b4 - a, made2 = [];
+  if (!tr || tr.lock) return { made: made2, error: "ロックしたトラックには置けません" };
+  if (len2 < 0.05) return { made: made2 };
   start2 = Math.max(0, start2);
   const isV = m.k === "映像" || m.k === "画像";
   let vt = null, at2 = null, L2 = null;
   if (!isV) at2 = tr.kind === "a" ? tid : freeAudio$1(p, start2, start2 + len2);
   else if (tr.kind === "a") {
-    if (!hasAudio(m)) return { made, error: "この素材には音声がありません" };
+    if (!hasAudio(m)) return { made: made2, error: "この素材には音声がありません" };
     at2 = tid;
   } else {
     vt = tid;
@@ -7096,10 +7096,10 @@ function placeMedia$1(x, m, tid, start2, a, b4, ins) {
     if (vt) carve$1(x, vt, start2, start2 + len2);
     if (at2) carve$1(x, at2, start2, start2 + len2);
   }
-  if (vt) made.push(newClip(x, m, vt, start2, a, b4, at2 ? L2 : null));
-  if (at2) made.push(newClip(x, m, at2, start2, a, b4, vt ? L2 : null));
-  p.clips.push(...made);
-  return { made };
+  if (vt) made2.push(newClip(x, m, vt, start2, a, b4, at2 ? L2 : null));
+  if (at2) made2.push(newClip(x, m, at2, start2, a, b4, vt ? L2 : null));
+  p.clips.push(...made2);
+  return { made: made2 };
 }
 function reorderV1$1(x, c, to, after) {
   const p = x.p, grp = [c, ...linked$2(p, c)], len2 = cLen$1(c), a = c.start;
@@ -7135,7 +7135,7 @@ function copyClips(list2) {
   return { base: Math.min(...list2.map((c) => c.start)), clips: JSON.parse(JSON.stringify(list2)) };
 }
 function pasteClips(x, t2, src2, dest) {
-  const re = {}, made = [];
+  const re = {}, made2 = [];
   const move2 = {};
   const dt = dest ? trackOf(x.p, dest) : null;
   if (dt) {
@@ -7161,9 +7161,9 @@ function pasteClips(x, t2, src2, dest) {
     }
     carve$1(x, c.tr, c.start, cEnd$1(c));
     x.p.clips.push(c);
-    made.push(c);
+    made2.push(c);
   }
-  return made;
+  return made2;
 }
 function nudge$2(x, list2, dt) {
   if (list2.some((c) => c.start + dt < -EPS$1)) return false;
@@ -14134,7 +14134,7 @@ function autoAt(L2, t2) {
   return L2[L2.length - 1].v;
 }
 function splitRange(x, tids, a, b4) {
-  const made = [];
+  const made2 = [];
   for (const t2 of b4 - a > EPS$1 ? [a, b4] : [a]) {
     const L2 = x.p.clips.filter((c) => tids.indexOf(c.tr) >= 0 && unlocked(x.p, c.tr) && t2 > c.start + MIN_SPLIT && t2 < cEnd$1(c) - MIN_SPLIT);
     for (const c2 of splitList$1(x, L2, t2)) {
@@ -14142,10 +14142,10 @@ function splitRange(x, tids, a, b4) {
       if (c) delete c.fout;
       delete c2.fin;
       delete c2.xa;
-      made.push(c2);
+      made2.push(c2);
     }
   }
-  return made;
+  return made2;
 }
 function trimToRange(x, tids, a, b4) {
   carveRange(x, tids, -1e9, a);
@@ -14704,12 +14704,12 @@ function opsActs() {
       if (!S.clipboard) return toast("貼り付けるものがありません");
       var s = sel$3(), t2 = s ? s.a : S.t.edit, dest = s ? s.tr[0] : S.mxSel && T$5(S.mxSel) ? S.mxSel : null;
       mark();
-      var made = pasteClips(ctx(), t2, S.clipboard, dest);
-      if (!made.length) {
+      var made2 = pasteClips(ctx(), t2, S.clipboard, dest);
+      if (!made2.length) {
         HISTpop();
         return toast("貼り付けられるトラックがありません");
       }
-      S.sel = made.map(function(c) {
+      S.sel = made2.map(function(c) {
         return c.id;
       });
       done(!!s);
@@ -15077,8 +15077,8 @@ function clipDown(e, ln) {
       return x.tr;
     });
     mark();
-    var made = splitRange(ctx(), tids, t2, t2);
-    if (!made.length) {
+    var made2 = splitRange(ctx(), tids, t2, t2);
+    if (!made2.length) {
       HIST.pop();
       toast("ここでは分けられません");
       return true;
@@ -21186,7 +21186,7 @@ var isMid = function(n) {
 function place$5(f2, name2, at2) {
   var bar, had2 = P.mt || P.clips.some(function(c) {
     return c.nt;
-  }), k = 1, made = [], ids2 = [];
+  }), k = 1, made2 = [], ids2 = [];
   mark();
   if (!had2) P.mt = f2.meter;
   else k = f2.meter.bpm / meter$1().bpm;
@@ -21201,11 +21201,11 @@ function place$5(f2, name2, at2) {
     });
     var c = { id: uid("c"), tr: t2.id, type: "media", start: s, in: 0, out: Math.round(Math.ceil(end2 / bar - 1e-3) * bar * 1e5) / 1e5, nt: L2, label: nm };
     P.clips.push(c);
-    made.push(c.id);
+    made2.push(c.id);
     ids2.push(t2.id);
   });
   if (ids2.length > 2) makeGroup(ids2, name2, false);
-  S.sel = made;
+  S.sel = made2;
   S.mxSel = ids2[0];
   changed();
   toast("「" + name2 + "」を読み込みました（" + ids2.length + " トラック）");
@@ -25173,12 +25173,12 @@ function parseFbx(L2, buf, pick2) {
   });
 }
 function look$1(L2, root, miss) {
-  var made = /* @__PURE__ */ new Map(), rm2 = [], tex2 = function(t2) {
+  var made2 = /* @__PURE__ */ new Map(), rm2 = [], tex2 = function(t2) {
     var i = t2 && t2.image;
     return i && (i.data || i.width > 1 || i.height > 1) ? t2 : null;
   };
   var conv = function(m) {
-    if (made.has(m)) return made.get(m);
+    if (made2.has(m)) return made2.get(m);
     var s = m.shininess == null ? 0 : +m.shininess, sp = m.specular ? Math.max(m.specular.r, m.specular.g, m.specular.b) : 0, map2 = tex2(m.map), al = tex2(m.alphaMap);
     if (m.map && !map2 && !miss.length) miss.push("材質「" + (m.name || "名前なし") + "」の画像");
     var n = new L2.MeshStandardMaterial({ name: m.name, color: m.color || 16777215, map: map2, normalMap: tex2(m.normalMap), bumpMap: tex2(m.bumpMap), emissive: m.emissive || 0, emissiveMap: tex2(m.emissiveMap), alphaMap: al, opacity: m.opacity, transparent: m.opacity < 1 || !!al, vertexColors: m.vertexColors, side: L2.DoubleSide, metalness: 0, roughness: sp > 0.02 ? Math.max(0.25, Math.min(0.95, Math.sqrt(2 / (s + 2)))) : 0.9 });
@@ -25186,7 +25186,7 @@ function look$1(L2, root, miss) {
     if (m.emissiveIntensity != null) n.emissiveIntensity = m.emissiveIntensity;
     if (m.normalScale) n.normalScale.copy(m.normalScale);
     if (m.bumpScale != null) n.bumpScale = m.bumpScale;
-    made.set(m, n);
+    made2.set(m, n);
     return n;
   };
   root.traverse(function(o) {
@@ -28174,12 +28174,12 @@ function skinAt(id2, t2) {
 }
 var SKIN = /* @__PURE__ */ new Map(), SN = 0;
 function skinOf(t2, W2, H2, pre2, src2) {
-  var made = {};
+  var made2 = {};
   return function(id2, col) {
     var k = pre2 + id2 + col;
-    if (k in made) return made[k];
+    if (k in made2) return made2[k];
     var c = skinAt(id2, t2), e = c && src2(c, "sk" + id2);
-    if (!e) return made[k] = null;
+    if (!e) return made2[k] = null;
     var q2 = SKIN.get(k);
     if (!q2) q2 = { k, v: document.createElement("canvas") };
     SKIN.delete(k);
@@ -28199,7 +28199,7 @@ function skinOf(t2, W2, H2, pre2, src2) {
       x.drawImage(b4, 0, 0, W2, H2);
     } else x.drawImage(e, 0, 0, W2, H2);
     q2.n = ++SN;
-    return made[k] = q2;
+    return made2[k] = q2;
   };
 }
 var TMP$2 = null;
@@ -28591,10 +28591,10 @@ function roleErr(R2, P2, par) {
   });
   return o;
 }
-var KIND$1 = /draco|meshopt|basisu/i, WAIT$1 = null, DR = null, BA = null, SRC = "";
+var KIND$2 = /draco|meshopt|basisu/i, WAIT$1 = null, DR = null, BA = null, SRC = "";
 function packedIn(js2) {
   return (js2.extensionsRequired || []).concat(js2.extensionsUsed || []).filter(function(x) {
-    return KIND$1.test(x);
+    return KIND$2.test(x);
   });
 }
 function parts$2() {
@@ -29955,14 +29955,14 @@ function modelPaths(paths, each, done2) {
 }
 function placeModel(m, t2, tid) {
   mark();
-  var tr = freeTrack(null, [[t2, t2 + 5]], []).id, made = placeMedia(m, tr, t2, 0, 5, false) || [];
-  S.sel = made.map(function(c) {
+  var tr = freeTrack(null, [[t2, t2 + 5]], []).id, made2 = placeMedia(m, tr, t2, 0, 5, false) || [];
+  S.sel = made2.map(function(c) {
     return c.id;
   });
   S.open.md3 = 1;
   changed();
   toast("「" + m.n + "」を " + tr + " に追加しました");
-  return made;
+  return made2;
 }
 function pickModel() {
   var put2 = function(L2) {
@@ -47325,7 +47325,7 @@ function* bake(req2, fps, io, draw2, each) {
   if (!S2.length) return req2;
   var L2 = yield threeReady(), total = S2.reduce(function(n, s2) {
     return n + s2.b - s2.a;
-  }, 0), done2 = 0, rn = 0, made = [];
+  }, 0), done2 = 0, rn = 0, made2 = [];
   for (var si = 0; si < S2.length; si++) {
     var s = S2[si], lay2 = [];
     free3("x");
@@ -47409,7 +47409,7 @@ function* bake(req2, fps, io, draw2, each) {
       if (each && each(done2 / total) === false) throw new Error("中止しました");
     }
     yield wr;
-    made.push({ s, path: yield io.done(si) });
+    made2.push({ s, path: yield io.done(si) });
   }
   free3("x");
   var drop2 = {}, cutx = {}, HD2 = hidden3(P.clips);
@@ -47428,7 +47428,7 @@ function* bake(req2, fps, io, draw2, each) {
   proj.clips.forEach(function(c2) {
     if (cutx[root(c2)]) delete c2.xin;
   });
-  made.forEach(function(q2, i2) {
+  made2.forEach(function(q2, i2) {
     var s2 = q2.s, id2 = "three" + i2, n = { id: id2, type: "media", m: id2, tr: s2.tr };
     Object.assign(n, spanOf(s2, fps));
     if (s2.own && s2.own.bm && !s2.pair) n.bm = s2.own.bm;
@@ -53253,11 +53253,11 @@ function wrapCut(name2) {
     f2.apply(this, arguments);
     var r = rid && rowById(rid);
     if (!r) return;
-    var made = P.clips.filter(function(c) {
+    var made2 = P.clips.filter(function(c) {
       return !before2[c.id];
     });
-    if (!made.length) return;
-    made.forEach(function(c) {
+    if (!made2.length) return;
+    made2.forEach(function(c) {
       links$1().push({ id: uid("lk"), clipId: c.id, rowId: r.id, rev: r.rev || 0, seen: rowText(r) });
     });
     var L2 = rowsOfScene(S.scene), i = L2.map(function(x) {
@@ -65616,13 +65616,13 @@ function wrap$1() {
     ids2 = ids2.filter(C$1);
     if (!ids2.length) return;
     mark();
-    var made = wrapClips(P, ids2, uid("S"), n, uid);
-    if (!made.length) {
+    var made2 = wrapClips(P, ids2, uid("S"), n, uid);
+    if (!made2.length) {
       HIST.pop();
       return;
     }
     setP(P);
-    S.sel = made.map(function(c) {
+    S.sel = made2.map(function(c) {
       return c.id;
     });
     changed();
@@ -65642,7 +65642,7 @@ function unwrap(id2) {
   var sub2 = instance(P, c0);
   if (!sub2) return toast("シーケンスが見つかりません");
   mark();
-  var kinds2 = {}, map2 = {}, made = [], re = {}, L2 = [];
+  var kinds2 = {}, map2 = {}, made2 = [], re = {}, L2 = [];
   G2.forEach(function(c) {
     kinds2[(T$5(c.tr) || {}).kind] = c;
   });
@@ -65712,17 +65712,17 @@ function unwrap(id2) {
       ["par", "parb", "mat", "key"].forEach(function(k) {
         if (typeof o[k] === "string" && re[o[k]]) o[k] = re[o[k]];
       });
-      if (o.out - o.in > 1e-6) made.push(o);
+      if (o.out - o.in > 1e-6) made2.push(o);
     });
   });
-  if (!made.length) {
+  if (!made2.length) {
     HIST.pop();
     return toast("展開するクリップがありません");
   }
   P.clips = P.clips.filter(function(c) {
     return G2.indexOf(c) < 0;
-  }).concat(made);
-  S.sel = made.map(function(c) {
+  }).concat(made2);
+  S.sel = made2.map(function(c) {
     return c.id;
   });
   changed();
@@ -65813,8 +65813,8 @@ function settleSel() {
   });
 }
 function splitList(L2, t2) {
-  var made = splitList$1(ctx(), L2, t2);
-  if (P.links && P.links.length) made.forEach(function(c2) {
+  var made2 = splitList$1(ctx(), L2, t2);
+  if (P.links && P.links.length) made2.forEach(function(c2) {
     var o = L2.filter(function(c) {
       return c.tr === c2.tr && c.m === c2.m && Math.abs(cEnd(c) - c2.start) < 1e-6;
     })[0];
@@ -65825,14 +65825,14 @@ function splitList(L2, t2) {
       P.links.push(Object.assign({}, l, { id: uid("lk"), clipId: c2.id }));
     });
   });
-  return made;
+  return made2;
 }
 function splitAt(t2, ids2) {
   var L2 = splittable$1(P, t2, ids2 && ids2.length ? ids2.map(C$1).filter(Boolean) : activeAt(t2));
   if (!L2.length) return toast("再生ヘッドの位置に、分割できるクリップがありません");
   mark();
-  var made = splitList(L2, t2);
-  S.sel = made.map(function(c) {
+  var made2 = splitList(L2, t2);
+  S.sel = made2.map(function(c) {
     return c.id;
   });
   changed();
@@ -66088,12 +66088,12 @@ function pasteAt(t2, src2, dest) {
     return seqOf$1(x.m) && !nestOk(M$2(x.m));
   })) return;
   mark();
-  var made = pasteClips(ctx(), t2, src2, dest || null);
-  if (!made.length) {
+  var made2 = pasteClips(ctx(), t2, src2, dest || null);
+  if (!made2.length) {
     HIST.pop();
     return toast("貼り付けられるトラックがありません");
   }
-  S.sel = made.map(function(c) {
+  S.sel = made2.map(function(c) {
     return c.id;
   });
   changed();
@@ -67029,9 +67029,9 @@ function tachie(buf, name2, base2, file2, path2) {
     mark();
     P.media.push(m);
     var t2 = S.t.edit, tr = freeTrack(null, [[t2, t2 + 5]], []);
-    var made = placeMedia(m, tr.id, t2, 0, 5, false) || [];
+    var made2 = placeMedia(m, tr.id, t2, 0, 5, false) || [];
     S.media = m.id;
-    S.sel = made.map(function(c) {
+    S.sel = made2.map(function(c) {
       return c.id;
     });
     changed();
@@ -67105,7 +67105,7 @@ function layerCanvas(psd2, x) {
   g2.drawImage(x.l.canvas, x.l.left || 0, x.l.top || 0);
   return c;
 }
-function convert(buf, base2, mode) {
+function convert$1(buf, base2, mode) {
   return lib$2().then(function(A2) {
     var psd2 = A2.readPsd(buf, { skipThumbnail: true, skipLinkedFilesData: true, skipLayerImageData: false });
     var L2 = leaves(psd2.children, [], []);
@@ -67137,15 +67137,15 @@ function placeLayers(name2, added) {
   added.forEach(function(m) {
     m.bin = b4.id;
   });
-  var t2 = S.t.edit, made = [], tids = [];
+  var t2 = S.t.edit, made2 = [], tids = [];
   added.forEach(function(m) {
     var tr = addTrack$1(P, "v");
-    made = made.concat(placeMedia(m, tr.id, t2, 0, 5, false) || []);
+    made2 = made2.concat(placeMedia(m, tr.id, t2, 0, 5, false) || []);
     tr.id;
     tids.push(tr.id);
   });
   if (tids.length > 1) makeGroup(tids, name2, true);
-  S.sel = made.map(function(c) {
+  S.sel = made2.map(function(c) {
     return c.id;
   });
   S.bin = "b:" + b4.id;
@@ -67174,7 +67174,7 @@ function psdFiles(list2, each, done2, imp) {
       return pr.then(function() {
         return f2.arrayBuffer();
       }).then(function(buf) {
-        return convert(buf, base2, mode);
+        return convert$1(buf, base2, mode);
       }).then(function(outs) {
         var fl = outs.map(function(o) {
           return new File([o.blob], o.name + ".png", { type: "image/png" });
@@ -67221,7 +67221,7 @@ function psdPaths(paths, each, done2, imp) {
         if (!r.ok) throw new Error("ファイルを読めませんでした");
         return r.arrayBuffer();
       }).then(function(buf) {
-        return convert(buf, base2, mode);
+        return convert$1(buf, base2, mode);
       }).then(function(outs) {
         return Promise.all(outs.map(function(o) {
           return HOST.media.psdPut(o.name, o.blob);
@@ -67556,7 +67556,7 @@ function splitChars(c) {
     delete base2[k2];
   });
   var grp = uid("L");
-  var made = list2.map(function(q2, n) {
+  var made2 = list2.map(function(q2, n) {
     var dx = (q2.x - W2 / 2) * sc, dy = (q2.y - H2 / 2) * sc;
     var o = JSON.parse(JSON.stringify(base2));
     o.id = uid("c");
@@ -67581,14 +67581,14 @@ function splitChars(c) {
     return o;
   });
   P.clips.splice(P.clips.indexOf(c), 1);
-  made.forEach(function(o) {
+  made2.forEach(function(o) {
     P.clips.push(o);
   });
-  S.sel = made.map(function(o) {
+  S.sel = made2.map(function(o) {
     return o.id;
   });
   changed();
-  toast(made.length + " 文字ごとに分割してグループ化しました");
+  toast(made2.length + " 文字ごとに分割してグループ化しました");
 }
 function asp() {
   var a = seqWH();
@@ -67659,8 +67659,8 @@ function dropLib(e, key2) {
       if (!(b4 > a)) return;
       if (m.mot) return useMotion(m, t2, row3.id);
       mark();
-      var made = placeMedia(m, row3.id, t2, a, b4, false);
-      if (!made.length) {
+      var made2 = placeMedia(m, row3.id, t2, a, b4, false);
+      if (!made2.length) {
         HIST.pop();
         return;
       }
@@ -67678,8 +67678,8 @@ function dropMedia(e) {
   var at2 = S.dropT != null ? S.dropT : i.t;
   if (m.mot) return useMotion(m, at2, i.row.id);
   mark();
-  var made = placeMedia(m, i.row.id, at2, a, b4, e.ctrlKey || e.metaKey);
-  if (!made.length) {
+  var made2 = placeMedia(m, i.row.id, at2, a, b4, e.ctrlKey || e.metaKey);
+  if (!made2.length) {
     HIST.pop();
     return;
   }
@@ -67715,8 +67715,8 @@ function atlDrop(e) {
   if (i.m.loading) return toast("読み込みが完了するまでお待ちください");
   if (i.tr.lock) return toast("ロックされたトラックです");
   mark();
-  var made = placeMedia(i.m, i.tr.id, i.t, i.m.inP || 0, i.m.outP != null ? i.m.outP : i.m.d, e.ctrlKey || e.metaKey);
-  if (!made.length) {
+  var made2 = placeMedia(i.m, i.tr.id, i.t, i.m.inP || 0, i.m.outP != null ? i.m.outP : i.m.d, e.ctrlKey || e.metaKey);
+  if (!made2.length) {
     HIST.pop();
     return;
   }
@@ -68871,9 +68871,9 @@ function placer(z, ins) {
         if (!(b4 > a)) return;
         var au = m.k === "音声" || m.k === "テイク", tr = z.k === "cut" && au ? freeAudio(t2, t2 + b4 - a) : z.tr;
         if (!tr) return;
-        var made = placeMedia(m, tr, t2, a, b4, z.k === "cut" ? !au : !!ins);
-        if (!made.length) return;
-        all2 = all2.concat(made.map(function(c) {
+        var made2 = placeMedia(m, tr, t2, a, b4, z.k === "cut" ? !au : !!ins);
+        if (!made2.length) return;
+        all2 = all2.concat(made2.map(function(c) {
           return c.id;
         }));
         t2 += b4 - a;
@@ -71215,7 +71215,7 @@ function makeMedia(b4, L2) {
     })[0];
     if (m) out[c.id] = m;
     return !m;
-  }), made = [];
+  }), made2 = [];
   if (!todo.length) return Promise.resolve(out);
   return Promise.all([drawLib(), b4.pj ? allImgs(b4.pj) : null, ensureProject()]).then(function(r) {
     var Y = r[0];
@@ -71236,25 +71236,25 @@ function makeMedia(b4, L2) {
             var n = "絵コンテ_" + String(b4.cards.indexOf(c) + 1).padStart(3, "0"), x = { c, w: cv.width, h: cv.height };
             if (HOST) return HOST.media.psdPut(n, blob).then(function(p) {
               x.key = p;
-              made.push(x);
+              made2.push(x);
             });
             x.key = n + ".png";
             x.f = new File([blob], x.key, { type: "image/png" });
-            made.push(x);
+            made2.push(x);
           });
         });
       });
     }, Promise.resolve());
   }).then(function() {
     if (!open1(b4)) throw 0;
-    if (!made.length) return out;
+    if (!made2.length) return out;
     var bin = bins().filter(function(x) {
       return x.name === "絵コンテ";
     })[0];
     if (!bin) bins().push(bin = { id: uid("bin"), name: "絵コンテ" });
     return new Promise(function(ok2) {
       var each = function(m) {
-        var x = made.filter(function(x2) {
+        var x = made2.filter(function(x2) {
           return x2.key === (HOST ? m.path : m.f);
         })[0];
         if (!x) return;
@@ -71262,10 +71262,10 @@ function makeMedia(b4, L2) {
         m.bin = bin.id;
         out[x.c.id] = m;
       };
-      if (HOST) importPaths(made.map(function(x) {
+      if (HOST) importPaths(made2.map(function(x) {
         return x.key;
       }), each, ok2);
-      else importFiles(made.map(function(x) {
+      else importFiles(made2.map(function(x) {
         return x.f;
       }), each, ok2);
     }).then(function() {
@@ -71299,7 +71299,7 @@ function place$2() {
   busy(true);
   makeMedia(b4, L2).then(function(by) {
     if (!open1(b4)) return;
-    var t0 = b4.at === "head" ? 0 : S.t.edit, TM2 = boardTimes(L2, t0, 1 / (frameSec() || 1 / 30)), wh = seqWH(), made = [], miss = 0;
+    var t0 = b4.at === "head" ? 0 : S.t.edit, TM2 = boardTimes(L2, t0, 1 / (frameSec() || 1 / 30)), wh = seqWH(), made2 = [], miss = 0;
     if (!L2.some(function(c) {
       return by[c.id];
     })) throw new Error("画像のあるコマがありません");
@@ -71320,17 +71320,17 @@ function place$2() {
       var len2 = TM2[i][1] - TM2[i][0];
       placeMedia(m, tr.id, TM2[i][0], 0, len2, false).forEach(function(k) {
         if (b4.cam) Object.assign(k, boardCam(c.cam, len2, m.sb.w, m.sb.h, wh[0], wh[1]));
-        made.push(k);
+        made2.push(k);
       });
     });
-    S.sel = made.map(function(c) {
+    S.sel = made2.map(function(c) {
       return c.id;
     });
     S.t.edit = t0;
     shut$1();
     if (S.page !== "edit") go$2("edit");
     changed();
-    toast(made.length + " コマを「絵コンテ」トラックに並べました" + (miss ? "。画像のない " + miss + " コマは空けてあります" : ""));
+    toast(made2.length + " コマを「絵コンテ」トラックに並べました" + (miss ? "。画像のない " + miss + " コマは空けてあります" : ""));
   }).catch(fail(b4));
 }
 function update() {
@@ -72557,7 +72557,7 @@ function deskPrep(proj, fps) {
     return m && m.psd;
   });
   if (!L2.length || !HOST) return Promise.resolve();
-  var made = {};
+  var made2 = {};
   return L2.reduce(function(pr, c) {
     var m = M$2(c.m);
     return pr.then(function() {
@@ -72566,7 +72566,7 @@ function deskPrep(proj, fps) {
       var cv = tachieFor(m, c), key2 = m.id + "|" + Object.keys(c.psdVis || {}).sort().map(function(k) {
         return k + (c.psdVis[k] ? "+" : "-");
       }).join("");
-      var id2 = made[key2];
+      var id2 = made2[key2];
       if (id2) {
         c.m = id2;
         return;
@@ -72585,14 +72585,14 @@ function deskPrep(proj, fps) {
         var o = JSON.parse(JSON.stringify(proj.media.filter(function(x) {
           return x.id === m.id;
         })[0] || {}));
-        o.id = m.id + "~" + Object.keys(made).length;
+        o.id = m.id + "~" + Object.keys(made2).length;
         o.path = path2;
         o.pl = 1;
         o.np = 0;
         delete o.proxyPath;
         delete o.psd;
         proj.media.push(o);
-        made[key2] = o.id;
+        made2[key2] = o.id;
         c.m = o.id;
       });
     });
@@ -75991,7 +75991,7 @@ function init$h() {
     rr: '<svg width="10" height="10" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true"><polygon points="1,0 7,5 1,10"/></svg>'
   };
 }
-var KIND = { fbx: "FBX", vrma: "VRMA", vmd: "VMD", bvh: "BVH" };
+var KIND$1 = { fbx: "FBX", vrma: "VRMA", vmd: "VMD", bvh: "BVH" };
 function base(n) {
   return String(n).split(/[\\/]/).pop();
 }
@@ -76017,7 +76017,7 @@ function make(buf, name2, file2, path2, fm) {
     sr: "—",
     f: f2,
     size: buf.byteLength,
-    res: (cam ? "カメラのモーション" : "モーション") + "・" + KIND[mo.k] + "・" + mo.d.toFixed(1) + " 秒",
+    res: (cam ? "カメラのモーション" : "モーション") + "・" + KIND$1[mo.k] + "・" + mo.d.toFixed(1) + " 秒",
     px: -1,
     ho: "—",
     src: "読み込んだファイル",
@@ -79610,7 +79610,7 @@ function init$e() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/28 09:03"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/28 10:12"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -89803,19 +89803,19 @@ function requireDescriptor() {
         case "doub":
           return (0, psdReader_1.readFloat64)(reader);
         case "UntF": {
-          const units = (0, psdReader_1.readSignature)(reader);
+          const units2 = (0, psdReader_1.readSignature)(reader);
           const value = (0, psdReader_1.readFloat64)(reader);
-          const unit2 = unitsMap.get(units);
+          const unit2 = unitsMap.get(units2);
           if (!unit2)
-            throw new Error(`Invalid units: ${units}`);
+            throw new Error(`Invalid units: ${units2}`);
           return { units: unit2, value };
         }
         case "UnFl": {
-          const units = (0, psdReader_1.readSignature)(reader);
+          const units2 = (0, psdReader_1.readSignature)(reader);
           const value = (0, psdReader_1.readFloat32)(reader);
-          const unit2 = unitsMap.get(units);
+          const unit2 = unitsMap.get(units2);
           if (!unit2)
-            throw new Error(`Invalid units: ${units}`);
+            throw new Error(`Invalid units: ${units2}`);
           return { units: unit2, value };
         }
         case "TEXT": {
@@ -91109,20 +91109,20 @@ function requireDescriptor() {
         return x.value / 360;
       throw new Error(`Invalid units: ${x.units}`);
     }
-    function parseUnits({ units, value }) {
-      if (units !== "Pixels" && units !== "Millimeters" && units !== "Points" && units !== "None" && units !== "Picas" && units !== "Inches" && units !== "Centimeters" && units !== "Density" && units !== "Distance") {
-        throw new Error(`Invalid units: ${JSON.stringify({ units, value })}`);
+    function parseUnits({ units: units2, value }) {
+      if (units2 !== "Pixels" && units2 !== "Millimeters" && units2 !== "Points" && units2 !== "None" && units2 !== "Picas" && units2 !== "Inches" && units2 !== "Centimeters" && units2 !== "Density" && units2 !== "Distance") {
+        throw new Error(`Invalid units: ${JSON.stringify({ units: units2, value })}`);
       }
-      return { value, units };
+      return { value, units: units2 };
     }
-    function parseUnitsOrNumber(value, units = "Pixels") {
+    function parseUnitsOrNumber(value, units2 = "Pixels") {
       if (typeof value === "number")
-        return { value, units };
+        return { value, units: units2 };
       return parseUnits(value);
     }
-    function parseUnitsToNumber({ units, value }, expectedUnits) {
-      if (units !== expectedUnits)
-        throw new Error(`Invalid units: ${JSON.stringify({ units, value })}`);
+    function parseUnitsToNumber({ units: units2, value }, expectedUnits) {
+      if (units2 !== expectedUnits)
+        throw new Error(`Invalid units: ${JSON.stringify({ units: units2, value })}`);
       return value;
     }
     function unitsAngle(value) {
@@ -91139,13 +91139,13 @@ function requireDescriptor() {
         return { units: "Pixels", value: 0 };
       if (typeof x !== "object")
         throw new Error(`Invalid value: ${JSON.stringify(x)} (key: ${key2}) (should have value and units)`);
-      const { units, value } = x;
+      const { units: units2, value } = x;
       if (typeof value !== "number")
         throw new Error(`Invalid value in ${JSON.stringify(x)} (key: ${key2})`);
-      if (units !== "Pixels" && units !== "Millimeters" && units !== "Points" && units !== "None" && units !== "Picas" && units !== "Inches" && units !== "Centimeters" && units !== "Density" && units !== "Distance") {
+      if (units2 !== "Pixels" && units2 !== "Millimeters" && units2 !== "Points" && units2 !== "None" && units2 !== "Picas" && units2 !== "Inches" && units2 !== "Centimeters" && units2 !== "Density" && units2 !== "Distance") {
         throw new Error(`Invalid units in ${JSON.stringify(x)} (key: ${key2})`);
       }
-      return { units, value };
+      return { units: units2, value };
     }
     function frac({ numerator, denominator }) {
       return { numerator, denominator };
@@ -104023,7 +104023,15 @@ function okBoard(d) {
     items2[id2] = i;
   }
   for (const [id2, i] of Object.entries(items2)) if (i.k === "link" && !(items2[i.a] && items2[i.b])) delete items2[id2];
-  return { v: 1, items: items2 };
+  const to = {};
+  if (d.to && typeof d.to === "object") for (const id2 of Object.keys(items2)) {
+    const m = d.to[id2], o = {};
+    if (m && typeof m === "object") {
+      for (const k of ["s", "r", "c"]) if (typeof m[k] === "string" && m[k].length < 80) o[k] = m[k];
+    }
+    if (Object.keys(o).length) to[id2] = o;
+  }
+  return Object.keys(to).length ? { v: 1, items: items2, to } : { v: 1, items: items2 };
 }
 const isLine = (i) => i.k === "shape" && (i.t === "line" || i.t === "arrow");
 const ends = (i) => {
@@ -104216,6 +104224,20 @@ const apply = (items2, P2, back2 = false) => {
     else delete items2[id2];
   }
 };
+function words(items2, id2) {
+  const L2 = group(items2, id2).map((k) => items2[k]).filter((i) => i.k === "note" || i.k === "text" || i.k === "frame"), [me2, ...re] = items2[id2].t !== void 0 ? L2 : [null, ...L2];
+  re.sort((a, b4) => a.y - b4.y || a.x - b4.x);
+  const all2 = [me2, ...re].filter(Boolean).map((i) => String(i.t).trim()).filter(Boolean).join("\n").split("\n");
+  return { t: all2[0].trim(), x: all2.slice(1).join("\n").trim() };
+}
+function units(items2, ids2) {
+  const L2 = ids2.filter((k) => canLink(items2[k])), C2 = L2.filter((k) => items2[k].k !== "frame" || !within(items2, items2[k], k).some((x) => L2.includes(x))), on2 = new Set(C2.filter((k) => /^(note|img|frame)$/.test(items2[k].k)).flatMap((k) => group(items2, k).slice(1)));
+  return C2.filter((k) => !on2.has(k));
+}
+const inOrder = (items2, ids2) => ids2.slice().sort((a, b4) => {
+  const p = items2[a], q2 = items2[b4];
+  return (p.q ?? 1e9) - (q2.q ?? 1e9) || p.y - q2.y || p.x - q2.x;
+});
 let dbp$1 = null;
 const db$1 = () => dbp$1 || (dbp$1 = new Promise((ok2, ng) => {
   const r = indexedDB.open("ysw-board", 1);
@@ -104411,6 +104433,7 @@ I.seqx = I.seq + '<path d="M4 21L20 3"/>';
 I.copy = '<path d="M8 5H5v16h14V5h-3"/><rect x="8" y="3" width="8" height="4"/>';
 I.turn = '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>';
 I.chain = '<circle cx="5" cy="6" r="2.200"/><circle cx="5" cy="18" r="2.200"/><path d="M5 8.200v7.600M11 6h9M11 12h9M11 18h9"/>';
+I.conv = '<path d="M4 12a8 8 0 0113.500-5.800L20 8.500M20 4v4.500h-4.500M20 12a8 8 0 01-13.500 5.800L4 15.500M4 20v-4.500h4.500"/>';
 let D$1 = null, CLIP = null;
 const isOpen$1 = () => !!D$1, icon = sv;
 const inUse$1 = async (id2) => {
@@ -104709,6 +104732,21 @@ function frame$1() {
     g2.fillText(n + 1, p[0] - w / 2, p[1] + 10.5);
     g2.textAlign = "left";
   });
+  for (const id2 in D$1.to) {
+    const i = D$1.items[id2] && now(id2);
+    if (!i || i.w * v.s < 70 || !meet(area(i), V2)) continue;
+    const t2 = ["s", "r", "c"].filter((k2) => made(id2, k2)).map((k2) => KIND[k2][1]).join("・");
+    if (!t2) continue;
+    const p = scr([i.x + i.w, i.y + i.h]);
+    g2.font = `11px ${FONT}`;
+    const w = g2.measureText(t2).width + 10;
+    if (w > i.w * v.s) continue;
+    g2.fillStyle = "rgba(255,255,255,.85)";
+    g2.fillRect(p[0] - w, p[1] - 18, w, 18);
+    g2.fillStyle = "#4a4a4a";
+    g2.textBaseline = "middle";
+    g2.fillText(t2, p[0] - w + 5, p[1] - 8.5);
+  }
   for (const id2 of o && o.t === "link" ? [o.a, o.b] : [D$1.lk]) {
     const i = id2 && D$1.items[id2];
     if (i) box(g2, scr([i.x, i.y]), scr([i.x + i.w, i.y + i.h]));
@@ -104832,8 +104870,8 @@ async function open$1(h2, id2) {
   }
   el2.innerHTML = `<div class="ydt"><span class="ydtl">${btn("close", "back", "ボードの一覧に戻る")}<i class="yds"></i>${btn("undo", "un", "元に戻す（Ctrl+Z）")}${btn("redo", "re", "やり直す（Ctrl+Y）")}<i class="yds"></i>${LINE_BTN}</span><span class="ydn"><input type="text" class="ydbn" maxlength="60" aria-label="ボードの名前" title="ボードの名前"></span><span class="ydtr">${btn("flow", "seq", "カードの順番（O）", ' aria-expanded="false"')}</span></div>
 <div class="ydl">${btn("ptr", "ptr", "選択して移動（V）")}${btn("hand", "hand", "用紙を移動（H・スペース）")}<i></i>${btn("note", "note", "付箋（K）")}${btn("text", "text", "文字（T）")}${btn("img", "img", "画像を追加（G）")}${btn("shape", "shape", "図形（U）")}${btn("link", "link", "カードをつなぐ（L）")}${btn("frame", "frame", "枠（F）")}<i></i>${btn("pen", "pen", "ペン（P）")}${btn("pencil", "pencil", "鉛筆（N）")}${btn("era", "era", "消しゴム（E）")}${btn("las", "sel", "囲んで選択（Q）")}</div>
-<div class="ydm"><canvas></canvas><button type="button" class="b ydbx" data-yd="bare" hidden>メニューを表示</button><span class="ydst" role="status"></span>${FINGER_ASK}<div class="ydb" hidden></div><div class="ydkh" role="dialog" aria-label="操作の一覧" hidden></div><div class="ydz">${btn("keys", "help", "操作の一覧（?）", ' aria-expanded="false"')}${btn("zo", "minus", "縮小")}<span></span>${btn("zi", "plus", "拡大")}${btn("fit", "fit", "全体を表示（0）")}</div><div class="ydp" hidden></div>${LINE_PANEL}<div class="ydpl" hidden>${btn("sprev", "back", "前のカード（←）")}<span role="status"></span>${btn("snext", "next", "次のカード（→）")}${btn("send", "close", "終わる（Esc）")}</div></div>
-<div class="ydw2" hidden><div class="ydk">${btn("play", "play", "1 枚ずつ表示（Shift+Enter）")}${btn("chain", "chain", "つながりの順に並べる")}${btn("sout", "seqx", "選んだカードを順番から削除")}${btn("mvl", "left", "前へ移動")}${btn("mvr", "right", "後へ移動")}<span></span></div><div class="ydsq" role="group" aria-label="カードの順番"></div></div><input type="file" class="ydfi" accept="image/*" multiple hidden>`;
+<div class="ydm"><canvas></canvas><button type="button" class="b ydbx" data-yd="bare" hidden>メニューを表示</button><span class="ydst" role="status"></span>${FINGER_ASK}<div class="ydb" hidden></div><div class="ydkh" role="dialog" aria-label="操作の一覧" hidden></div><div class="ydz">${btn("keys", "help", "操作の一覧（?）", ' aria-expanded="false"')}${btn("zo", "minus", "縮小")}<span></span>${btn("zi", "plus", "拡大")}${btn("fit", "fit", "全体を表示（0）")}</div><div class="ydp" hidden></div>${LINE_PANEL}<div class="ydcv" role="dialog" aria-label="変換" hidden></div><div class="ydpl" hidden>${btn("sprev", "back", "前のカード（←）")}<span role="status"></span>${btn("snext", "next", "次のカード（→）")}${btn("send", "close", "終わる（Esc）")}</div></div>
+<div class="ydw2" hidden><div class="ydk">${btn("play", "play", "1 枚ずつ表示（Shift+Enter）")}${btn("chain", "chain", "つながりの順に並べる")}${btn("sout", "seqx", "選んだカードを順番から削除")}${btn("mvl", "left", "前へ移動")}${btn("mvr", "right", "後へ移動")}${btn("cvq", "conv", "順番のカードをまとめて変換")}<span></span></div><div class="ydsq" role="group" aria-label="カードの順番"></div></div><input type="file" class="ydfi" accept="image/*" multiple hidden>`;
   document.body.appendChild(el2);
   document.activeElement?.blur?.();
   D$1.cv = el2.querySelector("canvas");
@@ -104847,8 +104885,10 @@ async function open$1(h2, id2) {
   D$1.fw = el2.querySelector(".ydw2");
   D$1.sq = el2.querySelector(".ydsq");
   D$1.pl = el2.querySelector(".ydpl");
+  D$1.cvp = el2.querySelector(".ydcv");
   D$1.fi = el2.querySelector(".ydfi");
   D$1.items = { ...doc2.items };
+  D$1.to = { ...doc2.to };
   D$1.name = D$1.nm.value = meta2.name;
   if (!/^(note|text|shape|pen|pencil|ptr|link|frame)$/.test(D$1.set.tool)) D$1.set.tool = "pen";
   D$1.wait = false;
@@ -104898,7 +104938,7 @@ function save$1() {
 }
 function write$1(me2, o = {}) {
   if (!me2.chg && !Object.keys(o).length) return me2.job || Promise.resolve(true);
-  const doc2 = me2.chg ? { v: 1, items: { ...me2.items } } : null;
+  const doc2 = me2.chg ? { v: 1, items: { ...me2.items }, to: { ...me2.to } } : null;
   me2.chg = false;
   clearTimeout(me2.sv);
   me2.sv = 0;
@@ -105215,13 +105255,95 @@ function ui$1() {
   q2("[data-yd=undo]").disabled = !D$1.ta && D$1.hi <= 0;
   q2("[data-yd=redo]").disabled = !!D$1.ta || D$1.hi >= D$1.H.length;
   const S2 = D$1.ta ? [] : ids().map((id2) => D$1.items[id2]), lk2 = theLink(), pen2 = S2.every((i) => /^(text|ink|shape)$/.test(i.k)), inq = S2.length > 0 && S2.every((i) => i.q !== void 0), n = S2.filter((i) => i.k === "note").length, sw = (a, c, x, on2) => `<button type="button" class="ydcs" data-yd="${a}" data-l="${c}" style="background:${x[1]}" title="${x[0]}" aria-label="色：${x[0]}" aria-pressed="${on2}"></button>`, all2 = (c) => S2.every((i) => i.c === c), b4 = q2(".ydb");
-  const html2 = S2.length ? (n === S2.length ? Object.entries(NOTE).map(([k, x]) => sw("nc", k, x, all2(k))).join("") + '<i class="yds"></i>' : pen2 ? COL.map((c, k) => sw("ic", c, [["黒", "グレー", "薄いグレー", "赤", "青"][k], c], all2(c))).join("") + '<i class="yds"></i>' : "") + (S2.length === 1 && /note|text|frame/.test(S2[0].k) ? btn("edit", "pen", S2[0].k === "frame" ? "名前を変更（Enter）" : "文を編集（Enter）") : "") + (S2.some(canLink) ? btn(inq ? "sout" : "sin", inq ? "seqx" : "seq", inq ? "順番から削除" : "順番に追加") : "") + btn("copy", "copy", "コピー（Ctrl+C）") + btn("dup", "dup", "複製（Ctrl+D）") + btn("front", "front", "最前面へ（]）") + btn("rear", "rear", "最背面へ（[）") + btn("del", "clr", "削除（Delete）") : lk2 ? btn("turn", "turn", "向きを反対にする") + btn("del", "clr", "線を削除（Delete）") : t2 === "ptr" && D$1.pasteBar ? '<button type="button" class="b" data-yd="paste">貼り付け</button>' : t2 === "link" ? `<span>${D$1.lk ? "つなぐ先のカードを選びます" : "カードからカードへドラッグします"}</span>` : t2 === "shape" ? [["line", "直線"], ["arrow", "矢印"], ["rect", "四角"], ["oval", "円"]].map(([k, x]) => btn("k-" + k, k, x, ` aria-pressed="${s.shape.k === k}"`)).join("") : t2 === "note" ? Object.entries(NOTE).map(([k, x]) => sw("nc", k, x, s.nc === k)).join("") : "";
+  const html2 = S2.length ? (n === S2.length ? Object.entries(NOTE).map(([k, x]) => sw("nc", k, x, all2(k))).join("") + '<i class="yds"></i>' : pen2 ? COL.map((c, k) => sw("ic", c, [["黒", "グレー", "薄いグレー", "赤", "青"][k], c], all2(c))).join("") + '<i class="yds"></i>' : "") + (S2.length === 1 && /note|text|frame/.test(S2[0].k) ? btn("edit", "pen", S2[0].k === "frame" ? "名前を変更（Enter）" : "文を編集（Enter）") : "") + (S2.some(canLink) ? btn(inq ? "sout" : "sin", inq ? "seqx" : "seq", inq ? "順番から削除" : "順番に追加") : "") + btn("cv", "conv", "変換（M）") + btn("copy", "copy", "コピー（Ctrl+C）") + btn("dup", "dup", "複製（Ctrl+D）") + btn("front", "front", "最前面へ（]）") + btn("rear", "rear", "最背面へ（[）") + btn("del", "clr", "削除（Delete）") : lk2 ? btn("turn", "turn", "向きを反対にする") + btn("del", "clr", "線を削除（Delete）") : t2 === "ptr" && D$1.pasteBar ? '<button type="button" class="b" data-yd="paste">貼り付け</button>' : t2 === "link" ? `<span>${D$1.lk ? "つなぐ先のカードを選びます" : "カードからカードへドラッグします"}</span>` : t2 === "shape" ? [["line", "直線"], ["arrow", "矢印"], ["rect", "四角"], ["oval", "円"]].map(([k, x]) => btn("k-" + k, k, x, ` aria-pressed="${s.shape.k === k}"`)).join("") : t2 === "note" ? Object.entries(NOTE).map(([k, x]) => sw("nc", k, x, s.nc === k)).join("") : "";
   if (b4.dataset.h !== html2) {
     b4.dataset.h = html2;
     b4.innerHTML = html2;
   }
   b4.hidden = !html2;
+  if (D$1.cvs && D$1.cvs !== cvKey()) cvShut();
   strip$1();
+}
+const KIND = { s: ["構成のシーン", "構成", "シーンを開く"], r: ["台本の行", "台本", "台本の行を開く"], c: ["絵コンテのコマ", "絵コンテ", "コマを開く"] };
+const cvKey = () => [...D$1.sel].join() + "|" + !!D$1.ta + D$1.hi, made = (id2, k) => {
+  const x = D$1.to[id2]?.[k];
+  return x && D$1.h.has(k, x) ? x : null;
+};
+function cvShut() {
+  if (D$1.cvs) {
+    D$1.cvs = "";
+    D$1.cvL = null;
+    D$1.cvp.hidden = true;
+  }
+}
+function cvOpen(seq) {
+  if (D$1.cvs) {
+    cvShut();
+    return;
+  }
+  const S2 = seq ? seqOf(D$1.items) : ids();
+  if (!S2.length) return;
+  const C2 = seq ? S2 : inOrder(D$1.items, units(D$1.items, S2));
+  D$1.cvL = C2.length ? C2.map((k) => [k]) : [S2];
+  D$1.cvn = !C2.length;
+  D$1.cvs = cvKey();
+  D$1.cvp.classList.toggle("ydcq", !!seq);
+  cvUi();
+}
+function cvUi(k) {
+  const L2 = D$1.cvL, n = L2.length, one2 = n === 1 && !D$1.cvn && L2[0][0], b4 = (a, l, t2, no2) => `<button type="button" data-yd="${a}" data-l="${l}"${no2 ? ' disabled title="' + no2 + '"' : ""}>${t2}</button>`;
+  if (k) {
+    const m = L2.filter(([id2]) => made(id2, k)).length;
+    D$1.cvp.innerHTML = `<p>${n === 1 ? "このカードは、変換済みです。" : `${n} 枚のうち ${m} 枚は、変換済みです。`}${k === "c" ? "書き換えると、コマに描き足した線も置き換わります。" : ""}</p>` + b4("cvo", k, n === m ? "変換したものを書き換える" : "変換済みのものは書き換え、残りは追加") + b4("cva", k, n === 1 ? "新しく追加" : "すべて新しく追加");
+  } else D$1.cvp.innerHTML = (n > 1 ? `<p>${n} 枚を、${D$1.cvp.classList.contains("ydcq") || L2.every(([id2]) => D$1.items[id2].q !== void 0) ? "カードの順番" : "並んでいる順"}に変換します。</p>` : "") + Object.entries(KIND).map(([x, v]) => b4("cvk", x, v[0] + "にする", !D$1.h.can(x) ? "編集する権限がないため、変換できません" : D$1.cvn && x !== "c" ? "文のあるカードを選んでください" : "")).join("") + (one2 ? ["s", "r", "c"].filter((x) => made(one2, x)).map((x, i) => (i ? "" : "<i></i>") + b4("cvg", x, KIND[x][2])).join("") : "");
+  D$1.cvp.hidden = false;
+  D$1.cvp.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
+}
+async function convert(k, over2) {
+  const me2 = D$1, L2 = me2.cvL;
+  if (!L2 || me2.cvb || !me2.h.can(k)) return;
+  me2.cvb = true;
+  const none2 = me2.cvn;
+  cvShut();
+  try {
+    const G2 = L2.map((g2) => g2.length > 1 ? g2 : group(me2.items, g2[0]));
+    if (k === "c") {
+      say(me2, "画像を作成しています…");
+      await Promise.all(G2.flat().map((x) => me2.items[x]).filter((i) => i && i.k === "img").map((i) => photo(i.f).job));
+      if (D$1 !== me2) return;
+    }
+    const E2 = [];
+    for (let n = 0; n < L2.length; n++) {
+      const id2 = L2[n][0];
+      if (!me2.items[id2]) continue;
+      E2.push({ id: id2, to: over2 && !none2 ? made(id2, k) : null, ...none2 ? { t: "", x: "" } : words(me2.items, id2), s: none2 ? null : made(id2, "s"), img: k === "c" ? small(G2[n].filter((x) => me2.items[x]), 1280, 720, 6, 24) : null });
+      if (k === "c" && n % 4 === 3) {
+        await new Promise((r) => setTimeout(r));
+        if (D$1 !== me2) return;
+      }
+    }
+    const N2 = me2.h.conv(k, E2);
+    if (!N2) return;
+    if (!none2) {
+      E2.forEach((e, n) => {
+        me2.to = { ...me2.to, [e.id]: { ...me2.to[e.id], [k]: N2[n] } };
+      });
+      me2.chg = true;
+      save$1();
+    }
+    const up2 = E2.filter((e) => e.to).length, add2 = E2.length - up2, u = k === "s" ? "シーン" : k === "r" ? "行" : "コマ";
+    say(me2, "");
+    note(me2, `${KIND[k][1]}${add2 ? `に ${add2} ${u}を追加しました` : `の ${up2} ${u}を書き換えました`}${add2 && up2 ? `（${up2} ${u}は書き換え）` : ""}`);
+    ui$1();
+    dirty$1();
+  } catch {
+    if (D$1 === me2) {
+      say(me2, "");
+      me2.h.toast("変換できませんでした");
+    }
+  } finally {
+    me2.cvb = false;
+  }
 }
 const setSeq = (L2) => {
   const ch = {};
@@ -105234,19 +105356,19 @@ const setSeq = (L2) => {
   });
   change$1(ch);
 };
-function small(L2, w, h2) {
-  const c = mk(w, h2), g2 = c.getContext("2d"), I2 = L2.map((k) => D$1.items[k]).sort((a, b22) => a.z - b22.z), b4 = L2.length ? area(D$1.items[L2[0]]) : [0, 0, 1, 1], s = Math.min(1.2, (w - 8) / (b4[2] - b4[0]), (h2 - 8) / (b4[3] - b4[1]));
+function small(L2, w, h2, max2 = 1.2, pad2 = 4) {
+  const c = mk(w, h2), g2 = c.getContext("2d"), I2 = L2.map((k) => D$1.items[k]).sort((a, b22) => a.z - b22.z), b4 = max2 > 2 && !canLink(D$1.items[L2[0]]) ? join(I2.map(area)) : area(D$1.items[L2[0]]), s = Math.min(max2, (w - pad2 * 2) / (b4[2] - b4[0]), (h2 - pad2 * 2) / (b4[3] - b4[1]));
   g2.fillStyle = "#fff";
   g2.fillRect(0, 0, w, h2);
   g2.setTransform(s, 0, 0, s, w / 2 - (b4[0] + b4[2]) / 2 * s, h2 / 2 - (b4[1] + b4[3]) / 2 * s);
   I2.forEach((i) => draw$1(g2, i));
-  return c.toDataURL("image/jpeg", 0.8);
+  return c.toDataURL("image/jpeg", max2 > 2 ? 0.86 : 0.8);
 }
 function strip$1() {
   D$1.el.querySelector("[data-yd=flow]").setAttribute("aria-expanded", !D$1.fw.hidden);
   if (D$1.fw.hidden) return;
   const L2 = seqOf(D$1.items), G2 = L2.map((id2) => group(D$1.items, id2)), key2 = G2.flatMap((g2) => g2.map((k) => D$1.items[k])), sel5 = ids(), sig2 = L2.join() + "|" + sel5.join() + [...IM.values()].filter((v) => v.im).length, q2 = (k) => D$1.fw.querySelector(`[data-yd=${k}]`), n = sel5.length === 1 ? L2.indexOf(sel5[0]) : -1;
-  q2("play").disabled = !L2.length;
+  q2("play").disabled = q2("cvq").disabled = !L2.length;
   q2("chain").disabled = !links().length;
   q2("sout").disabled = !sel5.some((k) => L2.includes(k));
   q2("mvl").disabled = n <= 0;
@@ -105334,7 +105456,7 @@ function stop() {
 const KEYS$1 = [
   ["指のジェスチャー", [["2 本指でタップ", "元に戻す"], ["3 本指でタップ", "やり直す"], ["4 本指でタップ", "メニューを隠す・表示"], ["2 本指で動かす", "移動・拡大・縮小"], ["1 本指で長押し（ペン・鉛筆）", "色を取得"], ["付箋・文字を 2 回タップ", "文を編集"], ["1 枚ずつ表示中にタップ", "左側は前、右側は次のカード"]]],
   ["道具", [["V ・ H", "選択・用紙を移動"], ["スペース（押している間）", "用紙を移動"], ["K ・ T ・ U", "付箋・文字・図形"], ["Shift+U", "図形の種類を切り替え"], ["G ・ L ・ F", "画像を追加・カードをつなぐ・枠"], ["P ・ N ・ E", "ペン・鉛筆・消しゴム"], ["X", "消しゴムと前の道具を切り替え"], ["Q", "囲んで選択"], ["S", "色・太さ・濃さ"], ["1〜5", "色を選ぶ"], ["I ・ Alt+クリック", "色を取得"]]],
-  ["編集", [["Ctrl+Z", "元に戻す"], ["Ctrl+Y ・ Ctrl+Shift+Z", "やり直す"], ["Ctrl+A", "すべて選択"], ["Shift+クリック", "選択に追加・解除"], ["Ctrl+C ・ X ・ V", "コピー・切り取り・貼り付け（画像と文も）"], ["Ctrl+D", "複製"], ["Delete", "削除"], ["矢印キー", "選んだものを移動"], ["] ・ [", "最前面・最背面へ（選んでいるとき）"], ["[ ・ ]", "太さ（ペンなど）"], ["Enter", "文を編集"]]],
+  ["編集", [["Ctrl+Z", "元に戻す"], ["Ctrl+Y ・ Ctrl+Shift+Z", "やり直す"], ["Ctrl+A", "すべて選択"], ["Shift+クリック", "選択に追加・解除"], ["Ctrl+C ・ X ・ V", "コピー・切り取り・貼り付け（画像と文も）"], ["Ctrl+D", "複製"], ["M", "構成・台本・絵コンテに変換"], ["Delete", "削除"], ["矢印キー", "選んだものを移動"], ["] ・ [", "最前面・最背面へ（選んでいるとき）"], ["[ ・ ]", "太さ（ペンなど）"], ["Enter", "文を編集"]]],
   ["表示", [["Ctrl++ ・ Ctrl+-", "拡大・縮小"], ["0", "全体を表示"], ["O", "カードの順番"], ["Shift+Enter", "1 枚ずつ表示"], ["Shift+F", "メニューを隠す・表示"], ["?", "操作の一覧"], ["Esc", "選択を解除・閉じる"]]]
 ];
 function pickColor$1([x, y]) {
@@ -105678,6 +105800,19 @@ function bind$1() {
       const id2 = theLink(), l = id2 && D$1.items[id2];
       if (l) change$1({ [id2]: { ...l, a: l.b, b: l.a } });
     },
+    cv: () => cvOpen(),
+    cvq: () => cvOpen(true),
+    cvk: (k) => {
+      if (!D$1.cvn && D$1.cvL.some(([id2]) => made(id2, k))) cvUi(k);
+      else convert(k);
+    },
+    cvo: (k) => convert(k, true),
+    cva: (k) => convert(k),
+    cvg: async (k) => {
+      const id2 = made(D$1.cvL[0][0], k), h2 = D$1.h;
+      await close$1();
+      if (!D$1 && id2) h2.go(k, id2);
+    },
     copy: () => {
       CLIP = clip();
       if (CLIP) {
@@ -105734,6 +105869,7 @@ function bind$1() {
     if (D$1.closing) return;
     ev2.preventDefault();
     D$1.nope = false;
+    cvShut();
     if (D$1.show) {
       if (ev2.isPrimary && ev2.button === 0) D$1.shp = [ev2.clientX, ev2.clientY];
       return;
@@ -106123,6 +106259,7 @@ function bind$1() {
       l: act2.link,
       f: act2.frame,
       o: act2.flow,
+      m: act2.cv,
       s: act2.line,
       0: fit$1,
       "?": act2.keys,
@@ -106139,7 +106276,7 @@ function bind$1() {
       },
       "]": () => S2 ? stack(1) : thick(1),
       "[": () => S2 ? stack(-1) : thick(-1),
-      escape: () => !D$1.kh.hidden ? helpUi(D$1, false) : el2.classList.contains("ydbr") ? act2.bare() : S2 || D$1.lk || D$1.pasteBar ? (D$1.lk = D$1.pasteBar = null, pickSel([])) : !D$1.pp.hidden ? press(D$1, false) : !D$1.pn.hidden ? lineUi(D$1, false) : act2.close(),
+      escape: () => D$1.cvs ? (cvShut(), el2.focus({ preventScroll: true })) : !D$1.kh.hidden ? helpUi(D$1, false) : el2.classList.contains("ydbr") ? act2.bare() : S2 || D$1.lk || D$1.pasteBar ? (D$1.lk = D$1.pasteBar = null, pickSel([])) : !D$1.pp.hidden ? press(D$1, false) : !D$1.pn.hidden ? lineUi(D$1, false) : act2.close(),
       ...S2 ? { delete: del, backspace: del, enter: act2.edit, arrowleft: () => nudge(-n, 0), arrowright: () => nudge(n, 0), arrowup: () => nudge(0, -n), arrowdown: () => nudge(0, n) } : {}
     }[k];
     if (f2) {
