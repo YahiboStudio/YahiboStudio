@@ -19373,7 +19373,7 @@ function paintRoll() {
     g2.globalAlpha = 1;
   }
   if (tc2) SEL.forEach(function(n) {
-    var q22 = gripAt(c, n), y2 = yOf(n.p) + kh / 2;
+    var q22 = gripAt$1(c, n), y2 = yOf(n.p) + kh / 2;
     if (y2 < RH || y2 > bot || SEL.length > 40) return;
     g2.fillStyle = sel5;
     g2.fillRect(q22 - 11, y2 - 1, 6, 2);
@@ -19581,13 +19581,13 @@ function tapN(n) {
   audioInit();
   midiTap(c.tr, n.p, n.v, Math.min(0.5, Math.max(0.12, n.d || 0.2)));
 }
-function gripAt(c, n) {
+function gripAt$1(c, n) {
   return xOf(c.start + n.t + n.d - c.in) + 11;
 }
 function hitT(c, x, y) {
   var best = null, bd = 22, kh = P0.kh;
   SEL.forEach(function(n) {
-    var d = Math.hypot(gripAt(c, n) + 3 - x, yOf(n.p) + kh / 2 - y);
+    var d = Math.hypot(gripAt$1(c, n) + 3 - x, yOf(n.p) + kh / 2 - y);
     if (d < bd) {
       bd = d;
       best = n;
@@ -79610,7 +79610,7 @@ function init$e() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/28 12:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/28 13:27"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -105225,6 +105225,7 @@ function frame$1() {
       }
     }
   }
+  if (!o) drawGrips(g2, scr);
   if (D$1.hov && !D$1.pan && /^(pen|pencil|era)$/.test(D$1.eraHov ? "era" : tool$1())) {
     const r = Math.max(1.5, D$1.set[D$1.eraHov ? "era" : tool$1()].s / 2 * v.s);
     for (const [c, w] of [["#fff", 2.5], [INK, 1]]) {
@@ -105251,6 +105252,61 @@ function box(g2, a, b4, f2) {
     g2.strokeStyle = c;
     g2.lineWidth = l;
     g2.strokeRect(x, y, w, h2);
+  }
+}
+function grips() {
+  if (D$1.ta || D$1.show || tool$1() !== "ptr") return [];
+  const O = order(), v = D$1.v;
+  if (D$1.gpo !== O) {
+    D$1.gpo = O;
+    D$1.gps = O.flatMap(([id2, i], n) => {
+      if (!canLink(i)) return [];
+      const x = i.x + i.w, y = i.y + i.h / 2;
+      let c = false;
+      for (let m = n + 1; m < O.length && !c; m++) {
+        const j2 = O[m][1];
+        c = canLink(j2) && j2.k !== "frame" && x >= j2.x && x <= j2.x + j2.w && y >= j2.y && y <= j2.y + j2.h;
+      }
+      return [[id2, x, y, c]];
+    });
+  }
+  return D$1.gps.filter(([id2, x, y, c]) => {
+    const i = D$1.items[id2], px = x * v.s + v.x, py = y * v.s + v.y;
+    return px > -20 && py > -20 && px < D$1.bw + 20 && py < D$1.bh + 20 && (D$1.sel.has(id2) && D$1.sel.size === 1 || !c && Math.min(i.w, i.h) * v.s >= 44);
+  });
+}
+function gripAt(ev2) {
+  const [x, y] = pt$1(ev2), m = (ev2.pointerType === "mouse" ? 13 : 20) / D$1.v.s;
+  let b4 = null, d = m;
+  for (const [id2, a, c] of grips()) {
+    const r = Math.hypot(a - x, c - y);
+    if (r <= d) {
+      d = r;
+      b4 = id2;
+    }
+  }
+  return b4;
+}
+function drawGrips(g2, scr) {
+  for (const [id2, x, y] of grips()) {
+    const p = scr([x, y]), on2 = D$1.lk === id2 || D$1.gh === id2;
+    g2.beginPath();
+    g2.arc(p[0], p[1], 11, 0, 6.2832);
+    g2.fillStyle = on2 ? INK : "#fff";
+    g2.fill();
+    g2.strokeStyle = on2 ? INK : "#6e6e6e";
+    g2.lineWidth = 1.2;
+    g2.stroke();
+    g2.strokeStyle = on2 ? "#fff" : INK;
+    g2.lineWidth = 1.6;
+    g2.lineCap = g2.lineJoin = "round";
+    g2.beginPath();
+    g2.moveTo(p[0] - 5, p[1]);
+    g2.lineTo(p[0] + 5, p[1]);
+    g2.moveTo(p[0] + 1, p[1] - 4);
+    g2.lineTo(p[0] + 5, p[1]);
+    g2.lineTo(p[0] + 1, p[1] + 4);
+    g2.stroke();
   }
 }
 function mates(g2, scr) {
@@ -105383,6 +105439,8 @@ function remote(me2, ch) {
   for (const [id2, , b4] of P2) if (!b4) {
     D$1.sel.delete(id2);
     if (D$1.lk === id2) D$1.lk = null;
+    if (D$1.op?.t === "link" && D$1.op.a === id2) cancel();
+    else if (D$1.op?.b === id2) D$1.op.b = null;
   }
   damage(P2.flatMap(([, a, b4]) => [a, b4]).filter((i) => i && i.k !== "link").map(area));
   if (D$1.show) {
@@ -106094,7 +106152,7 @@ function stop() {
   D$1.el.focus({ preventScroll: true });
 }
 const KEYS$1 = [
-  ["指のジェスチャー", [["2 本指でタップ", "元に戻す"], ["3 本指でタップ", "やり直す"], ["4 本指でタップ", "メニューを隠す・表示"], ["2 本指で動かす", "移動・拡大・縮小"], ["1 本指で長押し（ペン・鉛筆）", "色を取得"], ["付箋・文字を 2 回タップ", "文を編集"], ["1 枚ずつ表示中にタップ", "左側は前、右側は次のカード"]]],
+  ["指のジェスチャー", [["2 本指でタップ", "元に戻す"], ["3 本指でタップ", "やり直す"], ["4 本指でタップ", "メニューを隠す・表示"], ["2 本指で動かす", "移動・拡大・縮小"], ["1 本指で長押し（ペン・鉛筆）", "色を取得"], ["カードの右端の矢印をドラッグ", "ほかのカードにつなぐ"], ["付箋・文字を 2 回タップ", "文を編集"], ["1 枚ずつ表示中にタップ", "左側は前、右側は次のカード"]]],
   ["道具", [["V ・ H", "選択・用紙を移動"], ["スペース（押している間）", "用紙を移動"], ["K ・ T ・ U", "付箋・文字・図形"], ["Shift+U", "図形の種類を切り替え"], ["G ・ L ・ F", "画像を追加・カードをつなぐ・枠"], ["P ・ N ・ E", "ペン・鉛筆・消しゴム"], ["X", "消しゴムと前の道具を切り替え"], ["Q", "囲んで選択"], ["S", "色・太さ・濃さ"], ["1〜5", "色を選ぶ"], ["I ・ Alt+クリック", "色を取得"]]],
   ["編集", [["Ctrl+Z", "元に戻す"], ["Ctrl+Y ・ Ctrl+Shift+Z", "やり直す"], ["Ctrl+A", "すべて選択"], ["Shift+クリック", "選択に追加・解除"], ["Ctrl+C ・ X ・ V", "コピー・切り取り・貼り付け（画像と文も）"], ["Ctrl+D", "複製"], ["M", "構成・台本・絵コンテに変換"], ["Delete", "削除"], ["矢印キー", "選んだものを移動"], ["] ・ [", "最前面・最背面へ（選んでいるとき）"], ["[ ・ ]", "太さ（ペンなど）"], ["Enter", "文を編集"]]],
   ["表示", [["Ctrl++ ・ Ctrl+-", "拡大・縮小"], ["0", "全体を表示"], ["O", "カードの順番"], ["Shift+Enter", "1 枚ずつ表示"], ["Shift+F", "メニューを隠す・表示"], ["?", "操作の一覧"], ["Esc", "選択を解除・閉じる"]]]
@@ -106218,6 +106276,10 @@ const card$1 = (x, y, ev2) => {
 };
 function tie(a, b4) {
   D$1.lk = null;
+  if (!D$1.items[a] || !D$1.items[b4]) {
+    ui$1();
+    return;
+  }
   if (links().some(([, l]) => l.a === a && l.b === b4 || l.a === b4 && l.b === a)) {
     note(D$1, "この 2 つは、つながっています");
     ui$1();
@@ -106331,6 +106393,7 @@ function drop(o, ev2) {
       if (D$1.lk && D$1.lk !== o.a) tie(D$1.lk, o.a);
       else {
         D$1.lk = D$1.lk ? null : o.a;
+        if (D$1.lk && tool$1() === "ptr") note(D$1, "つなぐ先のカードを選びます");
         ui$1();
       }
     } else {
@@ -106570,6 +106633,22 @@ function bind$1() {
     }
     const t2 = isEra(ev2) ? "era" : tool$1(), [wx, wy] = pt$1(ev2), o = { pid: ev2.pointerId, touch: ev2.pointerType === "touch", x: wx, y: wy, sx: ev2.clientX, sy: ev2.clientY, ids: [], from: {} };
     if (t2 === "ptr") {
+      const gp = gripAt(ev2);
+      if (gp && !ev2.shiftKey) {
+        D$1.op = { ...o, t: "link", a: gp, b: null, x1: wx, y1: wy };
+        dirty$1();
+        return;
+      }
+      if (D$1.lk) {
+        const c = card$1(wx, wy, ev2);
+        if (c && c !== D$1.lk) {
+          tie(D$1.lk, c);
+          dirty$1();
+          return;
+        }
+        D$1.lk = null;
+        dirty$1();
+      }
       if (had2 && !at(wx, wy, tol(ev2))) {
         pickSel([]);
         return;
@@ -106613,6 +106692,14 @@ function bind$1() {
     if (ev2.pointerType !== "touch") {
       D$1.hov = [x, y];
       aware();
+      if (!D$1.op && !D$1.P.size) {
+        const h2 = tool$1() === "ptr" ? gripAt(ev2) : null;
+        if (h2 !== D$1.gh) {
+          D$1.gh = h2;
+          cv.style.cursor = h2 ? "crosshair" : "";
+          dirty$1();
+        }
+      }
       D$1.eraHov = isEra(ev2);
       if (/^(pen|pencil|era)$/.test(tool$1()) || D$1.eraHov) dirty$1();
     } else D$1.hov = null;
