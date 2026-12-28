@@ -72477,7 +72477,7 @@ function parse(buf) {
     return { meta: { w: psd2.width, h: psd2.height, L: L2 }, ly, full: psd2.canvas || null };
   });
 }
-function blobOf(m) {
+function blobOf$1(m) {
   if (HOST) return fetch(HOST.media.url(m.path)).then(function(r) {
     if (!r.ok) throw new Error("ファイルを読めませんでした");
     return r.arrayBuffer();
@@ -72491,7 +72491,7 @@ function mem(m) {
   var x = MEM[m.id];
   if (x) return x;
   x = MEM[m.id] = { st: "load", ly: [], cache: {}, keys: [] };
-  blobOf(m).then(parse).then(function(r) {
+  blobOf$1(m).then(parse).then(function(r) {
     x.ly = r.ly;
     x.st = "ok";
     clearFxCache();
@@ -76814,7 +76814,7 @@ function paint$1() {
   });
 }
 var fov0 = 2 * Math.atan(BASE_H / 2 / camDist(16 / 9)) * 180 / Math.PI;
-function shot(L2, m, W2, H2, o) {
+function shot$1(L2, m, W2, H2, o) {
   var c = { id: "mde", type: "media", md: "glb", m: m.id, mdS: 900, mdA: -1, vrB: "off", vrW: 0, start: 0, in: 0, out: 9e5 };
   if (o.ex) c[exKey(o.ex)] = 100;
   if (o.raw) {
@@ -76848,7 +76848,7 @@ function render$3() {
   var m = med(), L2 = three(), v = S.mde, cv = document.querySelector("#mded [data-mdcv]");
   if (!m || !L2 || !cv) return;
   var b4 = cv.parentElement.getBoundingClientRect(), k = Math.min(window.devicePixelRatio || 1, 2, 1600 / Math.max(b4.width, b4.height, 1)), W2 = Math.max(2, Math.round(b4.width * k)), H2 = Math.max(2, Math.round(b4.height * k));
-  var o = { rx: v.rx, ry: v.ry, z: v.z, px: v.px, py: v.py, ex: v.tab === "ex" && v.xs ? v.xs : v.ex, solo: v.tab === "mat" && v.solo ? v.sel : null, raw: v.tab === "bone", keep: 1, play: !!PL, t: PL ? Math.min(PLAY, (performance.now() - PL) / 1e3) : 0 }, ready2 = !!parts(m), im = shot(L2, m, W2, H2, o);
+  var o = { rx: v.rx, ry: v.ry, z: v.z, px: v.px, py: v.py, ex: v.tab === "ex" && v.xs ? v.xs : v.ex, solo: v.tab === "mat" && v.solo ? v.sel : null, raw: v.tab === "bone", keep: 1, play: !!PL, t: PL ? Math.min(PLAY, (performance.now() - PL) / 1e3) : 0 }, ready2 = !!parts(m), im = shot$1(L2, m, W2, H2, o);
   if (cv.width !== W2 || cv.height !== H2) {
     cv.width = W2;
     cv.height = H2;
@@ -76871,7 +76871,7 @@ function render$3() {
     }
     return;
   }
-  var im2 = shot(L2, m, W2, H2, Object.assign({ ids: v.sel }, o));
+  var im2 = shot$1(L2, m, W2, H2, Object.assign({ ids: v.sel }, o));
   if (!im2) return;
   var t2 = document.createElement("canvas");
   t2.width = W2;
@@ -76931,7 +76931,7 @@ function thumbs() {
   (function step2() {
     var c = L0.shift();
     if (!c || !S.mde || !med() || TH$1.key !== key2) return;
-    var im = shot(L2, med(), 240, 150, { rx: 0, ry: RY0 - 12, z, px: 0, py, ex: c.dataset.mdth, solo: null });
+    var im = shot$1(L2, med(), 240, 150, { rx: 0, ry: RY0 - 12, z, px: 0, py, ex: c.dataset.mdth, solo: null });
     if (im) {
       var x = c.getContext("2d");
       x.clearRect(0, 0, 240, 150);
@@ -79610,7 +79610,7 @@ function init$e() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/28 17:57"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/28 18:05"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -104862,6 +104862,55 @@ const co = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   pull: pull$1,
   share
 }, Symbol.toStringTag, { value: "Module" }));
+function pdf(P2, margin = 24) {
+  const out = [], at2 = [], enc2 = new TextEncoder();
+  let n = 0;
+  const put2 = (x2) => {
+    const b22 = typeof x2 === "string" ? enc2.encode(x2) : x2;
+    out.push(b22);
+    n += b22.length;
+  }, obj = (i, f2) => {
+    at2[i] = n;
+    put2(`${i} 0 obj
+`);
+    f2();
+    put2("\nendobj\n");
+  }, r = (v) => String(Math.round(v * 100) / 100);
+  put2("%PDF-1.4\n");
+  put2(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, () => put2("<</Type/Catalog/Pages 2 0 R>>"));
+  obj(2, () => put2(`<</Type/Pages/Count ${P2.length}/Kids[${P2.map((_, i) => `${3 + i * 3} 0 R`).join(" ")}]>>`));
+  P2.forEach((p, i) => {
+    const wide = p.w >= p.h, W2 = wide ? 841.89 : 595.28, H2 = wide ? 595.28 : 841.89, s = Math.min((W2 - margin * 2) / p.w, (H2 - margin * 2) / p.h), w = p.w * s, h2 = p.h * s, c = `q ${r(w)} 0 0 ${r(h2)} ${r((W2 - w) / 2)} ${r((H2 - h2) / 2)} cm /I Do Q`, k = 3 + i * 3;
+    obj(k, () => put2(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W2} ${H2}]/Resources<</XObject<</I ${k + 2} 0 R>>>>/Contents ${k + 1} 0 R>>`));
+    obj(k + 1, () => put2(`<</Length ${c.length}>>stream
+${c}
+endstream`));
+    obj(k + 2, () => {
+      put2(`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.jpg.length}>>stream
+`);
+      put2(p.jpg);
+      put2("\nendstream");
+    });
+  });
+  const x = n;
+  put2(`xref
+0 ${at2.length}
+0000000000 65535 f 
+${at2.slice(1).map((v) => String(v).padStart(10, "0") + " 00000 n \n").join("")}trailer
+<</Size ${at2.length}/Root 1 0 R>>
+startxref
+${x}
+%%EOF
+`);
+  const b4 = new Uint8Array(n);
+  let o = 0;
+  for (const v of out) {
+    b4.set(v, o);
+    o += v.length;
+  }
+  return b4;
+}
 const CKEY$1 = "ysw.board.set", INK = "#26282b";
 const DEF = { tool: "pen", pen: { s: 4, o: 1, c: COL[0] }, pencil: { s: 5, o: 1, c: COL[0] }, era: { s: 24 }, fill: {}, shape: { s: 3, o: 1, c: COL[0], k: "arrow" }, text: { s: 24, o: 1, c: COL[0] }, cc: "#2f9e58", k: 3, pr: true, fg: "", nc: "y" };
 I.ptr = '<path d="M6 3.500l12.500 8.500-5.700 1.200L9.600 18.500z"/>';
@@ -104877,6 +104926,7 @@ I.copy = '<path d="M8 5H5v16h14V5h-3"/><rect x="8" y="3" width="8" height="4"/>'
 I.turn = '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>';
 I.chain = '<circle cx="5" cy="6" r="2.200"/><circle cx="5" cy="18" r="2.200"/><path d="M5 8.200v7.600M11 6h9M11 12h9M11 18h9"/>';
 I.conv = '<path d="M4 12a8 8 0 0113.500-5.800L20 8.500M20 4v4.500h-4.500M20 12a8 8 0 01-13.500 5.800L4 15.500M4 20v-4.500h4.500"/>';
+I.out = '<path d="M12 3v12M7.500 10.500L12 15l4.500-4.500M4 15v5h16v-5"/>';
 let D$1 = null, CLIP = null;
 const isOpen$1 = () => !!D$1, icon = sv;
 const inUse$1 = async (id2) => {
@@ -105259,21 +105309,27 @@ function grips() {
   const O = order(), v = D$1.v;
   if (D$1.gpo !== O) {
     D$1.gpo = O;
-    D$1.gps = O.flatMap(([id2, i], n) => {
-      if (!canLink(i)) return [];
-      const x = i.x + i.w, y = i.y + i.h / 2;
-      let c = false;
+    D$1.gps = /* @__PURE__ */ new Map();
+  }
+  const under2 = (n, x, y) => {
+    const id2 = O[n][0];
+    let c = D$1.gps.get(id2);
+    if (c === void 0) {
+      c = false;
       for (let m = n + 1; m < O.length && !c; m++) {
         const j2 = O[m][1];
-        c = canLink(j2) && j2.k !== "frame" && x >= j2.x && x <= j2.x + j2.w && y >= j2.y && y <= j2.y + j2.h;
+        c = x >= j2.x && x <= j2.x + j2.w && y >= j2.y && y <= j2.y + j2.h && canLink(j2) && j2.k !== "frame";
       }
-      return [[id2, x, y, c]];
-    });
-  }
-  return D$1.gps.filter(([id2, x, y, c]) => {
-    const i = D$1.items[id2], px = x * v.s + v.x, py = y * v.s + v.y;
-    return px > -20 && py > -20 && px < D$1.bw + 20 && py < D$1.bh + 20 && (D$1.sel.has(id2) && D$1.sel.size === 1 || !c && Math.min(i.w, i.h) * v.s >= 44);
+      D$1.gps.set(id2, c);
+    }
+    return c;
+  }, out = [];
+  O.forEach(([id2, i], n) => {
+    if (!canLink(i)) return;
+    const x = i.x + i.w, y = i.y + i.h / 2, px = x * v.s + v.x, py = y * v.s + v.y;
+    if (px > -20 && py > -20 && px < D$1.bw + 20 && py < D$1.bh + 20 && (D$1.sel.size === 1 && D$1.sel.has(id2) || Math.min(i.w, i.h) * v.s >= 44 && !under2(n, x, y))) out.push([id2, x, y]);
   });
+  return out;
 }
 function gripAt(ev2) {
   const [x, y] = pt$1(ev2), m = (ev2.pointerType === "mouse" ? 13 : 20) / D$1.v.s;
@@ -105547,10 +105603,10 @@ async function open$1(h2, id2, srv) {
     const r = tb.getBoundingClientRect();
     if (r.top <= 0 && r.height && r.height < 60) el2.style.top = r.bottom + "px";
   }
-  el2.innerHTML = `<div class="ydt"><span class="ydtl">${btn("close", "back", "ボードの一覧に戻る")}<i class="yds"></i>${btn("undo", "un", "元に戻す（Ctrl+Z）")}${btn("redo", "re", "やり直す（Ctrl+Y）")}<i class="yds"></i>${LINE_BTN}</span><span class="ydn"><input type="text" class="ydbn" maxlength="60" aria-label="ボードの名前" title="ボードの名前"></span><span class="ydtr"><span class="ydus" role="img" hidden></span>${btn("flow", "seq", "カードの順番（O）", ' aria-expanded="false"')}</span></div>
-<div class="ydl">${btn("ptr", "ptr", "選択して移動（V）")}${btn("hand", "hand", "用紙を移動（H・スペース）")}<i></i>${btn("note", "note", "付箋（K）")}${btn("text", "text", "文字（T）")}${btn("img", "img", "画像を追加（G）")}${btn("shape", "shape", "図形（U）")}${btn("link", "link", "カードをつなぐ（L）")}${btn("frame", "frame", "枠（F）")}<i></i>${btn("pen", "pen", "ペン（P）")}${btn("pencil", "pencil", "鉛筆（N）")}${btn("era", "era", "消しゴム（E）")}${btn("las", "sel", "囲んで選択（Q）")}</div>
-<div class="ydm"><canvas></canvas><button type="button" class="b ydbx" data-yd="bare" hidden>メニューを表示</button><span class="ydst" role="status"></span>${FINGER_ASK}<div class="ydb" hidden></div><div class="ydkh" role="dialog" aria-label="操作の一覧" hidden></div><div class="ydz">${btn("keys", "help", "操作の一覧（?）", ' aria-expanded="false"')}${btn("zo", "minus", "縮小")}<span></span>${btn("zi", "plus", "拡大")}${btn("fit", "fit", "全体を表示（0）")}</div><div class="ydp" hidden></div>${LINE_PANEL}<div class="ydcv" role="dialog" aria-label="変換" hidden></div><div class="ydpl" hidden>${btn("sprev", "back", "前のカード（←）")}<span role="status"></span>${btn("snext", "next", "次のカード（→）")}${btn("send", "close", "終わる（Esc）")}</div></div>
-<div class="ydw2" hidden><div class="ydk">${btn("play", "play", "1 枚ずつ表示（Shift+Enter）")}${btn("chain", "chain", "つながりの順に並べる")}${btn("sout", "seqx", "選んだカードを順番から削除")}${btn("mvl", "left", "前へ移動")}${btn("mvr", "right", "後へ移動")}${btn("cvq", "conv", "順番のカードをまとめて変換")}<span></span></div><div class="ydsq" role="group" aria-label="カードの順番"></div></div><input type="file" class="ydfi" accept="image/*" multiple hidden>`;
+  el2.innerHTML = `<div class="ydt"><span class="ydtl">${btn("close", "back", "ボードの一覧に戻る")}<i class="yds"></i>${btn("undo", "un", "元に戻す（Ctrl+Z）")}${btn("redo", "re", "やり直す（Ctrl+Y）")}<i class="yds"></i>${LINE_BTN}</span><span class="ydn"><input type="text" class="ydbn" maxlength="60" aria-label="ボードの名前" title="ボードの名前"></span><span class="ydtr"><span class="ydus" role="img" hidden></span>${btn("out", "out", "書き出し（Shift+S）", ' aria-expanded="false"')}${btn("flow", "seq", "カードの順番（O）", ' aria-expanded="false"')}</span></div>
+<div class="ydl">${btn("ptr", "ptr", "選択して移動（V）")}${btn("hand", "hand", "用紙を移動（H・スペース）")}<i></i>${btn("note", "note", "付箋（K）")}${btn("text", "text", "文字（T）")}${btn("img", "img", "画像・PDF を追加（G）")}${btn("shape", "shape", "図形（U）")}${btn("link", "link", "カードをつなぐ（L）")}${btn("frame", "frame", "枠（F）")}<i></i>${btn("pen", "pen", "ペン（P）")}${btn("pencil", "pencil", "鉛筆（N）")}${btn("era", "era", "消しゴム（E）")}${btn("las", "sel", "囲んで選択（Q）")}</div>
+<div class="ydm"><canvas></canvas><button type="button" class="b ydbx" data-yd="bare" hidden>メニューを表示</button><span class="ydst" role="status"></span>${FINGER_ASK}<div class="ydb" hidden></div><div class="ydkh" role="dialog" aria-label="操作の一覧" hidden></div><div class="ydz">${btn("keys", "help", "操作の一覧（?）", ' aria-expanded="false"')}${btn("zo", "minus", "縮小")}<span></span>${btn("zi", "plus", "拡大")}${btn("fit", "fit", "全体を表示（0）")}</div><div class="ydp" hidden></div>${LINE_PANEL}<div class="ydcv" role="dialog" aria-label="変換" hidden></div><div class="ydcv ydex" role="dialog" aria-label="書き出し" hidden></div><div class="ydpl" hidden>${btn("sprev", "back", "前のカード（←）")}<span role="status"></span>${btn("snext", "next", "次のカード（→）")}${btn("send", "close", "終わる（Esc）")}</div></div>
+<div class="ydw2" hidden><div class="ydk">${btn("play", "play", "1 枚ずつ表示（Shift+Enter）")}${btn("chain", "chain", "つながりの順に並べる")}${btn("sout", "seqx", "選んだカードを順番から削除")}${btn("mvl", "left", "前へ移動")}${btn("mvr", "right", "後へ移動")}${btn("cvq", "conv", "順番のカードをまとめて変換")}<span></span></div><div class="ydsq" role="group" aria-label="カードの順番"></div></div><input type="file" class="ydfi" accept="image/*,.pdf,application/pdf" multiple hidden>`;
   document.body.appendChild(el2);
   document.activeElement?.blur?.();
   D$1.cv = el2.querySelector("canvas");
@@ -105565,6 +105621,7 @@ async function open$1(h2, id2, srv) {
   D$1.sq = el2.querySelector(".ydsq");
   D$1.pl = el2.querySelector(".ydpl");
   D$1.cvp = el2.querySelector(".ydcv");
+  D$1.exp = el2.querySelector(".ydex");
   D$1.fi = el2.querySelector(".ydfi");
   D$1.items = { ...doc2.items };
   D$1.to = { ...doc2.to };
@@ -105802,34 +105859,167 @@ const mid$1 = () => {
   const h2 = D$1.hov && D$1.hov[0] > 0 && D$1.hov[1] > 0 && D$1.hov[0] < D$1.bw && D$1.hov[1] < D$1.bh ? D$1.hov : [D$1.bw / 2, D$1.bh / 2];
   return [(h2[0] - D$1.v.x) / D$1.v.s, (h2[1] - D$1.v.y) / D$1.v.s];
 };
-async function photos(files, at2) {
-  const L2 = [...files].filter((f2) => /^image\//.test(f2.type) || /\.(jpe?g|png|webp|gif|bmp|svg|heic)$/i.test(f2.name)), me2 = D$1, N2 = {};
-  if (!L2.length) {
-    me2.h.toast("画像のファイルを選んでください");
-    return;
+const PAGES = 60;
+async function pdfPages(f2, each) {
+  const lib2 = window.pdfjsLib;
+  if (!lib2) throw new Error("PDF");
+  const doc2 = await lib2.getDocument({ data: await f2.arrayBuffer() }).promise;
+  try {
+    for (let n = 1; n <= Math.min(PAGES, doc2.numPages); n++) {
+      const g2 = await doc2.getPage(n), v = g2.getViewport({ scale: 1 }), w = g2.getViewport({ scale: Math.min(4, 1600 / Math.max(v.width, v.height)) }), c = mk(w.width, w.height), x = c.getContext("2d");
+      x.fillStyle = "#fff";
+      x.fillRect(0, 0, c.width, c.height);
+      await g2.render({ canvasContext: x, viewport: w }).promise;
+      g2.cleanup();
+      const b4 = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.88));
+      c.width = c.height = 0;
+      if (!b4 || await each(b4, n, doc2.numPages) === false) return doc2.numPages;
+    }
+    return doc2.numPages;
+  } finally {
+    doc2.destroy();
   }
-  if (!room(L2.length)) return;
-  let z = top(), x = 0, bad = 0;
-  say(me2, "画像を読み込んでいます…");
-  for (const f2 of L2) {
+}
+async function photos(files, at2, seq) {
+  const isP = (f2) => f2.type === "application/pdf" || /\.pdf$/i.test(f2.name), L2 = [...files].filter((f2) => isP(f2) || /^image\//.test(f2.type) || /\.(jpe?g|png|webp|gif|bmp|svg|heic)$/i.test(f2.name)), me2 = D$1, I2 = [];
+  if (!me2 || me2.view) return false;
+  if (!L2.length) {
+    me2.h.toast("画像か PDF のファイルを選んでください");
+    return false;
+  }
+  if (me2.imp) {
+    note(me2, "読み込みが終わるまでお待ちください");
+    return false;
+  }
+  if (!room(L2.length)) return false;
+  me2.imp = true;
+  let bad = 0, cut2 = false, full2 = false;
+  const put2 = async (b4, q2) => {
+    const m = await addImage(b4);
+    if (D$1 !== me2) return false;
+    if (Object.keys(me2.items).length + I2.length >= MAXN) {
+      full2 = true;
+      return false;
+    }
+    I2.push({ m, q: q2 });
+    return true;
+  };
+  for (let n = 0; n < L2.length && D$1 === me2 && !full2; n++) {
+    say(me2, L2.length > 1 ? `読み込んでいます…（${n + 1} / ${L2.length}）` : "読み込んでいます…");
     try {
-      const m = await addImage(f2), k = Math.min(1, 420 / Math.max(m.w, m.h)), w = Math.round(m.w * k), h2 = Math.round(m.h * k);
-      N2[newId()] = { k: "img", f: m.f, x, y: -h2 / 2, w, h: h2, z: z++ };
-      x += w + 24;
+      if (isP(L2[n])) {
+        if (await pdfPages(L2[n], (b4, k, all2) => {
+          if (D$1 === me2) say(me2, `PDF を読み込んでいます…（${k} / ${Math.min(PAGES, all2)} ページ）`);
+          return put2(b4, true);
+        }) > PAGES) cut2 = true;
+      } else await put2(L2[n], seq);
     } catch {
       bad++;
     }
   }
-  if (D$1 !== me2) return;
+  me2.imp = false;
+  if (D$1 !== me2) return false;
   say(me2, "");
-  const dx = at2[0] - (x - 24) / 2;
-  for (const k in N2) N2[k] = { ...N2[k], x: Math.round(N2[k].x + dx), y: Math.round(N2[k].y + at2[1]) };
-  if (Object.keys(N2).length) {
+  if (I2.length) {
+    const n = I2.length, C2 = n <= 4 ? n : Math.min(8, Math.ceil(Math.sqrt(n * 1.4))), G2 = 24, S2 = n > 12 ? 320 : 420, N2 = {};
+    let z = top(), q2 = Math.max(0, ...seqOf(me2.items).map((k) => me2.items[k].q)), y = 0, W2 = 0;
+    for (let a = 0; a < n; a += C2) {
+      let x = 0, h2 = 0;
+      for (const { m, q: s } of I2.slice(a, a + C2)) {
+        const k = Math.min(1, S2 / Math.max(m.w, m.h)), w = Math.max(1, Math.round(m.w * k)), t2 = Math.max(1, Math.round(m.h * k));
+        N2[newId()] = { k: "img", f: m.f, x, y, w, h: t2, z: z++, ...s ? { q: ++q2 } : {} };
+        x += w + G2;
+        h2 = Math.max(h2, t2);
+      }
+      W2 = Math.max(W2, x - G2);
+      y += h2 + G2;
+    }
+    for (const k in N2) N2[k] = { ...N2[k], x: Math.round(N2[k].x + at2[0] - W2 / 2), y: Math.round(N2[k].y + at2[1] - (y - G2) / 2) };
     D$1.set.tool = "ptr";
     keep$1();
     insert(N2);
+    if (n > 4) fit$1();
   }
-  if (bad) me2.h.toast(`${bad} 枚の画像を読み込めませんでした`);
+  if (bad) me2.h.toast(`${bad} 個のファイルを読み込めませんでした`);
+  else if (cut2) me2.h.toast(`PDF は、はじめの ${PAGES} ページだけを読み込みました`);
+  else if (full2) me2.h.toast(`1 枚のボードに置けるのは ${MAXN.toLocaleString()} 個までです`);
+  return I2.length > 0;
+}
+const add0 = (files) => D$1 ? photos(files, [0, 0], true) : Promise.resolve(false);
+function shot(L2, b4, max2) {
+  const w = b4[2] - b4[0], h2 = b4[3] - b4[1], s = Math.min(max2, 8192 / Math.max(w, h2), Math.sqrt(16e6 / (w * h2))), c = mk(w * s, h2 * s), g2 = c.getContext("2d"), S2 = new Set(L2);
+  g2.fillStyle = "#fff";
+  g2.fillRect(0, 0, c.width, c.height);
+  g2.setTransform(s, 0, 0, s, -b4[0] * s, -b4[1] * s);
+  for (const [id2, i] of order()) if (S2.has(id2)) draw$1(g2, i);
+  for (const [, l] of links()) if (S2.has(l.a) && S2.has(l.b)) {
+    const p = pathOf(l);
+    if (p) drawLink(g2, p, "#6e6e6e", 2);
+  }
+  return c;
+}
+const blobOf = (c, t2, q2) => new Promise((ok2, ng) => c.toBlob((b4) => {
+  c.width = c.height = 0;
+  if (b4) ok2(b4);
+  else ng(new Error("IMG"));
+}, t2, q2));
+function exOpen() {
+  const p = D$1.exp, on2 = p.hidden;
+  cvShut();
+  p.hidden = !on2;
+  D$1.el.querySelector("[data-yd=out]").setAttribute("aria-expanded", on2);
+  if (!on2) return;
+  const n = seqOf(D$1.items).length, e = !order().length, s = !ids().length, b4 = (l, t2, no2) => `<button type="button" data-yd="ex" data-l="${l}"${no2 ? ' disabled title="' + no2 + '"' : ""}>${t2}</button>`, q2 = n ? "" : "カードの順番に、カードが入っていません", z = e ? "ボードに何もありません" : "";
+  p.innerHTML = b4("png", "PNG（全体）", z) + (D$1.view ? "" : b4("pngs", "PNG（選んだもの）", s ? "書き出すものを選んでください" : "")) + b4("zip", "PNG（カードを 1 枚ずつ・ZIP）", q2) + "<i></i>" + b4("pdf", "PDF（全体を 1 ページ）", z) + b4("pdfq", "PDF（カードを 1 枚ずつ）", q2);
+  p.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
+}
+const exShut = () => {
+  if (!D$1.exp.hidden) exOpen();
+};
+async function exportAs(k) {
+  const me2 = D$1;
+  if (me2.exb) return;
+  exShut();
+  me2.exb = true;
+  say(me2, "書き出しています…");
+  const name2 = me2.name.replace(/[\\/:*?"<>|]/g, "_").trim() || "ボード", all2 = order().map((e) => e[0]), box2 = (L2, m) => {
+    const b4 = join(L2.map((x) => area(me2.items[x])));
+    return [b4[0] - m, b4[1] - m, b4[2] + m, b4[3] + m];
+  };
+  try {
+    await Promise.all(Object.values(me2.items).filter((i) => i.k === "img").map((i) => photo(i.f).job));
+    if (D$1 !== me2) return;
+    await new Promise((r) => setTimeout(r));
+    let out, ext = "png";
+    if (k === "png" || k === "pngs") {
+      const L2 = k === "png" ? all2 : deep(ids());
+      out = await blobOf(shot(L2, box2(L2, 24), 2), "image/png");
+    } else if (k === "pdf") {
+      const c = shot(all2, box2(all2, 24), 3), w = c.width, h2 = c.height;
+      out = new Blob([pdf([{ jpg: new Uint8Array(await (await blobOf(c, "image/jpeg", 0.92)).arrayBuffer()), w, h: h2 }])], { type: "application/pdf" });
+      ext = "pdf";
+    } else {
+      const Q2 = seqOf(me2.items), P2 = [], z = k === "zip" ? new window.JSZip() : null;
+      for (let n = 0; n < Q2.length; n++) {
+        if (D$1 !== me2) return;
+        const id2 = Q2[n];
+        if (!me2.items[id2]) continue;
+        say(me2, `書き出しています…（${n + 1} / ${Q2.length}）`);
+        const L2 = group(me2.items, id2), i = me2.items[id2], b4 = i.k === "frame" ? area(i) : [i.x, i.y, i.x + i.w, i.y + i.h], c = shot(L2, b4, Math.max(2, Math.min(6, 1920 / Math.max(b4[2] - b4[0], b4[3] - b4[1])))), w = c.width, h2 = c.height, x = await blobOf(c, z ? "image/png" : "image/jpeg", 0.92);
+        if (z) z.file(`${name2}_${String(n + 1).padStart(3, "0")}.png`, x, { compression: "STORE" });
+        else P2.push({ jpg: new Uint8Array(await x.arrayBuffer()), w, h: h2 });
+      }
+      out = z ? await z.generateAsync({ type: "blob" }) : new Blob([pdf(P2)], { type: "application/pdf" });
+      ext = z ? "zip" : "pdf";
+    }
+    if (D$1 === me2) say(me2, "");
+    await me2.h.save(`${name2}.${ext}`, out);
+  } catch {
+    if (D$1 === me2) say(me2, "");
+    me2.h.toast("書き出せませんでした");
+  } finally {
+    me2.exb = false;
+  }
 }
 function stack(d) {
   const S2 = ids().sort((a, b4) => D$1.items[a].z - D$1.items[b4].z);
@@ -106153,9 +106343,9 @@ function stop() {
 }
 const KEYS$1 = [
   ["指のジェスチャー", [["2 本指でタップ", "元に戻す"], ["3 本指でタップ", "やり直す"], ["4 本指でタップ", "メニューを隠す・表示"], ["2 本指で動かす", "移動・拡大・縮小"], ["1 本指で長押し（ペン・鉛筆）", "色を取得"], ["カードの右端の矢印をドラッグ", "ほかのカードにつなぐ"], ["付箋・文字を 2 回タップ", "文を編集"], ["1 枚ずつ表示中にタップ", "左側は前、右側は次のカード"]]],
-  ["道具", [["V ・ H", "選択・用紙を移動"], ["スペース（押している間）", "用紙を移動"], ["K ・ T ・ U", "付箋・文字・図形"], ["Shift+U", "図形の種類を切り替え"], ["G ・ L ・ F", "画像を追加・カードをつなぐ・枠"], ["P ・ N ・ E", "ペン・鉛筆・消しゴム"], ["X", "消しゴムと前の道具を切り替え"], ["Q", "囲んで選択"], ["S", "色・太さ・濃さ"], ["1〜5", "色を選ぶ"], ["I ・ Alt+クリック", "色を取得"]]],
+  ["道具", [["V ・ H", "選択・用紙を移動"], ["スペース（押している間）", "用紙を移動"], ["K ・ T ・ U", "付箋・文字・図形"], ["Shift+U", "図形の種類を切り替え"], ["G ・ L ・ F", "画像・PDF を追加・カードをつなぐ・枠"], ["P ・ N ・ E", "ペン・鉛筆・消しゴム"], ["X", "消しゴムと前の道具を切り替え"], ["Q", "囲んで選択"], ["S", "色・太さ・濃さ"], ["1〜5", "色を選ぶ"], ["I ・ Alt+クリック", "色を取得"]]],
   ["編集", [["Ctrl+Z", "元に戻す"], ["Ctrl+Y ・ Ctrl+Shift+Z", "やり直す"], ["Ctrl+A", "すべて選択"], ["Shift+クリック", "選択に追加・解除"], ["Ctrl+C ・ X ・ V", "コピー・切り取り・貼り付け（画像と文も）"], ["Ctrl+D", "複製"], ["M", "構成・台本・絵コンテに変換"], ["Delete", "削除"], ["矢印キー", "選んだものを移動"], ["] ・ [", "最前面・最背面へ（選んでいるとき）"], ["[ ・ ]", "太さ（ペンなど）"], ["Enter", "文を編集"]]],
-  ["表示", [["Ctrl++ ・ Ctrl+-", "拡大・縮小"], ["0", "全体を表示"], ["O", "カードの順番"], ["Shift+Enter", "1 枚ずつ表示"], ["Shift+F", "メニューを隠す・表示"], ["?", "操作の一覧"], ["Esc", "選択を解除・閉じる"]]]
+  ["表示", [["Ctrl++ ・ Ctrl+-", "拡大・縮小"], ["0", "全体を表示"], ["O", "カードの順番"], ["Shift+Enter", "1 枚ずつ表示"], ["Shift+S", "書き出し"], ["Shift+F", "メニューを隠す・表示"], ["?", "操作の一覧"], ["Esc", "選択を解除・閉じる"]]]
 ];
 function pickColor$1([x, y]) {
   const c = D$1.set[D$1.set.tool];
@@ -106504,7 +106694,12 @@ function bind$1() {
       const id2 = theLink(), l = id2 && D$1.items[id2];
       if (l) change$1({ [id2]: { ...l, a: l.b, b: l.a } });
     },
-    cv: () => cvOpen(),
+    out: () => exOpen(),
+    ex: (k) => exportAs(k),
+    cv: () => {
+      exShut();
+      cvOpen();
+    },
     cvq: () => cvOpen(true),
     cvk: (k) => {
       if (!D$1.cvn && D$1.cvL.some(([id2]) => made(id2, k))) cvUi(k);
@@ -106574,6 +106769,7 @@ function bind$1() {
     ev2.preventDefault();
     D$1.nope = false;
     cvShut();
+    exShut();
     if (D$1.show) {
       if (ev2.isPrimary && ev2.button === 0) D$1.shp = [ev2.clientX, ev2.clientY];
       return;
@@ -106948,6 +107144,7 @@ function bind$1() {
     } : k === "s" ? () => write$1(D$1) : k === "+" || k === "=" || k === ";" ? act2.zi : k === "-" ? act2.zo : k === "o" || k === "p" ? () => {
     } : k === "d" ? dup : null;
     else if (e.shiftKey && k === "enter") f2 = play;
+    else if (e.shiftKey && k === "s") f2 = act2.out;
     else if (e.shiftKey && (k === "f" || k === "u")) f2 = k === "f" ? act2.bare : () => {
       const K2 = ["line", "arrow", "rect", "oval"], c = D$1.set.shape;
       if (tool$1() === "shape") c.k = K2[(K2.indexOf(c.k) + 1) % 4];
@@ -107007,10 +107204,10 @@ function bind$1() {
       },
       "]": () => S2 ? stack(1) : thick(1),
       "[": () => S2 ? stack(-1) : thick(-1),
-      escape: () => D$1.cvs ? (cvShut(), el2.focus({ preventScroll: true })) : !D$1.kh.hidden ? helpUi(D$1, false) : el2.classList.contains("ydbr") ? act2.bare() : S2 || D$1.lk || D$1.pasteBar ? (D$1.lk = D$1.pasteBar = null, pickSel([])) : !D$1.pp.hidden ? press(D$1, false) : !D$1.pn.hidden ? lineUi(D$1, false) : act2.close(),
+      escape: () => !D$1.exp.hidden ? (exShut(), el2.focus({ preventScroll: true })) : D$1.cvs ? (cvShut(), el2.focus({ preventScroll: true })) : !D$1.kh.hidden ? helpUi(D$1, false) : el2.classList.contains("ydbr") ? act2.bare() : S2 || D$1.lk || D$1.pasteBar ? (D$1.lk = D$1.pasteBar = null, pickSel([])) : !D$1.pp.hidden ? press(D$1, false) : !D$1.pn.hidden ? lineUi(D$1, false) : act2.close(),
       ...S2 ? { delete: del, backspace: del, enter: act2.edit, arrowleft: () => nudge(-n, 0), arrowright: () => nudge(n, 0), arrowup: () => nudge(0, -n), arrowdown: () => nudge(0, n) } : {}
     }[k];
-    if (D$1.view && !(/^(0|\?|o|escape)$/.test(k) || m && /^[-+=;s]$/.test(k) || e.shiftKey && /^(enter|f)$/.test(k) || k === " ")) f2 = null;
+    if (D$1.view && !(/^(0|\?|o|escape)$/.test(k) || m && /^[-+=;s]$/.test(k) || e.shiftKey && /^(enter|f|s)$/.test(k) || k === " ")) f2 = null;
     if (f2) {
       e.preventDefault();
       if (!D$1.op && !D$1.live) f2();
@@ -107030,6 +107227,7 @@ function bind$1() {
 }
 const board = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
+  add0,
   close: close$1,
   co,
   icon,
