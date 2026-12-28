@@ -37,6 +37,10 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS cdraws (pj TEXT NOT NULL, id TEXT NOT NULL, dw TEXT NOT NULL, data TEXT NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, by TEXT NOT NULL, PRIMARY KEY (pj, id))',
   'CREATE INDEX IF NOT EXISTS cdraws_dw ON cdraws (pj, dw)',
   'CREATE INDEX IF NOT EXISTS cdraws_n ON cdraws (pj, n)',
+  // ボードの一覧（中身は、ボードごとの部屋 board/<プロジェクト>/<ボード>。collab/worker/src/board.js）
+  'CREATE TABLE IF NOT EXISTS boards (pj TEXT NOT NULL, id TEXT NOT NULL, name TEXT NOT NULL, thumb TEXT, n INTEGER NOT NULL, at INTEGER NOT NULL, by TEXT NOT NULL, PRIMARY KEY (pj, id))',
+  // ボードの画像（縮めたもの）。b はボード、f は画像の名前（中身から決まるので、同じ名前なら同じ画像）
+  'CREATE TABLE IF NOT EXISTS bimgs (pj TEXT NOT NULL, b TEXT NOT NULL, f TEXT NOT NULL, img TEXT NOT NULL, at INTEGER NOT NULL, by TEXT NOT NULL, PRIMARY KEY (pj, b, f))',
   // チームの共有フォルダー（OneDrive・Google ドライブ・Dropbox など）へのリンク。中身は置かない（docs/cloud-storage-plan.md の段階 3）
   'CREATE TABLE IF NOT EXISTS links (pj TEXT PRIMARY KEY, url TEXT NOT NULL, by TEXT, at INTEGER NOT NULL)',
   // Yahibo アカウント（MatsukoEditor の docs/account-plan.md）。pid は今の人の ID と同じ（今のユーザーは ms_…、新しいアカウントは ya_…）
@@ -91,6 +95,7 @@ const MAIN = 'main';
 const MAX_TEAM_PJ = 50; // 1 つのチームのプロジェクトの数
 const MAX_CDRAW = 900000, MAX_CDRAWS = 30000000; // 絵コンテの線のデータ 1 コマと、1 つのプロジェクトの合計（圧縮したあとの文字数）の上限
 const MAX_CIMG = 90000, MAX_CIMGS = 300; // 絵コンテの画像 1 枚（data URL の文字数）と、1 つのプロジェクトの枚数の上限
+const MAX_BOARDS = 30, MAX_BIMG = 400000, MAX_BIMGS = 150, MAX_BDOC = 5 * 1024 * 1024; // ボード：1 つのプロジェクトの枚数、画像 1 枚（data URL の文字数）と枚数、中身の文字数の上限
 const MAX_THUMB = 80000; // サムネイル（JPEG の data URL）の上限
 
 const ADMIN = '管理者';
@@ -382,6 +387,7 @@ async function copyProject(db, pid, src, me, b) {
   }
   await db.prepare('INSERT OR IGNORE INTO cimgs (pj, id, img, at, by) SELECT ?, id, img, at, by FROM cimgs WHERE pj = ?').bind(r.id, src).run();
   await db.prepare('INSERT OR IGNORE INTO cdraws (pj, id, dw, data, n, at, by) SELECT ?, id, dw, data, n, at, by FROM cdraws WHERE pj = ?').bind(r.id, src).run();
+  await copyBoards(db, pid, src, r.id);
   const t = await db.prepare('SELECT img FROM thumbs WHERE id = ?').bind(src).first();
   if (t) await db.prepare('INSERT INTO thumbs (id, img, at) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING').bind(r.id, t.img, Date.now()).run();
   return r;
@@ -451,6 +457,7 @@ async function mates(db, pid) {
 }
 
 async function deleteProject(db, id) {
+  await dropBoards(db, id);
   await db.batch([
     db.prepare("DELETE FROM docs WHERE path LIKE ? ESCAPE '\\'").bind('p/' + id.replace(/[\\%_]/g, '\\$&') + '/%'),
     db.prepare('DELETE FROM projects WHERE id = ?').bind(id),
@@ -458,6 +465,8 @@ async function deleteProject(db, id) {
     db.prepare('DELETE FROM thumbs WHERE id = ?').bind(id),
     db.prepare('DELETE FROM cimgs WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM cdraws WHERE pj = ?').bind(id),
+    db.prepare('DELETE FROM boards WHERE pj = ?').bind(id),
+    db.prepare('DELETE FROM bimgs WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM links WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM stores WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM edcomments WHERE pj = ?').bind(id),
@@ -523,6 +532,93 @@ async function cardDraws(req, db, pid, id, me) {
   if (c.n + b.data.length > MAX_CDRAWS) return json({ error: 'このプロジェクトで共有できる線のデータの上限に達しました' }, 409);
   await db.prepare('INSERT INTO cdraws (pj, id, dw, data, n, at, by) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(pj, id) DO UPDATE SET dw = excluded.dw, data = excluded.data, n = excluded.n, at = excluded.at, by = excluded.by').bind(id, b.id, b.dw, b.data, b.data.length, Date.now(), pid).run();
   return json({ ok: true });
+}
+
+// ---------- ボード ----------
+// GET：{ list:[{id,name,thumb,n,at}], write, ws } ／ GET ?doc=ID：中身 ／ GET ?b=ID&f=名前：画像
+// POST { op:'new', id, name, thumb, doc }・{ op:'copy', from, id, name }・{ op:'set', id, name?, thumb?, n? }・{ op:'img', b, f, img }・{ op:'del', id }・{ op:'ticket', id }
+// 閲覧者以外のメンバーが編集できる。閲覧者は見るだけ
+const bdKey = (pj, b) => 'board/' + pj + '/' + b;
+const bdCall = (pj, b, path, body) => room(bdKey(pj, b)).fetch('https://room/' + path, body === undefined ? undefined : { method: 'POST', body: JSON.stringify(body) });
+const BD_ID = /^[a-z0-9]{4,40}$/, BD_F = /^g[a-z0-9]{8,40}\.(jpg|png|webp)$/;
+async function boards(req, db, pid, id, me) {
+  if (!me) return json({ error: 'メンバーではありません' }, 403);
+  if (!ROOM_NS) return json({ ws: false, write: false, list: [] });
+  const write = roles(me).some((r) => r !== VIEWER), has1 = (b) => db.prepare('SELECT * FROM boards WHERE pj = ? AND id = ?').bind(id, b).first();
+  if (req.method === 'GET') {
+    const q = new URL(req.url).searchParams, d = q.get('doc'), f = q.get('f');
+    if (f !== null) { const r = await db.prepare('SELECT img FROM bimgs WHERE pj = ? AND b = ? AND f = ?').bind(id, q.get('b') || '', f).first(); return json({ img: r ? r.img : '' }); }
+    if (d !== null) { if (!BD_ID.test(d) || !await has1(d)) return json({ error: 'ありません' }, 404); const r = await bdCall(id, d, 'bddoc'); return r.ok ? json({ doc: await r.json() }) : json({ error: 'ありません' }, 404); }
+    return json({ ws: true, write, list: (await db.prepare('SELECT id, name, thumb, n, at FROM boards WHERE pj = ? ORDER BY at DESC').bind(id).all()).results });
+  }
+  if (req.method !== 'POST') return json({ error: 'ありません' }, 404);
+  const b = await req.json().catch(() => ({})), bid = b.op === 'img' ? b.b : b.id;
+  if (!BD_ID.test(bid || '')) return json({ error: '形が違います' }, 400);
+  if (b.op === 'ticket') {
+    if (!await has1(bid)) return json({ error: 'このボードは削除されています', gone: true }, 404);
+    const t = rnd(32), now = Date.now();
+    await db.batch([
+      db.prepare('DELETE FROM tickets WHERE exp < ?').bind(now),
+      db.prepare('INSERT INTO tickets (t, pj, w, exp) VALUES (?, ?, ?, ?)').bind(await sha(t), bdKey(id, bid), (write ? 'edit' : '') + '|' + pid + '|' + encodeURIComponent(String(me.name || '').slice(0, 40)), now + 60000),
+    ]);
+    return json({ t, write });
+  }
+  if (!write) return json({ error: 'ボードを編集する権限がありません' }, 403);
+  const thumb = typeof b.thumb === 'string' && b.thumb.length <= MAX_THUMB && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.thumb) ? b.thumb : '', name = typeof b.name === 'string' ? b.name.trim().slice(0, 60) : '';
+  if (b.op === 'new' || b.op === 'copy') {
+    if (!name) return json({ error: '形が違います' }, 400);
+    if (await has1(bid)) return json({ error: '同じボードがあります' }, 409);
+    if ((await db.prepare('SELECT COUNT(*) AS n FROM boards WHERE pj = ?').bind(id).first()).n >= MAX_BOARDS) return json({ error: 'ボードは、1 つのプロジェクトに ' + MAX_BOARDS + ' 枚まで作れます', max: true }, 409);
+    let doc = b.doc, src = null;
+    if (b.op === 'copy') { src = BD_ID.test(b.from || '') && await has1(b.from); const r = src && await bdCall(id, b.from, 'bddoc'); if (!r || !r.ok) return json({ error: 'このボードは削除されています', gone: true }, 404); doc = await r.json(); }
+    const r = await (await bdCall(id, bid, 'bdseed', doc && typeof doc === 'object' ? doc : {})).json();
+    if (!r.ok) return json({ error: r.r === 'big' ? 'ボードが大きすぎるため、共有できません' : '同じボードがあります' }, r.r === 'big' ? 413 : 409);
+    if (src) await db.prepare('INSERT OR IGNORE INTO bimgs (pj, b, f, img, at, by) SELECT pj, ?, f, img, at, by FROM bimgs WHERE pj = ? AND b = ?').bind(bid, id, b.from).run();
+    await db.prepare('INSERT INTO boards (pj, id, name, thumb, n, at, by) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, bid, name, src ? src.thumb : thumb, r.n, Date.now(), pid).run();
+    return json({ ok: true });
+  }
+  if (!await has1(bid)) return json({ error: 'このボードは削除されています', gone: true }, 404);
+  if (b.op === 'set') {
+    const n = Number.isInteger(b.n) && b.n >= 0 ? b.n : null, th = typeof b.thumb === 'string';
+    await db.prepare('UPDATE boards SET name = CASE WHEN ?1 = \'\' THEN name ELSE ?1 END, thumb = CASE WHEN ?2 THEN ?3 ELSE thumb END, n = COALESCE(?4, n), at = CASE WHEN ?2 OR ?4 IS NOT NULL THEN ?5 ELSE at END WHERE pj = ?6 AND id = ?7').bind(name, th ? 1 : 0, thumb, n, Date.now(), id, bid).run();
+    return json({ ok: true });
+  }
+  if (b.op === 'img') {
+    if (!BD_F.test(b.f || '') || typeof b.img !== 'string' || b.img.length > MAX_BIMG || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.img)) return json({ error: '画像の形が違うか、大きすぎます' }, 400);
+    if (await db.prepare('SELECT 1 FROM bimgs WHERE pj = ? AND b = ? AND f = ?').bind(id, bid, b.f).first()) return json({ ok: true });
+    if ((await db.prepare('SELECT COUNT(*) AS n FROM bimgs WHERE pj = ?').bind(id).first()).n >= MAX_BIMGS) return json({ error: '1 つのプロジェクトで共有できるボードの画像は ' + MAX_BIMGS + ' 枚までです', max: true }, 409);
+    await db.prepare('INSERT OR IGNORE INTO bimgs (pj, b, f, img, at, by) VALUES (?, ?, ?, ?, ?, ?)').bind(id, bid, b.f, b.img, Date.now(), pid).run();
+    return json({ ok: true });
+  }
+  if (b.op === 'del') {
+    await db.batch([db.prepare('DELETE FROM boards WHERE pj = ? AND id = ?').bind(id, bid), db.prepare('DELETE FROM bimgs WHERE pj = ? AND b = ?').bind(id, bid)]);
+    await bdCall(id, bid, 'bdwipe', {}).catch(() => {});
+    return json({ ok: true });
+  }
+  return json({ error: '形が違います' }, 400);
+}
+const bdIds = async (db, pj) => (ROOM_NS ? (await db.prepare('SELECT id FROM boards WHERE pj = ?').bind(pj).all()).results.map((x) => x.id) : []);
+/** プロジェクトを削除したとき：ボードの中身も削除する */
+async function dropBoards(db, pj) { await Promise.all((await bdIds(db, pj)).map((b) => bdCall(pj, b, 'bdwipe', {}).catch(() => {}))); }
+/** プロジェクトを複製したとき：ボードも写す */
+async function copyBoards(db, pid, from, to) {
+  for (const b of await bdIds(db, from)) {
+    try {
+      const r = await bdCall(from, b, 'bddoc');
+      if (!r.ok || !(await (await bdCall(to, b, 'bdseed', await r.json())).json()).ok) continue;
+      await db.prepare('INSERT OR IGNORE INTO boards (pj, id, name, thumb, n, at, by) SELECT ?, id, name, thumb, n, at, by FROM boards WHERE pj = ? AND id = ?').bind(to, from, b).run();
+      await db.prepare('INSERT OR IGNORE INTO bimgs (pj, b, f, img, at, by) SELECT ?, b, f, img, at, by FROM bimgs WHERE pj = ? AND b = ?').bind(to, from, b).run();
+    } catch { /* 写せないボードがあっても、複製は続ける */ }
+  }
+}
+async function toBoardRoom(req, db, id) {
+  if (!ROOM_NS) return json({ error: '共同作成のサーバーに接続できません' }, 503);
+  if (req.headers.get('upgrade') !== 'websocket') return json({ error: 'WebSocket だけです' }, 426);
+  const q = new URL(req.url).searchParams, b = q.get('b') || '';
+  const r = BD_ID.test(b) && await db.prepare('DELETE FROM tickets WHERE t = ? AND pj = ? AND exp > ? RETURNING w').bind(await sha(q.get('t') || ''), bdKey(id, b), Date.now()).first();
+  if (!r) return json({ error: 'チケットが違います' }, 403);
+  const [w, p, n] = r.w.split('|');
+  return room(bdKey(id, b)).fetch(new Request('https://room/bdws', { headers: { upgrade: 'websocket', 'x-write': w, 'x-pid': p || '', 'x-name': n || '' } }));
 }
 
 // ---------- 1 つのプロジェクトの中（今までの API） ----------
@@ -742,6 +838,7 @@ async function inProject(req, db, pid, id, route) {
 
   if (route === 'cimg') return cardImgs(req, db, pid, id, open ? { roles: [ADMIN] } : me);
   if (route === 'cdraw') return cardDraws(req, db, pid, id, open ? { roles: [ADMIN] } : me);
+  if (route === 'bd') return boards(req, db, pid, id, open ? { roles: [ADMIN], name: '' } : me);
   if (route === 'tstore') return teamStore(req, db, pid, id, open ? { roles: [ADMIN] } : me);
   if (route === 'tmedia' && req.method === 'GET') return me || open ? json({ items: await teamMedia(db, id) }) : json({ error: 'メンバーではありません' }, 403);
   if (route === 'tuse' && req.method === 'POST') return useMedia(req, db, id, open ? { roles: [ADMIN] } : me);
@@ -1772,6 +1869,7 @@ async function handle(ctx) {
   // WebSocket：ブラウザーはヘッダーを付けられないので、チケットで確かめる
   if (seg[0] === 'tplay' && seg.length === 1 && req.method === 'GET') return playMedia(req, db);
   if (seg[0] === 'p' && isId(seg[1]) && seg[2] === 'ws' && seg.length === 3) return toRoom(req, db, seg[1]);
+  if (seg[0] === 'p' && isId(seg[1]) && seg[2] === 'bdws' && seg.length === 3) return toBoardRoom(req, db, seg[1]);
   if (seg[0] === 'p' && isId(seg[1]) && seg[2] === 'edws' && seg.length === 3) return toEditRoom(req, db, seg[1]);
   if (route === 'login' && req.method === 'POST') return login(req, db, { ms: clientId, google: googleId });
   if (route === 'logout' && req.method === 'POST') {

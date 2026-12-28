@@ -10,6 +10,7 @@ import * as syncProtocol from 'y-protocols/sync';
 import * as encoding from 'lib0/encoding';
 import * as decoding from 'lib0/decoding';
 import { EditRoom } from './edit.js';
+import { BoardRoom } from './board.js';
 import { SECS, putSec, readSec, isEmpty, ensureIds, rootName } from '../../shared/ydata.js';
 
 const MSG_SYNC = 0;
@@ -124,6 +125,8 @@ export class Room extends DurableObject {
       return this.editRoom().join(req);
     }
     if (url.pathname === '/edkick' && req.method === 'POST') { this.editRoom().kick((await req.json()).pid); return new Response('ok'); }
+    // Scenario Writer のボード（部屋の名前が board/ で始まる。board.js）
+    if (url.pathname.startsWith('/bd')) return this.boardRoom().fetch(req, url);
     if (url.pathname === '/empty') return Response.json({ empty: isEmpty(this.doc) });
     if (url.pathname === '/seed' && req.method === 'POST') {
       // D1 の sections から、最初の中身を作る（まだ空のときだけ）
@@ -165,6 +168,11 @@ export class Room extends DurableObject {
     return this.ed;
   }
 
+  boardRoom() {
+    if (!this.bd) this.bd = new BoardRoom(this.ctx);
+    return this.bd;
+  }
+
   async alarm() { this.editRoom().alarm(); }
 
   awFrame(ids) {
@@ -182,7 +190,9 @@ export class Room extends DurableObject {
   }
 
   async webSocketMessage(ws, data) {
-    if ((ws.deserializeAttachment() || {}).ed) { this.editRoom().message(ws, data); return; }
+    const kind = ws.deserializeAttachment() || {};
+    if (kind.ed) { this.editRoom().message(ws, data); return; }
+    if (kind.bd) { this.boardRoom().message(ws, data); return; }
     if (typeof data === 'string' || data.byteLength > MAX_MSG) return;
     const att = ws.deserializeAttachment() || { write: [], ids: [] };
     const d = decoding.createDecoder(new Uint8Array(data));
@@ -232,6 +242,7 @@ export class Room extends DurableObject {
   gone(ws) {
     const att = ws.deserializeAttachment();
     if (att && att.ed) return this.editRoom().gone(ws);
+    if (att && att.bd) return this.boardRoom().gone(ws);
     this.flush();
     if (!att || !att.ids.length) return;
     const ids = att.ids.filter((id) => this.aw.has(id));
