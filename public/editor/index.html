@@ -6126,7 +6126,7 @@ function hasColor(c) {
   if (COLOR_KEYS.some((k) => Math.abs(c[k] || 0) > 1e-9)) return true;
   return !!(c.ccLut && (c.ccLutAmt == null || c.ccLutAmt > 0));
 }
-function colorOf(c) {
+function colorOf$1(c) {
   if (!c) return null;
   const any2 = COLOR_KEYS.some((k) => c[k] != null) || c.ccLut != null;
   if (c.type === "adj" && !any2) return { ...ADJ_DEFAULT };
@@ -8929,8 +8929,8 @@ function audioTrackOf(moov) {
     if (!stsz || !stsc || !(stco || co64)) continue;
     const fixed = d.getUint32(stsz.body + 4), n = d.getUint32(stsz.body + 8);
     const size2 = (i) => fixed || d.getUint32(stsz.body + 12 + i * 4);
-    const co = stco || co64, nc = d.getUint32(co.body + 4);
-    const off2 = (i) => co64 ? Number(d.getBigUint64(co.body + 8 + i * 8)) : d.getUint32(co.body + 8 + i * 4);
+    const co2 = stco || co64, nc = d.getUint32(co2.body + 4);
+    const off2 = (i) => co64 ? Number(d.getBigUint64(co2.body + 8 + i * 8)) : d.getUint32(co2.body + 8 + i * 4);
     const ns = d.getUint32(stsc.body + 4), ent = [];
     for (let i = 0; i < ns; i++) ent.push([d.getUint32(stsc.body + 8 + i * 12), d.getUint32(stsc.body + 12 + i * 12)]);
     const chunks = [];
@@ -10426,7 +10426,7 @@ function init$12() {
   FXP = null;
   REC = null;
 }
-const COLORS$6 = [
+const COLORS$7 = [
   ["白", "#ffffff"],
   ["黄", "#ffe14d"],
   ["ピンク", "#ff6fb5"],
@@ -10477,7 +10477,7 @@ const serifLook = (c, grad) => {
     shadow: ["rgba(0,0,0,.65)", 0.1, 0.05, 0.07]
   };
 };
-const pick$7 = (names2) => COLORS$6.filter((c) => names2.includes(c[0]));
+const pick$7 = (names2) => COLORS$7.filter((c) => names2.includes(c[0]));
 const ROW = ["白", "黄", "ピンク", "赤", "緑", "水色", "青"];
 const ROW2 = ["黄", "ピンク", "オレンジ", "赤", "緑", "水色", "紫"];
 const TITLE_PRESETS = [
@@ -12966,7 +12966,7 @@ function cubeState(c) {
 function cubesReady(clips) {
   var need2 = {};
   clips.forEach(function(c) {
-    var p = colorOf(c);
+    var p = colorOf$1(c);
     if (p && p.ccLut && HOST && p.ccLut.path) need2[cubeId(p.ccLut)] = p;
   });
   return Promise.all(Object.keys(need2).map(function(id2) {
@@ -13006,7 +13006,7 @@ function lutFor(p) {
 function exportLuts(clips) {
   var by = {};
   clips.forEach(function(c) {
-    var p = colorOf(c);
+    var p = colorOf$1(c);
     if (!p) return;
     var k = colorKey(p);
     (by[k] = by[k] || { clips: [], p }).clips.push(c.id);
@@ -13204,13 +13204,13 @@ function process$1(src2, w, h2, dw, dh, p, fx, H2) {
     var mh = Math.round(fx.mosaic * k), mw = Math.max(2, Math.round(mh * (fx.masp || 1)));
     if (mh >= 2) steps.push({ mode: 2, w: mw, h: mh, g: fx.tile && fx.mgo > 0 ? Math.max(1, Math.min(Math.max(1, Math.floor(Math.min(mw, mh) / 2)), Math.round(fx.mg * k))) : 0, a: fx.mgo || 0 });
     if (fx.vig >= 0.5) steps.push({ mode: 3 });
-    var cur2 = -1, inTex = IMG$2, pass = function(mode, last2, set2) {
+    var cur2 = -1, inTex = IMG$2, pass = function(mode2, last2, set2) {
       var out = last2 ? null : fbo(cur2 === 0 ? 1 : 0, cw, ch);
       GL$1.bindFramebuffer(GL$1.FRAMEBUFFER, out ? out.fb : null);
       GL$1.activeTexture(GL$1.TEXTURE0);
       GL$1.bindTexture(GL$1.TEXTURE_2D, inTex);
-      GL$1.uniform1i(U$2.mode, mode);
-      GL$1.uniform1i(U$2.useLut, mode === 0 && e ? 1 : 0);
+      GL$1.uniform1i(U$2.mode, mode2);
+      GL$1.uniform1i(U$2.useLut, mode2 === 0 && e ? 1 : 0);
       GL$1.uniform1i(U$2.flip, cur2 >= 0 ? 1 : 0);
       if (set2) set2();
       GL$1.clearColor(0, 0, 0, 0);
@@ -21693,18 +21693,18 @@ function camAxes(c) {
   const down2 = Math.abs(f2[1]) > 0.99999 ? [0, 0, f2[1] > 0 ? -1 : 1] : [0, 1, 0];
   const r = norm$3(cross$4(down2, f2));
   const d = cross$4(f2, r);
-  const a = rad$3(c.roll), co = Math.cos(a), s = Math.sin(a);
+  const a = rad$3(c.roll), co2 = Math.cos(a), s = Math.sin(a);
   const mix = (p, q2, u, v) => [p[0] * u + q2[0] * v, p[1] * u + q2[1] * v, p[2] * u + q2[2] * v];
-  return [mix(r, d, co, s), mix(d, r, co, -s), f2];
+  return [mix(r, d, co2, s), mix(d, r, co2, -s), f2];
 }
 function layerMat(c, T4, aspect2, face) {
   const sc = Math.max(0, num3(c, "scale", T4)) / 100, kx = num3(c, "sxp", T4) / 100, ky = num3(c, "syp", T4) / 100;
   const m = turn$2(c, T4, aspect2, sc);
   if (face && c.bbd) {
-    const g2 = rad$3(num3(c, "rot", T4)), [co, si] = [Math.cos(g2) * sc, Math.sin(g2) * sc], [r, d, f2] = face;
+    const g2 = rad$3(num3(c, "rot", T4)), [co2, si] = [Math.cos(g2) * sc, Math.sin(g2) * sc], [r, d, f2] = face;
     for (let i = 0; i < 3; i++) {
-      m[i * 4] = r[i] * co + d[i] * si;
-      m[i * 4 + 1] = d[i] * co - r[i] * si;
+      m[i * 4] = r[i] * co2 + d[i] * si;
+      m[i * 4 + 1] = d[i] * co2 - r[i] * si;
       m[i * 4 + 2] = f2[i] * sc;
     }
   }
@@ -22130,7 +22130,7 @@ function aimBone(c, r, n, to) {
 }
 const LIMB = { leftHand: ["leftUpperArm", "leftLowerArm"], rightHand: ["rightUpperArm", "rightLowerArm"], leftFoot: ["leftUpperLeg", "leftLowerLeg"], rightFoot: ["rightUpperLeg", "rightLowerLeg"] };
 const isLimb = (r, n) => !!LIMB[n] && !!r.j[n] && LIMB[n].every((x) => !!r.j[x]);
-function pull$2(c, r, n, to, keep2, lim2) {
+function pull$3(c, r, n, to, keep2, lim2) {
   const [u, l] = LIMB[n], B2 = solve(c, r), A2 = B2[u].p, M2 = B2[l].p, E2 = B2[n].p, a = len(sub$3(M2, A2)), b4 = len(sub$3(E2, M2)), d0 = sub$3(to, A2);
   if (a < 1e-6 || b4 < 1e-6 || len(d0) < 1e-6) return;
   const L2 = Math.max(Math.abs(a - b4) * 1.001 + 1e-4 * (a + b4), Math.min((a + b4) * 0.9999, len(d0))), dir2 = unit$2(d0), e0 = unit$2(sub$3(E2, A2)), m = sub$3(M2, A2), arm = /Hand/.test(n);
@@ -22174,7 +22174,7 @@ function moveHips(c, r, to, feet, lim2) {
   const B2 = solve(c, r), b4 = r.j.hips;
   setHips(c, sub$3(to, b4.off).map((v) => v / (r.H || 1)));
   if (feet) ["leftFoot", "rightFoot"].forEach((n) => {
-    if (isLimb(r, n)) pull$2(c, r, n, B2[n].p, B2[n].q, lim2);
+    if (isLimb(r, n)) pull$3(c, r, n, B2[n].p, B2[n].q, lim2);
   });
 }
 const FIST = 78;
@@ -26075,7 +26075,7 @@ const CO = {
   h: "(H-2*{pad})",
   smp: (i, x, y) => "(" + ["r", "g", "b", "alpha"][i] + "(" + x + "-0.5+{pad}," + y + "-0.5+{pad})/255)"
 };
-function ge(n, id2, co) {
+function ge(n, id2, co2) {
   switch (n.k) {
     case "n":
       return n.v < 0 ? "(" + fn6(n.v) + ")" : fn6(n.v);
@@ -26084,11 +26084,11 @@ function ge(n, id2, co) {
     case "raw":
       return n.s;
     case "op":
-      return "(" + ge(n.a, id2, co) + n.o + ge(n.b, id2, co) + ")";
+      return "(" + ge(n.a, id2, co2) + n.o + ge(n.b, id2, co2) + ")";
     default: {
-      const a = n.a.map((q2) => ge(q2, id2, co));
+      const a = n.a.map((q2) => ge(q2, id2, co2));
       const i = SAMP.indexOf(n.f);
-      if (i >= 0) return co.smp(i, a[0], a[1]);
+      if (i >= 0) return co2.smp(i, a[0], a[1]);
       if (n.f === "fract") return "mod(" + a[0] + ",1)";
       if (n.f === "if") return "if(gt(" + a[0] + ",0.5)," + a[1] + "," + a[2] + ")";
       if (n.f === "clamp") return "clip(" + a.join(",") + ")";
@@ -26097,13 +26097,13 @@ function ge(n, id2, co) {
     }
   }
 }
-function toExpr(sp, e, vals, co) {
-  return node$2({ ...build$1({ ...sp, r: e, g: "0", b: "0", a: "0" }, vals) }, 0, co);
+function toExpr(sp, e, vals, co2) {
+  return node$2({ ...build$1({ ...sp, r: e, g: "0", b: "0", a: "0" }, vals) }, 0, co2);
 }
 function plane$1(p, i) {
   return node$2(p, i, CO, true);
 }
-function node$2(p, i, co, px = false) {
+function node$2(p, i, co2, px = false) {
   const use = {};
   let out = p.out[i];
   count(out, use);
@@ -26130,12 +26130,12 @@ function node$2(p, i, co, px = false) {
   const reg = {}, free = [9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
   const id2 = (s2) => {
     if (reg[s2] != null) return "ld(" + reg[s2] + ")";
-    if (s2 === "x" || s2 === "y" || s2 === "w" || s2 === "h") return co[s2];
+    if (s2 === "x" || s2 === "y" || s2 === "w" || s2 === "h") return co2[s2];
     throw new Error("値のない名前：" + s2);
   };
   let s = "";
   keep2.forEach(([n, e], j2) => {
-    const q2 = ge(e, id2, co);
+    const q2 = ge(e, id2, co2);
     Object.keys(reg).forEach((v) => {
       if (last2[v] === j2) free.push(reg[v]), delete reg[v];
     });
@@ -26144,7 +26144,7 @@ function node$2(p, i, co, px = false) {
     reg[n] = r;
     s += "st(" + r + "," + q2 + ");";
   });
-  return s + (px ? "255*clip(" + ge(out, id2, co) + ",0,1)" : ge(out, id2, co));
+  return s + (px ? "255*clip(" + ge(out, id2, co2) + ",0,1)" : ge(out, id2, co2));
 }
 function toGeq(sp, vals) {
   const p = build$1(sp, vals);
@@ -26446,7 +26446,7 @@ function camMove(c, id2, aspect2) {
   if (id2.startsWith("orb")) {
     const sg = id2 === "orbR" ? 1 : -1, k = 4 / 3 * Math.tan(rad$2(30) / 4);
     L2 = [0, 30, 60].map((a, i) => {
-      const g2 = rad$2(a) * sg, [co, si] = [Math.cos(g2), Math.sin(g2)], x = off2[0] * co - off2[2] * si, z = off2[0] * si + off2[2] * co;
+      const g2 = rad$2(a) * sg, [co2, si] = [Math.cos(g2), Math.sin(g2)], x = off2[0] * co2 - off2[2] * si, z = off2[0] * si + off2[2] * co2;
       return { pos: [q2.at[0] + x, q2.pos[1], q2.at[2] + z], at: q2.at, h: [-z * k * sg, 0, x * k * sg], e: i ? "out" : "in" };
     });
   }
@@ -27589,14 +27589,14 @@ function stdTex(L2, e) {
   t2.needsUpdate = true;
   return t2;
 }
-var PART$1 = { front: ["F", 3], bevel: ["B", 2], side: ["S", 1], back: ["K", 0] };
+var PART$2 = { front: ["F", 3], bevel: ["B", 2], side: ["S", 1], back: ["K", 0] };
 function dress$1(L2, q2, c, r, op, lt, skin) {
   var glass = false;
-  Object.keys(PART$1).forEach(function(n) {
-    if (exMat(c, PART$1[n][0]).o < 0.995) glass = true;
+  Object.keys(PART$2).forEach(function(n) {
+    if (exMat(c, PART$2[n][0]).o < 0.995) glass = true;
   });
-  Object.keys(PART$1).forEach(function(n) {
-    var v = exMat(c, PART$1[n][0]), o = q2.mesh[n], m = o.material, u = m.userData.u, pic2 = v.m === "img" ? picture$1(L2, v.i) : v.m === "clip" ? clipPic(L2, skin && skin(v.q, v.c)) : null, a = r.w / r.h;
+  Object.keys(PART$2).forEach(function(n) {
+    var v = exMat(c, PART$2[n][0]), o = q2.mesh[n], m = o.material, u = m.userData.u, pic2 = v.m === "img" ? picture$1(L2, v.i) : v.m === "clip" ? clipPic(L2, skin && skin(v.q, v.c)) : null, a = r.w / r.h;
     u.uA.value.set(v.c);
     u.uB.value.set(v.m === "gr" ? v.d : v.c);
     u.uE.value = v.e;
@@ -27634,11 +27634,11 @@ function node$1(L2, id2) {
   if (q2) return keep$3(NODE$1, id2, q2, 40, dropNode$1);
   q2 = { root: new L2.Group(), in: new L2.Group(), mesh: {}, pre: {}, cast: {} };
   q2.root.add(q2.in);
-  Object.keys(PART$1).forEach(function(n) {
+  Object.keys(PART$2).forEach(function(n) {
     var o = q2.mesh[n] = new L2.Mesh(void 0, material(L2)), d = q2.pre[n] = new L2.Mesh(void 0, new L2.MeshBasicMaterial({ colorWrite: false, transparent: true }));
     q2.cast[n] = o.customDepthMaterial = o.customDistanceMaterial = castMat(L2);
     o.userData.part = 1;
-    o.userData.ord = 0.1 + PART$1[n][1] * 0.1;
+    o.userData.ord = 0.1 + PART$2[n][1] * 0.1;
     d.userData.ord = 0;
     [o, d].forEach(function(x) {
       x.frustumCulled = false;
@@ -27666,13 +27666,13 @@ function solidItems(L2, c0, t2, W2, H2, drawFlat, o) {
   var g2 = solidOf(L2, r, c), q2 = node$1(L2, o.key);
   q2.in.scale.set(xy2, xy2, 1);
   q2.in.position.z = z;
-  Object.keys(PART$1).forEach(function(n2) {
+  Object.keys(PART$2).forEach(function(n2) {
     var on2 = !!g2[n2];
     if (on2) q2.mesh[n2].geometry = q2.pre[n2].geometry = g2[n2];
     q2.mesh[n2].visible = on2;
   });
   dress$1(L2, q2, c, r, op, o.lit, o.skin);
-  Object.keys(PART$1).forEach(function(n2) {
+  Object.keys(PART$2).forEach(function(n2) {
     if (!g2[n2]) q2.pre[n2].visible = false;
   });
   var out = [Object.assign({ node: q2.root, mat: it.mat, op, box: [2 * Math.max(r.ox, r.w - r.ox) / r.k * xy2, 2 * Math.max(r.oy, r.h - r.oy) / r.k * xy2, z, z + D2] }, o.lit)];
@@ -29457,14 +29457,14 @@ function dropNode(q2) {
   });
 }
 function dress(L2, q2, c, op, lt, skin) {
-  var mode = mv$1(c, "mdM"), pic2 = mode === "img" ? picture$1(L2, mv$1(c, "mdI"), true) : mode === "clip" ? clipPic(L2, skin && skin(mv$1(c, "mdQ"), mv$1(c, "mdC")), true) : null, a = Math.max(0, Math.min(1, +mv$1(c, "mdO") / 100)) * op, dark = !!(lt && !lt.lit);
+  var mode2 = mv$1(c, "mdM"), pic2 = mode2 === "img" ? picture$1(L2, mv$1(c, "mdI"), true) : mode2 === "clip" ? clipPic(L2, skin && skin(mv$1(c, "mdQ"), mv$1(c, "mdC")), true) : null, a = Math.max(0, Math.min(1, +mv$1(c, "mdO") / 100)) * op, dark = !!(lt && !lt.lit);
   q2.list.forEach(function(x) {
     var use = x.own;
-    if (x.ln) x.o.visible = mode === "own" && !dark && x.own.some(function(m2) {
+    if (x.ln) x.o.visible = mode2 === "own" && !dark && x.own.some(function(m2) {
       return m2.visible;
     });
     else x.o.visible = true;
-    if (mode !== "own") {
+    if (mode2 !== "own") {
       var m = x.over || (x.over = soft$1(new L2.MeshStandardMaterial({ side: isPrim(c) && c.md !== "pln" ? 0 : L2.DoubleSide }))), map2 = pic2 ? pic2.tex : null;
       if (m.map !== map2) {
         m.map = map2;
@@ -29516,12 +29516,12 @@ function dress(L2, q2, c, op, lt, skin) {
         x.pm.side = use.some(function(m2) {
           return m2.side === L2.DoubleSide;
         }) ? L2.DoubleSide : use[0].side;
-        x.pre.material = x.many && mode === "own" ? use.map(function(m2) {
+        x.pre.material = x.many && mode2 === "own" ? use.map(function(m2) {
           return m2.visible && !m2.isOutline ? x.pm : HID || (HID = new L2.MeshBasicMaterial({ visible: false }));
         }) : x.pm;
       }
     }
-    x.o.material = x.many && mode === "own" ? use : use[0];
+    x.o.material = x.many && mode2 === "own" ? use : use[0];
     x.o.userData.glass = glass;
     if (!x.o.isSkinnedMesh && !x.o.isInstancedMesh && !(x.o.geometry && x.o.geometry.morphAttributes && Object.keys(x.o.geometry.morphAttributes).length) && a < 0.999) {
       x.cast = x.cast || castMat(L2);
@@ -30531,11 +30531,11 @@ function geomOf(c, ar, cw, ch) {
   var flat = Object.assign({}, c, { rot: 0, kf });
   var b4 = boundsOf(flat, ar), tiny = propVal(c, "scale") < 5;
   if (!b4 && !tiny) return null;
-  var px = 0.5 + propVal(c, "x") / 100, py = 0.5 + propVal(c, "y") / 100, a = propVal(c, "rot") * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+  var px = 0.5 + propVal(c, "x") / 100, py = 0.5 + propVal(c, "y") / 100, a = propVal(c, "rot") * Math.PI / 180, co2 = Math.cos(a), si = Math.sin(a);
   if (!b4) b4 = [px, py, 0, 0];
   var rot2 = function(fx, fy) {
     var ux = (fx - px) * ar, uy = fy - py;
-    return [px + (ux * co - uy * si) / ar, py + ux * si + uy * co];
+    return [px + (ux * co2 - uy * si) / ar, py + ux * si + uy * co2];
   };
   var gx2 = Math.max(6 / Math.max(1, cw), tiny ? 18 / Math.max(1, cw) - b4[2] / 2 : 0), gy2 = Math.max(6 / Math.max(1, ch), tiny ? 18 / Math.max(1, ch) - b4[3] / 2 : 0), x0 = b4[0] - gx2, y0 = b4[1] - gy2, x1 = b4[0] + b4[2] + gx2, y1 = b4[1] + b4[3] + gy2, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
   var pts = [[x0, y0], [mx, y0], [x1, y0], [x1, my], [x1, y1], [mx, y1], [x0, y1], [x0, my]].map(function(q2) {
@@ -30547,16 +30547,16 @@ function geomOf(c, ar, cw, ch) {
 var CORNER = [[0, 0], [1, 0], [0, 1], [1, 1]];
 function cornersOf(c, ar) {
   if (!+c.zcpOn) return null;
-  var W2 = 1080 * ar, H2 = 1080, b4 = cornerBase(c, W2, H2), k = propVal(c, "scale") / 100, rs = rsScale(c), kx = k * rs[0], ky = k * rs[1], a = propVal(c, "rot") * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+  var W2 = 1080 * ar, H2 = 1080, b4 = cornerBase(c, W2, H2), k = propVal(c, "scale") / 100, rs = rsScale(c), kx = k * rs[0], ky = k * rs[1], a = propVal(c, "rot") * Math.PI / 180, co2 = Math.cos(a), si = Math.sin(a);
   if (Math.abs(kx * b4[2]) < 1 || Math.abs(ky * b4[3]) < 1) return null;
   var px = W2 * (0.5 + propVal(c, "x") / 100), py = H2 * (0.5 + propVal(c, "y") / 100);
   return {
     pts: CORNER.map(function(q2, i) {
       var x = (b4[0] + b4[2] * (q2[0] + propVal(c, "zcp" + (i + 1) + "x") / 100)) * kx, y = (b4[1] + b4[3] * (q2[1] + propVal(c, "zcp" + (i + 1) + "y") / 100)) * ky;
-      return [(px + x * co - y * si) / W2, (py + x * si + y * co) / H2];
+      return [(px + x * co2 - y * si) / W2, (py + x * si + y * co2) / H2];
     }),
     inv: function(dx, dy) {
-      return [(dx * co + dy * si) / (kx * b4[2]) * 100, (dy * co - dx * si) / (ky * b4[3]) * 100];
+      return [(dx * co2 + dy * si) / (kx * b4[2]) * 100, (dy * co2 - dx * si) / (ky * b4[3]) * 100];
     }
   };
 }
@@ -31169,9 +31169,9 @@ function segment(cam, a, b4) {
   const p = project(cam, a), q2 = project(cam, b4);
   return p && q2 ? [p[0], p[1], q2[0], q2[1]] : null;
 }
-function axesOf(mode, m, cam) {
-  if (mode === "view") return camAxes(cam);
-  if (mode === "world") return [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+function axesOf(mode2, m, cam) {
+  if (mode2 === "view") return camAxes(cam);
+  if (mode2 === "world") return [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
   const x = norm$2([m[0], m[4], m[8]]), z0 = norm$2([m[2], m[6], m[10]]), y = norm$2(cross$1(z0, x));
   return [x, y, cross$1(x, y)];
 }
@@ -32533,7 +32533,7 @@ async function googleCode(clientId) {
 }
 const ROLES$1 = ["管理者", "講師・ディレクター", "企画担当", "台本担当", "素材担当", "編集担当", "音声担当", "確認担当", "閲覧者"];
 const DOES = { "管理者": "すべて", "講師・ディレクター": "担当・進捗、メモ", "企画担当": "企画書、構成、キャスト、メモ", "台本担当": "構成、キャスト、絵コンテ、台本、メモ", "素材担当": "メモ", "編集担当": "メモ", "音声担当": "メモ", "確認担当": "担当・進捗、メモ", "閲覧者": "閲覧のみ" };
-const COLORS$5 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
+const COLORS$6 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
 const h$1 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const msg$2 = (e) => String(e?.message || e).replace(/^Error: /, "");
 function groupTeams(list2) {
@@ -32799,7 +32799,7 @@ function team() {
     "チームの管理",
     '<div class="ytm-top">' + (adm ? '<input data-name maxlength="80" aria-label="チームの名前" value="' + h$1(T$4.name) + '">' : '<b data-noi18n title="' + h$1(T$4.name) + '">' + h$1(T$4.name) + "</b>") + '</div><div class="ytm-i"><div><span class="ytm-mu">招待コード</span><b>' + h$1(T$4.code || "—") + "</b></div>" + (T$4.code ? btn$3("コードをコピー", "copy", "code", "s") + btn$3("招待文をコピー", "copy", "text", "s") + btn$3("拡大表示", "code", "", "s") : "") + (adm ? btn$3("再発行…", "renew", "", "s") : "") + '<p class="ytm-mu">コードを知っている人は、閲覧者として参加できます。参加したあとで、管理者がロールを設定します。</p></div><div class="ytm-h"><span>プロジェクト</span>' + (t2 && canMake(t2) ? btn$3("プロジェクトを作成…", "pj", "", "s") : "") + '</div><div class="ytm-l">' + ko(t2).map(pjRow).join("") + '</div><div class="ytm-h"><span>メンバー</span>' + (adm && isAcct() ? btn$3("メンバーを招待…", "inv", "", "s") : "") + '</div><div class="ytm-l">' + ks.map((k, i) => {
       const m = T$4.mem[k], n = m.name || "名前なし";
-      return '<div class="ytm-r ytm-m"><span class="ytm-av" style="background:' + COLORS$5[i % COLORS$5.length] + '" aria-hidden="true">' + h$1(Array.from(n)[0]) + '</span><div class="ytm-n"><b><span data-noi18n title="' + h$1(n) + '">' + h$1(n) + "</span>" + (k === me2 ? "（自分）" : "") + '</b><span class="ytm-mu">' + h$1((m.roles || []).join("・")) + "</span></div>" + (k === me2 ? btn$3("表示名を変更", "me", "", "s") : "") + (adm ? btn$3(ED === k ? "閉じる" : "ロールを変更", "role", k, "s") + (k !== me2 ? btn$3("削除", "del", k, "s") : "") : "") + (ED === k ? '<div class="ytm-ro">' + ROLES$1.map((r) => '<label><input type="checkbox" data-role="' + h$1(r) + '"' + (has$1(m, r) ? " checked" : "") + "><span>" + h$1(r) + '<small class="ytm-mu">' + h$1(DOES[r]) + "</small></span></label>").join("") + "</div>" : "") + "</div>";
+      return '<div class="ytm-r ytm-m"><span class="ytm-av" style="background:' + COLORS$6[i % COLORS$6.length] + '" aria-hidden="true">' + h$1(Array.from(n)[0]) + '</span><div class="ytm-n"><b><span data-noi18n title="' + h$1(n) + '">' + h$1(n) + "</span>" + (k === me2 ? "（自分）" : "") + '</b><span class="ytm-mu">' + h$1((m.roles || []).join("・")) + "</span></div>" + (k === me2 ? btn$3("表示名を変更", "me", "", "s") : "") + (adm ? btn$3(ED === k ? "閉じる" : "ロールを変更", "role", k, "s") + (k !== me2 ? btn$3("削除", "del", k, "s") : "") : "") + (ED === k ? '<div class="ytm-ro">' + ROLES$1.map((r) => '<label><input type="checkbox" data-role="' + h$1(r) + '"' + (has$1(m, r) ? " checked" : "") + "><span>" + h$1(r) + '<small class="ytm-mu">' + h$1(DOES[r]) + "</small></span></label>").join("") + "</div>" : "") + "</div>";
     }).join("") + "</div>" + (T$4.inv.length ? '<div class="ytm-h"><span>招待中</span></div><div class="ytm-l">' + T$4.inv.map((x) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h$1(x.name || "名前なし") + '</b><span class="ytm-mu">' + h$1(x.roles.join("・")) + "　<span data-noi18n>" + h$1(x.uid) + "</span></span></div>" + btn$3("招待を取り消す", "uninv", x.uid, "s") + "</div>").join("") + "</div>" : "") + '<div class="ytm-h"><span>チームの保存先</span></div>' + storeBox(t2, adm) + (t2?.store && T$4.st?.recent?.length ? '<div class="ytm-h"><span>最近の素材</span></div><div class="ytm-l">' + T$4.st.recent.map((x) => matRow(x)).join("") + "</div>" : ""),
     btn$3("チームの一覧", "list") + (PG ? "" : btn$3("閉じる", "close", "", "pri")),
     680
@@ -33444,7 +33444,7 @@ function sizeText(n) {
   }
   return n > 0 ? n + " B" : "";
 }
-function who$5() {
+function who$6() {
   var t2 = null;
   try {
     t2 = JSON.parse(localStorage.getItem(HOST ? "yahibo.acct" : "ysw.team") || "null");
@@ -33457,7 +33457,7 @@ function base$3() {
   return /^https?:$/.test(location.protocol) && /\/editor\//.test(location.pathname) ? location.origin : "";
 }
 function api$2(path2) {
-  var t2 = who$5();
+  var t2 = who$6();
   return fetch(base$3() + "/api/" + path2, { headers: { "x-pid": t2.pid, "x-tok": t2.tok }, cache: "no-store" }).then(function(r) {
     return r.json().catch(function() {
       return {};
@@ -33486,7 +33486,7 @@ function latestOf(sc) {
   });
 }
 function loadGroups() {
-  if (!(base$3() && who$5())) {
+  if (!(base$3() && who$6())) {
     var L2 = [];
     try {
       L2 = JSON.parse(localStorage.getItem("ymb.sites") || "[]");
@@ -33684,7 +33684,7 @@ function usedCreds() {
 function termsCheck(force) {
   if (TERMS.busy || !force && Date.now() - TERMS.at < 6e4) return;
   var L2 = usedCreds();
-  if (!L2.length || !base$3() || !who$5()) {
+  if (!L2.length || !base$3() || !who$6()) {
     TERMS.list = [];
     TERMS.at = Date.now();
     return;
@@ -33979,7 +33979,7 @@ function mbFind(id2) {
 var ALLOW = { at: 0, busy: false, team: "", list: [], miss: [] };
 function allowCheck(force) {
   var team2 = scriptSettings().team;
-  if (!team2 || !base$3() || !who$5()) {
+  if (!team2 || !base$3() || !who$6()) {
     ALLOW.list = [];
     ALLOW.miss = [];
     ALLOW.team = "";
@@ -34060,7 +34060,7 @@ const mediaLink = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePro
   termsDlg,
   termsOk
 }, Symbol.toStringTag, { value: "Module" }));
-var COLORS$4 = ["#c4373b", "#2f7a3d", "#0068bd", "#b3480a", "#7a3aae", "#0b7469", "#b02e80", "#7d5a3a"];
+var COLORS$5 = ["#c4373b", "#2f7a3d", "#0068bd", "#b3480a", "#7a3aae", "#0b7469", "#b02e80", "#7d5a3a"];
 var MAX = 1e3;
 var CM$1 = null;
 var F$2 = "open", ON$3 = "", MODE = null, TEXT = "", BUSY$1 = false;
@@ -34167,7 +34167,7 @@ function color$1(pid) {
   }).forEach(function(x) {
     if (L2.indexOf(x.pid) < 0) L2.push(x.pid);
   });
-  return COLORS$4[Math.max(0, L2.indexOf(pid)) % COLORS$4.length];
+  return COLORS$5[Math.max(0, L2.indexOf(pid)) % COLORS$5.length];
 }
 function first(n) {
   return h(Array.from(n || "？")[0]);
@@ -34237,7 +34237,7 @@ function bodyHtml(b4) {
   });
   return s;
 }
-function who$4(c) {
+function who$5(c) {
   return '<span class="cmav" style="background:' + color$1(c.pid) + '" aria-hidden="true">' + first(c.name) + "</span><b>" + h(c.name || "退会したメンバー") + '</b><span class="mu" title="' + h(new Date(c.at).toLocaleString("ja-JP")) + '">' + ago(c.at) + "</span>";
 }
 function acts$1(c) {
@@ -34246,8 +34246,8 @@ function acts$1(c) {
 }
 function row$1(x) {
   var on2 = ON$3 === x.id;
-  return '<div class="cmr' + (on2 ? " on" : "") + '" data-cmrow="' + h(x.id) + '"><div class="cmh">' + who$4(x) + '<button class="cmtc" title="この位置へ移動"' + A("cmGo", x.id) + ">" + (P.seqs && sqOf(x) !== seqId(P) ? h(sqName(x)) + " " : "") + tc(x.t) + '</button></div><div class="cmb">' + bodyHtml(x.body) + "</div>" + replies(x.id).map(function(r) {
-    return '<div class="cmrp"><div class="cmh">' + who$4(r) + '</div><div class="cmb">' + bodyHtml(r.body) + "</div>" + (on2 && acts$1(r) ? '<div class="cma">' + acts$1(r) + "</div>" : "") + "</div>";
+  return '<div class="cmr' + (on2 ? " on" : "") + '" data-cmrow="' + h(x.id) + '"><div class="cmh">' + who$5(x) + '<button class="cmtc" title="この位置へ移動"' + A("cmGo", x.id) + ">" + (P.seqs && sqOf(x) !== seqId(P) ? h(sqName(x)) + " " : "") + tc(x.t) + '</button></div><div class="cmb">' + bodyHtml(x.body) + "</div>" + replies(x.id).map(function(r) {
+    return '<div class="cmrp"><div class="cmh">' + who$5(r) + '</div><div class="cmb">' + bodyHtml(r.body) + "</div>" + (on2 && acts$1(r) ? '<div class="cma">' + acts$1(r) + "</div>" : "") + "</div>";
   }).join("") + '<div class="cma">' + ibt("返信", "cmRe", x.id, "s") + ibt(x.done ? "未解決に戻す" : "解決", "cmDone", x.id, "s") + (on2 ? acts$1(x) : "") + (x.done && x.dname ? '<span class="mu">' + h(x.dname) + "さんが解決</span>" : "") + "</div></div>";
 }
 function cmTab() {
@@ -34764,21 +34764,21 @@ function fill$1(L2) {
     if (!e.querySelector("img")) e.innerHTML = '<img alt="" src="' + PIC$1[id2] + '">';
   });
 }
-var CUR$1 = null;
+var CUR$2 = null;
 function stop$4() {
-  if (CUR$1) {
-    if (CUR$1.cv) CUR$1.cv.remove();
-    CUR$1 = null;
+  if (CUR$2) {
+    if (CUR$2.cv) CUR$2.cv.remove();
+    CUR$2 = null;
   }
 }
 document.addEventListener("mouseover", function(e) {
   var b4 = e.target.closest && e.target.closest(".tsl"), p = b4 && b4.querySelector("[data-p3]");
-  if (CUR$1 && CUR$1.p === p) return;
+  if (CUR$2 && CUR$2.p === p) return;
   stop$4();
   if (!p || E.playing || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var q2 = CUR$1 = { p, t0: 0, last: 0, cv: null };
+  var q2 = CUR$2 = { p, t0: 0, last: 0, cv: null };
   requestAnimationFrame(function step2(now2) {
-    if (CUR$1 !== q2) return;
+    if (CUR$2 !== q2) return;
     if (!p.isConnected || E.playing) return stop$4();
     requestAnimationFrame(step2);
     if (now2 - q2.last < 30) return;
@@ -37765,7 +37765,7 @@ function deskUploadById(id2, path2, ver, force) {
     return { id: j2.id, name: j2.name, eTag: j2.version };
   });
 }
-function share(id2, emails) {
+function share$1(id2, emails) {
   return Promise.all(emails.map(function(m) {
     return g$1("/files/" + encodeURIComponent(id2) + "/permissions?sendNotificationEmail=false&fields=id", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "user", role: "writer", emailAddress: m }) }).then(jsonOrThrow$1).then(function() {
       return { email: m, ok: true };
@@ -37821,7 +37821,7 @@ var GD = {
   remote: ME$2.remote,
   uploadById: ME$2.uploadById,
   deskUploadById,
-  share
+  share: share$1
 };
 var gapiP = null;
 function loadPicker() {
@@ -37867,7 +37867,7 @@ function gdText(id2) {
 }
 var DESK$2 = !!window.__TAURI_INTERNALS__;
 var GAPI = "https://www.googleapis.com";
-function who$3() {
+function who$4() {
   var t2 = null;
   try {
     t2 = JSON.parse(localStorage.getItem(DESK$2 ? "yahibo.acct" : "ysw.team") || "null");
@@ -37880,7 +37880,7 @@ function base$2() {
   return /^https?:$/.test(location.protocol) && /\/editor\//.test(location.pathname) ? location.origin : "";
 }
 function tmOn() {
-  return !!(base$2() && who$3());
+  return !!(base$2() && who$4());
 }
 var LIST$2 = null, LAT = 0;
 var LGO = null;
@@ -37901,7 +37901,7 @@ function tmList(force) {
     });
     LAT = Date.now();
     TEAM.api = base$2() + "/api/";
-    TEAM.who = who$3;
+    TEAM.who = who$4;
     TEAM.list = LIST$2.filter(function(p) {
       return p.store;
     });
@@ -37911,13 +37911,13 @@ function tmList(force) {
   });
 }
 function tmWho() {
-  return who$3();
+  return who$4();
 }
 function tmCached() {
   return LIST$2 || [];
 }
 function api$1(path2, body2) {
-  var t2 = who$3();
+  var t2 = who$4();
   if (!t2 || !base$2()) return Promise.reject(new Error("Yahibo Studio にログインしてください"));
   var o = { method: body2 ? "POST" : "GET", headers: { "x-pid": t2.pid, "x-tok": t2.tok }, cache: "no-store" };
   if (body2) {
@@ -37937,7 +37937,7 @@ function api$1(path2, body2) {
     });
   });
 }
-var CUR = { pj: "", name: "" };
+var CUR$1 = { pj: "", name: "" };
 function cp(p) {
   return (LIST$2 || []).filter(function(x) {
     return x.id === p;
@@ -37950,7 +37950,7 @@ function path$1(url2) {
 }
 function relay(url2, o, keep2, pj0) {
   o = o || {};
-  var t2 = who$3(), pj2 = pj0 || CUR.pj;
+  var t2 = who$4(), pj2 = pj0 || CUR$1.pj;
   if (!t2 || !pj2) return Promise.reject(new Error("Yahibo Studio にログインしてください"));
   var init2 = Object.assign({}, o, { headers: Object.assign({ "x-pid": t2.pid, "x-tok": t2.tok }, o.headers || {}), cache: "no-store" });
   if (keep2) init2.keepalive = true;
@@ -38130,8 +38130,8 @@ function inv$1(c, a) {
   });
 }
 function deskSend(a) {
-  var t2 = who$3();
-  return inv$1("gd_upload", Object.assign({ at: t2 && t2.tok, pid: t2 && t2.pid, tm: CUR.pj }, a)).then(function(j2) {
+  var t2 = who$4();
+  return inv$1("gd_upload", Object.assign({ at: t2 && t2.tok, pid: t2 && t2.pid, tm: CUR$1.pj }, a)).then(function(j2) {
     return { id: j2.id, name: j2.name, eTag: j2.version };
   });
 }
@@ -38140,17 +38140,17 @@ var TM = {
   name: "チームの保存先",
   hint: null,
   get pj() {
-    return CUR.pj;
+    return CUR$1.pj;
   },
   /** どのプロジェクトの保存先を使うか */
   use: function(pj2) {
-    CUR.pj = pj2;
+    CUR$1.pj = pj2;
     var p = cp(pj2);
-    CUR.name = p ? p.name : CUR.name;
+    CUR$1.name = p ? p.name : CUR$1.name;
     return TM;
   },
   title: function() {
-    return TM.titleOf(CUR.pj);
+    return TM.titleOf(CUR$1.pj);
   },
   titleOf: function(pj2) {
     var p = cp(pj2);
@@ -38158,23 +38158,23 @@ var TM = {
   },
   /* 鍵の持ち主（ロックの名前）は、Yahibo Studio のメンバー */
   user: function() {
-    var t2 = who$3(), p = cp(CUR.pj);
+    var t2 = who$4(), p = cp(CUR$1.pj);
     return t2 && p && p.store ? { name: t2.name || "", email: "" } : null;
   },
   ready: function() {
-    var p = cp(CUR.pj);
-    return !!(who$3() && p && p.store);
+    var p = cp(CUR$1.pj);
+    return !!(who$4() && p && p.store);
   },
   canWrite: function() {
-    var p = cp(CUR.pj);
+    var p = cp(CUR$1.pj);
     return !!(p && !p.viewer);
   },
   isAdmin: function() {
-    var p = cp(CUR.pj);
+    var p = cp(CUR$1.pj);
     return !!(p && p.admin);
   },
   login: function() {
-    return tmConnect(CUR.pj).then(function() {
+    return tmConnect(CUR$1.pj).then(function() {
       return TM.user();
     });
   },
@@ -38182,30 +38182,30 @@ var TM = {
   },
   at: at$2,
   list: function(re) {
-    return core(CUR.pj).list(re);
+    return core(CUR$1.pj).list(re);
   },
   item: function(id2) {
-    return core(CUR.pj).item(id2);
+    return core(CUR$1.pj).item(id2);
   },
   readLock: function(n) {
-    return core(CUR.pj).readLock(n);
+    return core(CUR$1.pj).readLock(n);
   },
   putLock: function(n, o) {
-    return core(CUR.pj).putLock(n, o);
+    return core(CUR$1.pj).putLock(n, o);
   },
   delLock: function(n) {
-    return core(CUR.pj).delLock(n);
+    return core(CUR$1.pj).delLock(n);
   },
   delLockNow: function(n) {
-    core(CUR.pj).delLockNow(n);
+    core(CUR$1.pj).delLockNow(n);
   },
   /* デスクトップ版：ファイルは Rust（gdapi.rs）が、サイトの中継で送り・受ける。PC の作業用のフォルダーに取り出して開く */
   deskDownload: DESK$2 ? function(id2, name2) {
-    var t2 = who$3(), pj2 = CUR.pj;
+    var t2 = who$4(), pj2 = CUR$1.pj;
     return inv$1("cloud_download", { pv: "tm:" + pj2, at: t2 && t2.tok, pid: t2 && t2.pid, id: id2, drive: null, name: name2 });
   } : void 0,
   deskUpload: DESK$2 ? function(name2, path2, ver, force) {
-    var C2 = core(CUR.pj);
+    var C2 = core(CUR$1.pj);
     return C2.folder(true).then(function(d) {
       return C2.byName(name2).then(function(f2) {
         if (f2 && !ver && !force) throw new Error("EXISTS");
@@ -38215,25 +38215,25 @@ var TM = {
     });
   } : void 0,
   deskUploadById: DESK$2 ? function(id2, path2, ver, force) {
-    return core(CUR.pj).meta(id2).then(function(f2) {
+    return core(CUR$1.pj).meta(id2).then(function(f2) {
       if (ver && !force && String(f2.version) !== String(ver)) throw new Error("CHANGED");
       return deskSend({ path: path2, id: f2.id, parent: null, name: f2.name });
     });
   } : void 0,
   upload: function(n, b4, v, f2, p) {
-    return core(CUR.pj).upload(n, b4, v, f2, p);
+    return core(CUR$1.pj).upload(n, b4, v, f2, p);
   },
   download: function(id2, p) {
-    return core(CUR.pj).download(id2, p);
+    return core(CUR$1.pj).download(id2, p);
   },
   meta: function(id2) {
-    return core(CUR.pj).meta(id2);
+    return core(CUR$1.pj).meta(id2);
   },
   remote: function(id2, n) {
-    return core(CUR.pj).remote(id2, n);
+    return core(CUR$1.pj).remote(id2, n);
   },
   uploadById: function(id2, b4, v, f2, p) {
-    return core(CUR.pj).uploadById(id2, b4, v, f2, p);
+    return core(CUR$1.pj).uploadById(id2, b4, v, f2, p);
   }
 };
 var err = function(e) {
@@ -41324,10 +41324,10 @@ function segRow(c) {
   return '<div class="fg"><span>マスク</span><span class="row" style="gap:8px;min-width:0">' + (run2 ? '<span class="prog" style="flex:1"><i data-segbar style="width:' + Math.round(SEG.job.p * 100) + '%"></i></span>' + btn$2("中止", "segStop", "", "s") : !ok2 ? '<span class="mu">未インストール</span>' + btn$2("環境設定", "segPrefs", "", "s") : (has2 ? '<span class="t-ok">作成済み</span>' : '<span class="mu">なし</span>') + btn$2(has2 ? "再作成" : "人物を探す", "segGo", "", "s")) + "</span></div>" + (has2 && !run2 ? aiRecord(c.sg.ai) : "");
 }
 function segForm(c) {
-  var mode = dv(c, "sgM") || "blur";
+  var mode2 = dv(c, "sgM") || "blur";
   return segRow(c) + '<div class="fg"><span>適用方法</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="sgM" aria-label="人物の切り抜きの適用方法">' + SEG_MODES.map(function(x) {
-    return '<option value="' + x[0] + '"' + (mode === x[0] ? " selected" : "") + ">" + x[1] + "</option>";
-  }).join("") + "</select></div>" + (mode === "blur" || mode === "dark" ? numRow("強さ", c, "sgA") : "") + '<div class="fg"><span>反転</span><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" data-in="fxChk" data-cid="' + c.id + '" data-k="sgI"' + (+c.sgI ? " checked" : "") + ' aria-label="人物側に適用">人物側に適用</label></div>';
+    return '<option value="' + x[0] + '"' + (mode2 === x[0] ? " selected" : "") + ">" + x[1] + "</option>";
+  }).join("") + "</select></div>" + (mode2 === "blur" || mode2 === "dark" ? numRow("強さ", c, "sgA") : "") + '<div class="fg"><span>反転</span><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" data-in="fxChk" data-cid="' + c.id + '" data-k="sgI"' + (+c.sgI ? " checked" : "") + ' aria-label="人物側に適用">人物側に適用</label></div>';
 }
 function faceRows(c) {
   var run2 = FACE.job && FACE.job.cid === c.id, has2 = !!(c.fc && c.fc.j), ok2 = aiHas("yunet"), L2 = has2 ? c.fc.faces || [] : [], sel5 = c.fcSel || [], ft = c.fcT === "sel" ? "sel" : "all";
@@ -41338,10 +41338,10 @@ function faceRows(c) {
   }).join("") + "</span></div>" : "") : "");
 }
 function faceForm(c) {
-  var has2 = !!(c.fc && c.fc.j), mode = dv(c, "fcM") || "mosaic", L2 = has2 ? c.fc.faces || [] : [];
+  var has2 = !!(c.fc && c.fc.j), mode2 = dv(c, "fcM") || "mosaic", L2 = has2 ? c.fc.faces || [] : [];
   return faceRows(c) + '<div class="fg"><span>隠し方</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="fcM" aria-label="顔の隠し方">' + FACE_MODES.map(function(x) {
-    return '<option value="' + x[0] + '"' + (mode === x[0] ? " selected" : "") + ">" + x[1] + "</option>";
-  }).join("") + "</select></div>" + (mode === "fill" ? colorRow("色", c, "fcC") : numRow("強さ", c, "fcA")) + (has2 && L2.length ? stampRows() : "");
+    return '<option value="' + x[0] + '"' + (mode2 === x[0] ? " selected" : "") + ">" + x[1] + "</option>";
+  }).join("") + "</select></div>" + (mode2 === "fill" ? colorRow("色", c, "fcC") : numRow("強さ", c, "fcA")) + (has2 && L2.length ? stampRows() : "");
 }
 function stampRows() {
   var imgs = P.media.filter(function(m) {
@@ -43225,7 +43225,7 @@ function propVal(c, key2) {
   }
   if (c.kf && (KF_PROPS.indexOf(key2) >= 0 || c.kf[key2])) return +valueAt(c, key2, S.t.edit).toFixed(3);
   if (key2.slice(0, 2) === "cc" && key2 !== "ccLutAmt" && c.type === "adj") {
-    var cp2 = colorOf(c);
+    var cp2 = colorOf$1(c);
     return cp2 && cp2[key2] != null ? cp2[key2] : 0;
   }
   if (key2 === "xd") return c.xin && c.xin.d || 1;
@@ -44489,7 +44489,7 @@ function poseDrag(p, e, a) {
     var to = sp.from(plus(O, d));
     move2(function(w) {
       if (n === "hips") moveHips(w, r, to, ik, limOf(c, r));
-      else if (ik && isLimb(r, n)) pull$2(w, r, n, to, /Foot/.test(n) ? B2[n].q : null, limOf(c, r));
+      else if (ik && isLimb(r, n)) pull$3(w, r, n, to, /Foot/.test(n) ? B2[n].q : null, limOf(c, r));
       else if (!/UpperLeg|lowerBody|spine/.test(n)) aimBone(w, r, n, to);
     });
   }, "grabbing", { click: sel5 });
@@ -46809,8 +46809,8 @@ function extraUnit(buf, x, c, u, k, r, clip2, t2) {
   if (u === "seg") {
     var sm = clip2 || c, ve = E.els[sm.id], lt0 = ve && ve.readyState >= 2 && ve.currentTime != null ? ve.currentTime : mediaAt(sm, sm.in + (S.t.edit - sm.start)), mk2 = segMask(sm.sg, lt0, !!+dv(c, "sgI"));
     if (!mk2) return true;
-    var mode = dv(c, "sgM") || "blur";
-    if (mode === "cut") {
+    var mode2 = dv(c, "sgM") || "blur";
+    if (mode2 === "cut") {
       x.save();
       x.setTransform(1, 0, 0, 1, 0, 0);
       x.globalCompositeOperation = "destination-in";
@@ -46830,7 +46830,7 @@ function extraUnit(buf, x, c, u, k, r, clip2, t2) {
     px.imageSmoothingQuality = "high";
     px.drawImage(mk2, r.x, r.y, r.w, r.h);
     var amt = +dv(c, "sgA");
-    if (mode === "blur") {
+    if (mode2 === "blur") {
       if (amt >= 0.1) {
         var z = process$1(buf, w, h2, w, h2, null, { blur: amt, mosaic: 0, vig: 0 }, k * 1080);
         var bz2 = z || blurred(buf, w, h2, amt * k * 2.5);
@@ -46843,7 +46843,7 @@ function extraUnit(buf, x, c, u, k, r, clip2, t2) {
     } else {
       var im3 = x.getImageData(0, 0, w, h2), d3 = im3.data, dk = 1 - Math.max(0, Math.min(100, isNaN(amt) ? 60 : amt)) / 100;
       for (var q2 = 0; q2 < d3.length; q2 += 4) {
-        if (mode === "mono") {
+        if (mode2 === "mono") {
           var L3 = 0.299 * d3[q2] + 0.587 * d3[q2 + 1] + 0.114 * d3[q2 + 2];
           d3[q2] = d3[q2 + 1] = d3[q2 + 2] = L3;
         } else {
@@ -46919,13 +46919,13 @@ function extraUnit(buf, x, c, u, k, r, clip2, t2) {
       }
       if (src2.readyState < 2) return true;
     } else return true;
-    var keep2 = tmpCopy(buf), mode = (IC_MODES.filter(function(q22) {
+    var keep2 = tmpCopy(buf), mode2 = (IC_MODES.filter(function(q22) {
       return q22[0] === dv(c, "icB");
     })[0] || IC_MODES[0])[2];
     x.save();
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.globalAlpha = Math.max(0, Math.min(1, dv(c, "icO") / 100));
-    x.globalCompositeOperation = mode;
+    x.globalCompositeOperation = mode2;
     x.imageSmoothingQuality = "high";
     x.drawImage(src2, 0, 0, w, h2);
     x.globalAlpha = 1;
@@ -46959,13 +46959,13 @@ function workBytes(seconds, v, a, dvd) {
   return seconds * (48e3 * 8 + (dvd ? v * 2 + a + dvd * 2 : (v + a) * 2) / 8);
 }
 const CHAPS = ["マーカーの位置", "5 分ごと", "なし"];
-function chapters(mode, marks2, from2, to) {
+function chapters(mode2, marks2, from2, to) {
   const out = [{ t: 0, name: "先頭", i: -1 }], len2 = to - from2;
   const add2 = (t2, name2, i) => {
     if (t2 >= out[out.length - 1].t + 1 && t2 <= len2 - 1 && out.length < 99) out.push({ t: t2, name: name2, i });
   };
-  if (mode === CHAPS[1]) for (let t2 = 300; t2 < len2; t2 += 300) add2(t2, t2 / 60 + " 分", -1);
-  else if (mode !== CHAPS[2])
+  if (mode2 === CHAPS[1]) for (let t2 = 300; t2 < len2; t2 += 300) add2(t2, t2 / 60 + " 分", -1);
+  else if (mode2 !== CHAPS[2])
     marks2.map((m, i) => ({ t: m.t - from2, name: m.name || "マーカー", i })).sort((x, y) => x.t - y.t).forEach((m) => {
       if (Math.abs(m.t) < 0.5 && out.length === 1) out[0] = { t: 0, name: m.name, i: m.i };
       else add2(m.t, m.name, m.i);
@@ -46996,8 +46996,8 @@ const isRaw = (v, names2) => names2.some((q2) => typeof v(q2) === "object" && v(
 const GRAY = "colorchannelmixer=gr=0.299:gg=0.587:gb=0.114,format=gbrap,extractplanes=g";
 const lut = (r, g2, b4) => `lutrgb=r='${r}':g='${g2}':b='${b4}'`;
 function warp$1(sp, v, w, h2) {
-  const M2 = 16, co = low(w, h2, M2), B2 = 64, lim2 = (s, L2) => sp.warp === "full" ? `clip(${s},0,${L2}-0.26)` : `clip(${s},-30,${L2}+30)`, ax = `8*(${B2}+2*%)`, ex = (n, L2) => {
-    const e = toExpr(sp, n, v, co), i = e.lastIndexOf(";");
+  const M2 = 16, co2 = low(w, h2, M2), B2 = 64, lim2 = (s, L2) => sp.warp === "full" ? `clip(${s},0,${L2}-0.26)` : `clip(${s},-30,${L2}+30)`, ax = `8*(${B2}+2*%)`, ex = (n, L2) => {
+    const e = toExpr(sp, n, v, co2), i = e.lastIndexOf(";");
     return e.slice(0, i + 1) + ax.replace("%", lim2(e.slice(i + 1), L2));
   };
   return `,format=gbrap,premultiply=inplace=1,split=3[{t}a][{t}b][{t}c];[{t}a]crop=iw-2*{pad}:ih-2*{pad}:{pad}:{pad},scale=iw*2:ih*2:flags=bilinear,pad=iw+${2 * B2}:ih+${2 * B2}:${B2}:${B2}:color=black@0[{t}s];[{t}b]extractplanes=g,scale=w='max(8,round((iw+${2 * M2})/4))':h='max(8,round((ih+${2 * M2})/4))':flags=neighbor,format=gray16,split[{t}d][{t}e];[{t}d]geq=lum='${ex("sx", w)}'[{t}f];[{t}e]geq=lum='${ex("sy", h2)}'[{t}g];[{t}c]extractplanes=g,scale=iw*2:ih*2:flags=neighbor[{t}r];[{t}f][{t}r]scale2ref=w=iw+${4 * M2}:h=ih+${4 * M2}:flags=bilinear[{t}h][{t}i];[{t}g][{t}i]scale2ref=w=iw+${4 * M2}:h=ih+${4 * M2}:flags=bilinear[{t}j][{t}k];[{t}k]nullsink;[{t}h]crop=iw-${4 * M2}:ih-${4 * M2},lut=c0=val/8[{t}x];[{t}j]crop=iw-${4 * M2}:ih-${4 * M2},lut=c0=val/8[{t}y];[{t}s][{t}x][{t}y]remap=fill=black@0,scale=iw/2:ih/2:flags=area,unpremultiply=inplace=1`;
@@ -47007,8 +47007,8 @@ function fastFilter(u, sp, p, v, w0, h0, k) {
   const w = Math.round(w0), h2 = Math.round(h0), hd = Math.max(1, Math.min(2, h2 / 540)), c = (q2) => {
     const x = v(q2);
     return typeof x === "number" ? x : 0;
-  }, m255 = (e, co) => {
-    const s = toExpr(sp, e, v, co), i = s.lastIndexOf(";");
+  }, m255 = (e, co2) => {
+    const s = toExpr(sp, e, v, co2), i = s.lastIndexOf(";");
     return s.slice(0, i + 1) + "255*clip(" + s.slice(i + 1) + ",0,1)";
   }, con = (q2) => lut(n4(255 * c(q2 + "_r")), n4(255 * c(q2 + "_g")), n4(255 * c(q2 + "_b")));
   if (sp.warp) return warp$1(sp, v, w, h2);
@@ -47035,15 +47035,15 @@ function fastFilter(u, sp, p, v, w0, h0, k) {
     return `,format=gbrap,split=3[{t}a][{t}b][{t}o];[{t}o]extractplanes=g,scale=2:2:flags=neighbor,geq=lum='255*clip(${s ? s.raw : 1}/100,0,1)'[{t}m0];[{t}b]${GRAY},${tone}[{t}l0];` + up("m", "a", "c", "neighbor") + `[{t}m]format=gbrap[{t}n];[{t}c]split[{t}d][{t}e];[{t}l0][{t}e]blend=all_mode=normal:c3_opacity=0[{t}l];[{t}d][{t}l][{t}n]maskedmerge`;
   }
   if (u === "zgr" && X2) {
-    const g2 = Math.max(1, +p.zgrL * k), s1 = { ...sp, v: (sp.v || []).filter(([n]) => n !== "gx" && n !== "gy") }, sub2 = (e2) => e2.replace(/gx/g, "x").replace(/gy/g, "y"), co = { ...CO, x: `(X-floor({pad}/${n4(g2)}))`, y: `(Y-floor({pad}/${n4(g2)}))` }, e = (q2) => {
-      const s = toExpr(s1, sub2(X2[q2]), v, co), i = s.lastIndexOf(";");
+    const g2 = Math.max(1, +p.zgrL * k), s1 = { ...sp, v: (sp.v || []).filter(([n]) => n !== "gx" && n !== "gy") }, sub2 = (e2) => e2.replace(/gx/g, "x").replace(/gy/g, "y"), co2 = { ...CO, x: `(X-floor({pad}/${n4(g2)}))`, y: `(Y-floor({pad}/${n4(g2)}))` }, e = (q2) => {
+      const s = toExpr(s1, sub2(X2[q2]), v, co2), i = s.lastIndexOf(";");
       return s.slice(0, i + 1) + "128+255*(" + s.slice(i + 1) + ")";
     };
     return `,format=gbrap,split[{t}a][{t}b];[{t}b]${p.zgrT === "c" ? "format=gbrp," : "extractplanes=g,"}${down$1(g2)}geq=${p.zgrT === "c" ? `r='${e("r")}':g='${e("g")}':b='${e("b")}'` : `lum='${e("r")}'`}[{t}m0];` + up("m", "a", "c", "neighbor") + `[{t}m]format=gbrap[{t}n];[{t}c][{t}n]blend=c0_mode=grainmerge:c1_mode=grainmerge:c2_mode=grainmerge:c3_mode=normal`;
   }
   if (u === "zgl" && X2) {
-    const O = 16384, co = { ...CO, w: String(w), h: String(h2) }, row3 = (n) => {
-      const s2 = toExpr(sp, X2[n], v, co), i = s2.lastIndexOf(";");
+    const O = 16384, co2 = { ...CO, w: String(w), h: String(h2) }, row3 = (n) => {
+      const s2 = toExpr(sp, X2[n], v, co2), i = s2.lastIndexOf(";");
       return s2.slice(0, i + 1) + `clip(${O}+3*(${s2.slice(i + 1)}),0,32767)`;
     };
     let s = `,format=gbrap,premultiply=inplace=1,split=4[{t}a][{t}b][{t}c][{t}d];[{t}a]scale=iw*3:ih:flags=bilinear,split=3[{t}sr][{t}sg][{t}sb];`;
@@ -47057,7 +47057,7 @@ function fastFilter(u, sp, p, v, w0, h0, k) {
       s += `[{t}${n}3][{t}x${n}]blend=all_mode=addition,lut=c0='clip(val-${O},0,3*(${w}+2*{pad})-1)'[{t}${n}4];[{t}s${n}][{t}${n}4][{t}y${n}]remap[{t}${n}5];`;
       q2++;
     });
-    const ln = toExpr(sp, X2.ln, v, co);
+    const ln = toExpr(sp, X2.ln, v, co2);
     s += `[{t}q${q2}]nullsink;[{t}n1]format=gray,geq=lum='255*(${ln})'[{t}n2];[{t}n2][{t}d]scale2ref=flags=neighbor[{t}n3][{t}d2];[{t}d2]nullsink;[{t}n3]format=gbrap[{t}n4];`;
     s += "[{t}g5][{t}b5]blend=all_mode=normal:c1_opacity=0:c3_mode=lighten[{t}u];[{t}u][{t}r5]blend=all_mode=normal:c2_opacity=0:c3_mode=lighten[{t}v];";
     return s + "[{t}n4][{t}v]blend=c0_mode=multiply:c1_mode=multiply:c2_mode=multiply:c3_mode=normal:c3_opacity=0,unpremultiply=inplace=1";
@@ -48069,9 +48069,9 @@ function deskReq0(j2, run2) {
       req2.luts = set2.audio ? [] : exportLuts(inRange);
       var SQ = [];
       req2.decos = set2.audio ? [] : inRange.filter(function(c) {
-        return c.type === "media" && (needsOrder(c) || mediaAlpha(c) && activeOrder(c, !!colorOf(c)).length > 0);
+        return c.type === "media" && (needsOrder(c) || mediaAlpha(c) && activeOrder(c, !!colorOf$1(c)).length > 0);
       }).map(function(c) {
-        var d = srcDims(c), s0 = Math.min(W2 / d[0], H2 / d[1]), o = decoImages(c, d[0] * s0, d[1] * s0, H2 / 1080, !!colorOf(c));
+        var d = srcDims(c), s0 = Math.min(W2 / d[0], H2 / d[1]), o = decoImages(c, d[0] * s0, d[1] * s0, H2 / 1080, !!colorOf$1(c));
         addNewFx(o, c, d[0] * s0, d[1] * s0, H2 / 1080, fpsNum(set2.fps), SQ);
         o.clip = c.id;
         return o;
@@ -48670,7 +48670,7 @@ function unzip(file2) {
       break;
     }
     if (e < 0) throw new Error("Matsuko Editor のプロジェクトファイルではありません");
-    var n = readU(dv2, e + 10, 2), cs = readU(dv2, e + 12, 4), co = readU(dv2, e + 16, 4);
+    var n = readU(dv2, e + 10, 2), cs = readU(dv2, e + 12, 4), co2 = readU(dv2, e + 16, 4);
     var z64 = e - 20 >= 0 && dv2.getUint32(e - 20, true) === 117853008 ? Promise.resolve(readU(dv2, e - 12, 8)) : null;
     return (z64 || Promise.resolve(null)).then(function(zo) {
       if (zo == null) return;
@@ -48679,10 +48679,10 @@ function unzip(file2) {
         if (d.getUint32(0, true) !== 101075792) return;
         n = readU(d, 32, 8);
         cs = readU(d, 40, 8);
-        co = readU(d, 48, 8);
+        co2 = readU(d, 48, 8);
       });
     }).then(function() {
-      return file2.slice(co, co + cs).arrayBuffer();
+      return file2.slice(co2, co2 + cs).arrayBuffer();
     }).then(function(cb) {
       var c = new DataView(cb), p = 0, out = [], dec2 = new TextDecoder();
       for (var k = 0; k < n; k++) {
@@ -48717,7 +48717,7 @@ function unzip(file2) {
           return a.lo - b4.lo;
         });
         by.forEach(function(x2, i2) {
-          x2.end = i2 + 1 < by.length ? by[i2 + 1].lo : co;
+          x2.end = i2 + 1 < by.length ? by[i2 + 1].lo : co2;
         });
         return out;
       }
@@ -50290,7 +50290,7 @@ function relogin(pv2, retry) {
 function isLoginErr(e) {
   return String(e && e.message || e) === "LOGIN";
 }
-function who$2(o) {
+function who$3(o) {
   return (o.user || "") + (o.host ? "（" + o.host + "）" : "");
 }
 function odSave(asNew, force, nameIn) {
@@ -50388,7 +50388,7 @@ function roDlg$1() {
     dlg$2("読み取り専用で開いています", "<p>「" + h(c.name) + "」は" + (c.ro.viewer ? "編集する権限がないため、上書き保存できません。" : "読み取り専用で開いています。") + "</p>", btn$2("キャンセル", "dlgNo", "", "sec") + (c.ro.viewer ? "" : btn$2("編集を始める", "shTake", "", "sec")) + btn$2("別の名前で保存", "odSaveAs", "dlg", "pri"));
     return;
   }
-  dlg$2("読み取り専用で開いています", "<p>「" + h(c.name) + "」は " + h(who$2(c.ro)) + " が編集中のため、上書き保存できません。</p>", btn$2("キャンセル", "dlgNo", "", "sec") + (c.sh ? btn$2("編集を引き継ぐ", "shTake", "", "sec") : "") + btn$2("別の名前で保存", "odSaveAs", "dlg", "pri"));
+  dlg$2("読み取り専用で開いています", "<p>「" + h(c.name) + "」は " + h(who$3(c.ro)) + " が編集中のため、上書き保存できません。</p>", btn$2("キャンセル", "dlgNo", "", "sec") + (c.sh ? btn$2("編集を引き継ぐ", "shTake", "", "sec") : "") + btn$2("別の名前で保存", "odSaveAs", "dlg", "pri"));
 }
 function changedDlg$1() {
   dlg$2("ほかの場所で保存されています", "<p>「" + h(fname$1()) + "」は、開いたあとにほかの PC・ブラウザで保存されています。上書きすると、その変更は消えます。</p>", btn$2("キャンセル", "dlgNo", "", "sec") + btn$2("上書きする", "odForce", "", "sec") + btn$2("別の名前で保存", "odSaveAs", "dlg", "pri"));
@@ -50441,7 +50441,7 @@ function odOpen() {
 function listDlg(err2) {
   var L2 = OD.files || [], u = B$1().user() || {};
   var body2 = '<div class="row" style="gap:8px;justify-content:space-between;margin-bottom:8px"><span class="mu">' + J(NM()) + "› " + h(DIR) + '</span><span class="mu">' + h(u.name || u.email || "") + "</span></div>" + (err2 ? '<p class="t-er">' + h(err2) + "</p>" : "") + (L2.length ? '<div class="odl">' + L2.map(function(x, i) {
-    return '<div class="odr"><div class="odn"><b title="' + h(x.name) + '">' + h(x.name.replace(/\.matsuko$/i, "")) + '</b><span class="mu">' + new Date(x.mt).toLocaleString() + "・" + bytes$1(x.size) + (x.lockedBy ? '・<span class="t-wn">' + h(who$2(x.lockedBy)) + " が編集中</span>" : "") + "</span></div>" + btn$2("開く", "odOpenItem", String(i), "s") + "</div>";
+    return '<div class="odr"><div class="odn"><b title="' + h(x.name) + '">' + h(x.name.replace(/\.matsuko$/i, "")) + '</b><span class="mu">' + new Date(x.mt).toLocaleString() + "・" + bytes$1(x.size) + (x.lockedBy ? '・<span class="t-wn">' + h(who$3(x.lockedBy)) + " が編集中</span>" : "") + "</span></div>" + btn$2("開く", "odOpenItem", String(i), "s") + "</div>";
   }).join("") + "</div>" : err2 ? "" : '<p class="mu">まだありません</p>');
   dlg$2(J(NM()) + "から開く", body2, btn$2("再読み込み", "odReload", "", "sec") + btn$2("閉じる", "dlgNo", "", "pri"), 560);
 }
@@ -50586,7 +50586,7 @@ function openItem(i, ok2) {
       thumbSoon();
       if (kept) keptToast();
       else if (S.od.ro && S.od.ro.viewer) toast("編集する権限がないため、読み取り専用で開きました");
-      if (x.lockedBy) toast(who$2(x.lockedBy) + " が編集中のため、読み取り専用で開きました");
+      if (x.lockedBy) toast(who$3(x.lockedBy) + " が編集中のため、読み取り専用で開きました");
       else if (!S.od.ro) take(x.name);
       if (b4.id !== "tm") attachShare();
       afterCfg();
@@ -50609,7 +50609,7 @@ function openItem(i, ok2) {
     webMark(srcOf(b4, x.id), x.eTag);
     thumbSoon();
     if (S.od.ro && S.od.ro.viewer) toast("編集する権限がないため、読み取り専用で開きました");
-    else if (x.lockedBy) toast(who$2(x.lockedBy) + " が編集中のため、読み取り専用で開きました");
+    else if (x.lockedBy) toast(who$3(x.lockedBy) + " が編集中のため、読み取り専用で開きました");
     else take(x.name);
     if (b4.id !== "tm") attachShare();
     afterCfg();
@@ -51418,7 +51418,7 @@ function srcNow() {
   var k = m[1] === "tm" ? m[2].indexOf("/") : -1;
   return m[1] === "tm" && k < 0 ? null : { pv: m[1], pj: k < 0 ? "" : m[2].slice(0, k), id: m[2].slice(k + 1), sv: e.sv, sd: e.sd };
 }
-function link$1(e, save2) {
+function link$2(e, save2) {
   var p = P, pv2 = e.pv, x = null, info2 = null, b4;
   if (pv2 === "tm" ? !tmOn() : pv2 === "od" ? !odOn() : !gdOn()) return Promise.resolve("");
   return (pv2 === "tm" ? tmList() : shareOk() ? tapi("edshares").then(function(j2) {
@@ -51488,7 +51488,7 @@ function cloudRelink(tries) {
     }, 500);
     return;
   }
-  link$1(e, false).then(function(r) {
+  link$2(e, false).then(function(r) {
     if (n === RLN && r === "ok" && e.sd && S.od && S.od.p === P) {
       S.dirty = true;
       S.edAt = Date.now();
@@ -51537,7 +51537,7 @@ function cloudReattach() {
   var e = srcNow();
   if (cur$3() || !e) return Promise.resolve(!!cur$3());
   RLN++;
-  return link$1(e, true).then(function(r) {
+  return link$2(e, true).then(function(r) {
     return r === "ok";
   }, function() {
     return false;
@@ -51686,7 +51686,7 @@ function cloudSaveAs(pv2, name2, force) {
   setPv$1(pv2);
   return odSave(true, !!force, name2);
 }
-var AUTO_S = null, AS = { at: 0, bad: 0, off: null, live: false }, QUIET = 2e4, GAP$1 = 12e4, BIG = 100 * 1048576;
+var AUTO_S = null, AS = { at: 0, bad: 0, off: null, live: false }, QUIET = 2e4, GAP$2 = 12e4, BIG = 100 * 1048576;
 function pShow(a, b4) {
   if (!AUTO_S) progressShow(a, b4);
 }
@@ -51695,7 +51695,7 @@ function autoOk(c) {
   if (AS.live && !live2) AS.at = 0;
   AS.live = live2;
   if (!c || c.p !== P || c.ro || AS.off === c || !coTeam() || !S.dirty || AUTO_S || !P.media) return false;
-  if (now2 - (S.edAt || 0) < QUIET || now2 - AS.at < (AS.bad ? GAP$1 * Math.min(8, AS.bad * 2) : GAP$1)) return false;
+  if (now2 - (S.edAt || 0) < QUIET || now2 - AS.at < (AS.bad ? GAP$2 * Math.min(8, AS.bad * 2) : GAP$2)) return false;
   if (live2 && !coLead() || coJoining() || coLack()) return false;
   if (E.playing || DRAG$1 || X && X.run || progressOn() || !document.getElementById("dlg").hidden) return false;
   if (P.media.some(function(m) {
@@ -51775,7 +51775,7 @@ function cloudDetach() {
   afterCfg();
 }
 function lockWho(o) {
-  return who$2(o);
+  return who$3(o);
 }
 function teamList$1() {
   return tapi("edshares").then(function(j2) {
@@ -52345,7 +52345,7 @@ function url(id2) {
 function cardImg(id2, cid) {
   return box$3(id2).img[cid] || "";
 }
-function pull$1(id2) {
+function pull$2(id2) {
   var c = box$3(id2);
   if (c.busy) return c.busy;
   var one2 = function() {
@@ -52377,7 +52377,7 @@ function needImgs(id2, cards, then) {
   c.t = setTimeout(function() {
     c.t = 0;
     var first2 = !c.done, n = c.at;
-    pull$1(id2).then(function() {
+    pull$2(id2).then(function() {
       miss.forEach(function(x) {
         if (c.got[x.id]) c.nm[x.id] = x.name || "";
         else c.no[key$1(x)] = first2 ? 2 : (c.no[key$1(x)] || 0) + 1;
@@ -52394,7 +52394,7 @@ function needImgs(id2, cards, then) {
   }) ? 4e3 : 25e3);
 }
 function allImgs(id2) {
-  return pull$1(id2).catch(function() {
+  return pull$2(id2).catch(function() {
   }).then(function() {
     return Object.assign({}, box$3(id2).img);
   });
@@ -52454,7 +52454,7 @@ function shrink(src2) {
   });
 }
 const SECS$1 = ["plan", "scenes", "rows", "cards", "memos", "cast", "link"];
-function who$1() {
+function who$2() {
   var t2 = null;
   try {
     t2 = JSON.parse(localStorage.getItem(HOST ? "yahibo.acct" : "ysw.team") || "null");
@@ -52467,10 +52467,10 @@ function base$1() {
   return /^https?:$/.test(location.protocol) && /\/editor\//.test(location.pathname) ? location.origin : "";
 }
 function teamOk() {
-  return !!(base$1() && who$1());
+  return !!(base$1() && who$2());
 }
 function api(path2) {
-  var t2 = who$1();
+  var t2 = who$2();
   if (!t2) return Promise.reject(new Error("ログインしていません"));
   return fetch(base$1() + "/api/" + path2, { headers: { "x-pid": t2.pid, "x-tok": t2.tok }, cache: "no-store" }).then(function(r) {
     return r.json().catch(function() {
@@ -54443,9 +54443,9 @@ function defPlace() {
   if (HOST) return { id: "pc", dir: P.saveFile ? P.saveFile.replace(/[\\/][^\\/]*$/, "") : null };
   return { id: "web" };
 }
-function fileDlg(mode, place2) {
+function fileDlg(mode2, place2) {
   var nm = S.od && S.od.p === P && S.od.name ? stem$1(S.od.name) : P.saveFile ? stem$1(P.saveFile.split(/[\\/]/).pop()) : projName() || "無題のプロジェクト";
-  FD = { mode, id: "", dir: null, root: "", parent: null, exists: true, items: [], st: "load", err: "", sel: -1, q: "", name: clean(nm) || "無題のプロジェクト", share: false, hist: [], fwd: [], fp: [], sf: [], ow: null, mk: false };
+  FD = { mode: mode2, id: "", dir: null, root: "", parent: null, exists: true, items: [], st: "load", err: "", sel: -1, q: "", name: clean(nm) || "無題のプロジェクト", share: false, hist: [], fwd: [], fp: [], sf: [], ow: null, mk: false };
   var start2 = place2 ? { id: place2 } : defPlace();
   draw$4();
   (HOST ? Promise.all([HOST.sys.fsPlaces().catch(function() {
@@ -55567,7 +55567,7 @@ function webOpenDlg() {
 function webFromFile(name2, then) {
   return webCreate(name2).then(then);
 }
-const PART = 1024 * 1024;
+const PART$1 = 1024 * 1024;
 const AHEAD = 3, SILENT$1 = 2e4, JOBS$1 = 2, AGAIN = 3e4, MAX_FAILS = 5;
 class CoMedia {
   constructor(h2) {
@@ -55619,7 +55619,7 @@ class CoMedia {
       const a = n.a || 0, b4 = n.b || 0;
       try {
         const s = await this.h.source(n.m);
-        if (!s || a < 0 || b4 <= a || b4 > s.size || b4 - a > PART) throw new Error("range");
+        if (!s || a < 0 || b4 <= a || b4 > s.size || b4 - a > PART$1) throw new Error("range");
         const d = await s.read(a, b4);
         if (d.length !== b4 - a) throw new Error("short");
         this.h.part(from2, n.r || 0, d);
@@ -55646,7 +55646,7 @@ class CoMedia {
       const at2 = j2.reqs.get(req2);
       if (at2 === void 0 || j2.from !== from2) continue;
       j2.reqs.delete(req2);
-      if (b4.length !== Math.min(PART, j2.size - at2)) {
+      if (b4.length !== Math.min(PART$1, j2.size - at2)) {
         this.reset(j2, Date.now());
         return;
       }
@@ -55686,7 +55686,7 @@ class CoMedia {
   }
   ask(j2) {
     while (j2.reqs.size + j2.got.size < AHEAD && j2.asked < j2.size) {
-      const a = j2.asked, b4 = Math.min(j2.size, a + PART), r = ++this.n;
+      const a = j2.asked, b4 = Math.min(j2.size, a + PART$1), r = ++this.n;
       j2.asked = b4;
       j2.reqs.set(r, a);
       this.h.note(j2.from, { t: "g", m: j2.id, r, a, b: b4 });
@@ -64927,7 +64927,7 @@ class CoRoom {
     this.sock?.send(b4);
   }
 }
-var COLORS$3 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
+var COLORS$4 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
 var TICK$1 = 500, HELD = 8e3, LOCKT = 55e3;
 var K = null;
 var BAD = {};
@@ -64959,7 +64959,7 @@ function people() {
   }) : [];
 }
 function color(id2) {
-  return COLORS$3[id2 % COLORS$3.length];
+  return COLORS$4[id2 % COLORS$4.length];
 }
 function coOld(v) {
   return people().some(function(p) {
@@ -65155,7 +65155,7 @@ function start(w, key2) {
   k.room = new CoRoom({
     connect: function(room2) {
       k.room = room2;
-      link(k, w);
+      link$1(k, w);
     },
     hold: hold$3,
     flush: flush$2,
@@ -65196,12 +65196,12 @@ function start(w, key2) {
     }
   });
 }
-function link(k, w) {
+function link$1(k, w) {
   var again2 = function() {
     if (k.stop) return;
     clearTimeout(k.timer);
     k.timer = setTimeout(function() {
-      link(k, w);
+      link$1(k, w);
     }, k.wait);
     k.wait = Math.min(6e4, k.wait * 2);
   };
@@ -67105,11 +67105,11 @@ function layerCanvas(psd2, x) {
   g2.drawImage(x.l.canvas, x.l.left || 0, x.l.top || 0);
   return c;
 }
-function convert$1(buf, base2, mode) {
+function convert$1(buf, base2, mode2) {
   return lib$2().then(function(A2) {
     var psd2 = A2.readPsd(buf, { skipThumbnail: true, skipLinkedFilesData: true, skipLayerImageData: false });
     var L2 = leaves(psd2.children, [], []);
-    if (mode === "layers" && L2.length) {
+    if (mode2 === "layers" && L2.length) {
       return Promise.all(L2.map(function(x) {
         return pngOf(layerCanvas(psd2, x)).then(function(b4) {
           return { name: base2 + "_" + x.name, blob: b4 };
@@ -67159,10 +67159,10 @@ function psdFiles(list2, each, done2, imp) {
   if (!psds.length) return files;
   askMode(psds.map(function(f2) {
     return f2.name;
-  }), function(mode) {
+  }), function(mode2) {
     psds.reduce(function(pr, f2) {
       var base2 = f2.name.replace(/\.[^.]+$/, "");
-      if (mode === "tachie") return pr.then(function() {
+      if (mode2 === "tachie") return pr.then(function() {
         return f2.arrayBuffer();
       }).then(function(buf) {
         return tachie(buf, f2.name, base2, f2, null);
@@ -67174,14 +67174,14 @@ function psdFiles(list2, each, done2, imp) {
       return pr.then(function() {
         return f2.arrayBuffer();
       }).then(function(buf) {
-        return convert$1(buf, base2, mode);
+        return convert$1(buf, base2, mode2);
       }).then(function(outs) {
         var fl = outs.map(function(o) {
           return new File([o.blob], o.name + ".png", { type: "image/png" });
         });
         return new Promise(function(res) {
           imp(fl, each, function(a) {
-            if (mode === "layers") placeLayers(base2, a);
+            if (mode2 === "layers") placeLayers(base2, a);
             if (done2) done2(a);
             res();
           });
@@ -67200,10 +67200,10 @@ function psdPaths(paths, each, done2, imp) {
   if (!psds.length || !HOST) return paths;
   askMode(psds.map(function(p) {
     return p.split(/[\\/]/).pop();
-  }), function(mode) {
+  }), function(mode2) {
     psds.reduce(function(pr, p) {
       var base2 = p.split(/[\\/]/).pop().replace(/\.[^.]+$/, "");
-      if (mode === "tachie") return pr.then(function() {
+      if (mode2 === "tachie") return pr.then(function() {
         return fetch(HOST.media.url(p));
       }).then(function(r) {
         if (!r.ok) throw new Error("ファイルを読めませんでした");
@@ -67221,7 +67221,7 @@ function psdPaths(paths, each, done2, imp) {
         if (!r.ok) throw new Error("ファイルを読めませんでした");
         return r.arrayBuffer();
       }).then(function(buf) {
-        return convert$1(buf, base2, mode);
+        return convert$1(buf, base2, mode2);
       }).then(function(outs) {
         return Promise.all(outs.map(function(o) {
           return HOST.media.psdPut(o.name, o.blob);
@@ -67229,7 +67229,7 @@ function psdPaths(paths, each, done2, imp) {
       }).then(function(ps2) {
         return new Promise(function(res) {
           imp(ps2, each, function(a) {
-            if (mode === "layers") placeLayers(base2, a);
+            if (mode2 === "layers") placeLayers(base2, a);
             if (done2) done2(a);
             res();
           });
@@ -69002,10 +69002,10 @@ function db$2() {
   });
   return dbp$2;
 }
-function tx$2(mode, fn) {
+function tx$2(mode2, fn) {
   return db$2().then(function(d) {
     return new Promise(function(ok2, ng) {
-      var t2 = d.transaction(ST, mode), s = t2.objectStore(ST), out = fn(s);
+      var t2 = d.transaction(ST, mode2), s = t2.objectStore(ST), out = fn(s);
       t2.oncomplete = function() {
         ok2(out && out.result !== void 0 ? out.result : void 0);
       };
@@ -69962,7 +69962,7 @@ var T$2 = null, TL = [], MORE = "";
 var MINE = function() {
   return HOST ? "この PC の履歴" : "このブラウザの履歴";
 };
-var COLORS$2 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
+var COLORS$3 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
 function openHistory(tab2) {
   T$2 = HX.team ? HX.team() : null;
   TL = [];
@@ -70010,7 +70010,7 @@ function teamHtml() {
   });
   return (T$2.err ? msg$1("前回の保存では、変更履歴を残せませんでした：" + h(T$2.err), "t-wn") : "") + (T$2.note ? msg$1(h(T$2.note)) : "") + (TL.length ? TL.map(function(r, i) {
     var n = r.by || "名前なし";
-    return '<div class="hsnap ht' + (r.name ? " nm" : "") + '"><span>' + h(formatTime(r.at)) + '</span><span class="hwho"><span class="cmav" style="background:' + COLORS$2[who2.indexOf(r.pid || r.by) % COLORS$2.length] + '" aria-hidden="true">' + h(Array.from(n)[0]) + '</span><span title="' + h(n) + '">' + h(n) + '</span></span><span class="hds"><b>' + (r.name ? h(r.name) : r.now ? "現在のバージョン" : r.kind === "restore" ? "復元する前" : "保存") + '</b><span class="t2">' + h(r.sum || (r.size ? size$2(r.size) : "")) + '</span></span><span class="row" style="gap:6px;justify-content:flex-end">' + (T$2.ro ? "" : (T$2.name ? btn$2(r.name ? "名前を変更" : "名前を付ける", "histName", String(i), "s") : "") + (r.now ? "" : btn$2("復元", "histTeam", String(i), "s"))) + "</span></div>";
+    return '<div class="hsnap ht' + (r.name ? " nm" : "") + '"><span>' + h(formatTime(r.at)) + '</span><span class="hwho"><span class="cmav" style="background:' + COLORS$3[who2.indexOf(r.pid || r.by) % COLORS$3.length] + '" aria-hidden="true">' + h(Array.from(n)[0]) + '</span><span title="' + h(n) + '">' + h(n) + '</span></span><span class="hds"><b>' + (r.name ? h(r.name) : r.now ? "現在のバージョン" : r.kind === "restore" ? "復元する前" : "保存") + '</b><span class="t2">' + h(r.sum || (r.size ? size$2(r.size) : "")) + '</span></span><span class="row" style="gap:6px;justify-content:flex-end">' + (T$2.ro ? "" : (T$2.name ? btn$2(r.name ? "名前を変更" : "名前を付ける", "histName", String(i), "s") : "") + (r.now ? "" : btn$2("復元", "histTeam", String(i), "s"))) + "</span></div>";
   }).join("") + (MORE ? '<div style="padding:10px;text-align:center">' + btn$2("さらに表示", "histMore", "", "s") + "</div>" : "") : msg$1("まだ履歴がありません。保存すると、ここに表示されます。"));
 }
 function loadTeam$1(add2) {
@@ -70769,13 +70769,13 @@ function blankSecs(title) {
     cast: []
   };
 }
-var COLORS$1 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
+var COLORS$2 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
 var D$2 = null, ME = null, last = "", T$1 = 0, act = 0, sent = 0, LAY = null, MIR = null, RAF$1 = 0;
 function curColor(s) {
   var x = 0;
   s = String(s || "");
   for (var i = 0; i < s.length; i++) x = x * 31 + s.charCodeAt(i) | 0;
-  return COLORS$1[Math.abs(x) % COLORS$1.length];
+  return COLORS$2[Math.abs(x) % COLORS$2.length];
 }
 function curUse(d, me2) {
   if (d !== D$2) {
@@ -71433,7 +71433,7 @@ function mkDoc(w) {
     changed: function(s) {
       if (W === w && w.d === d) {
         if (s.has("plan")) lenSoon();
-        remote(s);
+        remote$1(s);
         curDraw();
       }
     },
@@ -71552,7 +71552,7 @@ function lenDone(err2) {
   }
   if (cur2 !== q2.v) W.d.set("plan", "", "len", q2.v);
   q2.cb(null);
-  remote(/* @__PURE__ */ new Set(["plan"]));
+  remote$1(/* @__PURE__ */ new Set(["plan"]));
   return true;
 }
 function swSetLen(id2, v, cb) {
@@ -71839,7 +71839,7 @@ function memos() {
   if (i && f2) i.focus();
 }
 var LATE = false, COMP = false;
-function remote(secs) {
+function remote$1(secs) {
   if (!onPage()) return;
   if (COMP) {
     LATE = true;
@@ -72167,7 +72167,7 @@ function init$l() {
       setTimeout(function() {
         if (LATE && !COMP) {
           LATE = false;
-          remote(new Set(SECS));
+          remote$1(new Set(SECS));
         }
       }, 30);
     }
@@ -72406,11 +72406,11 @@ function init$k() {
         }
       });
     },
-    op: function(store2, mode, fn) {
+    op: function(store2, mode2, fn) {
       return new Promise(function(res) {
         if (!IDB.db) return res(null);
         try {
-          var tx2 = IDB.db.transaction(store2, mode), st = tx2.objectStore(store2), rq2 = fn(st);
+          var tx2 = IDB.db.transaction(store2, mode2), st = tx2.objectStore(store2), rq2 = fn(st);
           tx2.oncomplete = function() {
             res(rq2 && rq2.result !== void 0 ? rq2.result : true);
           };
@@ -73944,7 +73944,7 @@ function adjShaped(c) {
 }
 function adjust(cx, W2, H2, c, t2) {
   if (c && E.noFx === c.id) return;
-  var p = colorOf(c || { type: "adj" }), fx = fxOf$1(c);
+  var p = colorOf$1(c || { type: "adj" }), fx = fxOf$1(c);
   if (!p && !fx) return;
   if (t2 == null) t2 = S.t.edit;
   var mw = c && c.maskW != null ? valueAt(c, "maskW", t2) : 100, mh = c && c.maskH != null ? valueAt(c, "maskH", t2) : 100;
@@ -73962,13 +73962,13 @@ function adjust(cx, W2, H2, c, t2) {
       tx2.globalCompositeOperation = "copy";
       tx2.drawImage(cz2, 0, 0, W2, H2);
       tx2.globalCompositeOperation = "source-over";
-      var im = tx2.getImageData(0, 0, W2, H2), d = im.data, ccx = W2 / 2 + valueAt(c, "x", t2) * W2 / 100, ccy = H2 / 2 + valueAt(c, "y", t2) * H2 / 100, hw = Math.max(0.5, mw * W2 / 200), hh = Math.max(0.5, mh * H2 / 200), rr = valueAt(c, "rot", t2) * Math.PI / 180, co = Math.cos(rr), si = Math.sin(rr), ff = Math.max(1, (+c.maskF || 0) * H2 / 1080), el2 = c.maskS === "ellipse", pp = adjPath(c) ? c.maskP : null, mn = Math.min(hw, hh), inv2 = !!+c.maskI, pbu = 0, pbv = 0;
+      var im = tx2.getImageData(0, 0, W2, H2), d = im.data, ccx = W2 / 2 + valueAt(c, "x", t2) * W2 / 100, ccy = H2 / 2 + valueAt(c, "y", t2) * H2 / 100, hw = Math.max(0.5, mw * W2 / 200), hh = Math.max(0.5, mh * H2 / 200), rr = valueAt(c, "rot", t2) * Math.PI / 180, co2 = Math.cos(rr), si = Math.sin(rr), ff = Math.max(1, (+c.maskF || 0) * H2 / 1080), el2 = c.maskS === "ellipse", pp = adjPath(c) ? c.maskP : null, mn = Math.min(hw, hh), inv2 = !!+c.maskI, pbu = 0, pbv = 0;
       if (pp) pp.forEach(function(q2) {
         pbu = Math.max(pbu, Math.abs(q2[0]) * hw + ff);
         pbv = Math.max(pbv, Math.abs(q2[1]) * hh + ff);
       });
       for (var yy = 0; yy < H2; yy++) for (var xx = 0; xx < W2; xx++) {
-        var dx = xx + 0.5 - ccx, dy = yy + 0.5 - ccy, u = dx * co + dy * si, v = -dx * si + dy * co, dd = pp ? Math.abs(u) > pbu || Math.abs(v) > pbv ? 1e9 : pathDist(pp, u, v, hw, hh) : el2 ? (Math.sqrt(u * u / (hw * hw) + v * v / (hh * hh)) - 1) * mn : Math.max(Math.abs(u) - hw, Math.abs(v) - hh), al = 0.5 - dd / ff;
+        var dx = xx + 0.5 - ccx, dy = yy + 0.5 - ccy, u = dx * co2 + dy * si, v = -dx * si + dy * co2, dd = pp ? Math.abs(u) > pbu || Math.abs(v) > pbv ? 1e9 : pathDist(pp, u, v, hw, hh) : el2 ? (Math.sqrt(u * u / (hw * hw) + v * v / (hh * hh)) - 1) * mn : Math.max(Math.abs(u) - hw, Math.abs(v) - hh), al = 0.5 - dd / ff;
         al = al < 0 ? 0 : al > 1 ? 1 : al;
         if (inv2) al = 1 - al;
         d[(yy * W2 + xx) * 4 + 3] *= al;
@@ -74076,7 +74076,7 @@ function drawClip(cx, W2, H2, c, t2) {
   var rsq = rsScale(c);
   if (rsq[0] !== 1 || rsq[1] !== 1) cx.scale(rsq[0], rsq[1]);
   if (w) {
-    var s0 = Math.min(W2 / w, H2 / hh), fw = w * s0, fh = hh * s0, dw = fw * sc, dh = fh * sc, off2 = E.noFx === c.id, cp2 = off2 ? null : colorOf(c);
+    var s0 = Math.min(W2 / w, H2 / hh), fw = w * s0, fh = hh * s0, dw = fw * sc, dh = fh * sc, off2 = E.noFx === c.id, cp2 = off2 ? null : colorOf$1(c);
     off2 ? null : fxOf$1(c);
     if (!off2) {
       var ord = activeOrder(c, !!cp2);
@@ -74182,7 +74182,7 @@ function drawTitleClip(cx, W2, H2, c, t2) {
     if (fxnOn(c, "zct")) ti.label = countText(ti.label, fval(c, "zctA"), fval(c, "zctP"));
     if (fxnOn(c, "zld") && !GEOM.on) ti.trace = fvals(c, "zld");
   }
-  var on2 = E.noFx !== c.id, ord = on2 ? activeOrder(c, !!colorOf(c)) : [];
+  var on2 = E.noFx !== c.id, ord = on2 ? activeOrder(c, !!colorOf$1(c)) : [];
   if (GEOM.on) ord = ord.filter(geomUnit);
   if (!ord.length && (ti.anim || ti.st === "credit" || c._ch != null)) {
     drawTitle(cx, W2, H2, ti, t2);
@@ -74211,7 +74211,7 @@ function drawTitleClip(cx, W2, H2, c, t2) {
   tx2.scale(TW / W2, TH2 / H2);
   drawTitle(tx2, W2, H2, ti, t2);
   tx2.setTransform(1, 0, 0, 1, 0, 0);
-  var src2 = ord.length ? runUnits(tb, TW, TH2, c, ord, GEOM.on ? null : colorOf(c), TH2, true, T02 - c.start, ord.some(function(u) {
+  var src2 = ord.length ? runUnits(tb, TW, TH2, c, ord, GEOM.on ? null : colorOf$1(c), TH2, true, T02 - c.start, ord.some(function(u) {
     return FXN_BY[baseOf(u)];
   }) ? titleBox(ti, TW, TH2) : null) : tb;
   if (ckT) src2 = ucPut(ckT, src2, 0);
@@ -74467,9 +74467,9 @@ function drawTitle(cx, W2, H2, ti, t2) {
       plain0(a, b4, c2);
     });
   }
-  function drawLine(i, x, y2, mode) {
+  function drawLine(i, x, y2, mode2) {
     if (!R2) {
-      if (mode === "outl") outl(lines[i], x, y2);
+      if (mode2 === "outl") outl(lines[i], x, y2);
       else plain3(lines[i], x, y2);
       return;
     }
@@ -74481,7 +74481,7 @@ function drawTitle(cx, W2, H2, ti, t2) {
       var sf = sfsOf(sg.st), L2 = lookOf(sg.st), fill2 = sg.st && sg.st.fill;
       var bw = BW * sf / fs, d0 = function(str2, xx, yy) {
         if (L2) return drawLookText(cx, str2, xx, yy, sf, L2, bw);
-        if (mode === "outl") {
+        if (mode2 === "outl") {
           cx.lineWidth = sf * 0.18 + bw;
           cx.strokeStyle = "rgba(0,0,0,.85)";
           cx.strokeText(str2, xx, yy);
@@ -74562,7 +74562,7 @@ function drawTitle(cx, W2, H2, ti, t2) {
       return c.len;
     }).concat([0]));
     var st = ti.st, q2 = st === "q", sub2 = st === "sub", cen = st === "center", va = al || (cen || sub2 ? "center" : "left");
-    var X2 = q2 ? W2 * 0.06 + pad2 : sub2 || cen ? (W2 - VW2) / 2 : W2 * 0.06, Y = q2 ? H2 * 0.07 + pad2 * 0.4 : sub2 ? H2 * 0.92 - VH2 : cen ? (H2 - VH2) / 2 : st === "tl" ? H2 * 0.12 : H2 * 0.9 - VH2, r = [X2, Y, VW2, VH2], mode = q2 || sub2 ? "plain" : "outl";
+    var X2 = q2 ? W2 * 0.06 + pad2 : sub2 || cen ? (W2 - VW2) / 2 : W2 * 0.06, Y = q2 ? H2 * 0.07 + pad2 * 0.4 : sub2 ? H2 * 0.92 - VH2 : cen ? (H2 - VH2) / 2 : st === "tl" ? H2 * 0.12 : H2 * 0.9 - VH2, r = [X2, Y, VW2, VH2], mode2 = q2 || sub2 ? "plain" : "outl";
     cx.save();
     blockAnim(cx, an, r, W2, H2);
     if (BG || !(q2 || sub2)) bgBox(r);
@@ -74586,7 +74586,7 @@ function drawTitle(cx, W2, H2, ti, t2) {
         if (e.a <= 0 || ps2 && e.a < 1) return;
         var o2 = e.o, u = o2.u, sf = o2.sf, Lk = lookOf(o2.sg.st), fill2 = o2.sg.st && o2.sg.st.fill, bw = BW * sf / fs;
         if (ps2 && Lk && (!(Lk.strokes || []).length || !/^#[0-9a-f]{6}$/i.test(Lk.fill))) return;
-        if (ps2 && !Lk && mode !== "outl") return;
+        if (ps2 && !Lk && mode2 !== "outl") return;
         cx.save();
         cx.globalAlpha *= e.a;
         cx.font = fontOf(o2.sg.st);
@@ -74599,7 +74599,7 @@ function drawTitle(cx, W2, H2, ti, t2) {
         if (ITAL) cx.transform(1, 0, -0.21, 1, 0, 0);
         if (Lk) drawLookText(cx, u.t, 0, 0, sf, ps2 ? Object.assign({}, Lk, { strokes: [], shadow: void 0, glow: void 0 }) : Lk, bw);
         else {
-          if (mode === "outl" && !ps2) {
+          if (mode2 === "outl" && !ps2) {
             cx.lineWidth = sf * 0.18 + bw;
             cx.strokeStyle = "rgba(0,0,0,.85)";
             cx.strokeText(u.t, 0, 0);
@@ -74717,7 +74717,7 @@ function fxKey(c) {
   });
 }
 function drawKey(c0, t2) {
-  var c = fxEval(c0, t2), ord = activeOrder(c, !!colorOf(c)), dyn = !!animAt(c, t2) || c.st === "credit" || hasMotionFx(c) || fxMoves(c, ord) || fxnOn(c, "zct") || fxnOn(c, "zld"), o = {};
+  var c = fxEval(c0, t2), ord = activeOrder(c, !!colorOf$1(c)), dyn = !!animAt(c, t2) || c.st === "credit" || hasMotionFx(c) || fxMoves(c, ord) || fxnOn(c, "zct") || fxnOn(c, "zld"), o = {};
   Object.keys(c).forEach(function(k) {
     if (k.slice(0, 2) !== "ex" && k !== "d3" && !/^ch[3XYZABCODN]$/.test(k) && D3_KEYS.indexOf(k) < 0) o[k] = c[k];
   });
@@ -75754,17 +75754,17 @@ function waveCols(m, a, b4, n, g2) {
   if (m && m.file) return null;
   return fakeCols(m, a, b4, n, g2);
 }
-function chCols(cols, mode) {
+function chCols(cols, mode2) {
   ["max", "min", "rms"].forEach(function(f2) {
     var a = cols[f2];
     for (var x = 0; x < cols.n; x++) {
       var l = a[x * 2], r = a[x * 2 + 1], o;
-      if (mode === "mono") o = f2 === "rms" ? [Math.sqrt((l * l + r * r) / 2), 0] : [(l + r) / 2, 0];
-      else if (mode === "swap") o = [r, l];
-      else if (mode === "l") o = [l, l];
-      else if (mode === "r") o = [r, r];
+      if (mode2 === "mono") o = f2 === "rms" ? [Math.sqrt((l * l + r * r) / 2), 0] : [(l + r) / 2, 0];
+      else if (mode2 === "swap") o = [r, l];
+      else if (mode2 === "l") o = [l, l];
+      else if (mode2 === "r") o = [r, r];
       else continue;
-      if (mode === "mono") o[1] = o[0];
+      if (mode2 === "mono") o[1] = o[0];
       a[x * 2] = o[0];
       a[x * 2 + 1] = o[1];
     }
@@ -79610,7 +79610,7 @@ function init$e() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/28 10:12"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/28 12:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -80886,7 +80886,7 @@ function fxList() {
   });
 }
 function kfItems() {
-  var c = fxClip(), dis2 = !c, e = easeNow(), mode = function(l, v) {
+  var c = fxClip(), dis2 = !c, e = easeNow(), mode2 = function(l, v) {
     return [l, "ezSet@" + v, "", e === v || v === "linear" && e == null, dis2];
   };
   return [
@@ -80894,8 +80894,8 @@ function kfItems() {
     ["前のキーフレームへ", "kfPrev", "", "", dis2],
     ["次のキーフレームへ", "kfNext", "", "", dis2],
     "-",
-    mode("リニア", "linear"),
-    mode("停止", "hold"),
+    mode2("リニア", "linear"),
+    mode2("停止", "hold"),
     ["イージング…", "ezOpen", "", !!e && !/^(linear|hold)$/.test(e), dis2],
     { h: "よく使う番号" }
   ].concat(easeRecent().map(function(n) {
@@ -81584,7 +81584,7 @@ function init$4() {
   addEventListener("touchend", onTEnd, { capture: true, passive: true });
   addEventListener("touchcancel", onTEnd, { capture: true, passive: true });
 }
-var GAP = 10 * 60 * 1e3;
+var GAP$1 = 10 * 60 * 1e3;
 var LAST = {};
 var ERR = "";
 function cur$2() {
@@ -81629,9 +81629,9 @@ function before() {
 function saved(c, s) {
   if (c.pv !== "tm" || !s) return Promise.resolve();
   var k = key(c), pj2 = c.tm, fid = c.id;
-  if (LAST[k] && Date.now() - LAST[k] < GAP) return Promise.resolve();
+  if (LAST[k] && Date.now() - LAST[k] < GAP$1) return Promise.resolve();
   return tmHist(pj2).last(fid).then(function(at2) {
-    if (at2 && Date.now() - at2 < GAP) {
+    if (at2 && Date.now() - at2 < GAP$1) {
       LAST[k] = at2;
       return;
     }
@@ -81769,7 +81769,7 @@ function init$3() {
   OD.before = before;
   OD.saved = saved;
 }
-var COLORS = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
+var COLORS$1 = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
 var M$1 = null;
 function cur$1() {
   var c = S.od;
@@ -81789,7 +81789,7 @@ function rows() {
     else ed = '<select class="sel" data-mperm="' + h(m.pid) + '" aria-label="' + h(n) + 'さんのロール">' + [["", "チームのロールに従う（" + can$1(m.base) + "）"], ["edit", "編集"], ["view", "閲覧とコメント"]].map(function(o) {
       return '<option value="' + o[0] + '"' + (m.lv === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
     }).join("") + "</select>";
-    return '<div class="hsnap mrow"><span class="hwho"><span class="cmav" style="background:' + COLORS[i % COLORS.length] + '" aria-hidden="true">' + h(Array.from(n)[0]) + '</span><span title="' + h(n) + '">' + h(n) + (m.pid === me2 ? "（自分）" : "") + '</span></span><span class="mu">' + h(m.roles.join("・")) + "</span>" + ed + "</div>";
+    return '<div class="hsnap mrow"><span class="hwho"><span class="cmav" style="background:' + COLORS$1[i % COLORS$1.length] + '" aria-hidden="true">' + h(Array.from(n)[0]) + '</span><span title="' + h(n) + '">' + h(n) + (m.pid === me2 ? "（自分）" : "") + '</span></span><span class="mu">' + h(m.roles.join("・")) + "</span>" + ed + "</div>";
   }).join("") + "</div>";
 }
 function show$1(body2) {
@@ -95162,9 +95162,9 @@ function requireEffectsHelpers() {
     (0, psdReader_1.checkSignature)(reader, "8BIM");
     return helpers_1.toBlendMode[(0, psdReader_1.readSignature)(reader)] || "normal";
   }
-  function writeBlendMode(writer, mode) {
+  function writeBlendMode(writer, mode2) {
     (0, psdWriter_1.writeSignature)(writer, "8BIM");
-    (0, psdWriter_1.writeSignature)(writer, helpers_1.fromBlendMode[mode] || "norm");
+    (0, psdWriter_1.writeSignature)(writer, helpers_1.fromBlendMode[mode2] || "norm");
   }
   function readFixedPoint8(reader) {
     return (0, psdReader_1.readUint8)(reader) / 255;
@@ -100541,11 +100541,11 @@ function requireAdditionalInfo() {
     addHandler("selc", adjustmentType("selective color"), (reader, target2) => {
       if ((0, psdReader_1.readUint16)(reader) !== 1)
         throw new Error("Invalid selc version");
-      const mode = (0, psdReader_1.readUint16)(reader) ? "absolute" : "relative";
+      const mode2 = (0, psdReader_1.readUint16)(reader) ? "absolute" : "relative";
       (0, psdReader_1.skipBytes)(reader, 8);
       target2.adjustment = {
         type: "selective color",
-        mode,
+        mode: mode2,
         reds: readSelectiveColors(reader),
         yellows: readSelectiveColors(reader),
         greens: readSelectiveColors(reader),
@@ -104224,6 +104224,26 @@ const apply = (items2, P2, back2 = false) => {
     else delete items2[id2];
   }
 };
+function rebased(items2, P2, back2 = false) {
+  const out = [];
+  for (const [id2, x, y] of P2) {
+    const a = back2 ? y : x, b4 = back2 ? x : y, c = items2[id2] || null;
+    let v;
+    if (c === a) v = b4;
+    else if (!b4) v = null;
+    else if (!a) v = c || b4;
+    else if (!c) continue;
+    else {
+      v = { ...c };
+      for (const k of /* @__PURE__ */ new Set([...Object.keys(a), ...Object.keys(b4)])) if (JSON.stringify(a[k]) !== JSON.stringify(b4[k])) {
+        if (b4[k] === void 0) delete v[k];
+        else v[k] = b4[k];
+      }
+    }
+    if (v !== c) out.push([id2, c, v]);
+  }
+  return out;
+}
 function words(items2, id2) {
   const L2 = group(items2, id2).map((k) => items2[k]).filter((i) => i.k === "note" || i.k === "text" || i.k === "frame"), [me2, ...re] = items2[id2].t !== void 0 ? L2 : [null, ...L2];
   re.sort((a, b4) => a.y - b4.y || a.x - b4.x);
@@ -104251,8 +104271,8 @@ const db$1 = () => dbp$1 || (dbp$1 = new Promise((ok2, ng) => {
   dbp$1 = null;
   throw e;
 }));
-const tx$1 = (mode, f2) => db$1().then((d) => new Promise((ok2, ng) => {
-  const t2 = d.transaction(["l", "d"], mode), q2 = f2(t2.objectStore("l"), t2.objectStore("d"));
+const tx$1 = (mode2, f2) => db$1().then((d) => new Promise((ok2, ng) => {
+  const t2 = d.transaction(["l", "d"], mode2), q2 = f2(t2.objectStore("l"), t2.objectStore("d"));
   t2.oncomplete = () => ok2(q2 && q2.result);
   t2.onerror = t2.onabort = () => ng(t2.error);
 }));
@@ -104284,6 +104304,16 @@ async function create(pj2, name2, doc2 = { v: 1, items: {} }, o = {}) {
   });
   return id2;
 }
+const mirror = async (pj2, x) => {
+  const m = await get(x.id);
+  if (m) return m;
+  const o = { id: x.id, pj: pj2, name: x.name, thumb: x.thumb || "", n: x.n || 0, at: x.at || Date.now(), sv: 1, ep: "", v: 0, pd: {} };
+  await tx$1("readwrite", (l, d) => {
+    l.put(o);
+    d.put({ v: 1, items: {} }, x.id);
+  });
+  return o;
+};
 async function copy$1(id2, pj2, name2) {
   const m = await get(id2), d = await read$1(id2);
   if (!m || !d) throw new Error("NONE");
@@ -104338,8 +104368,8 @@ const idb = () => ibp || (ibp = new Promise((ok2, ng) => {
   ibp = null;
   throw e;
 }));
-const itx = (mode, f2) => idb().then((d) => new Promise((ok2, ng) => {
-  const t2 = d.transaction("i", mode), q2 = f2(t2.objectStore("i"));
+const itx = (mode2, f2) => idb().then((d) => new Promise((ok2, ng) => {
+  const t2 = d.transaction("i", mode2), q2 = f2(t2.objectStore("i"));
   t2.oncomplete = () => ok2(q2 && q2.result);
   t2.onerror = t2.onabort = () => ng(t2.error);
 }));
@@ -104408,6 +104438,7 @@ const store = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePropert
   get,
   image,
   list,
+  mirror,
   newId: newId$1,
   pack,
   packImages,
@@ -104418,6 +104449,418 @@ const store = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePropert
   save: save$2,
   unpack,
   unpackImage
+}, Symbol.toStringTag, { value: "Module" }));
+const COLORS = ["#e5484d", "#3e9b4f", "#0090ff", "#f76b15", "#8e4ec6", "#12a594", "#d6409f", "#ad7f58"];
+const colorOf = (id2) => COLORS[id2 % COLORS.length];
+const PART = 3e5, GAP = 150, CUR = 300;
+function link(T4, id2, cur2, cb) {
+  const C2 = { ep: cur2.ep || "", v: cur2.v || 0, pd: { ...cur2.pd }, peers: /* @__PURE__ */ new Map(), w: true };
+  let ws = null, dead = false, wait2 = 1e3, timer2 = 0, sendT = 0, tick2 = Math.max(0, ...Object.values(C2.pd).map((p) => p[0])), sent2 = 0, open2 = false, got2 = {}, fail2 = 0, busy2 = false, awT = 0, awAt = 0, aw = null, awJ = "";
+  const upped = /* @__PURE__ */ new Set();
+  let first2;
+  C2.first = new Promise((r) => {
+    first2 = r;
+  });
+  for (const p of Object.values(C2.pd)) p[2] = 0;
+  const tell2 = (o) => {
+    if (ws && ws.readyState === 1) {
+      ws.send(JSON.stringify(o));
+      return true;
+    }
+    return false;
+  };
+  const again2 = () => {
+    clearTimeout(timer2);
+    if (dead) return;
+    if (++fail2 > 1) cb.state("サーバーに接続できません。接続し直しています");
+    timer2 = setTimeout(connect2, wait2);
+    wait2 = Math.min(wait2 * 2, 15e3);
+  };
+  function drop2() {
+    const s = ws;
+    ws = null;
+    open2 = false;
+    clearTimeout(sendT);
+    sendT = 0;
+    got2 = {};
+    if (C2.peers.size) {
+      C2.peers.clear();
+      cb.peers();
+    }
+    if (s) {
+      s.onclose = s.onmessage = null;
+      try {
+        s.close();
+      } catch {
+      }
+    }
+  }
+  async function connect2() {
+    if (dead || ws) return;
+    let j2;
+    try {
+      j2 = await T4.api("p/" + T4.pj + "/bd", { op: "ticket", id: id2 });
+    } catch (e) {
+      if (dead) return;
+      const m = String(e && e.message);
+      if (/削除されています/.test(m)) {
+        stop2();
+        first2(false);
+        cb.gone();
+        return;
+      }
+      again2();
+      return;
+    }
+    if (dead) return;
+    if (C2.w !== !!j2.write) {
+      C2.w = !!j2.write;
+      cb.write(C2.w);
+    }
+    const u = new URL(`/api/p/${encodeURIComponent(T4.pj)}/bdws?b=${id2}&t=${encodeURIComponent(j2.t)}`, location.href);
+    u.protocol = u.protocol === "https:" ? "wss:" : "ws:";
+    const s = ws = new WebSocket(u);
+    s.onmessage = (e) => {
+      if (ws === s) on2(JSON.parse(e.data));
+    };
+    s.onclose = () => {
+      if (ws !== s) return;
+      drop2();
+      again2();
+    };
+    s.onopen = () => {
+      sent2 = 0;
+      awJ = "";
+      for (const p of Object.values(C2.pd)) p[2] = 0;
+      tell2({ k: "hi", ep: C2.ep, v: C2.v });
+    };
+  }
+  const split2 = (ch) => {
+    const a = {}, t2 = {};
+    for (const k in ch) if (k.startsWith("t:")) t2[k.slice(2)] = ch[k];
+    else a[k] = ch[k];
+    return [a, t2];
+  };
+  const clean2 = (ch) => {
+    const o = {};
+    for (const k in ch) {
+      if (ch[k] === null) o[k] = null;
+      else if (ch[k].k === "link") {
+        if (typeof ch[k].a === "string" && typeof ch[k].b === "string") o[k] = ch[k];
+      } else {
+        const d = okBoard({ v: 1, items: { [k]: ch[k] } });
+        if (d && d.items[k]) o[k] = d.items[k];
+      }
+    }
+    return o;
+  };
+  let doc2 = null;
+  function on2(m) {
+    if (m.k === "hello") {
+      C2.peers = new Map(m.peers.map((p) => [p.id, { ...p, c: colorOf(p.id) }]));
+      cb.peers();
+      if (C2.w !== m.w) {
+        C2.w = m.w;
+        cb.write(m.w);
+      }
+      return;
+    }
+    if (m.k === "doc") {
+      doc2 = Object.assign(doc2 || {}, m.ch);
+      if (!m.end) return;
+      const ch = doc2;
+      doc2 = null;
+      for (const k in C2.pd) if (C2.pd[k][1]) {
+        if (k in ch) delete C2.pd[k];
+        else C2.pd[k][1] = 0;
+      }
+      for (const k in C2.pd) delete ch[k];
+      const [a, t2] = split2(ch);
+      C2.ep = m.ep;
+      C2.v = m.v;
+      for (const i of Object.values(a)) if (i && i.k === "img") upped.add(i.f);
+      if (m.full) cb.doc(clean2(a), t2, C2.pd);
+      else {
+        cb.ops(clean2(a));
+        cb.to(t2);
+      }
+      open2 = true;
+      wait2 = 1e3;
+      if (fail2 > 1) cb.state("");
+      fail2 = 0;
+      first2(true);
+      cb.save();
+      send2();
+      return;
+    }
+    if (m.k === "op") {
+      C2.v = Math.max(C2.v, m.v);
+      const ch = {};
+      for (const k in m.ch) {
+        const p = C2.pd[k];
+        if (p && !p[1]) continue;
+        if (p) delete C2.pd[k];
+        ch[k] = m.ch[k];
+      }
+      const [a, t2] = split2(ch);
+      for (const i of Object.values(a)) if (i && i.k === "img") upped.add(i.f);
+      if (Object.keys(a).length) cb.ops(clean2(a));
+      if (Object.keys(t2).length) cb.to(t2);
+      cb.save();
+      return;
+    }
+    if (m.k === "got") {
+      C2.v = Math.max(C2.v, m.v);
+      const L2 = got2[m.n];
+      for (const [k, n] of L2 || []) if (C2.pd[k] && C2.pd[k][0] === n) C2.pd[k][1] = 1;
+      idle();
+      return;
+    }
+    if (m.k === "ok") {
+      for (const n in got2) if (+n <= m.n) {
+        for (const [k, t2] of got2[n]) if (C2.pd[k] && C2.pd[k][0] === t2) delete C2.pd[k];
+        delete got2[n];
+      }
+      cb.save();
+      return;
+    }
+    if (m.k === "aw") {
+      const o = C2.peers.get(m.id);
+      C2.peers.set(m.id, { id: m.id, n: m.n, u: m.u, s: m.s, c: colorOf(m.id) });
+      cb.peers(!o);
+      if (!o && aw) {
+        awJ = "";
+        aware2(aw);
+      }
+      return;
+    }
+    if (m.k === "gone") {
+      C2.peers.delete(m.id);
+      cb.peers(true);
+      return;
+    }
+    if (m.k === "nm") {
+      cb.name(m.t);
+      return;
+    }
+    if (m.k === "del") {
+      stop2();
+      cb.gone();
+      return;
+    }
+    if (m.k === "deny") {
+      for (const [k, n] of got2[m.n] || []) if (C2.pd[k] && C2.pd[k][0] === n) delete C2.pd[k];
+      C2.ep = "";
+      C2.v = 0;
+      cb.deny(m.r);
+      drop2();
+      timer2 = setTimeout(connect2, 500);
+    }
+  }
+  function send2() {
+    if (open2 && !sendT) sendT = setTimeout(flush2, GAP);
+  }
+  async function flush2() {
+    clearTimeout(sendT);
+    sendT = 0;
+    if (!open2 || busy2 || !C2.w) return;
+    busy2 = true;
+    const s = ws;
+    try {
+      const L2 = Object.entries(C2.pd).filter(([, p]) => !p[1] && p[2] !== p[0]);
+      let ch = {}, size2 = 0, ks = [];
+      const out = () => {
+        if (!ks.length) return;
+        got2[++sent2] = ks;
+        tell2({ k: "op", n: sent2, ch });
+        ch = {};
+        ks = [];
+        size2 = 0;
+      };
+      for (const [k, p] of L2) {
+        let i = cb.get(k);
+        if (i && i.k === "img" && !upped.has(i.f)) {
+          await image$1(i.f);
+          if (ws !== s) return;
+          i = cb.get(k);
+        }
+        const j2 = JSON.stringify(i ?? null);
+        if (size2 && size2 + j2.length > PART) out();
+        ch[k] = i ?? null;
+        size2 += j2.length;
+        ks.push([k, p[0]]);
+        p[2] = p[0];
+      }
+      out();
+    } catch {
+      if (ws === s) {
+        drop2();
+        again2();
+      }
+    } finally {
+      busy2 = false;
+      if (Object.values(C2.pd).some((p) => !p[1] && p[2] !== p[0])) send2();
+      idle();
+    }
+  }
+  async function image$1(f2) {
+    const b4 = await image(f2).catch(() => null), u = b4 && await small$1(b4).catch(() => "");
+    if (!u) {
+      upped.add(f2);
+      return;
+    }
+    try {
+      await T4.api("p/" + T4.pj + "/bd", { op: "img", b: id2, f: f2, img: u });
+    } catch (e) {
+      if (!/枚までです|大きすぎます/.test(String(e && e.message))) throw e;
+      T4.toast(e.message);
+    }
+    upped.add(f2);
+  }
+  let idles = [];
+  const idle = () => {
+    if (!busy2 && !Object.values(C2.pd).some((p) => !p[1])) {
+      idles.forEach((r) => r());
+      idles = [];
+    }
+  };
+  function aware2(s) {
+    aw = s;
+    if (!open2 || !C2.peers.size || awT) return;
+    const t2 = performance.now() - awAt;
+    if (t2 < CUR) {
+      awT = setTimeout(() => {
+        awT = 0;
+        aware2(aw);
+      }, CUR - t2);
+      return;
+    }
+    const j2 = JSON.stringify(aw);
+    if (j2 === awJ) return;
+    awJ = j2;
+    awAt = performance.now();
+    tell2({ k: "aw", s: aw });
+  }
+  function stop2() {
+    dead = true;
+    clearTimeout(timer2);
+    clearTimeout(awT);
+    clearTimeout(sendT);
+    removeEventListener("online", now2);
+    drop2();
+  }
+  const now2 = () => {
+    if (!dead && !ws) {
+      clearTimeout(timer2);
+      wait2 = 1e3;
+      connect2();
+    }
+  };
+  addEventListener("online", now2);
+  Object.assign(C2, {
+    start: connect2,
+    aware: aware2,
+    stop: stop2,
+    mark(L2) {
+      tick2++;
+      for (const k of L2) C2.pd[k] = [tick2, 0, 0];
+      send2();
+    },
+    rename(t2) {
+      tell2({ k: "nm", t: t2 });
+    },
+    /** 閉じる前：送り終わるのを、少しだけ待つ。受け取られたものは、部屋を出たときに保存される */
+    async end() {
+      if (open2 && C2.w && Object.values(C2.pd).some((p) => !p[1])) {
+        flush2();
+        await Promise.race([new Promise((r) => {
+          idles.push(r);
+          idle();
+        }), new Promise((r) => setTimeout(r, 2500))]);
+      }
+      for (const k in C2.pd) if (C2.pd[k][1]) delete C2.pd[k];
+      stop2();
+    }
+  });
+  return C2;
+}
+async function small$1(b4) {
+  const u = URL.createObjectURL(b4);
+  try {
+    const im = new Image();
+    im.src = u;
+    await im.decode();
+    const w = im.naturalWidth, h2 = im.naturalHeight;
+    for (const [m, q2] of [[1280, 0.85], [1280, 0.7], [1024, 0.7], [800, 0.65], [600, 0.5]]) {
+      const k = Math.min(1, m / Math.max(w, h2)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(w * k));
+      c.height = Math.max(1, Math.round(h2 * k));
+      const g2 = c.getContext("2d", { willReadFrequently: true });
+      g2.imageSmoothingQuality = "high";
+      g2.drawImage(im, 0, 0, c.width, c.height);
+      let clear2 = false;
+      if (b4.type !== "image/jpeg") {
+        const d = g2.getImageData(0, 0, c.width, c.height).data;
+        for (let i = 3; i < d.length; i += 4) if (d[i] < 250) {
+          clear2 = true;
+          break;
+        }
+      }
+      let s = c.toDataURL(clear2 ? "image/webp" : "image/jpeg", q2);
+      if (clear2 && !s.startsWith("data:image/webp")) s = c.toDataURL("image/png");
+      if (s.length <= 4e5) return s;
+    }
+    return "";
+  } finally {
+    URL.revokeObjectURL(u);
+  }
+}
+async function fetchImage(T4, id2, f2) {
+  if (!IMG.test(f2)) return null;
+  const j2 = await T4.api(`p/${T4.pj}/bd?b=${id2}&f=${encodeURIComponent(f2)}`);
+  if (!j2.img) return null;
+  const b4 = await (await fetch(j2.img)).blob();
+  await putImage(f2, await b4.arrayBuffer());
+  return b4;
+}
+async function share(T4, id2) {
+  const m = await get(id2), d = await read$1(id2);
+  if (!m || !d) throw new Error("NONE");
+  await T4.api("p/" + T4.pj + "/bd", { op: "new", id: id2, name: m.name, thumb: /^data:image\/jpeg/.test(m.thumb) && m.thumb.length <= 8e4 ? m.thumb : "", doc: d });
+  await save$2(id2, { sv: 1, ep: "", v: 0, pd: {} });
+  let bad = 0;
+  for (const f2 of new Set(Object.values(d.items).filter((i) => i.k === "img").map((i) => i.f))) {
+    const b4 = await image(f2).catch(() => null), u = b4 && await small$1(b4).catch(() => "");
+    try {
+      if (!u) throw 0;
+      await T4.api("p/" + T4.pj + "/bd", { op: "img", b: id2, f: f2, img: u });
+    } catch {
+      bad++;
+    }
+  }
+  return bad;
+}
+async function pull$1(T4, L2) {
+  const o = [];
+  let bad = 0;
+  for (const x of L2) {
+    try {
+      const m = await get(x.id), own = m && m.pd && Object.keys(m.pd).length ? await read$1(x.id) : null, d = own || okBoard((await T4.api(`p/${T4.pj}/bd?doc=${x.id}`)).doc);
+      if (!d) throw 0;
+      for (const i of Object.values(d.items)) if (i.k === "img" && !await image(i.f).catch(() => null)) await fetchImage(T4, x.id, i.f).catch(() => null);
+      o.push({ ...d, name: x.name, thumb: x.thumb || "" });
+    } catch {
+      bad++;
+    }
+  }
+  return { L: o, bad };
+}
+const co = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  __proto__: null,
+  fetchImage,
+  link,
+  pull: pull$1,
+  share
 }, Symbol.toStringTag, { value: "Module" }));
 const CKEY$1 = "ysw.board.set", INK = "#26282b";
 const DEF = { tool: "pen", pen: { s: 4, o: 1, c: COL[0] }, pencil: { s: 5, o: 1, c: COL[0] }, era: { s: 24 }, fill: {}, shape: { s: 3, o: 1, c: COL[0], k: "arrow" }, text: { s: 24, o: 1, c: COL[0] }, cc: "#2f9e58", k: 3, pr: true, fg: "", nc: "y" };
@@ -104485,7 +104928,8 @@ function photo(f2) {
   if (v) return v;
   v = { im: null, bad: false };
   IM.set(f2, v);
-  v.job = image(f2).then(async (b4) => {
+  const T4 = D$1 && D$1.co && D$1.h.team, id2 = D$1 && D$1.id;
+  v.job = image(f2).then((b4) => b4 || (T4 ? fetchImage(T4, id2, f2) : null)).then(async (b4) => {
     if (!b4) throw new Error("NONE");
     v.u = URL.createObjectURL(b4);
     const im = new Image();
@@ -104791,6 +105235,10 @@ function frame$1() {
       g2.stroke();
     }
   }
+  if (D$1.co && D$1.co.peers.size) {
+    mates(g2, scr);
+    aware();
+  }
   D$1.el.querySelector(".ydz span").textContent = Math.round(v.s * 100) + "%";
 }
 function box(g2, a, b4, f2) {
@@ -104805,6 +105253,48 @@ function box(g2, a, b4, f2) {
     g2.strokeRect(x, y, w, h2);
   }
 }
+function mates(g2, scr) {
+  for (const p of D$1.co.peers.values()) {
+    const s = p.s;
+    if (!s) continue;
+    g2.strokeStyle = p.c;
+    g2.lineWidth = 2;
+    for (const id2 of Array.isArray(s.sel) ? s.sel.slice(0, 12) : []) {
+      const i = D$1.items[id2] && now(id2);
+      if (i && i.k !== "link") {
+        const a = scr([i.x, i.y]), b4 = scr([i.x + i.w, i.y + i.h]);
+        g2.strokeRect(a[0] - 2, a[1] - 2, b4[0] - a[0] + 4, b4[1] - a[1] + 4);
+      }
+    }
+    if (!Number.isFinite(s.x) || !Number.isFinite(s.y)) continue;
+    const [x, y] = scr([s.x, s.y]);
+    g2.beginPath();
+    g2.moveTo(x, y);
+    g2.lineTo(x, y + 16);
+    g2.lineTo(x + 4.5, y + 12);
+    g2.lineTo(x + 11, y + 11.5);
+    g2.closePath();
+    g2.fillStyle = p.c;
+    g2.fill();
+    g2.strokeStyle = "#fff";
+    g2.lineWidth = 1;
+    g2.stroke();
+    if (p.n) {
+      g2.font = `12px ${FONT}`;
+      const w = Math.min(160, g2.measureText(p.n).width + 12);
+      g2.fillStyle = p.c;
+      g2.fillRect(x + 11, y + 14, w, 20);
+      g2.fillStyle = "#fff";
+      g2.textBaseline = "middle";
+      g2.fillText(p.n, x + 17, y + 24.5, w - 12);
+    }
+  }
+}
+const aware = () => {
+  if (!D$1.co || !D$1.co.peers.size) return;
+  const h2 = D$1.hov, w = h2 && [(h2[0] - D$1.v.x) / D$1.v.s, (h2[1] - D$1.v.y) / D$1.v.s];
+  D$1.co.aware({ ...w ? { x: Math.round(w[0]), y: Math.round(w[1]) } : {}, sel: [...D$1.sel].slice(0, 12) });
+};
 function thumb$1() {
   const L2 = order().map((x) => x[1]);
   if (!L2.length) return "";
@@ -104819,7 +105309,118 @@ function thumb$1() {
   }
   return c.toDataURL("image/jpeg", 0.82);
 }
-async function open$1(h2, id2) {
+async function joinTeam(me2, meta2) {
+  const alive2 = () => D$1 === me2, C2 = me2.co = link(me2.h.team, me2.id, meta2, {
+    get: (k) => k.startsWith("t:") ? me2.to[k.slice(2)] : me2.items[k],
+    doc: (all2, to, pd) => {
+      if (!me2.items) return;
+      const ch = { ...all2 };
+      for (const k in me2.items) if (!(k in all2) && !(k in pd)) ch[k] = null;
+      me2.to = { ...Object.fromEntries(Object.entries(me2.to).filter(([k]) => "t:" + k in pd)), ...to };
+      remote(me2, ch);
+    },
+    ops: (ch) => remote(me2, ch),
+    to: (ch) => {
+      for (const k in ch) {
+        if (ch[k]) me2.to[k] = ch[k];
+        else delete me2.to[k];
+      }
+      if (alive2()) dirty$1();
+    },
+    name: (t2) => {
+      if (!t2 || !alive2()) return;
+      me2.name = t2;
+      if (document.activeElement !== me2.nm) me2.nm.value = t2;
+      save$2(me2.id, { name: t2 });
+    },
+    peers: () => {
+      if (alive2() && me2.el) who$1(me2);
+    },
+    state: (t2) => {
+      me2.net = t2;
+      if (alive2() && me2.st) say(me2, t2, !!t2);
+    },
+    save: () => {
+      me2.chg = true;
+      if (alive2() && !me2.wait) save$1();
+    },
+    write: (w) => {
+      me2.view = !w;
+      if (alive2() && !me2.wait) {
+        cancel();
+        endText$1(true);
+        me2.sel = /* @__PURE__ */ new Set();
+        mode(me2);
+        ui$1();
+        dirty$1();
+      }
+    },
+    gone: async () => {
+      if (!alive2() || me2.wait) return;
+      endText$1();
+      const keep2 = Object.keys(C2.pd).length > 0;
+      me2.co = null;
+      me2.edit = false;
+      me2.dead = !keep2;
+      if (keep2) await save$2(me2.id, { sv: 0, ep: "", v: 0, pd: {} });
+      me2.chg = keep2;
+      await close$1(true);
+      me2.h.toast(keep2 ? "このボードは、ほかのメンバーが削除しました。送っていない変更があるため、このブラウザに残しました" : "このボードは、ほかのメンバーが削除しました");
+    },
+    deny: (r) => me2.h.toast(r === "big" ? "ボードが大きすぎるため、この変更は保存できませんでした" : r === "perm" ? "ボードを編集する権限がないため、保存できませんでした" : "この変更は保存できませんでした")
+  });
+  me2.view = !me2.h.write;
+  C2.start();
+  if (C2.ep) return true;
+  return Promise.race([C2.first, new Promise((r) => setTimeout(() => r(null), 12e3))]);
+}
+function remote(me2, ch) {
+  const P2 = Object.entries(ch).map(([id2, b4]) => [id2, me2.items[id2] || null, b4]).filter(([, a, b4]) => a !== b4);
+  if (!P2.length) return;
+  apply(me2.items, P2);
+  if (D$1 !== me2 || me2.wait) return;
+  D$1.ord = null;
+  for (const [id2, , b4] of P2) if (!b4) {
+    D$1.sel.delete(id2);
+    if (D$1.lk === id2) D$1.lk = null;
+  }
+  damage(P2.flatMap(([, a, b4]) => [a, b4]).filter((i) => i && i.k !== "link").map(area));
+  if (D$1.show) {
+    const o = D$1.show, id2 = o.L[o.i];
+    o.L = o.L.filter((k) => D$1.items[k]);
+    if (!o.L.length) stop();
+    else {
+      o.i = Math.max(0, o.L.includes(id2) ? o.L.indexOf(id2) : Math.min(o.i, o.L.length - 1));
+      look();
+    }
+  }
+  if (!D$1.ta) ui$1();
+  else dirty$1();
+}
+function who$1(me2) {
+  const L2 = [...me2.co.peers.values()], n = me2.el.querySelector(".ydus"), N2 = [...new Map(L2.map((p) => [p.u || p.id, p])).values()];
+  n.hidden = !N2.length;
+  n.title = N2.map((p) => p.n || "メンバー").join("、");
+  n.setAttribute("aria-label", "このボードを開いているメンバー：" + n.title);
+  n.replaceChildren(...N2.slice(0, 4).map((p) => {
+    const i = document.createElement("i");
+    i.style.background = p.c;
+    i.textContent = [...p.n || "？"][0];
+    return i;
+  }), ...N2.length > 4 ? ["+" + (N2.length - 4)] : []);
+  dirty$1();
+}
+function mode(me2) {
+  me2.el.classList.toggle("ydvo", !!me2.view);
+  me2.nm.readOnly = !!me2.view;
+  me2.nm.title = me2.view ? "" : "ボードの名前";
+  if (me2.view) {
+    press(me2, false);
+    lineUi(me2, false);
+  }
+  size$1();
+}
+async function open$1(h2, id2, srv) {
   if (D$1) return;
   D$1 = { h: h2, id: id2, set: loadSet(CKEY$1, DEF), v: { s: 1, x: 0, y: 0 }, P: /* @__PURE__ */ new Map(), sel: /* @__PURE__ */ new Set(), hide: /* @__PURE__ */ new Set(), H: [], hi: 0, wait: true };
   const me2 = D$1;
@@ -104844,9 +105445,29 @@ async function open$1(h2, id2) {
     }
   }
   try {
-    meta2 = await get(id2);
+    meta2 = srv ? await mirror(h2.team.key, srv) : await get(id2);
     doc2 = await read$1(id2);
   } catch {
+  }
+  if (srv && meta2 && doc2) {
+    if (!meta2.sv) {
+      await save$2(id2, { sv: 1, ep: "", v: 0, pd: {} });
+      meta2 = { ...meta2, ep: "", v: 0, pd: {} };
+    }
+    meta2.name = srv.name || meta2.name;
+    D$1.items = { ...doc2.items };
+    D$1.to = { ...doc2.to };
+    if (!meta2.ep) h2.toast("ボードを読み込んでいます…");
+    const ok2 = await joinTeam(me2, meta2);
+    if (!ok2) {
+      me2.co.stop();
+      me2.free?.();
+      D$1 = null;
+      h2.toast(ok2 === null ? "サーバーに接続できないため、ボードを開けませんでした" : "このボードは、ほかのメンバーが削除しました");
+      h2.closed();
+      return;
+    }
+    doc2 = { v: 1, items: D$1.items, to: D$1.to };
   }
   if (!meta2 || !doc2) {
     me2.free?.();
@@ -104868,7 +105489,7 @@ async function open$1(h2, id2) {
     const r = tb.getBoundingClientRect();
     if (r.top <= 0 && r.height && r.height < 60) el2.style.top = r.bottom + "px";
   }
-  el2.innerHTML = `<div class="ydt"><span class="ydtl">${btn("close", "back", "ボードの一覧に戻る")}<i class="yds"></i>${btn("undo", "un", "元に戻す（Ctrl+Z）")}${btn("redo", "re", "やり直す（Ctrl+Y）")}<i class="yds"></i>${LINE_BTN}</span><span class="ydn"><input type="text" class="ydbn" maxlength="60" aria-label="ボードの名前" title="ボードの名前"></span><span class="ydtr">${btn("flow", "seq", "カードの順番（O）", ' aria-expanded="false"')}</span></div>
+  el2.innerHTML = `<div class="ydt"><span class="ydtl">${btn("close", "back", "ボードの一覧に戻る")}<i class="yds"></i>${btn("undo", "un", "元に戻す（Ctrl+Z）")}${btn("redo", "re", "やり直す（Ctrl+Y）")}<i class="yds"></i>${LINE_BTN}</span><span class="ydn"><input type="text" class="ydbn" maxlength="60" aria-label="ボードの名前" title="ボードの名前"></span><span class="ydtr"><span class="ydus" role="img" hidden></span>${btn("flow", "seq", "カードの順番（O）", ' aria-expanded="false"')}</span></div>
 <div class="ydl">${btn("ptr", "ptr", "選択して移動（V）")}${btn("hand", "hand", "用紙を移動（H・スペース）")}<i></i>${btn("note", "note", "付箋（K）")}${btn("text", "text", "文字（T）")}${btn("img", "img", "画像を追加（G）")}${btn("shape", "shape", "図形（U）")}${btn("link", "link", "カードをつなぐ（L）")}${btn("frame", "frame", "枠（F）")}<i></i>${btn("pen", "pen", "ペン（P）")}${btn("pencil", "pencil", "鉛筆（N）")}${btn("era", "era", "消しゴム（E）")}${btn("las", "sel", "囲んで選択（Q）")}</div>
 <div class="ydm"><canvas></canvas><button type="button" class="b ydbx" data-yd="bare" hidden>メニューを表示</button><span class="ydst" role="status"></span>${FINGER_ASK}<div class="ydb" hidden></div><div class="ydkh" role="dialog" aria-label="操作の一覧" hidden></div><div class="ydz">${btn("keys", "help", "操作の一覧（?）", ' aria-expanded="false"')}${btn("zo", "minus", "縮小")}<span></span>${btn("zi", "plus", "拡大")}${btn("fit", "fit", "全体を表示（0）")}</div><div class="ydp" hidden></div>${LINE_PANEL}<div class="ydcv" role="dialog" aria-label="変換" hidden></div><div class="ydpl" hidden>${btn("sprev", "back", "前のカード（←）")}<span role="status"></span>${btn("snext", "next", "次のカード（→）")}${btn("send", "close", "終わる（Esc）")}</div></div>
 <div class="ydw2" hidden><div class="ydk">${btn("play", "play", "1 枚ずつ表示（Shift+Enter）")}${btn("chain", "chain", "つながりの順に並べる")}${btn("sout", "seqx", "選んだカードを順番から削除")}${btn("mvl", "left", "前へ移動")}${btn("mvr", "right", "後へ移動")}${btn("cvq", "conv", "順番のカードをまとめて変換")}<span></span></div><div class="ydsq" role="group" aria-label="カードの順番"></div></div><input type="file" class="ydfi" accept="image/*" multiple hidden>`;
@@ -104892,12 +105513,18 @@ async function open$1(h2, id2) {
   D$1.name = D$1.nm.value = meta2.name;
   if (!/^(note|text|shape|pen|pencil|ptr|link|frame)$/.test(D$1.set.tool)) D$1.set.tool = "pen";
   D$1.wait = false;
+  if (D$1.co) {
+    who$1(D$1);
+    if (D$1.net) say(D$1, D$1.net, true);
+  }
   bind$1();
   D$1.ro = new ResizeObserver(size$1);
   D$1.ro.observe(D$1.box);
   size$1();
+  if (D$1.view) mode(D$1);
   fit$1();
   ui$1();
+  if (D$1.co) save$1();
   el2.focus({ preventScroll: true });
 }
 const put = (P2) => {
@@ -104905,11 +105532,13 @@ const put = (P2) => {
   D$1.ord = null;
   for (const [id2, , b4] of P2) if (!b4) D$1.sel.delete(id2);
   damage(L2);
-  D$1.chg = true;
+  D$1.chg = D$1.own = true;
+  D$1.co?.mark(P2.map((p) => p[0]));
   ui$1();
   save$1();
 };
 function change$1(ch) {
+  if (D$1.view) return;
   for (const [id2, l] of links()) if (ch[l.a] === null || ch[l.b] === null) ch[id2] = null;
   const P2 = Object.entries(ch).map(([id2, b4]) => [id2, D$1.items[id2] || null, b4]).filter(([, a, b4]) => a !== b4);
   if (!P2.length) return;
@@ -104921,11 +105550,13 @@ function change$1(ch) {
   put(P2);
 }
 function step$1(d) {
-  const P2 = D$1.H[d < 0 ? D$1.hi - 1 : D$1.hi];
-  if (!P2 || D$1.op || D$1.live) return;
+  const R2 = D$1.H[d < 0 ? D$1.hi - 1 : D$1.hi];
+  if (!R2 || D$1.op || D$1.live || D$1.view) return;
   D$1.hi += d;
-  apply(D$1.items, P2, d < 0);
-  put(P2);
+  const P2 = rebased(D$1.items, R2, d < 0);
+  apply(D$1.items, P2);
+  if (P2.length) put(P2);
+  else ui$1();
 }
 function save$1() {
   if (!D$1.sv) {
@@ -104942,10 +105573,10 @@ function write$1(me2, o = {}) {
   me2.chg = false;
   clearTimeout(me2.sv);
   me2.sv = 0;
-  return me2.job = (me2.job || Promise.resolve()).then(() => save$2(me2.id, { ...o, ...doc2 ? { n: Object.keys(doc2.items).length } : {} }, doc2)).then((ok2) => {
+  return me2.job = (me2.job || Promise.resolve()).then(() => save$2(me2.id, { ...o, ...doc2 ? { n: Object.keys(doc2.items).length } : {}, ...me2.co ? { sv: 1, ep: me2.co.ep, v: me2.co.v, pd: structuredClone(me2.co.pd) } : {} }, doc2)).then((ok2) => {
     if (!ok2) throw new Error("NONE");
-    me2.edit = me2.edit || !!doc2;
-    if (D$1 === me2 && me2.st.classList.contains("bad")) say(me2, "");
+    me2.edit = me2.edit || !!doc2 && (!me2.co || me2.own);
+    if (D$1 === me2 && !me2.net && me2.st.classList.contains("bad")) say(me2, "");
     return true;
   }).catch((e) => {
     if (doc2) me2.chg = true;
@@ -104960,13 +105591,19 @@ async function close$1(force) {
   endText$1();
   cancel();
   me2.nm.blur();
-  const chg = me2.chg || me2.edit;
+  const chg = me2.dead ? false : me2.co ? me2.own : me2.chg || me2.edit;
   let t2 = null;
   if (chg) try {
     t2 = thumb$1();
   } catch {
   }
-  const ok2 = await write$1(me2, t2 === null ? {} : { thumb: t2 });
+  if (me2.co) {
+    await me2.co.end();
+    me2.chg = true;
+  }
+  const ok2 = me2.dead || await write$1(me2, t2 === null ? {} : { thumb: t2 });
+  if (me2.co && chg && !me2.view && t2 !== null) me2.h.team.api(`p/${me2.h.team.pj}/bd`, { op: "set", id: me2.id, thumb: t2.length <= 8e4 ? t2 : "", n: Object.keys(me2.items).length }).catch(() => {
+  }).then(() => me2.h.saved?.());
   if (!ok2 && !force) {
     me2.closing = false;
     me2.h.toast("保存できていない変更があります。もう一度閉じると、変更を残さずに閉じます");
@@ -105145,7 +105782,7 @@ function stack(d) {
 const nudge = (x, y) => change$1(Object.fromEntries(deep(ids()).map((id2) => [id2, { ...D$1.items[id2], x: D$1.items[id2].x + x, y: D$1.items[id2].y + y }])));
 function edit(id2, fresh2) {
   const i = D$1.items[id2] || fresh2;
-  if (!i || !/^(note|text|frame)$/.test(i.k)) return;
+  if (!i || D$1.view || !/^(note|text|frame)$/.test(i.k)) return;
   endText$1();
   const t2 = D$1.ta = document.createElement("textarea");
   t2.className = "ydtx" + (i.k === "note" ? " ydnt" : "");
@@ -105175,15 +105812,16 @@ function endText$1(no2) {
   D$1.ta = D$1.tk = null;
   t2.remove();
   if (!fresh2) hideSet([]);
+  const c = !fresh2 && D$1.items[id2] || i;
   if (i.k === "frame") {
-    const v2 = { ...i, t: x.replace(/\n/g, " ").slice(0, 60) };
+    const v2 = { ...c, t: x.replace(/\n/g, " ").slice(0, 60) };
     if (!no2 && v2.t !== i.t) change$1({ [id2]: v2 });
     ui$1();
     dirty$1();
     D$1.el.focus({ preventScroll: true });
     return true;
   }
-  const n = i.k === "note", b4 = n ? [i.w, Math.max(i.h, noteH(x, i.w))] : textBox$1(x, i.s), v = { ...i, t: x, w: b4[0], h: b4[1] };
+  const n = i.k === "note", b4 = n ? [c.w, Math.max(c.h, noteH(x, c.w))] : textBox$1(x, c.s), v = { ...c, t: x, w: b4[0], h: b4[1] };
   if (fresh2) {
     if (x && !no2 || n && !no2) {
       if (room()) {
@@ -105231,7 +105869,7 @@ const pan = (x, y) => {
   D$1.v.y += y;
   dirty$1();
 };
-const tool$1 = () => D$1.hold || D$1.set.tool, TOOLS = ["ptr", "hand", "note", "text", "shape", "link", "frame", "pen", "pencil", "era", "las"];
+const tool$1 = () => D$1.hold || (D$1.view ? "hand" : D$1.set.tool), TOOLS = ["ptr", "hand", "note", "text", "shape", "link", "frame", "pen", "pencil", "era", "las"];
 const keep$1 = () => {
   try {
     localStorage.setItem(CKEY$1, JSON.stringify(D$1.set));
@@ -105328,7 +105966,8 @@ async function convert(k, over2) {
       E2.forEach((e, n) => {
         me2.to = { ...me2.to, [e.id]: { ...me2.to[e.id], [k]: N2[n] } };
       });
-      me2.chg = true;
+      me2.chg = me2.own = true;
+      me2.co?.mark(E2.map((e) => "t:" + e.id));
       save$1();
     }
     const up2 = E2.filter((e) => e.to).length, add2 = E2.length - up2, u = k === "s" ? "シーン" : k === "r" ? "行" : "コマ";
@@ -105368,8 +106007,9 @@ function strip$1() {
   D$1.el.querySelector("[data-yd=flow]").setAttribute("aria-expanded", !D$1.fw.hidden);
   if (D$1.fw.hidden) return;
   const L2 = seqOf(D$1.items), G2 = L2.map((id2) => group(D$1.items, id2)), key2 = G2.flatMap((g2) => g2.map((k) => D$1.items[k])), sel5 = ids(), sig2 = L2.join() + "|" + sel5.join() + [...IM.values()].filter((v) => v.im).length, q2 = (k) => D$1.fw.querySelector(`[data-yd=${k}]`), n = sel5.length === 1 ? L2.indexOf(sel5[0]) : -1;
-  q2("play").disabled = q2("cvq").disabled = !L2.length;
-  q2("chain").disabled = !links().length;
+  q2("play").disabled = !L2.length;
+  q2("cvq").disabled = !L2.length || D$1.view;
+  q2("chain").disabled = !links().length || D$1.view;
   q2("sout").disabled = !sel5.some((k) => L2.includes(k));
   q2("mvl").disabled = n <= 0;
   q2("mvr").disabled = n < 0 || n >= L2.length - 1;
@@ -105396,8 +106036,8 @@ function strip$1() {
 function see(id2) {
   const i = D$1.items[id2];
   if (!i) return;
-  D$1.sel = /* @__PURE__ */ new Set([id2]);
-  if (D$1.set.tool !== "ptr") {
+  if (!D$1.view) D$1.sel = /* @__PURE__ */ new Set([id2]);
+  if (!D$1.view && D$1.set.tool !== "ptr") {
     D$1.set.tool = "ptr";
     keep$1();
   }
@@ -105701,6 +106341,7 @@ function drop(o, ev2) {
     return;
   }
   if (N2) {
+    for (const id2 in N2) if (!D$1.items[id2]) delete N2[id2];
     D$1.hide = /* @__PURE__ */ new Set();
     change$1(N2);
     for (const id2 in N2) if (D$1.items[id2] !== N2[id2]) damage([area(D$1.items[id2])]);
@@ -105971,6 +106612,7 @@ function bind$1() {
     if (ev2.pointerType === "touch") gMove(D$1, ev2, x, y);
     if (ev2.pointerType !== "touch") {
       D$1.hov = [x, y];
+      aware();
       D$1.eraHov = isEra(ev2);
       if (/^(pen|pencil|era)$/.test(tool$1()) || D$1.eraHov) dirty$1();
     } else D$1.hov = null;
@@ -106106,12 +106748,12 @@ function bind$1() {
   on2(el2, "drop", (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (D$1.show || !e.dataTransfer.files.length) return;
+    if (D$1.show || D$1.view || !e.dataTransfer.files.length) return;
     D$1.rect = cv.getBoundingClientRect();
     endText$1();
     photos(e.dataTransfer.files, pt$1(e));
   });
-  const inText = (e) => D$1.show || D$1.ta || e.target.matches?.("input,textarea");
+  const inText = (e) => D$1.show || D$1.view || D$1.ta || e.target.matches?.("input,textarea");
   const cut2 = (e, no2) => {
     if (inText(e)) return;
     const N2 = clip();
@@ -106158,6 +106800,8 @@ function bind$1() {
     }
     D$1.name = D$1.nm.value = n;
     write$1(D$1, { name: n });
+    const me2 = D$1;
+    if (me2.co) me2.h.team.api(`p/${me2.h.team.pj}/bd`, { op: "set", id: me2.id, name: n }).then(() => me2.co?.rename(n)).catch(() => me2.h.toast("名前を保存できませんでした"));
   });
   on2(document, "visibilitychange", () => {
     if (document.hidden) write$1(D$1);
@@ -106279,6 +106923,7 @@ function bind$1() {
       escape: () => D$1.cvs ? (cvShut(), el2.focus({ preventScroll: true })) : !D$1.kh.hidden ? helpUi(D$1, false) : el2.classList.contains("ydbr") ? act2.bare() : S2 || D$1.lk || D$1.pasteBar ? (D$1.lk = D$1.pasteBar = null, pickSel([])) : !D$1.pp.hidden ? press(D$1, false) : !D$1.pn.hidden ? lineUi(D$1, false) : act2.close(),
       ...S2 ? { delete: del, backspace: del, enter: act2.edit, arrowleft: () => nudge(-n, 0), arrowright: () => nudge(n, 0), arrowup: () => nudge(0, -n), arrowdown: () => nudge(0, n) } : {}
     }[k];
+    if (D$1.view && !(/^(0|\?|o|escape)$/.test(k) || m && /^[-+=;s]$/.test(k) || e.shiftKey && /^(enter|f)$/.test(k) || k === " ")) f2 = null;
     if (f2) {
       e.preventDefault();
       if (!D$1.op && !D$1.live) f2();
@@ -106299,6 +106944,7 @@ function bind$1() {
 const board = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   close: close$1,
+  co,
   icon,
   inUse: inUse$1,
   isOpen: isOpen$1,
@@ -106315,8 +106961,8 @@ const db = () => dbp || (dbp = new Promise((ok2, ng) => {
   dbp = null;
   throw e;
 }));
-const tx = (mode, f2) => db().then((d) => new Promise((ok2, ng) => {
-  const t2 = d.transaction("d", mode), q2 = f2(t2.objectStore("d"));
+const tx = (mode2, f2) => db().then((d) => new Promise((ok2, ng) => {
+  const t2 = d.transaction("d", mode2), q2 = f2(t2.objectStore("d"));
   t2.oncomplete = () => ok2(q2 && q2.result);
   t2.onerror = t2.onabort = () => ng(t2.error);
 }));
