@@ -998,7 +998,7 @@
     "updated": "最終更新日：{date}",
     "date": "2026年12月19日",
     "privacy": {
-      "date": "2026年12月27日",
+      "date": "2026年12月28日",
       "title": "プライバシーポリシー",
       "desc": "Yahibo Studio（アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser・Shigoro）が受け取る情報と、その使い方・保存する場所・削除のしかたを説明します。",
       "lead": "Yahibo Studio（以下「本サービス」）は、アプリの Yahibo Studio・Scenario Writer・Matsuko Editor・Yahibo Media Browser・Shigoro（Web 版とデスクトップ版）と、このサイトのことです。本サービスを使うときに受け取る情報と、その扱いを説明します。",
@@ -1024,7 +1024,7 @@
             },
             {
               "name": "プロジェクトのデータ",
-              "text": "Scenario Writer のサーバーに保存したプロジェクト（企画書・構成・キャスト・絵コンテ・台本・メモ・メンバーとロールなど）と、その変更履歴です。"
+              "text": "Scenario Writer のサーバーに保存したプロジェクト（企画書・構成・キャスト・絵コンテ・手描きの線・ボードとその画像・台本・メモ・メンバーとロールなど）と、その変更履歴です。ボードは変更履歴の対象に含みません。"
             },
             {
               "name": "Matsuko Editor のコメント",
