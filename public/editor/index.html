@@ -18616,11 +18616,11 @@ function mixerPart() {
   if (hasMidi() && !PHONE || S.roll && !PHONE) {
     var low2 = S.audLow === "roll" ? "roll" : "mx", tb = function(k, l) {
       var on2 = open2 && low2 === k;
-      return '<button class="atl-mxt' + (on2 ? " on" : "") + '"' + A("prLow", k) + ' aria-expanded="' + on2 + '">' + ic(on2 ? "chevD" : "chevR", 14) + "<b>" + l + "</b></button>";
+      return '<button class="atl-mxt' + (on2 ? " on" : "") + '"' + A("prLow", k) + ' aria-expanded="' + on2 + '">' + (on2 ? TRI.d : TRI.r) + "<b>" + l + "</b></button>";
     };
     return '<div class="atl-mxb">' + tb("mx", "ミキサー") + tb("roll", "ピアノロール") + (open2 ? "" : '<span class="mu atl-mxsum">' + sum2 + "</span>") + "</div>" + (open2 ? '<div class="atl-mx" data-atlmx style="height:' + H2 + 'px"><div class="atl-mxrs" data-atlmxrs role="separator" aria-orientation="horizontal" aria-label="パネルの高さ" title="ドラッグで高さを変える"></div>' + (low2 === "roll" ? rollPart() : '<div class="mxwrap">' + strips() + "</div>") + "</div>" : "");
   }
-  return '<div class="atl-mxb"><button class="atl-mxt"' + A("atlMix") + ' aria-expanded="' + open2 + '">' + ic(open2 ? "chevD" : "chevR", 14) + "<b>ミキサー</b></button>" + (open2 ? "" : '<span class="mu atl-mxsum">' + sum2 + "</span>") + "</div>" + (open2 ? '<div class="atl-mx" data-atlmx style="height:' + H2 + 'px"><div class="atl-mxrs" data-atlmxrs role="separator" aria-orientation="horizontal" aria-label="ミキサーの高さ" title="ドラッグで高さを変える"></div><div class="mxwrap">' + strips() + "</div></div>" : "");
+  return '<div class="atl-mxb"><button class="atl-mxt"' + A("atlMix") + ' aria-expanded="' + open2 + '">' + (open2 ? TRI.d : TRI.r) + "<b>ミキサー</b></button>" + (open2 ? "" : '<span class="mu atl-mxsum">' + sum2 + "</span>") + "</div>" + (open2 ? '<div class="atl-mx" data-atlmx style="height:' + H2 + 'px"><div class="atl-mxrs" data-atlmxrs role="separator" aria-orientation="horizontal" aria-label="ミキサーの高さ" title="ドラッグで高さを変える"></div><div class="mxwrap">' + strips() + "</div></div>" : "");
 }
 function busRows() {
   var p = S.auto, q2 = p && plugAutoOf(p), L2 = P.buses || [];
@@ -38570,7 +38570,7 @@ function seqGroup(av, cols) {
   var c = !!(S.agClosed || {}).seq, f2 = av === "list" ? row : function(m) {
     return card$4(m, cols);
   };
-  return '<button class="apgh" aria-expanded="' + !c + '"' + A("apGrp", "seq") + ">" + ic(c ? "chevR" : "chevD", 12) + '<span>シーケンス</span><span class="mu">' + L2.length + "</span></button>" + (c ? "" : '<div class="' + (av === "list" ? 'aplst"' : 'apgrid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))"') + ">" + L2.map(f2).join("") + "</div>");
+  return '<button class="apgh" aria-expanded="' + !c + '"' + A("apGrp", "seq") + ">" + (c ? TRI.r : TRI.d) + '<span>シーケンス</span><span class="mu">' + L2.length + "</span></button>" + (c ? "" : '<div class="' + (av === "list" ? 'aplst"' : 'apgrid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))"') + ">" + L2.map(f2).join("") + "</div>");
 }
 function dur(m) {
   return m.k === "画像" ? "" : mmss(m.d);
@@ -38613,7 +38613,7 @@ function projBody() {
     }), g2 = "tm:" + t2.pv, c = !!(S.agClosed || {})[g2];
     tn += T4.length;
     if (!T4.length && (tq || cur2 !== "all")) return "";
-    return "<div" + (cloudWrite(t2.pv) ? ' data-dz="cloud:' + h(t2.pv) + '"' : "") + '><div class="apgt"><button class="apgh" aria-expanded="' + !c + '"' + A("apGrp", g2) + ">" + ic(c ? "chevR" : "chevD", 12) + '<span>チームの素材</span><span class="apgn" data-noi18n>' + h(t2.name) + '</span><span class="mu">' + T4.length + '</span></button><button class="b s ico" aria-label="チームの素材を読み込み直す" title="読み込み直す"' + A("libReload") + ">" + ic("reload", 13) + "</button>" + (cloudWrite(t2.pv) ? '<button class="b s ico" aria-label="チームの素材に追加…" title="チームの素材に追加…"' + A("tmUp", t2.pv) + ">" + ic("plus", 13) + "</button>" : "") + "</div>" + (c || !T4.length ? "" : av === "list" ? '<div class="aplst">' + T4.slice(0, 200).map(function(x) {
+    return "<div" + (cloudWrite(t2.pv) ? ' data-dz="cloud:' + h(t2.pv) + '"' : "") + '><div class="apgt"><button class="apgh" aria-expanded="' + !c + '"' + A("apGrp", g2) + ">" + (c ? TRI.r : TRI.d) + '<span>チームの素材</span><span class="apgn" data-noi18n>' + h(t2.name) + '</span><span class="mu">' + T4.length + '</span></button><button class="b s ico" aria-label="チームの素材を読み込み直す" title="読み込み直す"' + A("libReload") + ">" + ic("reload", 13) + "</button>" + (cloudWrite(t2.pv) ? '<button class="b s ico" aria-label="チームの素材に追加…" title="チームの素材に追加…"' + A("tmUp", t2.pv) + ">" + ic("plus", 13) + "</button>" : "") + "</div>" + (c || !T4.length ? "" : av === "list" ? '<div class="aplst">' + T4.slice(0, 200).map(function(x) {
       return tCard(x, av);
     }).join("") + "</div>" : '<div class="apgrid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + T4.slice(0, 200).map(function(x) {
       return tCard(x, av);
@@ -38636,7 +38636,7 @@ function projBody() {
     var closed = S.agClosed || {};
     body2 = groups2.map(function(g2) {
       var c = !!closed[g2[0]];
-      return '<button class="apgh" aria-expanded="' + !c + '"' + A("apGrp", g2[0]) + ">" + ic(c ? "chevR" : "chevD", 12) + "<span>" + h(kindName(g2[0])) + '</span><span class="mu">' + g2[1].length + "</span></button>" + (c ? "" : av === "list" ? '<div class="aplst">' + g2[1].map(row).join("") + "</div>" : '<div class="apgrid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + g2[1].map(function(m) {
+      return '<button class="apgh" aria-expanded="' + !c + '"' + A("apGrp", g2[0]) + ">" + (c ? TRI.r : TRI.d) + "<span>" + h(kindName(g2[0])) + '</span><span class="mu">' + g2[1].length + "</span></button>" + (c ? "" : av === "list" ? '<div class="aplst">' + g2[1].map(row).join("") + "</div>" : '<div class="apgrid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + g2[1].map(function(m) {
         return card$4(m, cols);
       }).join("") + "</div>");
     }).join("");
@@ -79785,7 +79785,7 @@ function init$e() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/30 10:58"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.58.0（ブラウザ版）"], ["更新日時", "2026/12/30 11:17"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
