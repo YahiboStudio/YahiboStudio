@@ -57,6 +57,8 @@ const SCHEMA = [
   // Media Browser の規約の写し（scope は u/<アカウント> か p/<プロジェクト>。文は同じなら保存しない）
   'CREATE TABLE IF NOT EXISTS media_terms (scope TEXT NOT NULL, site TEXT NOT NULL, id TEXT NOT NULL, at INTEGER NOT NULL, url TEXT NOT NULL, hash TEXT NOT NULL, len INTEGER NOT NULL, text TEXT NOT NULL, by TEXT, PRIMARY KEY (scope, site, id))',
   'CREATE INDEX IF NOT EXISTS media_terms_at ON media_terms (scope, site, at)',
+  // 規約の写しの「必要な部分」：残す行の範囲（[[始め, 終わり], …]。0 から、終わりを含む）。全文は media_terms にそのまま残す
+  'CREATE TABLE IF NOT EXISTS media_tsel (scope TEXT NOT NULL, site TEXT NOT NULL, id TEXT NOT NULL, sel TEXT NOT NULL, by TEXT, at INTEGER NOT NULL, PRIMARY KEY (scope, site, id))',
   // デスクトップ版へのクラウドのログインの受け渡し（MatsukoEditor の docs/cloud-sync-plan.md の段階 3）。
   // data はブラウザーが暗号にしたもの（鍵はアドレスの # にだけあり、サーバーには届かない）。h：コードの sha。10 分で消す・1 回読んだら消す
   'CREATE TABLE IF NOT EXISTS handoffs (h TEXT PRIMARY KEY, data TEXT NOT NULL, exp INTEGER NOT NULL)',
@@ -1570,6 +1572,39 @@ async function fetchTerms(u) {
   }
   throw new Error('転送が多すぎます');
 }
+/** 残す行の範囲の形を確かめる。n：行の数。全部の行・空なら ''、形が違えば null */
+function termsSel(v, n) {
+  if (v == null) return '';
+  if (!Array.isArray(v) || v.length > 2000) return null;
+  let last = -1, c = 0;
+  for (const r of v) {
+    if (!Array.isArray(r) || r.length !== 2 || !r.every(Number.isInteger) || r[0] <= last || r[1] < r[0] || r[1] >= n) return null;
+    last = r[1]; c += r[1] - r[0] + 1;
+  }
+  return !c || c === n ? '' : JSON.stringify(v);
+}
+async function putSel(db, scope, site, id, sel, pid) {
+  if (sel) await db.prepare('INSERT INTO media_tsel (scope, site, id, sel, by, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(scope, site, id) DO UPDATE SET sel = excluded.sel, by = excluded.by, at = excluded.at').bind(scope, site, id, sel, pid, Date.now()).run();
+  else await db.prepare('DELETE FROM media_tsel WHERE scope = ? AND site = ? AND id = ?').bind(scope, site, id).run();
+}
+/** 選んだ部分が、新しい文にもそのまま（順番どおりに）あるか */
+function selKept(old, sel, now) {
+  const L = old.split('\n'), t = '\n' + now + '\n';
+  let p = 0;
+  for (const [a, b] of sel) {
+    const q = '\n' + L.slice(a, b + 1).join('\n') + '\n', i = t.indexOf(q, p);
+    if (i < 0) return false;
+    p = i + q.length - 1;
+  }
+  return true;
+}
+/** 写しを保存・選択したメンバーの名前（チームの写しだけ） */
+async function termsNames(db, scope, ids) {
+  const o = {};
+  if (!scope.startsWith('p/')) return o;
+  for (const x of [...new Set(ids.filter(Boolean))].slice(0, 20)) { const m = await getDoc(db, scope + '/members/' + x); if (m && m.name) o[x] = String(m.name).slice(0, 60); }
+  return o;
+}
 async function mediaTerms(req, db, pid, act, url) {
   if (!acctPid(pid)) return json({ error: 'ログインしてください' }, 401);
   const q = url.searchParams;
@@ -1590,20 +1625,52 @@ async function mediaTerms(req, db, pid, act, url) {
     if (!isId(site)) return json({ error: '形が違います' }, 400);
     // GET /api/media/terms?scope=&site=：そのサイトの写しの一覧（文なし）
     if (!act) {
-      const rows = (await db.prepare('SELECT id, at, url, hash, len, by FROM media_terms WHERE scope = ? AND site = ? ORDER BY at DESC').bind(sc.scope, site).all()).results;
-      return json({ copies: rows });
+      const rows = (await db.prepare('SELECT t.id, t.at, t.url, t.hash, t.len, t.by, s.sel, s.by AS sby, s.at AS sat FROM media_terms t LEFT JOIN media_tsel s ON s.scope = t.scope AND s.site = t.site AND s.id = t.id WHERE t.scope = ? AND t.site = ? ORDER BY t.at DESC').bind(sc.scope, site).all()).results;
+      const nm = await termsNames(db, sc.scope, rows.flatMap((r) => [r.by, r.sby]));
+      return json({ copies: rows.map((r) => ({ id: r.id, at: r.at, url: r.url, hash: r.hash, len: r.len, by: r.by, byName: nm[r.by] || '', sel: r.sel ? JSON.parse(r.sel) : null, selName: nm[r.sby] || '', selAt: r.sat || 0 })) });
     }
     // GET /api/media/terms/<写しの ID>?scope=&site=：文つき
     if (!isId(act)) return json({ error: '形が違います' }, 400);
-    const r = await db.prepare('SELECT id, at, url, hash, len, by, text FROM media_terms WHERE scope = ? AND site = ? AND id = ?').bind(sc.scope, site, act).first();
+    const r = await db.prepare('SELECT t.id, t.at, t.url, t.hash, t.len, t.by, t.text, s.sel FROM media_terms t LEFT JOIN media_tsel s ON s.scope = t.scope AND s.site = t.site AND s.id = t.id WHERE t.scope = ? AND t.site = ? AND t.id = ?').bind(sc.scope, site, act).first();
+    if (r) r.sel = r.sel ? JSON.parse(r.sel) : null;
     return r ? json({ copy: r }) : json({ error: 'ありません' }, 404);
   }
   // POST /api/media/terms/fetch {scope, site, url, save}：取ってきて、前の写しと比べる。save のときだけ保存する
   // POST /api/media/terms/save {scope, site, url, html}：デスクトップ版がアプリの中で開いたページの HTML を送る（MB3）。文の取り出しは fetch と同じ
-  if (req.method !== 'POST' || (act !== 'fetch' && act !== 'save')) return json({ error: 'ありません' }, 404);
+  //   どちらも text: true で取り出した文も返す（保存の前に部分を選ぶ画面）。sel は残す行の範囲、want は選んだときの文の hash
+  // POST /api/media/terms/sel {scope, site, id, sel}：保存した写しの、残す行を変える（null は全文）
+  // POST /api/media/terms/share {site, id, to, tosite}：自分の写しを、チームの写しとして写す（元は残す）
+  if (req.method !== 'POST' || !['fetch', 'save', 'sel', 'share'].includes(act)) return json({ error: 'ありません' }, 404);
   const b = await req.json().catch(() => null);
+  if (act === 'sel') {
+    if (!b || !isId(b.site) || !isId(b.id)) return json({ error: '形が違います' }, 400);
+    const sc = await termsScope(db, pid, b.scope || '', true);
+    if (sc.err) return sc.err;
+    const r = await db.prepare('SELECT text FROM media_terms WHERE scope = ? AND site = ? AND id = ?').bind(sc.scope, b.site, b.id).first();
+    if (!r) return json({ error: 'ありません' }, 404);
+    const sel = termsSel(b.sel, r.text.split('\n').length);
+    if (sel == null) return json({ error: '形が違います' }, 400);
+    await putSel(db, sc.scope, b.site, b.id, sel, pid);
+    return json({ ok: true });
+  }
+  if (act === 'share') {
+    if (!b || !isId(b.site) || !isId(b.id) || !isId(b.to) || b.to === 'me' || !isId(b.tosite)) return json({ error: '形が違います' }, 400);
+    const sc = await termsScope(db, pid, b.to, true);
+    if (sc.err) return sc.err;
+    const from = 'u/' + pid;
+    const r = await db.prepare('SELECT t.at, t.hash, s.sel FROM media_terms t LEFT JOIN media_tsel s ON s.scope = t.scope AND s.site = t.site AND s.id = t.id WHERE t.scope = ? AND t.site = ? AND t.id = ?').bind(from, b.site, b.id).first();
+    if (!r) return json({ error: 'ありません' }, 404);
+    // 同じ文の写しがチームにあれば、それを使う（選んだ部分は、チームの分を変えない）
+    const had = await db.prepare('SELECT id, at FROM media_terms WHERE scope = ? AND site = ? AND hash = ? ORDER BY at DESC LIMIT 1').bind(sc.scope, b.tosite, r.hash).first();
+    if (had) return json({ ok: true, had: true, id: had.id, at: had.at });
+    const n = await db.prepare('SELECT COUNT(*) AS n FROM media_terms WHERE scope = ? AND site = ?').bind(sc.scope, b.tosite).first();
+    if (n.n >= TERMS_PER_SITE) return json({ error: '写しが多すぎます' }, 409);
+    await db.prepare('INSERT OR IGNORE INTO media_terms (scope, site, id, at, url, hash, len, text, by) SELECT ?, ?, id, at, url, hash, len, text, by FROM media_terms WHERE scope = ? AND site = ? AND id = ?').bind(sc.scope, b.tosite, from, b.site, b.id).run();
+    if (r.sel) await putSel(db, sc.scope, b.tosite, b.id, r.sel, pid);
+    return json({ ok: true, id: b.id, at: r.at });
+  }
   if (!b || !isId(b.site) || typeof b.url !== 'string' || b.url.length > 2000) return json({ error: '形が違います' }, 400);
-  if (act === 'save') { b.save = true; if (typeof b.html !== 'string' || !b.html || b.html.length > 2000000) return json({ error: '形が違います' }, 400); }
+  if (act === 'save') { if (b.save !== false) b.save = true; if (typeof b.html !== 'string' || !b.html || b.html.length > 2000000) return json({ error: '形が違います' }, 400); }
   const sc = await termsScope(db, pid, b.scope || '', !!b.save);
   if (sc.err) return sc.err;
   let got;
@@ -1620,11 +1687,25 @@ async function mediaTerms(req, db, pid, act, url) {
   const hash = await sha(got.text);
   const last = await db.prepare('SELECT id, at, hash FROM media_terms WHERE scope = ? AND site = ? ORDER BY at DESC LIMIT 1').bind(sc.scope, b.site).first();
   const changed = !!last && last.hash !== hash;
-  if (!b.save || (last && last.hash === hash)) return json({ saved: false, same: !!last && !changed, changed, hash, title: got.title, len: got.text.length, last: last || null });
+  const base = { same: !!last && !changed, changed, hash, title: got.title, len: got.text.length, last: last || null };
+  if (b.text) base.text = got.text;
+  if (!b.save || (last && last.hash === hash)) {
+    // 選んだ部分が変わっていないなら、そのことも返す
+    if (changed && !b.text) {
+      const o = await db.prepare('SELECT s.sel, t.text FROM media_tsel s JOIN media_terms t ON t.scope = s.scope AND t.site = s.site AND t.id = s.id WHERE s.scope = ? AND s.site = ? AND s.id = ?').bind(sc.scope, b.site, last.id).first();
+      if (o && selKept(o.text, JSON.parse(o.sel), got.text)) base.minor = true;
+    }
+    return json({ saved: false, ...base });
+  }
+  // 選んでいるあいだにページが変わったときは、保存せずに新しい文を返す
+  if (b.want && b.want !== hash) return json({ saved: false, moved: true, ...base, text: got.text });
+  const sel = termsSel(b.sel, got.text.split('\n').length);
+  if (sel == null) return json({ error: '形が違います' }, 400);
   const n = await db.prepare('SELECT COUNT(*) AS n FROM media_terms WHERE scope = ? AND site = ?').bind(sc.scope, b.site).first();
   if (n.n >= TERMS_PER_SITE) return json({ error: '写しが多すぎます' }, 409);
   const id = 't' + rnd(11, 'abcdefghijkmnpqrstuvwxyz23456789'), at = Date.now();
   await db.prepare('INSERT INTO media_terms (scope, site, id, at, url, hash, len, text, by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(sc.scope, b.site, id, at, got.url, hash, got.text.length, got.text, pid).run();
+  if (sel) await putSel(db, sc.scope, b.site, id, sel, pid);
   return json({ saved: true, changed, copy: { id, at, url: got.url, hash, len: got.text.length, by: pid }, title: got.title, last: last || null });
 }
 
