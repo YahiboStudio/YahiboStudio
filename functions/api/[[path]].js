@@ -493,14 +493,17 @@ async function cardImgs(req, db, pid, id, me) {
     return json({ list: L.slice(0, 40).map((x) => ({ id: x.id, img: x.img, at: x.at, mine: x.by === pid })), more: L.length > 40 });
   }
   if (req.method !== 'POST') return json({ error: 'ありません' }, 404);
-  if (!canWrite(me, pid, 'sections/cards', 'set', null, null)) return json({ error: '絵コンテを編集する権限がありません' }, 403);
   const b = await req.json().catch(() => ({}));
+  // ID が lp_ で始まるものは、ロケハンの写真（企画書を編集できるロール）
+  const ids = [...(Array.isArray(b.list) ? b.list : []).map((x) => x && x.id), ...(Array.isArray(b.del) ? b.del : [])], photo = (x) => /^lp_/.test(String(x));
+  if ((!ids.length || ids.some((x) => !photo(x))) && !canWrite(me, pid, 'sections/cards', 'set', null, null)) return json({ error: '絵コンテを編集する権限がありません' }, 403);
+  if (ids.some(photo) && !canWrite(me, pid, 'sections/plan', 'set', null, null)) return json({ error: 'ロケハンの写真を編集する権限がありません' }, 403);
   const cid = (x) => typeof x === 'string' && /^[\w-]{1,64}$/.test(x);
   const L = (Array.isArray(b.list) ? b.list : []).slice(0, 10), D = (Array.isArray(b.del) ? b.del : []).filter(cid).slice(0, 50);
   for (const x of L) if (!x || !cid(x.id) || typeof x.img !== 'string' || x.img.length > MAX_CIMG || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.img)) return json({ error: '画像の形が違うか、大きすぎます' }, 400);
   if (!L.length && !D.length) return json({ error: '形が違います' }, 400);
   const c = await db.prepare("SELECT COUNT(*) AS n, COALESCE(MAX(at), 0) AS m FROM cimgs WHERE pj = ?").bind(id).first();
-  if (L.length && c.n + L.length > MAX_CIMGS) return json({ error: '1 つのプロジェクトで共有できる絵コンテの画像は ' + MAX_CIMGS + ' 枚までです' }, 409);
+  if (L.length && c.n + L.length > MAX_CIMGS) return json({ error: '1 つのプロジェクトで共有できる絵コンテの画像と写真は、合わせて ' + MAX_CIMGS + ' 枚までです' }, 409);
   // 時刻は 1 枚ずつ必ず増やす（since で受け取り漏れが出ないように）
   let at = Math.max(Date.now(), c.m);
   const out = {};
