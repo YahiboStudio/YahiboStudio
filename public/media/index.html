@@ -414,6 +414,10 @@ td.ckc,th.ckc{width:30px;padding-right:0}
 #shc{display:block;max-width:100%;margin:0 auto}#shc.tool{cursor:crosshair;touch-action:none}.shf{display:grid;gap:6px;justify-items:start}
 .shlv{display:flex;align-items:center;justify-content:center}.shlv video{max-width:100%;max-height:100%}#shcp{display:block;max-width:100%;margin:0 auto;cursor:crosshair;touch-action:none}
 .shpk{display:grid;gap:6px}.shpk .btn{justify-content:center}.shpk p{margin:0 0 8px}
+/* 素材サイトのログイン情報 */
+.lgw{display:grid;gap:10px}.lgw p{margin:0}.lgl{list-style:none;margin:0;padding:0;max-height:min(44vh,360px);overflow:auto;border:1px solid var(--bd)}
+.lgl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border-bottom:1px solid var(--bd)}.lgl li:last-child{border:0}
+.lgl li>span,.lgl .ck>span{display:grid;min-width:0;overflow-wrap:anywhere}.lgl .ck{flex:1}.lgh summary{cursor:pointer}.lgh ul{margin:8px 0;padding-left:20px;display:grid;gap:4px}
 /*! Adobe Spectrum design tokens（@adobe/spectrum-tokens 15.9.1）
 Copyright 2026 Adobe
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License.
@@ -647,7 +651,7 @@ function copyText(t) {
 let PG = null;
 let E$1, BOX = null, BACK = null;
 let V$2 = "load", ERR = "", PICK = false, BUSY = false, ED = "", N = 0;
-let L = null, T$3 = null;
+let L$1 = null, T$3 = null;
 let MQ = "";
 const matRow = (x, pick) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h$1(x.name) + '</b><span class="ytm-mu">' + (x.by ? "<span data-noi18n>" + h$1(x.by) + "</span>　" : "") + h$1(new Date(x.at).toLocaleDateString("ja-JP")) + "</span></div></div>";
 const matList = () => {
@@ -663,7 +667,7 @@ const has = (m, r) => !!m && (m.roles || []).includes(r);
 const isAcct = () => /^(ms|ya)_/.test(E$1.me().pid);
 const mine = () => T$3?.mem[E$1.me().pid];
 const ko = (t) => t?.pjs || [];
-const cur$1 = () => (L || []).find((t) => t.id === T$3?.id) || null;
+const cur$1 = () => (L$1 || []).find((t) => t.id === T$3?.id) || null;
 const btn$1 = (label, a, v = "", k = "") => '<button type="button" class="' + E$1.c.b + (k === "pri" ? " " + E$1.c.pri : k === "s" ? " " + E$1.c.s + " ytm-s" : "") + '" data-ytm="' + a + '"' + (v ? ' data-v="' + h$1(v) + '"' : "") + ">" + h$1(label) + "</button>";
 const field = (id2, label, v = "", x = "") => '<label class="ytm-f"><span>' + h$1(label) + '</span><input id="' + id2 + '" maxlength="' + (id2 === "ytmCode" ? 400 : 80) + '" autocomplete="off" value="' + h$1(v) + '"' + x + "></label>";
 const when = (t) => t ? new Date(t).toLocaleDateString("ja-JP", { year: "numeric", month: "numeric", day: "numeric" }) : "";
@@ -751,7 +755,7 @@ function loadStore() {
   });
 }
 function stored(id2, on, t) {
-  const c = (L || []).find((x) => x.id === id2);
+  const c = (L$1 || []).find((x) => x.id === id2);
   if (c) c.store = on ? "gd" : "";
   if (T$3?.id === id2) T$3.st = void 0;
   E$1.toast(t);
@@ -829,7 +833,7 @@ async function answer(team2, ok) {
     E$1.changed?.(team2);
     if (n !== N || !BOX) return;
     if (ok) {
-      L = null;
+      L$1 = null;
       if (PICK) show$1("list");
       else show$1("team", team2);
     } else draw$1();
@@ -874,7 +878,7 @@ const uidRow = () => {
   return u ? '<div class="ytm-u"><span class="ytm-mu">自分のユーザー ID</span><b data-noi18n>' + h$1(u) + "</b>" + btn$1("コピー", "uid", u, "s") + "</div>" : "";
 };
 function list$2() {
-  const xs = L || [];
+  const xs = L$1 || [];
   const body = !xs.length ? '<p class="ytm-mu">チームはまだありません。チームを作成するか、招待コードで参加してください。</p>' : PICK ? xs.map((t) => '<div class="ytm-h">' + h$1(t.name) + '</div><div class="ytm-l">' + t.pjs.map(pjRow).join("") + "</div>").join("") : '<div class="ytm-l">' + xs.map((t) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n title="' + h$1(t.name) + '">' + h$1(t.name) + '</b><span class="ytm-mu">' + h$1(t.roles.join("・")) + "　メンバー " + t.members + " 人　プロジェクト " + t.pjs.length + " 件</span></div>" + btn$1("開く", "team", t.id) + "</div>").join("") + "</div>";
   frame(PICK ? "プロジェクトを選ぶ" : "チームの管理", (INV.length ? '<div class="ytm-h"><span>届いている招待</span></div><div class="ytm-l">' + INV.map(invRow).join("") + "</div>" : "") + body + uidRow(), btn$1("招待コードで参加…", "join") + btn$1("チームを作成…", "new", "", PG || !xs.length ? "pri" : "") + (PG ? "" : btn$1("閉じる", "close", "", xs.length ? "pri" : "")));
 }
@@ -894,7 +898,7 @@ function team() {
 }
 async function loadList() {
   const j = await E$1.api("projects");
-  L = groupTeams(j.projects || []);
+  L$1 = groupTeams(j.projects || []);
   INV = j.invites || [];
 }
 async function loadTeam$1() {
@@ -914,8 +918,8 @@ async function show$1(v, id2 = "") {
       T$3 = null;
       await loadList();
     } else {
-      if (!L) await loadList();
-      const t = (L || []).find((x) => x.id === id2 || x.pjs.some((p) => p.id === id2));
+      if (!L$1) await loadList();
+      const t = (L$1 || []).find((x) => x.id === id2 || x.pjs.some((p) => p.id === id2));
       if (!t) throw new Error("このチームのメンバーではありません");
       if (n !== N) return;
       T$3 = { id: t.id, name: t.name, code: "", mem: {}, inv: [] };
@@ -998,7 +1002,7 @@ async function go() {
     const j = v === "new" ? await E$1.api("projects", { name: val("ytmPj"), teamName: val("ytmTeam"), me: name, init: true, invites: IV.map((x) => ({ uid: x.uid, roles: x.roles })) }) : v === "pj" ? await E$1.api("projects", { name: val("ytmPj"), team: T$3.id, init: true }) : await E$1.api("join", { code: val("ytmCode"), name });
     const se = sto ? await stApi(j.id, { op: "use", email: sto }).then(() => "", msg$1) : "";
     BUSY = false;
-    L = null;
+    L$1 = null;
     E$1.toast(v === "new" ? "チームを作成しました" : v === "pj" ? "プロジェクトを作成しました" : "チームに参加しました");
     if ((j.invited || []).some((x) => x.error)) E$1.toast("チームを作成しましたが、招待できなかった人がいます");
     if (se) E$1.toast("チームを作成しましたが、保存先に接続できませんでした：" + se);
@@ -1057,7 +1061,7 @@ function ask(t, m, yes, f) {
 function act$1(a, v) {
   if (a === "close") return close();
   if (a === "list") {
-    if (T$3 || !L) {
+    if (T$3 || !L$1) {
       show$1("list");
     } else {
       N++;
@@ -1132,7 +1136,7 @@ function act$1(a, v) {
     return;
   }
   if (a === "link") {
-    const p = (L || []).flatMap((t) => t.pjs).find((x) => x.id === v);
+    const p = (L$1 || []).flatMap((t) => t.pjs).find((x) => x.id === v);
     if (!p) return;
     E$1.link?.set(p);
     E$1.toast("台本に紐づけました");
@@ -1245,7 +1249,7 @@ function close() {
   PG?.remove();
   PG = null;
   T$3 = null;
-  L = null;
+  L$1 = null;
   PICK = false;
   BUSY = false;
   removeEventListener("keydown", key, true);
@@ -1269,7 +1273,7 @@ function openTeams(env, o = {}) {
 }
 function begin$1(env) {
   E$1 = env;
-  L = null;
+  L$1 = null;
   T$3 = null;
   INV = [];
   IV = [];
@@ -1404,7 +1408,7 @@ function normUrl(s) {
     return null;
   }
 }
-function hostOf$1(url) {
+function hostOf$2(url) {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
   } catch {
@@ -1420,7 +1424,7 @@ function cleanSite(o, id2) {
   if (!o || typeof o !== "object") return null;
   const x = o;
   const url = normUrl(x.url);
-  const name = str(x.name, 80).trim() || (url ? hostOf$1(url) : "");
+  const name = str(x.name, 80).trim() || (url ? hostOf$2(url) : "");
   if (!url || !name) return null;
   const kinds = Array.isArray(x.kinds) ? x.kinds.filter((k, i, a) => KIND_IDS.includes(k) && a.indexOf(k) === i) : [];
   const s = { id: String(id2 || x.id || ""), name, url, kinds, created: typeof x.created === "number" ? x.created : 0 };
@@ -1443,8 +1447,8 @@ function filterSites(list2, kind, q2 = "") {
   return list2.filter((s) => kind === "all" || s.kinds.includes(kind)).filter((s) => !w || s.name.toLowerCase().includes(w) || s.url.toLowerCase().includes(w)).slice().sort((a, b) => a.created - b.created || a.name.localeCompare(b.name, "ja"));
 }
 function hasSite(list2, url) {
-  const h2 = hostOf$1(url);
-  return !!h2 && list2.some((s) => hostOf$1(s.url) === h2);
+  const h2 = hostOf$2(url);
+  return !!h2 && list2.some((s) => hostOf$2(s.url) === h2);
 }
 function newSiteId(rnd2 = Math.random) {
   const c = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -2657,7 +2661,7 @@ function cleanCred(x) {
 function credFromDownload(rec) {
   const ctx2 = rec.ctx && typeof rec.ctx === "object" ? rec.ctx : {};
   let name = typeof ctx2.name === "string" ? ctx2.name : "";
-  if (!name) name = hostOf(rec.page || rec.url || "");
+  if (!name) name = hostOf$1(rec.page || rec.url || "");
   return cleanCred({
     site: ctx2.site,
     sc: ctx2.scope,
@@ -2671,7 +2675,7 @@ function credFromDownload(rec) {
     tat: ctx2.tat
   });
 }
-function hostOf(u) {
+function hostOf$1(u) {
   try {
     return new URL(u).hostname.replace(/^www\./, "");
   } catch (e) {
@@ -2748,7 +2752,7 @@ const noSource = (m) => !!m.file && !m.sample && !m.cred && m.r !== "own" && m.k
 function stateOf(m, uses) {
   return m.missing ? "missing" : noSource(m) ? "nocred" : uses ? "used" : "unused";
 }
-const shown = (p) => (p.media || []).filter((m) => m.k !== "台本");
+const shown$1 = (p) => (p.media || []).filter((m) => m.k !== "台本");
 const VIS = ["映像", "画像"], AUD = ["音声", "テイク"];
 function sameGroup(a, b) {
   return VIS.includes(a) && VIS.includes(b) || AUD.includes(a) && AUD.includes(b);
@@ -3365,14 +3369,14 @@ function saveOps(e, ops, files2) {
 const DESK$1 = !!window.__TAURI_INTERNALS__;
 const call$1 = (c, a) => window.__TAURI_INTERNALS__.invoke(c, a || {});
 const V$1 = { loc: [], cl: [], ready: false, busy: false, work: "", tab: "m", flt: "all", sel: "", ck: /* @__PURE__ */ new Set(), dlg: null, err: "", req: 0, urls: {} };
-let X$4 = null;
+let X$5 = null;
 function projInit(ctx2) {
-  X$4 = ctx2;
+  X$5 = ctx2;
 }
 const isPj = (v) => v === "pj" || v.startsWith("pj:");
 const all = () => V$1.loc.concat(V$1.cl);
 const cur = () => {
-  const v = X$4.view();
+  const v = X$5.view();
   return v.startsWith("pj:") ? all().find((p) => p.key === v.slice(3)) || null : null;
 };
 const msg = (e) => String(e && e.message || e);
@@ -3388,7 +3392,7 @@ function projLoad(cloud) {
       V$1.err = msg(e);
     }
     V$1.ready = true;
-    X$4.draw();
+    X$5.draw();
     if (cloud) {
       const r = await cloudList();
       r.list.forEach((x) => {
@@ -3397,14 +3401,14 @@ function projLoad(cloud) {
       });
       V$1.cl = r.list.concat(V$1.cl.filter((x) => r.errs.some((y) => y[0] === x.cloud)));
       r.errs.forEach((y) => {
-        const m = X$4.cloudErr(y[1], y[0]);
-        if (m !== "cancel") X$4.toast(m);
+        const m = X$5.cloudErr(y[1], y[0]);
+        if (m !== "cancel") X$5.toast(m);
       });
     }
   })().finally(() => {
     loading = null;
     V$1.busy = false;
-    X$4.draw();
+    X$5.draw();
   });
   return loading;
 }
@@ -3428,23 +3432,23 @@ async function loadOne(e) {
   try {
     e.project = await readCloud(e);
   } catch (x) {
-    const m = X$4.cloudErr(x, e.cloud);
+    const m = X$5.cloudErr(x, e.cloud);
     e.err = m === "cancel" ? "ログインが切れました" : m;
   }
-  X$4.draw();
+  X$5.draw();
 }
 function info(e) {
   const p = e.project;
   if (!p) return null;
   if (e.inf && e.inf.p === p) return e.inf;
-  const L2 = shown(p), n = useCounts(p), s = {};
+  const L2 = shown$1(p), n = useCounts(p), s = {};
   L2.forEach((m) => {
     s[m.id] = stateOf(m, n[m.id]);
   });
   const bad = L2.filter((m) => s[m.id] === "missing" || s[m.id] === "nocred").length;
   return e.inf = { p, L: L2, n, s, bad, size: L2.reduce((a, m) => a + (+m.size || 0), 0) };
 }
-const big = (n) => n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : X$4.fmtSize(n);
+const big = (n) => n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : X$5.fmtSize(n);
 const ST$2 = { missing: ["er", "見つかりません"], nocred: ["wn", "ダウンロード元 未設定"], unused: ["no", "未使用"], used: ["ok", "使用中"] };
 const FL = { all: ["すべて", () => true], unused: ["未使用", (m, i) => !i.n[m.id]], missing: ["見つかりません", (m, i) => i.s[m.id] === "missing"], nocred: ["ダウンロード元 未設定", (m, i) => i.s[m.id] === "nocred"] };
 const badge = (i) => i.bad ? '<span class="st st-wn">要確認 ' + i.bad + "</span>" : '<span class="st st-ok">問題なし</span>';
@@ -3462,26 +3466,26 @@ function projNav(n, hd) {
   if (e && !L2.includes(e)) L2.push(e);
   return hd("プロジェクト") + n("pj", "grid", "すべてのプロジェクト", all().length || "") + L2.map(row2).join("");
 }
-const art = (e, cls) => e.thumb ? '<img class="' + cls + '" src="' + X$4.h(e.thumb) + '" alt="">' : '<span class="' + cls + ' none">' + X$4.svg("film") + "</span>";
+const art = (e, cls) => e.thumb ? '<img class="' + cls + '" src="' + X$5.h(e.thumb) + '" alt="">' : '<span class="' + cls + ' none">' + X$5.svg("film") + "</span>";
 function listView() {
-  const h2 = X$4.h, q2 = X$4.q().trim().toLowerCase(), L2 = all().filter((e) => !q2 || e.name.toLowerCase().includes(q2));
+  const h2 = X$5.h, q2 = X$5.q().trim().toLowerCase(), L2 = all().filter((e) => !q2 || e.name.toLowerCase().includes(q2));
   const cards = L2.map((e) => {
     const i = info(e);
-    return '<button class="pjc" data-a="view" data-v="' + h2("pj:" + e.key) + '">' + art(e, "pjt") + '<span class="in"><b>' + h2(e.name) + '</b><span class="mu">' + h2(e.place + (e.at ? "・" + X$4.whenOf(e.at) : "")) + '</span><span class="mu">' + h2(i ? "素材 " + i.L.length + (i.size ? "・" + big(i.size) : "") : e.bytes ? big(e.bytes) : "") + "</span>" + (i ? badge(i) : "") + "</span></button>";
+    return '<button class="pjc" data-a="view" data-v="' + h2("pj:" + e.key) + '">' + art(e, "pjt") + '<span class="in"><b>' + h2(e.name) + '</b><span class="mu">' + h2(e.place + (e.at ? "・" + X$5.whenOf(e.at) : "")) + '</span><span class="mu">' + h2(i ? "素材 " + i.L.length + (i.size ? "・" + big(i.size) : "") : e.bytes ? big(e.bytes) : "") + "</span>" + (i ? badge(i) : "") + "</span></button>";
   }).join("");
-  return '<main class="main"><div class="hd"><h1>すべてのプロジェクト</h1><span class="mu">' + L2.length + ' 件</span><span class="grow"></span>' + X$4.ib("pjReload", null, "reload", "読み込み直す") + "</div>" + (V$1.err ? '<p class="er">' + h2(V$1.err) + "</p>" : "") + (cards ? '<div class="pjg">' + cards + "</div>" : '<div class="empty">' + (V$1.busy || !V$1.ready ? "読み込んでいます…" : q2 ? "該当するプロジェクトはありません" : "プロジェクトはありません") + "</div>") + "</main>";
+  return '<main class="main"><div class="hd"><h1>すべてのプロジェクト</h1><span class="mu">' + L2.length + ' 件</span><span class="grow"></span>' + X$5.ib("pjReload", null, "reload", "読み込み直す") + "</div>" + (V$1.err ? '<p class="er">' + h2(V$1.err) + "</p>" : "") + (cards ? '<div class="pjg">' + cards + "</div>" : '<div class="empty">' + (V$1.busy || !V$1.ready ? "読み込んでいます…" : q2 ? "該当するプロジェクトはありません" : "プロジェクトはありません") + "</div>") + "</main>";
 }
 function thOf(m) {
-  if (m.thumb && String(m.thumb).startsWith("data:image/")) return '<img class="pth" src="' + X$4.h(m.thumb) + '" alt="" loading="lazy">';
+  if (m.thumb && String(m.thumb).startsWith("data:image/")) return '<img class="pth" src="' + X$5.h(m.thumb) + '" alt="" loading="lazy">';
   const k = m.k === "映像" || m.k === "画像" ? "visual" : "music";
-  return '<span class="ext k-' + k + '">' + X$4.h(((/\.([a-z0-9]+)$/i.exec(fname(m)) || [])[1] || m.k).toUpperCase().slice(0, 4)) + "</span>";
+  return '<span class="ext k-' + k + '">' + X$5.h(((/\.([a-z0-9]+)$/i.exec(fname(m)) || [])[1] || m.k).toUpperCase().slice(0, 4)) + "</span>";
 }
 function matsTab(e, i) {
-  const h2 = X$4.h, ed = !e.cloud, q2 = X$4.q().trim().toLowerCase();
+  const h2 = X$5.h, ed = !e.cloud, q2 = X$5.q().trim().toLowerCase();
   const L2 = i.L.filter((m) => FL[V$1.flt][1](m, i) && (!q2 || (fname(m) + " " + (m.n || "") + " " + srcName(m)).toLowerCase().includes(q2)));
   const on = L2.length > 0 && L2.every((m) => V$1.ck.has(m.id));
   const flt = '<div class="flt" role="group" aria-label="絞り込み">' + Object.keys(FL).map((k) => '<button class="fl' + (V$1.flt === k ? " on" : "") + '" aria-pressed="' + (V$1.flt === k) + '" data-a="pjFlt" data-v="' + k + '">' + FL[k][0] + " " + i.L.filter((m) => FL[k][1](m, i)).length + "</button>").join("") + "</div>";
-  const bulk = V$1.ck.size ? '<div class="bulk"><b>' + V$1.ck.size + ' 件を選択</b><span class="grow"></span>' + X$4.btn("pjLib", null, "すべての素材に追加", "sm") + (X$4.tms().length ? X$4.btn("pjTm", null, "チームの保存先に追加…", "sm") : "") + X$4.btn("pjCopy", null, "別のプロジェクトにコピー…", "sm") + X$4.btn("pjCred", null, "ダウンロード元を設定…", "sm") + X$4.btn("pjDel", null, "プロジェクトから削除", "sm dng") + "</div>" : "";
+  const bulk = V$1.ck.size ? '<div class="bulk"><b>' + V$1.ck.size + ' 件を選択</b><span class="grow"></span>' + X$5.btn("pjLib", null, "すべての素材に追加", "sm") + (X$5.tms().length ? X$5.btn("pjTm", null, "チームの保存先に追加…", "sm") : "") + X$5.btn("pjCopy", null, "別のプロジェクトにコピー…", "sm") + X$5.btn("pjCred", null, "ダウンロード元を設定…", "sm") + X$5.btn("pjDel", null, "プロジェクトから削除", "sm dng") + "</div>" : "";
   if (!L2.length) return flt + '<div class="empty">' + (i.L.length ? "該当する素材はありません" : "素材はありません") + "</div>";
   return flt + bulk + '<table class="tbl mt"><thead><tr>' + (ed ? '<th class="ckc"><input type="checkbox" data-a="pjAll" aria-label="すべて選択"' + (on ? " checked" : "") + "></th>" : "") + '<th class="c-nm">名前</th><th class="c-by hide-s">ダウンロード元</th><th class="c-n hide-s">使用</th><th class="c-t2">状態</th><th class="c-sz hide-s">サイズ</th></tr></thead><tbody>' + L2.map((m) => {
     const s = ST$2[i.s[m.id]], n = i.n[m.id];
@@ -3491,10 +3495,10 @@ function matsTab(e, i) {
 const credits = (e, i) => creditText(creditRows(e.project.media, Object.fromEntries(i.L.filter((m) => i.n[m.id]).map((m) => [m.id, 1]))));
 function credTab(e, i) {
   const t = credits(e, i);
-  return t ? '<pre class="crt">' + X$4.h(t) + '</pre><div class="row">' + X$4.btn("pjCopyCred", null, "コピー", "pri") + "</div>" : '<div class="empty">クレジットはありません</div>';
+  return t ? '<pre class="crt">' + X$5.h(t) + '</pre><div class="row">' + X$5.btn("pjCopyCred", null, "コピー", "pri") + "</div>" : '<div class="empty">クレジットはありません</div>';
 }
 function siteTab(i) {
-  const h2 = X$4.h, by = {};
+  const h2 = X$5.h, by = {};
   i.L.forEach((m) => {
     const c = cleanCred(m.cred);
     if (!c) return;
@@ -3506,22 +3510,22 @@ function siteTab(i) {
   const L2 = Object.values(by);
   if (!L2.length) return '<div class="empty">素材サイトはありません</div>';
   return '<table class="tbl"><thead><tr><th class="c-nm">サイト</th><th class="c-n">素材</th><th class="c-t">規約の写し</th><th class="c-op"></th></tr></thead><tbody>' + L2.map((x) => {
-    const c = x.c, last2 = c.site ? X$4.latest(c.sc || "me", c.site) : null, chg = c.site && X$4.changed(c.sc || "me", c.site) || last2 && Object.keys(x.tids).some((t) => t !== last2.id);
-    return '<tr><td class="c-nm">' + X$4.fv(c) + '<span class="nmw"><b>' + h2(c.name) + '</b></span></td><td class="c-n">' + x.n + '</td><td class="c-t">' + (chg ? '<span class="tag warn">規約が変わりました</span>' : '<span class="mu">' + h2(x.tat ? ymd(x.tat).replace(/-/g, "/") : "—") + "</span>") + '</td><td class="c-op">' + (/^https?:/.test(c.su || "") ? X$4.openLink(c.su, "開く", "", c.site) : "") + "</td></tr>";
+    const c = x.c, last2 = c.site ? X$5.latest(c.sc || "me", c.site) : null, chg = c.site && X$5.changed(c.sc || "me", c.site) || last2 && Object.keys(x.tids).some((t) => t !== last2.id);
+    return '<tr><td class="c-nm">' + X$5.fv(c) + '<span class="nmw"><b>' + h2(c.name) + '</b></span></td><td class="c-n">' + x.n + '</td><td class="c-t">' + (chg ? '<span class="tag warn">規約が変わりました</span>' : '<span class="mu">' + h2(x.tat ? ymd(x.tat).replace(/-/g, "/") : "—") + "</span>") + '</td><td class="c-op">' + (/^https?:/.test(c.su || "") ? X$5.openLink(c.su, "開く", "", c.site) : "") + "</td></tr>";
   }).join("") + "</tbody></table>";
 }
 function oneView(e) {
-  const h2 = X$4.h, i = info(e);
-  const head = '<div class="phd">' + art(e, "pjh") + '<div class="t"><h1>' + h2(e.name) + '</h1><span class="mu">' + h2([e.place, e.at ? X$4.whenOf(e.at) : "", i ? "素材 " + i.L.length : "", i && i.size ? big(i.size) : ""].filter(Boolean).join("・")) + "</span>" + (i ? badge(i) : "") + '</div><div class="row">' + X$4.btn("pjOpen", null, "Matsuko Editor で開く") + (e.cloud ? "" : X$4.btn("pjAdd", null, X$4.svg("plus") + "素材を追加", "pri")) + X$4.ib("pjReload", null, "reload", "読み込み直す") + "</div></div>";
-  if (!i) return '<main class="main">' + head + '<div class="empty">' + (e.err ? h2(e.err) + '<div class="row">' + X$4.btn("pjReload", null, "読み込み直す") + "</div>" : "読み込んでいます…") + "</div></main>";
+  const h2 = X$5.h, i = info(e);
+  const head = '<div class="phd">' + art(e, "pjh") + '<div class="t"><h1>' + h2(e.name) + '</h1><span class="mu">' + h2([e.place, e.at ? X$5.whenOf(e.at) : "", i ? "素材 " + i.L.length : "", i && i.size ? big(i.size) : ""].filter(Boolean).join("・")) + "</span>" + (i ? badge(i) : "") + '</div><div class="row">' + X$5.btn("pjOpen", null, "Matsuko Editor で開く") + (e.cloud ? "" : X$5.btn("pjAdd", null, X$5.svg("plus") + "素材を追加", "pri")) + X$5.ib("pjReload", null, "reload", "読み込み直す") + "</div></div>";
+  if (!i) return '<main class="main">' + head + '<div class="empty">' + (e.err ? h2(e.err) + '<div class="row">' + X$5.btn("pjReload", null, "読み込み直す") + "</div>" : "読み込んでいます…") + "</div></main>";
   const tabs2 = '<div class="ptb" role="tablist">' + [["m", "素材"], ["c", "クレジット"], ["s", "素材サイト"]].map((t) => '<button role="tab" aria-selected="' + (V$1.tab === t[0]) + '" class="' + (V$1.tab === t[0] ? "on" : "") + '" data-a="pjTab" data-v="' + t[0] + '">' + t[1] + "</button>").join("") + "</div>";
   return '<main class="main">' + head + (V$1.work ? '<div class="bulk" role="status">' + h2(V$1.work) + "</div>" : "") + tabs2 + (V$1.tab === "m" ? matsTab(e, i) : V$1.tab === "c" ? credTab(e, i) : siteTab(i)) + "</main>";
 }
 function projView() {
-  if (X$4.view() === "pj") return listView();
+  if (X$5.view() === "pj") return listView();
   const e = cur();
   if (e) return oneView(e);
-  return '<main class="main"><div class="empty">' + (V$1.busy || !V$1.ready ? "読み込んでいます…" : 'プロジェクトが見つかりません<div class="row">' + X$4.btn("view", "pj", "すべてのプロジェクト") + "</div>") + "</div></main>";
+  return '<main class="main"><div class="empty">' + (V$1.busy || !V$1.ready ? "読み込んでいます…" : 'プロジェクトが見つかりません<div class="row">' + X$5.btn("view", "pj", "すべてのプロジェクト") + "</div>") + "</div></main>";
 }
 const selM = () => {
   const e = cur(), i = e && info(e);
@@ -3531,12 +3535,12 @@ const projHasSel = () => !!selM();
 function projPanel() {
   const e = cur(), m = selM();
   if (!m) return "";
-  const h2 = X$4.h, i = info(e), s = ST$2[i.s[m.id]], n = i.n[m.id], ed = !e.cloud;
+  const h2 = X$5.h, i = info(e), s = ST$2[i.s[m.id]], n = i.n[m.id], ed = !e.cloud;
   const kv = (k, v) => v ? '<span class="k">' + k + '</span><span class="v">' + v + "</span>" : "";
   const can2 = ed && !m.missing && m.file && /^(映像|画像|音声|テイク)$/.test(m.k);
-  const prev = can2 ? '<div class="mpv" data-mpv="' + h2("p:" + m.id) + '"></div>' : m.thumb && String(m.thumb).startsWith("data:image/") ? '<div class="mprev cp"><img src="' + h2(m.thumb) + '" alt=""></div>' : '<div class="mprev k-' + (sameGroup(m.k, "画像") ? "visual" : "music") + '">' + X$4.svg(sameGroup(m.k, "画像") ? "image" : "note") + "</div>";
+  const prev = can2 ? '<div class="mpv" data-mpv="' + h2("p:" + m.id) + '"></div>' : m.thumb && String(m.thumb).startsWith("data:image/") ? '<div class="mprev cp"><img src="' + h2(m.thumb) + '" alt=""></div>' : '<div class="mprev k-' + (sameGroup(m.k, "画像") ? "visual" : "music") + '">' + X$5.svg(sameGroup(m.k, "画像") ? "image" : "note") + "</div>";
   const swap = ed && n && (sameGroup(m.k, "画像") || sameGroup(m.k, "音声"));
-  return '<aside class="rp" aria-label="素材の情報"><div class="rph">' + X$4.ib("pjSel", "", "back", "戻る", "only-s") + '<b>素材の情報</b><span class="grow"></span>' + X$4.ib("pjSel", "", "x", "閉じる", "hide-s") + '</div><div class="rpb">' + prev + '<div><div class="mnm">' + h2(fname(m)) + '</div><div class="mu">' + h2([m.k, big(+m.size || 0)].filter(Boolean).join("・")) + '</div></div><div class="kvg">' + kv("状態", '<span class="st st-' + s[0] + '">' + s[1] + "</span>") + kv("使用", n ? n + " か所" : "なし") + kv("ダウンロード元", m.cred ? h2(m.cred.name) : srcName(m) === "—" ? '<span class="t-wn">未設定</span>' : h2(srcName(m))) + kv("クレジット", m.cred ? h2(m.cred.credit || "") : "") + kv("場所", DESK$1 && m.path ? '<span title="' + h2(m.path) + '">' + h2(m.path) + "</span>" : "") + "</div>" + (ed ? (m.missing ? X$4.btn("pjLink", m.id, "ファイルを探す…", "pri wide") : "") + '<div class="row">' + (m.sample ? "" : X$4.btn("pjCred", m.id, "ダウンロード元を設定…")) + (swap ? X$4.btn("pjSwap", m.id, "素材を差し替え…") : "") + X$4.btn("pjDel", m.id, "プロジェクトから削除", "dng") + "</div>" : "") + "</div></aside>";
+  return '<aside class="rp" aria-label="素材の情報"><div class="rph">' + X$5.ib("pjSel", "", "back", "戻る", "only-s") + '<b>素材の情報</b><span class="grow"></span>' + X$5.ib("pjSel", "", "x", "閉じる", "hide-s") + '</div><div class="rpb">' + prev + '<div><div class="mnm">' + h2(fname(m)) + '</div><div class="mu">' + h2([m.k, big(+m.size || 0)].filter(Boolean).join("・")) + '</div></div><div class="kvg">' + kv("状態", '<span class="st st-' + s[0] + '">' + s[1] + "</span>") + kv("使用", n ? n + " か所" : "なし") + kv("ダウンロード元", m.cred ? h2(m.cred.name) : srcName(m) === "—" ? '<span class="t-wn">未設定</span>' : h2(srcName(m))) + kv("クレジット", m.cred ? h2(m.cred.credit || "") : "") + kv("場所", DESK$1 && m.path ? '<span title="' + h2(m.path) + '">' + h2(m.path) + "</span>" : "") + "</div>" + (ed ? (m.missing ? X$5.btn("pjLink", m.id, "ファイルを探す…", "pri wide") : "") + '<div class="row">' + (m.sample ? "" : X$5.btn("pjCred", m.id, "ダウンロード元を設定…")) + (swap ? X$5.btn("pjSwap", m.id, "素材を差し替え…") : "") + X$5.btn("pjDel", m.id, "プロジェクトから削除", "dng") + "</div>" : "") + "</div></aside>";
 }
 function projPrev(key2) {
   if (!key2.startsWith("p:")) return null;
@@ -3554,10 +3558,10 @@ function projPrev(key2) {
 }
 const act = (a, label, off, cls) => '<button class="btn ' + (cls || "pri") + '" data-a="' + a + '"' + (off ? " disabled" : "") + ">" + label + "</button>";
 function libRows(L2, type) {
-  const h2 = X$4.h, d = V$1.dlg;
+  const h2 = X$5.h, d = V$1.dlg;
   return L2.map((x) => '<label class="rrow"><input type="' + type + '" name="pjl" data-a="pjPick" data-v="' + h2(x.key) + '"' + (d.pick.has(x.key) ? " checked" : "") + ">" + (x.thumb ? '<img class="thm" src="' + h2(x.thumb) + '" alt="" referrerpolicy="no-referrer">' : '<span class="fv">' + h2(((/\.([a-z0-9]+)$/i.exec(x.name) || [])[1] || "").toUpperCase().slice(0, 4)) + "</span>") + '<span class="grow"><b>' + h2(x.name) + '</b><span class="mu">' + h2(x.sub || "") + "</span></span></label>").join("");
 }
-const libOf = (e, ok) => X$4.mats().filter((x) => !x.twin && ok(x) && !already(e.project, { path: DESK$1 && !x.cloud ? x.path : "", f: x.name, size: x.size })).map((x) => ({ key: "l:" + x.key, name: x.name, thumb: x.thumb, sub: [x.ctx.name, x.cloud && x.cloud.pv.startsWith("tm:") ? x.where[0] : ""].filter(Boolean).join("・"), x }));
+const libOf = (e, ok) => X$5.mats().filter((x) => !x.twin && ok(x) && !already(e.project, { path: DESK$1 && !x.cloud ? x.path : "", f: x.name, size: x.size })).map((x) => ({ key: "l:" + x.key, name: x.name, thumb: x.thumb, sub: [x.ctx.name, x.cloud && x.cloud.pv.startsWith("tm:") ? x.where[0] : ""].filter(Boolean).join("・"), x }));
 function pickList(e) {
   const d = V$1.dlg, w = (d.q || "").trim().toLowerCase(), hit = (x) => !w || (x.name + " " + x.sub).toLowerCase().includes(w);
   if (d.t === "add") return libOf(e, (x) => /^(映像|音声|画像)$/.test(x.kind)).filter(hit);
@@ -3568,29 +3572,29 @@ function pickList(e) {
 function projDlg() {
   const d = V$1.dlg, e = cur();
   if (!d || !e || !e.project) return "";
-  const h2 = X$4.h, no = X$4.btn("pjNo", null, "キャンセル"), er = d.err ? '<p class="er" role="alert">' + h2(d.err) + "</p>" : "", off = !!V$1.work;
+  const h2 = X$5.h, no = X$5.btn("pjNo", null, "キャンセル"), er = d.err ? '<p class="er" role="alert">' + h2(d.err) + "</p>" : "", off = !!V$1.work;
   const busy2 = V$1.work ? '<span class="grow mu" role="status">' + h2(V$1.work) + "</span>" : "";
   if (d.t === "add" || d.t === "swap") {
     const L2 = pickList(e).slice(0, 200), add = d.t === "add", m = add ? null : e.project.media.find((y) => y.id === d.id);
-    return X$4.sheet(
+    return X$5.sheet(
       add ? "「" + h2(e.name) + "」に素材を追加" : "「" + h2(m ? fname(m) : "") + "」を差し替え",
-      '<label class="srch pjq">' + X$4.svg("srch") + '<input data-in="pjq" type="search" placeholder="検索" aria-label="検索" value="' + h2(d.q || "") + '"></label>' + (L2.length ? '<div class="recl pjl">' + libRows(L2, add ? "checkbox" : "radio") + "</div>" : '<div class="empty">該当する素材はありません</div>') + er,
-      (busy2 || X$4.btn("pjFile", null, "ファイルを選ぶ…") + '<span class="grow"></span>') + no + act(add ? "pjAddOk" : "pjSwapOk", add ? "追加" : "差し替える", off || !d.pick.size)
+      '<label class="srch pjq">' + X$5.svg("srch") + '<input data-in="pjq" type="search" placeholder="検索" aria-label="検索" value="' + h2(d.q || "") + '"></label>' + (L2.length ? '<div class="recl pjl">' + libRows(L2, add ? "checkbox" : "radio") + "</div>" : '<div class="empty">該当する素材はありません</div>') + er,
+      (busy2 || X$5.btn("pjFile", null, "ファイルを選ぶ…") + '<span class="grow"></span>') + no + act(add ? "pjAddOk" : "pjSwapOk", add ? "追加" : "差し替える", off || !d.pick.size)
     );
   }
-  if (d.t === "link") return X$4.sheet("ファイルを探す", er, busy2 + no + act("pjFile", "ファイルを選ぶ…", off));
+  if (d.t === "link") return X$5.sheet("ファイルを探す", er, busy2 + no + act("pjFile", "ファイルを選ぶ…", off));
   if (d.t === "del") {
     const u = d.ids.filter((id2) => info(e).n[id2]).length;
-    return X$4.sheet("プロジェクトから削除", "<p>" + d.ids.length + " 件の素材を「" + h2(e.name) + "」から削除します。元のファイルは" + (DESK$1 ? "残ります。" : "パソコンに残りますが、このブラウザに保存した写しは削除されます。") + "</p>" + (u ? '<p class="er">使用中の素材が ' + u + " 件あります。タイムラインのクリップも削除されます。</p>" : "") + er, busy2 + no + act("pjDelOk", "削除", off, "dngp"));
+    return X$5.sheet("プロジェクトから削除", "<p>" + d.ids.length + " 件の素材を「" + h2(e.name) + "」から削除します。元のファイルは" + (DESK$1 ? "残ります。" : "パソコンに残りますが、このブラウザに保存した写しは削除されます。") + "</p>" + (u ? '<p class="er">使用中の素材が ' + u + " 件あります。タイムラインのクリップも削除されます。</p>" : "") + er, busy2 + no + act("pjDelOk", "削除", off, "dngp"));
   }
   if (d.t === "copy") {
     const L2 = V$1.loc.filter((x) => x !== e);
-    return X$4.sheet("別のプロジェクトにコピー", (L2.length ? '<div class="recl pjl">' + L2.map((x) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(x.key) + '"' + (d.pick.has(x.key) ? " checked" : "") + '><span class="grow"><b>' + h2(x.name) + '</b><span class="mu">' + h2(x.place + (x.at ? "・" + X$4.whenOf(x.at) : "")) + "</span></span></label>").join("") + "</div>" : '<div class="empty">ほかのプロジェクトはありません</div>') + er, busy2 + no + act("pjCopyOk", "コピー", off || !d.pick.size));
+    return X$5.sheet("別のプロジェクトにコピー", (L2.length ? '<div class="recl pjl">' + L2.map((x) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(x.key) + '"' + (d.pick.has(x.key) ? " checked" : "") + '><span class="grow"><b>' + h2(x.name) + '</b><span class="mu">' + h2(x.place + (x.at ? "・" + X$5.whenOf(x.at) : "")) + "</span></span></label>").join("") + "</div>" : '<div class="empty">ほかのプロジェクトはありません</div>') + er, busy2 + no + act("pjCopyOk", "コピー", off || !d.pick.size));
   }
-  if (d.t === "tm") return X$4.sheet("チームの保存先に追加", '<p class="mu">' + d.ids.length + ' 件</p><div class="recl pjl">' + X$4.tms().map((x) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(x.pv) + '"' + (d.pick.has(x.pv) ? " checked" : "") + '><span class="grow"><b>' + h2(x.name) + "</b></span></label>").join("") + "</div>" + er, busy2 + no + act("pjTmOk", "追加", off || !d.pick.size));
+  if (d.t === "tm") return X$5.sheet("チームの保存先に追加", '<p class="mu">' + d.ids.length + ' 件</p><div class="recl pjl">' + X$5.tms().map((x) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(x.pv) + '"' + (d.pick.has(x.pv) ? " checked" : "") + '><span class="grow"><b>' + h2(x.name) + "</b></span></label>").join("") + "</div>" + er, busy2 + no + act("pjTmOk", "追加", off || !d.pick.size));
   if (d.t === "cred") {
     const row2 = (k, name, sub) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(k) + '"' + (d.pick.has(k) ? " checked" : "") + '><span class="grow"><b>' + h2(name) + "</b>" + (sub ? '<span class="mu">' + h2(sub) + "</span>" : "") + "</span></label>";
-    return X$4.sheet("ダウンロード元を設定", '<div class="recl pjl">' + row2("own", "自分の素材") + X$4.sites().map((x, k) => row2("s:" + k, x.s.name, [x.label, x.s.credit].filter(Boolean).join("・"))).join("") + row2("none", "未設定にする") + "</div>" + er, busy2 + no + act("pjCredOk", "設定", off || !d.pick.size));
+    return X$5.sheet("ダウンロード元を設定", '<div class="recl pjl">' + row2("own", "自分の素材") + X$5.sites().map((x, k) => row2("s:" + k, x.s.name, [x.label, x.s.credit].filter(Boolean).join("・"))).join("") + row2("none", "未設定にする") + "</div>" + er, busy2 + no + act("pjCredOk", "設定", off || !d.pick.size));
   }
   return "";
 }
@@ -3599,12 +3603,12 @@ function projClose() {
   if (V$1.work) return;
   V$1.dlg = null;
   V$1.err = "";
-  X$4.draw();
+  X$5.draw();
 }
 function projInput(k, el) {
   if (k !== "pjq" || !V$1.dlg) return false;
   V$1.dlg.q = el.value;
-  X$4.draw();
+  X$5.draw();
   return true;
 }
 function projChange(k, el) {
@@ -3630,28 +3634,28 @@ async function run$1(text, fn) {
   if (V$1.work) return;
   V$1.work = text;
   if (V$1.dlg) V$1.dlg.err = "";
-  X$4.draw();
+  X$5.draw();
   try {
     await fn((t) => {
       V$1.work = t;
-      X$4.draw();
+      X$5.draw();
     });
     V$1.dlg = null;
   } catch (e) {
-    const m = X$4.cloudErr(e, X$4.pv());
+    const m = X$5.cloudErr(e, X$5.pv());
     if (m !== "cancel") {
       if (V$1.dlg) V$1.dlg.err = m;
-      else X$4.toast(m);
+      else X$5.toast(m);
     }
   }
   V$1.work = "";
-  X$4.draw();
+  X$5.draw();
 }
 async function commit(e, ops, files2) {
   await saveOps(e, ops, files2);
   await (loading || Promise.resolve());
   await projLoad(false);
-  if (e.pkg || e.src) X$4.toast("変更しました。クラウドや .matsuko ファイルには、Matsuko Editor で保存すると反映されます");
+  if (e.pkg || e.src) X$5.toast("変更しました。クラウドや .matsuko ファイルには、Matsuko Editor で保存すると反映されます");
 }
 const hm = () => {
   const d = /* @__PURE__ */ new Date(), z = (n) => ("0" + n).slice(-2);
@@ -3662,7 +3666,7 @@ async function toMedia(L2, tell, files2) {
   if (DESK$1) {
     for (const x of L2) if (x.cloud) {
       tell("「" + x.name + "」を読み込んでいます…");
-      x.path = (await X$4.keep(x)).path;
+      x.path = (await X$5.keep(x)).path;
     }
     const R2 = await call$1("media_probe", { paths: L2.map((x) => x.path) });
     R2.forEach((r, k) => {
@@ -3674,11 +3678,11 @@ async function toMedia(L2, tell, files2) {
   }
   for (const [k, x] of L2.entries()) {
     tell("読み込んでいます " + (k + 1) + "／" + L2.length);
-    const b = x.blob || await X$4.cloudBlob(x.cloud.pv, x.cloud.id), kind = kindOfName(x.name);
+    const b = x.blob || await X$5.cloudBlob(x.cloud.pv, x.cloud.id), kind = kindOfName(x.name);
     if (kind === "その他") throw new Error("「" + x.name + "」は対応していない形式です");
     let i;
     try {
-      i = await probeWeb(X$4.typed(b, x.name), kind);
+      i = await probeWeb(X$5.typed(b, x.name), kind);
     } catch (e) {
       throw new Error("「" + x.name + "」：" + msg(e));
     }
@@ -3707,7 +3711,7 @@ async function addThese(e, L2, tell) {
   const files2 = {}, M2 = await toMedia(L2, tell, files2);
   tell("保存しています…");
   await commit(e, [{ t: "add", media: M2 }], files2);
-  X$4.toast(M2.length + " 件を追加しました");
+  X$5.toast(M2.length + " 件を追加しました");
 }
 async function swapTo(e, id2, to, tell) {
   const m = e.project.media.find((y) => y.id === id2);
@@ -3724,7 +3728,7 @@ async function swapTo(e, id2, to, tell) {
   tell("保存しています…");
   await commit(e, ops, files2);
   V$1.sel = tid;
-  X$4.toast("差し替えました");
+  X$5.toast("差し替えました");
 }
 function useFiles(L2) {
   const e = cur(), d = V$1.dlg;
@@ -3743,14 +3747,14 @@ function useFiles(L2) {
       const len = Math.max(0, ...eachSeq(e.project).flatMap((s) => s.clips.filter((c) => c.m === m.id).map((c) => c.out)));
       if (N2.k !== "画像" && N2.d + 0.1 < len) throw new Error("選んだファイルは、使っている範囲より短いため、つなぎ直せません");
       await commit(e, [{ t: "link", id: m.id, path: N2.path, f: N2.f, size: N2.size }], S[0].blob ? { [m.id]: S[0].blob } : {});
-      X$4.toast("ファイルをつなぎ直しました");
+      X$5.toast("ファイルをつなぎ直しました");
     });
     return;
   }
   const F2 = S.filter((x) => !already(e.project, { path: x.path, f: x.name, size: x.size }));
   if (!F2.length) {
     d.err = "すでにプロジェクトにある素材です";
-    X$4.draw();
+    X$5.draw();
     return;
   }
   run$1("読み込んでいます…", (t) => addThese(e, F2, t));
@@ -3760,7 +3764,7 @@ const ctx = (c) => c ? { site: c.site || "", scope: c.sc || "me", name: c.name, 
 const metaOf = (m) => m.cred ? { url: m.cred.dl || "", page: m.cred.page || m.cred.su || "", site: ctx(m.cred) } : null;
 async function fileOf(e, m) {
   if (!DESK$1) return webFile(e, m.id);
-  const r = await fetch(await X$4.srcOf(m.path));
+  const r = await fetch(await X$5.srcOf(m.path));
   if (!r.ok) throw new Error("「" + fname(m) + "」が見つかりません");
   return r.blob();
 }
@@ -3770,27 +3774,27 @@ const PROJ_ACT = {
     if (e && e.cloud) {
       e.project = null;
       e.inf = null;
-      X$4.draw();
+      X$5.draw();
       loadOne(e);
     } else projLoad(true);
   },
   pjTab: (v) => {
     V$1.tab = v;
-    X$4.draw();
+    X$5.draw();
   },
   pjFlt: (v) => {
     V$1.flt = v;
     V$1.ck.clear();
-    X$4.draw();
+    X$5.draw();
   },
   pjSel: (v) => {
     V$1.sel = v || "";
-    X$4.draw();
+    X$5.draw();
   },
   pjCk: (v) => {
     if (V$1.ck.has(v)) V$1.ck.delete(v);
     else V$1.ck.add(v);
-    X$4.draw();
+    X$5.draw();
   },
   pjAll: (v, ev) => {
     const e = cur(), i = info(e), on = ev.target.checked;
@@ -3799,7 +3803,7 @@ const PROJ_ACT = {
       else V$1.ck.delete(x.dataset.v);
     });
     if (!i) V$1.ck.clear();
-    X$4.draw();
+    X$5.draw();
   },
   pjNo: () => projClose(),
   pjPick: (v, ev) => {
@@ -3808,34 +3812,34 @@ const PROJ_ACT = {
     if (ev.target.type === "radio") d.pick = /* @__PURE__ */ new Set([v]);
     else if (d.pick.has(v)) d.pick.delete(v);
     else d.pick.add(v);
-    X$4.draw();
+    X$5.draw();
   },
   pjAdd: () => {
     V$1.dlg = { t: "add", pick: /* @__PURE__ */ new Set(), q: "" };
-    X$4.draw();
-    X$4.loadTm();
+    X$5.draw();
+    X$5.loadTm();
   },
   pjSwap: (v) => {
     V$1.dlg = { t: "swap", id: v, pick: /* @__PURE__ */ new Set(), q: "" };
-    X$4.draw();
-    X$4.loadTm();
+    X$5.draw();
+    X$5.loadTm();
   },
   pjLink: (v) => {
     V$1.dlg = { t: "link", id: v };
-    X$4.draw();
+    X$5.draw();
     PROJ_ACT.pjFile();
   },
   pjDel: (v) => {
     V$1.dlg = { t: "del", ids: chosen(v) };
-    X$4.draw();
+    X$5.draw();
   },
   pjCopy: () => {
     V$1.dlg = { t: "copy", ids: chosen(), pick: /* @__PURE__ */ new Set() };
-    X$4.draw();
+    X$5.draw();
   },
   pjCred: (v) => {
     V$1.dlg = { t: "cred", ids: chosen(v), pick: /* @__PURE__ */ new Set() };
-    X$4.draw();
+    X$5.draw();
   },
   pjFile: async () => {
     if (!DESK$1) {
@@ -3848,7 +3852,7 @@ const PROJ_ACT = {
       const L2 = await call$1("media_pick", { multiple: V$1.dlg.t === "add" });
       if (L2 && L2.length && V$1.dlg) useFiles(L2);
     } catch (e) {
-      X$4.toast(msg(e));
+      X$5.toast(msg(e));
     }
   },
   pjAddOk: () => {
@@ -3865,22 +3869,22 @@ const PROJ_ACT = {
       await commit(e, [{ t: "rm", ids }]);
       V$1.ck.clear();
       if (ids.includes(V$1.sel)) V$1.sel = "";
-      X$4.toast(ids.length + " 件を削除しました");
+      X$5.toast(ids.length + " 件を削除しました");
     });
   },
   pjCredOk: () => {
-    const e = cur(), ids = V$1.dlg.ids, k = Array.from(V$1.dlg.pick)[0], x = k.startsWith("s:") ? X$4.sites()[+k.slice(2)] : null;
+    const e = cur(), ids = V$1.dlg.ids, k = Array.from(V$1.dlg.pick)[0], x = k.startsWith("s:") ? X$5.sites()[+k.slice(2)] : null;
     let op;
     if (k === "own") op = { t: "own", ids };
     else if (!x) op = { t: "cred", ids, cred: null };
     else {
-      const l = X$4.latest(x.sc, x.s.id);
+      const l = X$5.latest(x.sc, x.s.id);
       op = { t: "cred", ids, cred: cleanCred({ site: x.s.id, sc: x.sc, name: x.s.name, su: x.s.url, credit: x.s.credit, at: Date.now(), tid: l ? l.id : "", tat: l ? l.at : void 0 }) };
     }
     run$1("保存しています…", async () => {
       await commit(e, [op]);
       V$1.ck.clear();
-      X$4.toast("ダウンロード元を設定しました");
+      X$5.toast("ダウンロード元を設定しました");
     });
   },
   pjCopyOk: () => {
@@ -3914,17 +3918,17 @@ const PROJ_ACT = {
       if (!M2.length) throw new Error(had ? "「" + to.name + "」にすでにある素材です" : "コピーできる素材がありません");
       await commit(to, [{ t: "add", media: M2 }], files2);
       V$1.ck.clear();
-      X$4.toast("「" + to.name + "」に " + M2.length + " 件をコピーしました" + (had ? "（" + had + " 件はすでにあります）" : "") + (lost ? "（" + lost + " 件はファイルがありません）" : ""));
+      X$5.toast("「" + to.name + "」に " + M2.length + " 件をコピーしました" + (had ? "（" + had + " 件はすでにあります）" : "") + (lost ? "（" + lost + " 件はファイルがありません）" : ""));
     });
   },
   pjLib: () => {
     const e = cur(), L2 = chosen().map((id2) => e.project.media.find((m) => m.id === id2)).filter((m) => m.file && !m.missing);
     if (!L2.length) {
-      X$4.toast("追加できる素材がありません");
+      X$5.toast("追加できる素材がありません");
       return;
     }
-    if (!DESK$1 && !X$4.pv()) {
-      X$4.toast("クラウドにログインしてください");
+    if (!DESK$1 && !X$5.pv()) {
+      X$5.toast("クラウドにログインしてください");
       return;
     }
     run$1("追加しています…", async (tell) => {
@@ -3934,56 +3938,56 @@ const PROJ_ACT = {
         return { id: uid("p"), at: Date.now(), name: String(m.path).split(/[\\/]/).pop(), path: m.path, url: c.dl || "", page: c.page || "", ctx: ctx(m.cred) || {}, state: "done", size: +m.size || 0 };
       }) });
       else {
-        const have = new Set(X$4.mats().map((x) => dupKey(x.name, x.size)));
+        const have = new Set(X$5.mats().map((x) => dupKey(x.name, x.size)));
         for (const m of L2) {
           const b = await webFile(e, m.id);
           if (!b || have.has(dupKey(m.f, b.size))) continue;
           tell("アップロードしています " + (n + 1) + "／" + L2.length);
-          await X$4.upload(m.f, b, metaOf(m));
+          await X$5.upload(m.f, b, metaOf(m));
           n++;
         }
       }
       V$1.ck.clear();
-      if (n) await X$4.reloadMats();
-      X$4.toast(n ? "すべての素材に " + n + " 件を追加しました" : "すでに追加されています");
+      if (n) await X$5.reloadMats();
+      X$5.toast(n ? "すべての素材に " + n + " 件を追加しました" : "すでに追加されています");
     });
   },
   pjTm: () => {
-    const T2 = X$4.tms();
+    const T2 = X$5.tms();
     V$1.dlg = { t: "tm", ids: chosen(), pick: new Set(T2.length === 1 ? [T2[0].pv] : []) };
-    X$4.draw();
+    X$5.draw();
   },
   pjTmOk: () => {
     const e = cur(), pv = Array.from(V$1.dlg.pick)[0], L2 = V$1.dlg.ids.map((id2) => e.project.media.find((m) => m.id === id2)).filter((m) => m && m.file && !m.missing);
     run$1("追加しています…", async (tell) => {
       if (!L2.length) throw new Error("追加できる素材がありません");
-      const have = await X$4.tmHas(pv);
+      const have = await X$5.tmHas(pv);
       let n = 0;
       for (const m of L2) {
         const b = await fileOf(e, m);
         if (!b || have.has(dupKey(m.f, b.size))) continue;
         tell("アップロードしています " + (n + 1) + "／" + L2.length);
-        await X$4.upload(m.f, b, metaOf(m), pv);
+        await X$5.upload(m.f, b, metaOf(m), pv);
         n++;
       }
       V$1.ck.clear();
-      if (n) X$4.tmReload(pv);
-      X$4.toast(n ? "チームの保存先に " + n + " 件を追加しました" : "すでに追加されています");
+      if (n) X$5.tmReload(pv);
+      X$5.toast(n ? "チームの保存先に " + n + " 件を追加しました" : "すでに追加されています");
     });
   },
   pjCopyCred: () => {
     const e = cur();
-    X$4.copyText(credits(e, info(e))).then(() => X$4.toast("コピーしました"), () => X$4.toast("コピーできませんでした"));
+    X$5.copyText(credits(e, info(e))).then(() => X$5.toast("コピーしました"), () => X$5.toast("コピーできませんでした"));
   },
   pjOpen: () => {
     const e = cur();
     if (!e) return;
     if (e.cloud && e.cloud.startsWith("tm:")) {
-      if (DESK$1) call$1("app_open_gd", { id: "tm:" + e.id, name: e.cloud }).catch((x) => X$4.toast(msg(x)));
+      if (DESK$1) call$1("app_open_gd", { id: "tm:" + e.id, name: e.cloud }).catch((x) => X$5.toast(msg(x)));
       else location.href = new URL("../editor/", location.href).href + "?share=" + encodeURIComponent(e.cloud.slice(3)) + "&cloud=tm&id=" + encodeURIComponent(e.id);
       return;
     }
-    if (DESK$1) (e.cloud ? call$1("app_open_gd", { id: (e.cloud === "od" ? "od:" : "") + e.id, name: e.file }) : call$1("app_open_project", { dir: e.dir })).catch((x) => X$4.toast(msg(x)));
+    if (DESK$1) (e.cloud ? call$1("app_open_gd", { id: (e.cloud === "od" ? "od:" : "") + e.id, name: e.file }) : call$1("app_open_project", { dir: e.dir })).catch((x) => X$5.toast(msg(x)));
     else location.href = new URL("../editor/", location.href).href + (e.cloud ? "?cloud=" + e.cloud + "&id=" : "?open=") + encodeURIComponent(e.id);
   }
 };
@@ -4189,76 +4193,76 @@ function fileAdd(file, name) {
     });
   });
 }
-var F$1 = { cat: null, err: "", busy: false, mine: [], q: "", jp: true, kind: "", sample: "", prog: {}, w: {}, file: null, fileName: "", fileOk: false };
-var X$3 = null;
+var F$2 = { cat: null, err: "", busy: false, mine: [], q: "", jp: true, kind: "", sample: "", prog: {}, w: {}, file: null, fileName: "", fileOk: false };
+var X$4 = null;
 var KIND = { "sans-serif": "ゴシック", serif: "明朝", display: "デザイン", handwriting: "手書き風", monospace: "等幅" };
 var LIMIT = 120;
 function fontsInit(ctx2) {
-  X$3 = ctx2;
+  X$4 = ctx2;
   function re() {
     fontRegisterAll().then(function(L2) {
-      F$1.mine = L2;
-      if (X$3.isView()) X$3.draw();
+      F$2.mine = L2;
+      if (X$4.isView()) X$4.draw();
     });
   }
   re();
   onFontsChanged(re);
 }
 function fontsCount() {
-  return F$1.mine.length;
+  return F$2.mine.length;
 }
 function load() {
-  if (F$1.cat || F$1.busy) return;
-  F$1.busy = true;
-  F$1.err = "";
+  if (F$2.cat || F$2.busy) return;
+  F$2.busy = true;
+  F$2.err = "";
   fsCatalog().then(function(L2) {
-    F$1.cat = L2;
+    F$2.cat = L2;
   }, function(e) {
-    F$1.err = String(e && e.message || e);
+    F$2.err = String(e && e.message || e);
   }).then(function() {
-    F$1.busy = false;
-    X$3.draw();
+    F$2.busy = false;
+    X$4.draw();
   });
 }
 function sampleOf() {
-  return F$1.sample || "あいうえお 永 Abc 123";
+  return F$2.sample || "あいうえお 永 Abc 123";
 }
 function list$1() {
-  var q2 = F$1.q.trim().toLowerCase();
-  return (F$1.cat || []).filter(function(x) {
-    return (!F$1.jp || (x.subsets || []).indexOf("japanese") >= 0) && (!F$1.kind || x.category === F$1.kind) && (!q2 || x.family.toLowerCase().indexOf(q2) >= 0 || x.id.indexOf(q2) >= 0);
+  var q2 = F$2.q.trim().toLowerCase();
+  return (F$2.cat || []).filter(function(x) {
+    return (!F$2.jp || (x.subsets || []).indexOf("japanese") >= 0) && (!F$2.kind || x.category === F$2.kind) && (!q2 || x.family.toLowerCase().indexOf(q2) >= 0 || x.id.indexOf(q2) >= 0);
   });
 }
 function wOf(x) {
   var W2 = x.weights || [400];
-  return F$1.w[x.id] || (W2.indexOf(400) >= 0 ? 400 : W2[0]);
+  return F$2.w[x.id] || (W2.indexOf(400) >= 0 ? 400 : W2[0]);
 }
 function fontsView() {
-  var h2 = X$3.h, btn2 = X$3.btn;
+  var h2 = X$4.h, btn2 = X$4.btn;
   load();
-  var mine2 = F$1.mine.length ? '<section class="fsec"><h2>追加したフォント（' + F$1.mine.length + "）</h2>" + F$1.mine.map(function(f) {
-    return `<div class="frow"><div class="fpv" style="font-family:'` + h2(familyOf(f.id)) + `',sans-serif">` + h2(sampleOf()) + '</div><div class="fmeta"><b>' + h2(f.name) + '</b><span class="mu">' + h2([f.source === "file" ? "ファイルから追加" : "Fontsource", f.license, Math.round(f.size / 1024 / 1024 * 10) / 10 + " MB"].filter(Boolean).join("・")) + '</span></div><div class="fops">' + (f.licenseUrl ? X$3.web(f.licenseUrl, "ライセンス") : "") + btn2("fontDel", f.id, "削除") + "</div></div>";
+  var mine2 = F$2.mine.length ? '<section class="fsec"><h2>追加したフォント（' + F$2.mine.length + "）</h2>" + F$2.mine.map(function(f) {
+    return `<div class="frow"><div class="fpv" style="font-family:'` + h2(familyOf(f.id)) + `',sans-serif">` + h2(sampleOf()) + '</div><div class="fmeta"><b>' + h2(f.name) + '</b><span class="mu">' + h2([f.source === "file" ? "ファイルから追加" : "Fontsource", f.license, Math.round(f.size / 1024 / 1024 * 10) / 10 + " MB"].filter(Boolean).join("・")) + '</span></div><div class="fops">' + (f.licenseUrl ? X$4.web(f.licenseUrl, "ライセンス") : "") + btn2("fontDel", f.id, "削除") + "</div></div>";
   }).join("") + "</section>" : "";
   var L2 = list$1(), more = L2.length > LIMIT;
   var have = {};
-  F$1.mine.forEach(function(f) {
+  F$2.mine.forEach(function(f) {
     have[f.fsId + "-" + f.weight] = 1;
   });
-  var cat2 = F$1.busy ? '<p class="mu">フォントの一覧を読み込んでいます…</p>' : F$1.err ? '<p class="mu">フォントの一覧を読み込めませんでした：' + h2(F$1.err) + "</p>" + btn2("fontRetry", null, "読み込み直す") : L2.length ? L2.slice(0, LIMIT).map(function(x) {
-    var w = wOf(x), done = have[x.id + "-" + w], pr = F$1.prog[x.id];
+  var cat2 = F$2.busy ? '<p class="mu">フォントの一覧を読み込んでいます…</p>' : F$2.err ? '<p class="mu">フォントの一覧を読み込めませんでした：' + h2(F$2.err) + "</p>" + btn2("fontRetry", null, "読み込み直す") : L2.length ? L2.slice(0, LIMIT).map(function(x) {
+    var w = wOf(x), done = have[x.id + "-" + w], pr = F$2.prog[x.id];
     return '<div class="frow"><div class="fpv" data-fsp="' + h2(x.id) + '">' + h2(sampleOf()) + '</div><div class="fmeta"><b>' + h2(x.family) + '</b><span class="mu">' + h2([KIND[x.category] || x.category, x.license].filter(Boolean).join("・")) + '</span></div><div class="fops">' + ((x.weights || []).length > 1 ? '<select data-ch="fontW" data-v="' + h2(x.id) + '" aria-label="太さ">' + x.weights.map(function(n) {
       return '<option value="' + n + '"' + (n === w ? " selected" : "") + ">" + n + "</option>";
     }).join("") + "</select>" : "") + (done ? '<span class="tag">追加済み</span>' : pr ? '<span class="mu">' + pr + "</span>" : btn2("fontAdd", x.id, "追加", "pri")) + "</div></div>";
   }).join("") + (more ? '<p class="mu">ほかに ' + (L2.length - LIMIT) + " 件あります。名前で絞り込んでください。</p>" : "") : '<p class="mu">該当するフォントはありません</p>';
   var kinds = '<select data-ch="fontKind" aria-label="分類"><option value="">すべての分類</option>' + Object.keys(KIND).map(function(k) {
-    return '<option value="' + k + '"' + (F$1.kind === k ? " selected" : "") + ">" + KIND[k] + "</option>";
+    return '<option value="' + k + '"' + (F$2.kind === k ? " selected" : "") + ">" + KIND[k] + "</option>";
   }).join("") + "</select>";
-  return '<main class="main fonts"><div class="hd"><h1>フォント</h1>' + btn2("fontFile", null, "ファイルから追加…") + '</div><p class="mu fnote">追加したフォントは、Matsuko Editor で使用できます。「探す」の一覧は Fontsource（Google Fonts と同じ SIL Open Font License などのフォント）です。</p><div class="ftool"><input data-in="fontQ" placeholder="フォントを検索" aria-label="フォントを検索" value="' + h2(F$1.q) + '"><input data-in="fontS" placeholder="見本の文" aria-label="見本の文" value="' + h2(F$1.sample) + '">' + kinds + '<label class="ck"><input type="checkbox" data-ch="fontJp"' + (F$1.jp ? " checked" : "") + ">日本語のフォントだけ</label></div>" + mine2 + '<section class="fsec"><h2>探す</h2>' + cat2 + "</section></main>";
+  return '<main class="main fonts"><div class="hd"><h1>フォント</h1>' + btn2("fontFile", null, "ファイルから追加…") + '</div><p class="mu fnote">追加したフォントは、Matsuko Editor で使用できます。「探す」の一覧は Fontsource（Google Fonts と同じ SIL Open Font License などのフォント）です。</p><div class="ftool"><input data-in="fontQ" placeholder="フォントを検索" aria-label="フォントを検索" value="' + h2(F$2.q) + '"><input data-in="fontS" placeholder="見本の文" aria-label="見本の文" value="' + h2(F$2.sample) + '">' + kinds + '<label class="ck"><input type="checkbox" data-ch="fontJp"' + (F$2.jp ? " checked" : "") + ">日本語のフォントだけ</label></div>" + mine2 + '<section class="fsec"><h2>探す</h2>' + cat2 + "</section></main>";
 }
 function fontsAfter() {
-  if (!F$1.cat) return;
+  if (!F$2.cat) return;
   var s = sampleOf(), byId = {};
-  F$1.cat.forEach(function(x) {
+  F$2.cat.forEach(function(x) {
     byId[x.id] = x;
   });
   document.querySelectorAll("[data-fsp]").forEach(function(el) {
@@ -4270,102 +4274,102 @@ function fontsAfter() {
   });
 }
 function fontsDlg() {
-  var h2 = X$3.h, btn2 = X$3.btn;
-  if (F$1.del) return '<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fdT"><h2 id="fdT">「' + h2(F$1.del.name) + '」を削除しますか？</h2><p class="mu">このフォントを使っているテロップは、ゴシックで表示されます。</p><div class="ft">' + btn2("fontDelNo", null, "キャンセル") + btn2("fontDelGo", null, "削除", "pri") + "</div></div></div>";
-  if (!F$1.file) return "";
-  return '<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ffT"><h2 id="ffT">ファイルからフォントを追加</h2><div class="fld"><span>ファイル</span><span>' + h2(F$1.file.name) + '</span></div><label class="fld"><span>名前</span><input data-in="fontName" value="' + h2(F$1.fileName) + '"></label><label class="ck" style="margin-top:10px"><input type="checkbox" data-ch="fontOk"' + (F$1.fileOk ? " checked" : "") + '>このフォントを動画で使ってよいか、ライセンスを確かめました</label><div class="ft">' + btn2("fontFileNo", null, "キャンセル") + '<button class="btn pri" data-a="fontFileGo"' + (F$1.fileOk ? "" : " disabled") + ">追加</button></div></div></div>";
+  var h2 = X$4.h, btn2 = X$4.btn;
+  if (F$2.del) return '<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fdT"><h2 id="fdT">「' + h2(F$2.del.name) + '」を削除しますか？</h2><p class="mu">このフォントを使っているテロップは、ゴシックで表示されます。</p><div class="ft">' + btn2("fontDelNo", null, "キャンセル") + btn2("fontDelGo", null, "削除", "pri") + "</div></div></div>";
+  if (!F$2.file) return "";
+  return '<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ffT"><h2 id="ffT">ファイルからフォントを追加</h2><div class="fld"><span>ファイル</span><span>' + h2(F$2.file.name) + '</span></div><label class="fld"><span>名前</span><input data-in="fontName" value="' + h2(F$2.fileName) + '"></label><label class="ck" style="margin-top:10px"><input type="checkbox" data-ch="fontOk"' + (F$2.fileOk ? " checked" : "") + '>このフォントを動画で使ってよいか、ライセンスを確かめました</label><div class="ft">' + btn2("fontFileNo", null, "キャンセル") + '<button class="btn pri" data-a="fontFileGo"' + (F$2.fileOk ? "" : " disabled") + ">追加</button></div></div></div>";
 }
 function fontsInput(k, el) {
   if (k === "fontQ") {
-    F$1.q = el.value;
-    X$3.draw();
+    F$2.q = el.value;
+    X$4.draw();
     return true;
   }
   if (k === "fontS") {
-    F$1.sample = el.value;
+    F$2.sample = el.value;
     document.querySelectorAll(".fonts .fpv").forEach(function(p) {
       p.textContent = sampleOf();
     });
-    clearTimeout(F$1.t);
-    F$1.t = setTimeout(fontsAfter, 400);
+    clearTimeout(F$2.t);
+    F$2.t = setTimeout(fontsAfter, 400);
     return true;
   }
   if (k === "fontName") {
-    F$1.fileName = el.value;
+    F$2.fileName = el.value;
     return true;
   }
   return false;
 }
 function fontsChange(k, el) {
   if (k === "fontJp") {
-    F$1.jp = el.checked;
-    X$3.draw();
+    F$2.jp = el.checked;
+    X$4.draw();
     return true;
   }
   if (k === "fontKind") {
-    F$1.kind = el.value;
-    X$3.draw();
+    F$2.kind = el.value;
+    X$4.draw();
     return true;
   }
   if (k === "fontW") {
-    F$1.w[el.dataset.v] = +el.value;
-    X$3.draw();
+    F$2.w[el.dataset.v] = +el.value;
+    X$4.draw();
     return true;
   }
   if (k === "fontOk") {
-    F$1.fileOk = el.checked;
-    X$3.draw();
+    F$2.fileOk = el.checked;
+    X$4.draw();
     return true;
   }
   return false;
 }
 var FONT_ACT = {
   fontRetry: function() {
-    F$1.err = "";
+    F$2.err = "";
     load();
-    X$3.draw();
+    X$4.draw();
   },
   fontAdd: function(id2) {
-    var x = (F$1.cat || []).find(function(y) {
+    var x = (F$2.cat || []).find(function(y) {
       return y.id === id2;
     });
-    if (!x || F$1.prog[id2]) return;
-    F$1.prog[id2] = "読み込んでいます…";
-    X$3.draw();
+    if (!x || F$2.prog[id2]) return;
+    F$2.prog[id2] = "読み込んでいます…";
+    X$4.draw();
     fsAdd(x, wOf(x), function(n, all2) {
-      F$1.prog[id2] = n + " / " + all2;
+      F$2.prog[id2] = n + " / " + all2;
       var el = document.querySelector('[data-fsp="' + id2 + '"]');
       if (el) {
         var o = el.parentNode.querySelector(".fops .mu");
-        if (o) o.textContent = F$1.prog[id2];
+        if (o) o.textContent = F$2.prog[id2];
       }
     }).then(function() {
-      X$3.toast("「" + x.family + "」を追加しました");
+      X$4.toast("「" + x.family + "」を追加しました");
     }, function(e) {
-      X$3.toast("追加できませんでした：" + (e && e.message || e));
+      X$4.toast("追加できませんでした：" + (e && e.message || e));
     }).then(function() {
-      delete F$1.prog[id2];
-      X$3.draw();
+      delete F$2.prog[id2];
+      X$4.draw();
     });
   },
   fontDel: function(id2) {
-    var f = F$1.mine.find(function(y) {
+    var f = F$2.mine.find(function(y) {
       return y.id === id2;
     });
     if (!f) return;
-    F$1.del = f;
-    X$3.draw();
+    F$2.del = f;
+    X$4.draw();
   },
   fontDelNo: function() {
-    F$1.del = null;
-    X$3.draw();
+    F$2.del = null;
+    X$4.draw();
   },
   fontDelGo: function() {
-    var f = F$1.del;
-    F$1.del = null;
-    X$3.draw();
+    var f = F$2.del;
+    F$2.del = null;
+    X$4.draw();
     if (f) fontRemove(f.id).then(function() {
-      X$3.toast("「" + f.name + "」を削除しました");
+      X$4.toast("「" + f.name + "」を削除しました");
     });
   },
   fontFile: function() {
@@ -4375,26 +4379,26 @@ var FONT_ACT = {
     inp.onchange = function() {
       var f = inp.files && inp.files[0];
       if (!f) return;
-      F$1.file = f;
-      F$1.fileName = f.name.replace(/\.(ttf|otf|woff2?)$/i, "");
-      F$1.fileOk = false;
-      X$3.draw();
+      F$2.file = f;
+      F$2.fileName = f.name.replace(/\.(ttf|otf|woff2?)$/i, "");
+      F$2.fileOk = false;
+      X$4.draw();
     };
     inp.click();
   },
   fontFileNo: function() {
-    F$1.file = null;
-    X$3.draw();
+    F$2.file = null;
+    X$4.draw();
   },
   fontFileGo: function() {
-    if (!F$1.file || !F$1.fileOk) return;
-    var f = F$1.file, n = F$1.fileName.trim() || f.name;
-    F$1.file = null;
-    X$3.draw();
+    if (!F$2.file || !F$2.fileOk) return;
+    var f = F$2.file, n = F$2.fileName.trim() || f.name;
+    F$2.file = null;
+    X$4.draw();
     fileAdd(f, n).then(function() {
-      X$3.toast("「" + n + "」を追加しました");
+      X$4.toast("「" + n + "」を追加しました");
     }, function(e) {
-      X$3.toast("追加できませんでした：" + (e && e.message || e));
+      X$4.toast("追加できませんでした：" + (e && e.message || e));
     });
   }
 };
@@ -4465,11 +4469,11 @@ function carry(prev, sel, now2) {
   if (!sel || !sel.length) return null;
   const P2 = toLines(prev), f = toFlags(sel, P2.length), m = /* @__PURE__ */ new Map();
   P2.forEach((l, i) => m.set(l, !!m.get(l) || f[i]));
-  const L2 = toLines(now2), known = L2.map((l) => m.get(l));
-  const first = known.findIndex((v) => v !== void 0);
-  if (first < 0 || !known.some((v) => v)) return null;
-  let cur2 = !!known[first];
-  return known.map((v) => v === void 0 ? cur2 : cur2 = v);
+  const L2 = toLines(now2), known2 = L2.map((l) => m.get(l));
+  const first = known2.findIndex((v) => v !== void 0);
+  if (first < 0 || !known2.some((v) => v)) return null;
+  let cur2 = !!known2[first];
+  return known2.map((v) => v === void 0 ? cur2 : cur2 = v);
 }
 function fromPicked(L2, s) {
   const W2 = toLines(s).map((l) => l.replace(/[\s\u3000]+/g, " ").trim()).filter(Boolean);
@@ -4487,43 +4491,43 @@ function fromPicked(L2, s) {
   const o = L2.map((l) => set.has(l) || W2.length === 1 && l.includes(a));
   return o.some(Boolean) ? o : null;
 }
-let X$2 = null;
+let X$3 = null;
 let T$1 = null;
 let R = null;
 function termsInit(x) {
-  X$2 = x;
+  X$3 = x;
 }
 const E = encodeURIComponent;
 function openPick(o) {
   T$1 = Object.assign({ only: false, last: -1 }, o);
-  X$2.st.err = "";
-  X$2.st.busy = false;
-  X$2.st.dlg = "tsel";
-  X$2.draw();
+  X$3.st.err = "";
+  X$3.st.busy = false;
+  X$3.st.dlg = "tsel";
+  X$3.draw();
 }
 const count = () => T$1.on.filter(Boolean).length;
 const sumText = () => count() + " / " + T$1.L.length + " 行";
 function row(l, i) {
   const hd = T$1.hd[i];
-  return '<div class="tpkr' + (T$1.on[i] ? " on" : "") + (hd ? " tpkh" : "") + '" data-ti="' + i + '"><input type="checkbox" data-tc="' + i + '" aria-label="' + X$2.h(l.slice(0, 60)) + '"' + (T$1.on[i] ? " checked" : "") + "><span>" + X$2.h(l) + "</span>" + (hd ? '<button class="lnkb" data-a="tsSec" data-v="' + i + '" title="次の見出しまでをまとめて切り替える">まとめて</button>' : "") + "</div>";
+  return '<div class="tpkr' + (T$1.on[i] ? " on" : "") + (hd ? " tpkh" : "") + '" data-ti="' + i + '"><input type="checkbox" data-tc="' + i + '" aria-label="' + X$3.h(l.slice(0, 60)) + '"' + (T$1.on[i] ? " checked" : "") + "><span>" + X$3.h(l) + "</span>" + (hd ? '<button class="lnkb" data-a="tsSec" data-v="' + i + '" title="次の見出しまでをまとめて切り替える">まとめて</button>' : "") + "</div>";
 }
 function termsDlg() {
-  const st2 = X$2 && X$2.st;
+  const st2 = X$3 && X$3.st;
   if (!st2) return "";
   if (st2.dlg === "tsel" && T$1) {
     T$1.hd = T$1.hd || T$1.L.map((_, i) => isHead(T$1.L, i));
     const b = (k, l) => '<button class="btn sm" data-a="tsSet" data-v="' + k + '">' + l + "</button>";
-    return X$2.sheet(
+    return X$3.sheet(
       "必要な部分を選択",
-      '<div class="tpkw"><div class="mu">' + X$2.h(T$1.name) + "　" + X$2.h(T$1.note || "") + '</div><div class="row tpkbar">' + b("all", "すべて") + b("auto", "自動") + (T$1.prev ? b("prev", "前回と同じ") : "") + b("none", "解除") + '<span class="grow"></span><label class="ck"><input type="checkbox" data-ch="tsOnly"' + (T$1.only ? " checked" : "") + '>選択した行だけ表示</label></div><div class="tpkl' + (T$1.only ? " only" : "") + '" id="tpkl">' + T$1.L.map(row).join("") + "</div>" + (st2.err ? '<p class="er">' + X$2.h(st2.err) + "</p>" : "") + "</div>",
-      '<span class="mu" id="tsn">' + sumText() + '</span><span class="grow"></span>' + X$2.btn("close", null, "キャンセル") + '<button class="btn pri" id="tsok" data-a="tsOk"' + (st2.busy || !count() ? " disabled" : "") + ">" + (st2.busy ? "保存しています…" : "保存") + "</button>"
+      '<div class="tpkw"><div class="mu">' + X$3.h(T$1.name) + "　" + X$3.h(T$1.note || "") + '</div><div class="row tpkbar">' + b("all", "すべて") + b("auto", "自動") + (T$1.prev ? b("prev", "前回と同じ") : "") + b("none", "解除") + '<span class="grow"></span><label class="ck"><input type="checkbox" data-ch="tsOnly"' + (T$1.only ? " checked" : "") + '>選択した行だけ表示</label></div><div class="tpkl' + (T$1.only ? " only" : "") + '" id="tpkl">' + T$1.L.map(row).join("") + "</div>" + (st2.err ? '<p class="er">' + X$3.h(st2.err) + "</p>" : "") + "</div>",
+      '<span class="mu" id="tsn">' + sumText() + '</span><span class="grow"></span>' + X$3.btn("close", null, "キャンセル") + '<button class="btn pri" id="tsok" data-a="tsOk"' + (st2.busy || !count() ? " disabled" : "") + ">" + (st2.busy ? "保存しています…" : "保存") + "</button>"
     ).replace('class="sheet"', 'class="sheet wide"');
   }
   if (st2.dlg === "tshare" && R) {
-    return X$2.sheet(
+    return X$3.sheet(
       "チームに共有",
-      '<div class="form"><p>' + X$2.h(R.name) + "の規約の写し（" + X$2.h(X$2.day(R.at)) + '）</p><label class="fld"><span>チーム</span><select data-ch="tsTo">' + teams().map((p) => '<option value="' + X$2.h(p.id) + '"' + (p.id === R.to ? " selected" : "") + ">" + X$2.h(p.name || "無題のチーム") + "</option>").join("") + '</select></label><p class="mu">チームのメンバー全員が見られるようになります。自分の写しは残ります。</p>' + (st2.err ? '<p class="er">' + X$2.h(st2.err) + "</p>" : "") + "</div>",
-      X$2.btn("close", null, "キャンセル") + '<button class="btn pri" data-a="tsShareOk"' + (st2.busy ? " disabled" : "") + ">" + (st2.busy ? "共有しています…" : "共有") + "</button>"
+      '<div class="form"><p>' + X$3.h(R.name) + "の規約の写し（" + X$3.h(X$3.day(R.at)) + '）</p><label class="fld"><span>チーム</span><select data-ch="tsTo">' + teams().map((p) => '<option value="' + X$3.h(p.id) + '"' + (p.id === R.to ? " selected" : "") + ">" + X$3.h(p.name || "無題のチーム") + "</option>").join("") + '</select></label><p class="mu">チームのメンバー全員が見られるようになります。自分の写しは残ります。</p>' + (st2.err ? '<p class="er">' + X$3.h(st2.err) + "</p>" : "") + "</div>",
+      X$3.btn("close", null, "キャンセル") + '<button class="btn pri" data-a="tsShareOk"' + (st2.busy ? " disabled" : "") + ">" + (st2.busy ? "共有しています…" : "共有") + "</button>"
     );
   }
   return "";
@@ -4540,7 +4544,7 @@ function mark(i, v) {
 function after() {
   const n = document.getElementById("tsn"), k = document.getElementById("tsok");
   if (n) n.textContent = sumText();
-  if (k) k.disabled = X$2.st.busy || !count();
+  if (k) k.disabled = X$3.st.busy || !count();
 }
 function span(a, b, v) {
   for (let i = Math.min(a, b); i <= Math.max(a, b); i++) mark(i, v);
@@ -4551,7 +4555,7 @@ const rowAt = (t) => {
   return r ? +r.dataset.ti : -1;
 };
 document.addEventListener("pointerdown", (e) => {
-  if (!T$1 || X$2.st.dlg !== "tsel" || e.pointerType === "touch" || e.button || e.target.closest("button")) return;
+  if (!T$1 || X$3.st.dlg !== "tsel" || e.pointerType === "touch" || e.button || e.target.closest("button")) return;
   const i = rowAt(e.target);
   if (i < 0) return;
   e.preventDefault();
@@ -4579,11 +4583,11 @@ document.addEventListener("pointermove", (e) => {
   if (P) {
     P = null;
     skip = Date.now();
-    if (T$1 && T$1.only) X$2.draw();
+    if (T$1 && T$1.only) X$3.draw();
   }
 }));
 document.addEventListener("click", (e) => {
-  if (!T$1 || X$2.st.dlg !== "tsel" || e.target.closest("button") || e.target.dataset.tc != null) return;
+  if (!T$1 || X$3.st.dlg !== "tsel" || e.target.closest("button") || e.target.dataset.tc != null) return;
   const i = rowAt(e.target);
   if (i < 0 || Date.now() - skip < 400) return;
   mark(i, !T$1.on[i]);
@@ -4593,7 +4597,7 @@ document.addEventListener("click", (e) => {
 function termsChange(k, el) {
   if (k === "tsOnly") {
     T$1.only = el.checked;
-    X$2.draw();
+    X$3.draw();
     return true;
   }
   if (k === "tsTo") {
@@ -4613,7 +4617,7 @@ async function begin(sc, s, j, send, picked2, done) {
   let prev = null;
   if (j.last) {
     try {
-      const c = await X$2.copy(sc, s.id, j.last.id);
+      const c = await X$3.copy(sc, s.id, j.last.id);
       prev = carry(c.text, c.sel, j.text);
     } catch (e) {
     }
@@ -4622,32 +4626,32 @@ async function begin(sc, s, j, send, picked2, done) {
   openPick({ kind: "new", sc, site: s.id, name: s.name, L: L2, prev, on: pk || prev || guess(L2), note: pk ? "ページで選択した部分" : prev ? "前回の選択を引き継ぎました" : "", hash: j.hash, send, done });
 }
 async function pickAndSave(sc, s, body, act2, picked2, done) {
-  const j = await X$2.api("media/terms/" + act2, Object.assign({}, body, { save: false, text: true }));
+  const j = await X$3.api("media/terms/" + act2, Object.assign({}, body, { save: false, text: true }));
   if (j.same) {
     await done(j);
     return;
   }
-  await begin(sc, s, j, (sel, want) => X$2.api("media/terms/" + act2, Object.assign({}, body, { save: true, sel, want })), picked2, done);
+  await begin(sc, s, j, (sel, want) => X$3.api("media/terms/" + act2, Object.assign({}, body, { save: true, sel, want })), picked2, done);
 }
-const teams = () => X$2.st.projects.filter((p) => X$2.canEditScope(p.id));
+const teams = () => X$3.st.projects.filter((p) => X$3.canEditScope(p.id));
 const canShare = () => teams().length > 0;
 async function shareCopy(to, siteId, id2) {
-  const s = X$2.st.mine.find((x) => x.id === siteId);
+  const s = X$3.st.mine.find((x) => x.id === siteId);
   if (!s) throw new Error("素材サイトが見つかりません");
-  if (!X$2.st.team[to]) await X$2.loadTeam(to);
-  const L2 = X$2.st.team[to] || [];
+  if (!X$3.st.team[to]) await X$3.loadTeam(to);
+  const L2 = X$3.st.team[to] || [];
   let t = L2.find((x) => x.id === s.id) || (hasSite(L2, s.url) ? L2.find((x) => hasSite([x], s.url)) : null);
   if (!t) {
-    const m = X$2.me();
-    t = Object.assign({}, s, { by: m.pid, byName: X$2.st.acct && X$2.st.acct.name || m.name || "" });
-    await X$2.api("p/" + E(to) + "/write", { op: "set", path: "media/sites/" + t.id, data: siteData(t) });
-    X$2.st.team[to] = L2.concat([t]);
+    const m = X$3.me();
+    t = Object.assign({}, s, { by: m.pid, byName: X$3.st.acct && X$3.st.acct.name || m.name || "" });
+    await X$3.api("p/" + E(to) + "/write", { op: "set", path: "media/sites/" + t.id, data: siteData(t) });
+    X$3.st.team[to] = L2.concat([t]);
   }
-  const j = await X$2.api("media/terms/share", { site: siteId, id: id2, to, tosite: t.id });
-  delete X$2.st.copies[to + "|" + t.id];
-  await X$2.loadLatest(to).catch(() => {
+  const j = await X$3.api("media/terms/share", { site: siteId, id: id2, to, tosite: t.id });
+  delete X$3.st.copies[to + "|" + t.id];
+  await X$3.loadLatest(to).catch(() => {
   });
-  const r = { sc: to, site: t.id, id: j.id, at: j.at, had: j.had }, g = await X$2.shareShots(siteId, id2, r).catch(() => ({ bad: 1 }));
+  const r = { sc: to, site: t.id, id: j.id, at: j.at, had: j.had }, g = await X$3.shareShots(siteId, id2, r).catch(() => ({ bad: 1 }));
   r.bad = g.bad || 0;
   return r;
 }
@@ -4655,7 +4659,7 @@ const TERMS_ACT = {
   tsSet: (v) => {
     T$1.on = v === "all" ? T$1.L.map(() => true) : v === "none" ? T$1.L.map(() => false) : v === "prev" ? T$1.prev.slice() : guess(T$1.L);
     T$1.last = -1;
-    X$2.draw();
+    X$3.draw();
   },
   tsSec: (v) => {
     const a = +v, b = sectionEnd(T$1.L, a);
@@ -4666,11 +4670,11 @@ const TERMS_ACT = {
     after();
   },
   tsOk: async () => {
-    const t = T$1, st2 = X$2.st;
+    const t = T$1, st2 = X$3.st;
     if (!t || st2.busy || !count()) return;
     st2.busy = true;
     st2.err = "";
-    X$2.draw();
+    X$3.draw();
     try {
       const sel = toSel(t.on), j = await t.send(sel, t.hash);
       if (T$1 !== t) return;
@@ -4682,25 +4686,25 @@ const TERMS_ACT = {
         t.hash = j.hash;
         st2.busy = false;
         st2.err = "ページの内容が変わったため、読み込み直しました。もう一度選択してください";
-        X$2.draw();
+        X$3.draw();
         return;
       }
       T$1 = null;
       st2.busy = false;
-      X$2.close();
+      X$3.close();
       await t.done(j);
     } catch (e) {
       if (T$1 !== t) return;
       st2.busy = false;
       st2.err = String(e && e.message || e);
-      X$2.draw();
+      X$3.draw();
     }
   },
   /* 保存した写しの選び直し：「持ち主|サイト|写し」 */
   tsEdit: async (v) => {
-    const [sc, site, id2] = v.split("|"), s = X$2.siteIn(sc, site);
+    const [sc, site, id2] = v.split("|"), s = X$3.siteIn(sc, site);
     try {
-      const c = await X$2.copy(sc, site, id2), L2 = toLines(c.text);
+      const c = await X$3.copy(sc, site, id2), L2 = toLines(c.text);
       openPick({
         kind: "edit",
         sc,
@@ -4710,48 +4714,217 @@ const TERMS_ACT = {
         prev: c.sel ? toFlags(c.sel, L2.length) : null,
         on: c.sel ? toFlags(c.sel, L2.length) : guess(L2),
         hash: "",
-        send: (sel) => X$2.api("media/terms/sel", { scope: sc, site, id: id2, sel }),
+        send: (sel) => X$3.api("media/terms/sel", { scope: sc, site, id: id2, sel }),
         done: async () => {
-          X$2.forget(id2);
-          await Promise.all([X$2.loadCopies(sc, site), X$2.copy(sc, site, id2)]);
-          X$2.toast("必要な部分を変更しました");
-          X$2.draw();
+          X$3.forget(id2);
+          await Promise.all([X$3.loadCopies(sc, site), X$3.copy(sc, site, id2)]);
+          X$3.toast("必要な部分を変更しました");
+          X$3.draw();
         }
       });
     } catch (e) {
-      X$2.toast(e.message || String(e));
+      X$3.toast(e.message || String(e));
     }
   },
   tsShare: (v) => {
-    const [site, id2] = v.split("|"), s = X$2.st.mine.find((x) => x.id === site), c = (X$2.st.copies["me|" + site] || []).find((x) => x.id === id2), P0 = teams();
+    const [site, id2] = v.split("|"), s = X$3.st.mine.find((x) => x.id === site), c = (X$3.st.copies["me|" + site] || []).find((x) => x.id === id2), P0 = teams();
     if (!s || !P0.length) return;
     R = { site, id: id2, name: s.name, at: c ? c.at : 0, to: P0[0].id };
-    X$2.st.err = "";
-    X$2.st.busy = false;
-    X$2.st.dlg = "tshare";
-    X$2.draw();
+    X$3.st.err = "";
+    X$3.st.busy = false;
+    X$3.st.dlg = "tshare";
+    X$3.draw();
   },
   tsShareOk: async () => {
-    const r = R, st2 = X$2.st;
+    const r = R, st2 = X$3.st;
     if (!r || st2.busy) return;
     st2.busy = true;
     st2.err = "";
-    X$2.draw();
+    X$3.draw();
     try {
       const j = await shareCopy(r.to, r.site, r.id);
       if (R !== r) return;
       R = null;
       st2.busy = false;
-      X$2.close();
-      X$2.toast(j.bad ? "規約の文を共有しました。画像は共有できませんでした（チームの保存場所を確認してください）" : j.had ? "同じ写しがすでに共有されています" : "チームに共有しました");
+      X$3.close();
+      X$3.toast(j.bad ? "規約の文を共有しました。画像は共有できませんでした（チームの保存場所を確認してください）" : j.had ? "同じ写しがすでに共有されています" : "チームに共有しました");
     } catch (e) {
       if (R !== r) return;
       st2.busy = false;
       st2.err = String(e && e.message || e);
-      X$2.draw();
+      X$3.draw();
     }
   }
 };
+let X$2 = null, L = [], F$1 = null;
+function loginsInit(x) {
+  X$2 = x;
+}
+async function loginsLoad() {
+  if (!X$2.DESK) return;
+  try {
+    L = await X$2.call("mb_logins") || [];
+  } catch (e) {
+    L = [];
+  }
+}
+const bare = (s) => String(s || "").toLowerCase().replace(/^www\./, "");
+const fits = (saved, page2) => {
+  const s = bare(saved), p = bare(page2);
+  return s === p || s.includes(".") && !/^[\d.]+$/.test(s) && p.endsWith("." + s);
+};
+const hostOf = (u) => {
+  try {
+    return new URL(u).hostname;
+  } catch (e) {
+    return "";
+  }
+};
+const forTab = (t) => /^https:/.test(t.url || "") ? L.filter((x) => fits(x.host, hostOf(t.url))) : [];
+const known = (h2) => X$2.sites().some((s) => [s.url, s.terms].some((u) => {
+  const q2 = u && hostOf(u);
+  return q2 && (fits(h2, q2) || fits(q2, h2));
+}));
+const who = (x) => X$2.h(x.user || "（ユーザー名なし）");
+function fillBtn(t) {
+  const M2 = forTab(t);
+  return M2.length ? M2.length === 1 ? X$2.btn("lgFill", M2[0].id, "ログイン情報を入力", "sm") : X$2.btn("lgPick", t.id, "ログイン情報を入力…", "sm") : "";
+}
+function loginPane(t) {
+  const M2 = forTab(t);
+  return '<div class="fld"><label>ログイン情報</label>' + (M2.length ? '<div class="val">' + M2.map(who).join("<br>") + "</div>" : '<div class="mu">なし</div>') + '<div class="row">' + X$2.btn("lgDlg", null, "管理…", "sm") + "</div></div>";
+}
+const shown = () => F$1.rows.filter((r) => F$1.all || F$1.mine.has(r.i));
+function loginsDlg() {
+  const st2 = X$2 && X$2.st;
+  if (!st2) return "";
+  const er = st2.err ? '<p class="er">' + X$2.h(st2.err) + "</p>" : "", dis = st2.busy ? " disabled" : "";
+  if (st2.dlg === "lgpick") {
+    const t = X$2.tab(st2.tab), M2 = t ? forTab(t) : [];
+    return X$2.sheet("ログイン情報を選択", '<div class="shpk">' + M2.map((x) => '<button class="btn" data-a="lgFill" data-v="' + X$2.h(x.id) + '">' + who(x) + "</button>").join("") + "</div>", X$2.btn("close", null, "キャンセル"));
+  }
+  if (st2.dlg === "lgall") return X$2.sheet("ログイン情報をすべて削除", "<p>この PC に保存した " + L.length + ' 件のログイン情報を削除しますか？</p><p class="mu">ほかのブラウザに保存されているパスワードは、そのまま残ります。</p>' + er, X$2.btn("lgDlg", null, "キャンセル") + '<button class="btn dng" data-a="lgAllOk"' + dis + ">すべて削除</button>");
+  if (st2.dlg === "lgin" && F$1) {
+    if (F$1.done != null) return X$2.sheet("インポートが完了しました", "<p>" + F$1.done + " 件のログイン情報をインポートしました。</p><p>選んだ CSV には、すべてのパスワードがそのまま読める形で入っています。使い終わったら削除してください。</p>" + er, '<button class="btn" data-a="lgEnd"' + dis + '>CSV を残す</button><button class="btn pri" data-a="lgEnd" data-v="1"' + dis + ">CSV を完全に削除</button>");
+    const V2 = shown();
+    return X$2.sheet(
+      "ログイン情報をインポート",
+      '<div class="lgw"><p class="mu">' + (F$1.all ? "CSV にあるすべてのサイトを表示しています。" : "登録した素材サイトのログイン情報を表示しています。") + '</p><label class="ck"><input type="checkbox" data-ch="lgShow"' + (F$1.all ? " checked" : "") + "> ほかのサイトも表示（" + (F$1.rows.length - F$1.mine.size) + " 件）</label>" + (V2.length ? '<ul class="lgl">' + V2.map((r) => '<li><label class="ck"><input type="checkbox" data-ch="lgOn" value="' + r.i + '"' + (F$1.on.has(r.i) ? " checked" : "") + "><span><b>" + X$2.h(r.host) + '</b><span class="mu">' + who(r) + (r.have ? "・保存済み（上書き）" : "") + "</span></span></label></li>").join("") + "</ul>" : '<div class="empty">登録した素材サイトのログイン情報はありません</div>') + er + "</div>",
+      '<button class="btn" data-a="lgCancel"' + dis + '>キャンセル</button><button class="btn pri" data-a="lgOk"' + (F$1.on.size && !st2.busy ? "" : " disabled") + ">" + (st2.busy ? "インポートしています…" : F$1.on.size + " 件をインポート") + "</button>"
+    );
+  }
+  if (st2.dlg === "lg") {
+    return X$2.sheet(
+      "素材サイトのログイン情報",
+      '<div class="lgw"><p class="mu">ほかのブラウザに保存したパスワードを、CSV からインポートできます。パスワードはこの PC の安全な保管場所に保存し、サーバーには送信しません。</p>' + (L.length ? '<ul class="lgl">' + L.slice().sort((a, b) => a.host < b.host ? -1 : 1).map((x) => "<li><span><b>" + X$2.h(x.host) + '</b><span class="mu">' + who(x) + '</span></span><button class="lnkb" data-a="lgDel" data-v="' + X$2.h(x.id) + '">削除</button></li>').join("") + "</ul>" : '<div class="empty">保存したログイン情報はありません</div>') + '<details class="lgh"><summary>CSV の書き出し方</summary><ul><li>Chrome：設定の「Google パスワード マネージャー」→「設定」→「パスワードをエクスポート」</li><li>Edge：設定の「パスワード」→ メニューの「パスワードのエクスポート」</li><li>Firefox：メニューの「パスワード」→ 右上のメニューの「パスワードをエクスポート」</li><li>Safari：メニューの「ファイル」→「書き出す」から、パスワードを選択</li></ul><p class="mu">メニューの名前は、ブラウザのバージョンによって変わることがあります。</p></details>' + er + "</div>",
+      (L.length ? X$2.btn("lgAll", null, "すべて削除…") : "") + '<span class="grow"></span>' + X$2.btn("close", null, "閉じる") + '<button class="btn pri" data-a="lgCsv"' + dis + ">CSV を選択…</button>"
+    );
+  }
+  return "";
+}
+function loginsChange(k, el) {
+  if (k === "lgShow") {
+    F$1.all = el.checked;
+    if (!F$1.all) F$1.on.forEach((i) => {
+      if (!F$1.mine.has(i)) F$1.on.delete(i);
+    });
+    X$2.draw();
+    return true;
+  }
+  if (k === "lgOn") {
+    const i = +el.value;
+    if (el.checked) F$1.on.add(i);
+    else F$1.on.delete(i);
+    X$2.draw();
+    return true;
+  }
+  return false;
+}
+async function busy$1(fn) {
+  const st2 = X$2.st;
+  if (st2.busy) return;
+  st2.busy = true;
+  st2.err = "";
+  X$2.draw();
+  try {
+    await fn();
+  } catch (e) {
+    st2.err = String(e && e.message || e);
+  }
+  st2.busy = false;
+  X$2.draw();
+}
+const open$1 = (d) => {
+  X$2.st.err = "";
+  X$2.st.busy = false;
+  X$2.st.dlg = d;
+  X$2.draw();
+};
+const LOGINS_ACT = {
+  lgDlg: async () => {
+    await loginsLoad();
+    open$1("lg");
+  },
+  lgPick: () => open$1("lgpick"),
+  lgAll: () => open$1("lgall"),
+  lgAllOk: () => busy$1(async () => {
+    try {
+      await X$2.call("mb_login_del", { id: "" });
+    } finally {
+      await loginsLoad();
+    }
+    X$2.st.dlg = "lg";
+  }),
+  lgDel: (v) => busy$1(async () => {
+    await X$2.call("mb_login_del", { id: v });
+    await loginsLoad();
+  }),
+  lgCsv: () => busy$1(async () => {
+    const R2 = await X$2.call("mb_login_pick");
+    if (!R2) return;
+    const mine2 = new Set(R2.filter((r) => known(r.host)).map((r) => r.i));
+    F$1 = { rows: R2, mine: mine2, on: new Set(mine2), all: false, done: null };
+    X$2.st.dlg = "lgin";
+  }),
+  lgOk: () => busy$1(async () => {
+    const n = await X$2.call("mb_login_import", { ids: [...F$1.on] });
+    await loginsLoad();
+    F$1.done = n;
+    F$1.rows = [];
+  }),
+  lgCancel: async () => {
+    F$1 = null;
+    await X$2.call("mb_login_done", { del: false }).catch(() => {
+    });
+    open$1("lg");
+  },
+  lgEnd: (v) => busy$1(async () => {
+    await X$2.call("mb_login_done", { del: v === "1" });
+    F$1 = null;
+    X$2.st.dlg = "lg";
+    X$2.toast(v === "1" ? "CSV を削除しました" : "ログイン情報をインポートしました");
+  }),
+  lgFill: async (v) => {
+    const st2 = X$2.st, id2 = st2.tab;
+    if (st2.dlg) {
+      st2.dlg = "";
+      X$2.draw();
+    }
+    try {
+      const r = await X$2.call("mb_tab_login", { id: id2, login: v });
+      X$2.toast({ ok: "ログイン情報を入力しました。内容を確認してログインしてください", user: "ユーザー名を入力しました。次の画面でもう一度押すと、パスワードを入力します", none: "ログインの入力欄が見つかりません。ログインのページを開いてください", new: "新しいパスワードを設定する画面には入力できません", moved: "ページが切り替わったため、入力しませんでした" }[r] || "入力できませんでした");
+    } catch (e) {
+      X$2.toast(String(e && e.message || e));
+    }
+  }
+};
+function loginsLeave() {
+  if (F$1 && X$2.st.dlg !== "lgin") {
+    F$1 = null;
+    X$2.call("mb_login_done", { del: false }).catch(() => {
+    });
+  }
+}
 const r4 = (n) => Math.round(n * 1e4) / 1e4, in1 = (n) => Math.max(0, Math.min(1, n));
 function toBox(a, b) {
   const x0 = r4(in1(Math.min(a[0], b[0]))), y0 = r4(in1(Math.min(a[1], b[1]))), w = r4(in1(Math.max(a[0], b[0])) - x0), h2 = r4(in1(Math.max(a[1], b[1])) - y0);
@@ -15694,7 +15867,7 @@ function tabs() {
   const acct = logged() ? '<button class="acct" data-a="menu" title="' + h(name || "アカウント") + '" aria-label="' + h(name || "アカウント") + '">' + h(mark$1(name || "Y")) + "</button>" : loginBtn("btn sm");
   const tb = (id2, label, x) => '<span class="tab' + (st.tab === id2 ? " on" : "") + '"><button class="tl" data-a="tab" data-v="' + h(id2) + '">' + h(label) + "</button>" + (x ? '<button class="tx" data-a="tabClose" data-v="' + h(id2) + '" title="閉じる" aria-label="閉じる">' + svg("x") + "</button>" : "") + "</span>";
   const more = st.tabsList.map((t2) => {
-    if (t2.web) return tb(t2.id, (t2.loading ? "… " : "") + (t2.title || hostOf$1(t2.url) || "新しいタブ"), true);
+    if (t2.web) return tb(t2.id, (t2.loading ? "… " : "") + (t2.title || hostOf$2(t2.url) || "新しいタブ"), true);
     const s = siteIn(t2.scope, t2.site);
     return tb(t2.id, (s ? s.name : "規約") + (t2.a ? "：規約の比較" : "：規約の写し"), true);
   }).join("");
@@ -15984,6 +16157,7 @@ worksInit({ st, DESK, SITE, API, api, me, h, btn, sheet, toast, call, pjs: workP
 termsInit({ st, api, me, h, btn, sheet, toast, day: fmtDay, draw: () => draw(), close: () => ACT.close(), copy: loadText, forget: (id2) => {
   delete st.texts[id2];
 }, siteIn, canEditScope, loadTeam, loadCopies, loadLatest, shareShots });
+loginsInit({ st, DESK, call, h, btn, sheet, toast, draw: () => draw(), tab: (id2) => st.tabsList.find((x) => x.id === id2), sites: () => st.mine.concat(...Object.values(st.team || {})) });
 shotsInit({
   st,
   DESK,
@@ -16015,7 +16189,7 @@ shotsInit({
 });
 function termsView() {
   const L2 = [{ id: "me", name: "自分" }].concat(st.projects).flatMap((p) => (p.id === "me" ? st.mine : st.team[p.id] || []).filter((x) => x.terms).map((x) => ({ sc: p.id, own: p.id === "me" ? "自分だけ" : p.name || "無題のチーム", x })));
-  return '<main class="main"><div class="hd"><h1>規約の写し</h1><span class="grow"></span>' + (canWork() ? btn("wkDocs", null, svg("down") + "<span>添付書類をまとめる…</span>") : "") + "</div>" + (L2.length ? '<table class="tbl"><thead><tr><th class="c-nm">素材サイト</th><th class="c-by">共有</th><th class="c-t">最後の写し</th><th class="c-op"></th></tr></thead><tbody>' + L2.map(({ sc, own, x }) => '<tr data-a="termsGo" data-v="' + h(sc + "|" + x.id) + '"><td class="c-nm">' + fv(x) + '<span class="nmw"><b>' + h(x.name) + '</b><span class="mu">' + h(hostOf$1(x.terms)) + '</span></span></td><td class="c-by">' + h(own) + '</td><td class="c-t">' + termsCellOf(sc, x) + '</td><td class="c-op">' + btn("termsGo", sc + "|" + x.id, "開く", "sm") + "</td></tr>").join("") + "</tbody></table>" : '<div class="empty">規約のページを登録したサイトはありません</div>') + "</main>";
+  return '<main class="main"><div class="hd"><h1>規約の写し</h1><span class="grow"></span>' + (canWork() ? btn("wkDocs", null, svg("down") + "<span>添付書類をまとめる…</span>") : "") + "</div>" + (L2.length ? '<table class="tbl"><thead><tr><th class="c-nm">素材サイト</th><th class="c-by">共有</th><th class="c-t">最後の写し</th><th class="c-op"></th></tr></thead><tbody>' + L2.map(({ sc, own, x }) => '<tr data-a="termsGo" data-v="' + h(sc + "|" + x.id) + '"><td class="c-nm">' + fv(x) + '<span class="nmw"><b>' + h(x.name) + '</b><span class="mu">' + h(hostOf$2(x.terms)) + '</span></span></td><td class="c-by">' + h(own) + '</td><td class="c-t">' + termsCellOf(sc, x) + '</td><td class="c-op">' + btn("termsGo", sc + "|" + x.id, "開く", "sm") + "</td></tr>").join("") + "</tbody></table>" : '<div class="empty">規約のページを登録したサイトはありません</div>') + "</main>";
 }
 function kvRow(k, v) {
   return '<div class="kvg"><span class="k">' + k + '</span><span class="v">' + v + "</span></div>";
@@ -16135,7 +16309,7 @@ function table() {
   const L2 = filterSites(list(), st.kind, st.q), team2 = isProj(st.view), ed = canEdit();
   if (!list().length) return '<div class="empty"><b>素材サイトがありません</b>' + (ed ? '<div class="row">' + btn("rec", null, "おすすめから追加") + btn("add", null, svg("plus") + "サイトを追加", "pri") + "</div>" : "") + "</div>";
   if (!L2.length) return '<div class="empty">該当するサイトはありません</div>';
-  return '<table class="tbl"><thead><tr><th class="c-nm">名前</th><th class="c-k">種類</th>' + (logged() ? '<th class="c-t">規約の写し</th>' : "") + (team2 ? '<th class="c-by">追加したメンバー</th>' : "") + '<th class="c-op"></th></tr></thead><tbody>' + L2.map((s) => '<tr class="' + (st.sel === s.id ? "sel" : "") + '" data-a="sel" data-v="' + h(s.id) + '"><td class="c-nm">' + fv(s) + '<span class="nmw"><b>' + h(s.name) + '</b><span class="mu">' + h(hostOf$1(s.url)) + '</span></span></td><td class="c-k">' + s.kinds.map((k) => '<span class="tag">' + kindLabel(k) + "</span>").join("") + "</td>" + (logged() ? '<td class="c-t">' + termsCell(s) + "</td>" : "") + (team2 ? '<td class="c-by">' + h(s.byName || "") + "</td>" : "") + '<td class="c-op">' + openLink(s.url, "開く", "", s.id) + "</td></tr>").join("") + "</tbody></table>";
+  return '<table class="tbl"><thead><tr><th class="c-nm">名前</th><th class="c-k">種類</th>' + (logged() ? '<th class="c-t">規約の写し</th>' : "") + (team2 ? '<th class="c-by">追加したメンバー</th>' : "") + '<th class="c-op"></th></tr></thead><tbody>' + L2.map((s) => '<tr class="' + (st.sel === s.id ? "sel" : "") + '" data-a="sel" data-v="' + h(s.id) + '"><td class="c-nm">' + fv(s) + '<span class="nmw"><b>' + h(s.name) + '</b><span class="mu">' + h(hostOf$2(s.url)) + '</span></span></td><td class="c-k">' + s.kinds.map((k) => '<span class="tag">' + kindLabel(k) + "</span>").join("") + "</td>" + (logged() ? '<td class="c-t">' + termsCell(s) + "</td>" : "") + (team2 ? '<td class="c-by">' + h(s.byName || "") + "</td>" : "") + '<td class="c-op">' + openLink(s.url, "開く", "", s.id) + "</td></tr>").join("") + "</tbody></table>";
 }
 function main() {
   const p = proj(), ed = canEdit();
@@ -16201,7 +16375,7 @@ function sheet(title, body, foot) {
   return '<div class="shade" data-a="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">' + title + "</h2>" + body + '<div class="ft">' + foot + "</div></div></div>";
 }
 function dlg() {
-  const wd = worksDlg() || termsDlg() || shotsDlg();
+  const wd = worksDlg() || termsDlg() || shotsDlg() || loginsDlg();
   if (wd) return wd;
   if (st.dlg === "cred") {
     const f = st.form, sites = st.mine;
@@ -16226,7 +16400,7 @@ function dlg() {
       "おすすめの素材サイト",
       '<div class="recl">' + RECOMMENDED.map((r, i) => {
         const had = hasSite(L2, r.url);
-        return '<label class="rrow' + (had ? " had" : "") + '"><input type="checkbox" data-in="rec" value="' + i + '"' + (had ? " disabled checked" : st.rec[i] ? " checked" : "") + '><span class="fv" aria-hidden="true">' + h(mark$1(r.name)) + '</span><span class="grow"><b>' + h(r.name) + '</b><span class="mu">' + h(hostOf$1(r.url)) + "</span></span>" + r.kinds.map((k) => '<span class="tag">' + kindLabel(k) + "</span>").join("") + (had ? '<span class="mu">追加済み</span>' : "") + "</label>";
+        return '<label class="rrow' + (had ? " had" : "") + '"><input type="checkbox" data-in="rec" value="' + i + '"' + (had ? " disabled checked" : st.rec[i] ? " checked" : "") + '><span class="fv" aria-hidden="true">' + h(mark$1(r.name)) + '</span><span class="grow"><b>' + h(r.name) + '</b><span class="mu">' + h(hostOf$2(r.url)) + "</span></span>" + r.kinds.map((k) => '<span class="tag">' + kindLabel(k) + "</span>").join("") + (had ? '<span class="mu">追加済み</span>' : "") + "</label>";
       }).join("") + "</div>" + (st.err ? '<p class="er">' + h(st.err) + "</p>" : ""),
       '<span class="grow mu">' + (n ? n + " 件を選択" : "") + "</span>" + btn("close", null, "キャンセル") + '<button class="btn pri" data-a="recOk"' + (!n || st.busy ? " disabled" : "") + ">追加</button>"
     );
@@ -16277,7 +16451,7 @@ function dlg() {
   }
   if (st.dlg === "menu") {
     const t = me(), a = st.acct || {};
-    return '<div class="shade clear" data-a="shade"><div class="menu" role="menu"><div class="mh"><b>' + h(a.name || t && t.name || "") + '</b><span class="mu">' + h(a.email || t && t.email || "") + "</span></div>" + (DESK ? '<a role="menuitem" href="#" data-a="portal">Yahibo Studio</a><a role="menuitem" href="#" data-a="portal">アカウント</a>' : '<a role="menuitem" href="' + PORTAL + '">Yahibo Studio</a><a role="menuitem" href="' + PORTAL + '?acct=1">アカウント</a>') + "</div></div>";
+    return '<div class="shade clear" data-a="shade"><div class="menu" role="menu"><div class="mh"><b>' + h(a.name || t && t.name || "") + '</b><span class="mu">' + h(a.email || t && t.email || "") + "</span></div>" + (DESK ? '<a role="menuitem" href="#" data-a="portal">Yahibo Studio</a><a role="menuitem" href="#" data-a="portal">アカウント</a><a role="menuitem" href="#" data-a="lgDlg">素材サイトのログイン情報…</a>' : '<a role="menuitem" href="' + PORTAL + '">Yahibo Studio</a><a role="menuitem" href="' + PORTAL + '?acct=1">アカウント</a>') + "</div></div>";
   }
   return "";
 }
@@ -16363,6 +16537,7 @@ function draw() {
   mountPrev();
   shotsFill();
   shotsStage();
+  loginsLeave();
 }
 function engine() {
   const id2 = ls("ymb.engine");
@@ -16502,7 +16677,7 @@ function place() {
 function webView(t) {
   const s = t.site ? siteIn(t.scope, t.site) : null;
   const canTerms = s && s.terms && logged() && canEditScope(t.scope);
-  const bar = '<div class="wbar">' + ib("go", "back", "back", "戻る") + ib("go", "forward", "fwd", "進む") + (t.loading ? ib("go", "stop", "x", "止める") : ib("go", "reload", "reload", "再読み込み")) + '<form id="af" class="addr"><input data-in="addr" value="' + h(t.url) + '" placeholder="URL" aria-label="URL" spellcheck="false" autocomplete="off"></form>' + (canTerms ? btn("webTerms", t.id, st.saving === t.id ? "保存しています…" : "規約を保存", "sm") : "") + (s && t.url && logged() && canEditScope(t.scope) ? btn("shPick", t.id, "画面を撮影…", "sm") : "") + ib("pane", null, "pane", st.pane ? "パネルを閉じる" : "パネルを開く", st.pane ? "on" : "") + "</div>";
+  const bar = '<div class="wbar">' + ib("go", "back", "back", "戻る") + ib("go", "forward", "fwd", "進む") + (t.loading ? ib("go", "stop", "x", "止める") : ib("go", "reload", "reload", "再読み込み")) + '<form id="af" class="addr"><input data-in="addr" value="' + h(t.url) + '" placeholder="URL" aria-label="URL" spellcheck="false" autocomplete="off"></form>' + (canTerms ? btn("webTerms", t.id, st.saving === t.id ? "保存しています…" : "規約を保存", "sm") : "") + (s && t.url && logged() && canEditScope(t.scope) ? btn("shPick", t.id, "画面を撮影…", "sm") : "") + fillBtn(t) + ib("pane", null, "pane", st.pane ? "パネルを閉じる" : "パネルを開く", st.pane ? "on" : "") + "</div>";
   return '<main class="web">' + bar + '<div class="wvw">' + (t.url ? '<div class="wv" id="wv"></div>' : startPage()) + (st.pane && t.url ? webPane(t, s) : "") + "</div></main>";
 }
 const CLOUD_NAMES = { onedrive: "OneDrive", gdrive: "Google ドライブ", icloud: "iCloud Drive", dropbox: "Dropbox" };
@@ -16627,11 +16802,11 @@ function dlRow(r, short) {
   const c = r.ctx || {}, stt = r.state === "doing" ? '<span class="mu">ダウンロード中…</span>' : r.state === "fail" ? '<span class="tag warn">失敗</span>' : '<span class="mu">' + fmtSize(r.size) + "</span>";
   const ops = (r.state === "done" ? ib("dlOpen", r.id, "play", "開く") : "") + ib("dlShow", r.id, "folder", "フォルダーで表示") + (short ? "" : ib("dlForget", r.id, "x", "記録を削除"));
   if (short) return '<li><span class="grow"><b>' + h(r.name) + "</b>" + stt + (r.copies && r.copies.length ? '<span class="cpt">' + copyTags(r) + "</span>" : "") + "</span>" + ops + "</li>";
-  return '<tr><td class="c-nm"><span class="nmw"><b>' + h(r.name) + '</b><span class="mu">' + h(hostOf$1(r.page || r.url)) + '</span></span></td><td class="c-by">' + h(c.name || "") + '</td><td class="c-by">' + fmtAt(r.at) + '</td><td class="c-t">' + stt + '</td><td class="c-cp"><span class="cpt">' + copyTags(r) + '</span></td><td class="c-op"><span class="ops">' + ops + "</span></td></tr>";
+  return '<tr><td class="c-nm"><span class="nmw"><b>' + h(r.name) + '</b><span class="mu">' + h(hostOf$2(r.page || r.url)) + '</span></span></td><td class="c-by">' + h(c.name || "") + '</td><td class="c-by">' + fmtAt(r.at) + '</td><td class="c-t">' + stt + '</td><td class="c-cp"><span class="cpt">' + copyTags(r) + '</span></td><td class="c-op"><span class="ops">' + ops + "</span></td></tr>";
 }
 function webPane(t, s) {
   const L2 = st.dls.filter((r) => r.ctx && s ? r.ctx.site === s.id && r.ctx.scope === t.scope : false).slice(0, 12);
-  return '<aside class="rp wp" aria-label="サイトの情報"><div class="rpb">' + (s ? '<div class="fld"><label>素材サイト</label><div class="val"><b>' + h(s.name) + "</b></div></div>" + (s.credit ? '<div class="fld"><label>クレジットの書き方</label><div class="val">' + h(s.credit) + "</div></div>" : "") + (s.terms ? '<div class="fld"><label>利用規約</label><div class="row">' + btn("webGo", s.terms, "規約のページ", "sm") + "</div></div>" : "") : '<div class="mu">' + h(hostOf$1(t.url)) + "</div>") + '<div class="fld"><label>ダウンロード</label>' + (L2.length ? '<ul class="cps dls">' + L2.map((r) => dlRow(r, true)).join("") + "</ul>" : '<div class="mu">なし</div>') + '</div><div class="fld"><label>保存の場所</label><div class="val mu">' + h(st.conf.dir) + '</div></div><div class="fld"><label>ほかの保存先にも保存</label>' + destList(true) + "</div></div></aside>";
+  return '<aside class="rp wp" aria-label="サイトの情報"><div class="rpb">' + (s ? '<div class="fld"><label>素材サイト</label><div class="val"><b>' + h(s.name) + "</b></div></div>" + (s.credit ? '<div class="fld"><label>クレジットの書き方</label><div class="val">' + h(s.credit) + "</div></div>" : "") + (s.terms ? '<div class="fld"><label>利用規約</label><div class="row">' + btn("webGo", s.terms, "規約のページ", "sm") + "</div></div>" : "") : '<div class="mu">' + h(hostOf$2(t.url)) + "</div>") + '<div class="fld"><label>ダウンロード</label>' + (L2.length ? '<ul class="cps dls">' + L2.map((r) => dlRow(r, true)).join("") + "</ul>" : '<div class="mu">なし</div>') + "</div>" + loginPane(t) + '<div class="fld"><label>保存の場所</label><div class="val mu">' + h(st.conf.dir) + '</div></div><div class="fld"><label>ほかの保存先にも保存</label>' + destList(true) + "</div></div></aside>";
 }
 function dirList() {
   const sep = (p) => p.includes("\\") ? "\\" : "/", cur2 = st.conf.dir;
@@ -17192,6 +17367,7 @@ const ACT = {
   },
   ...TERMS_ACT,
   ...SHOTS_ACT,
+  ...LOGINS_ACT,
   full: () => {
     st.full = !st.full;
     draw();
@@ -17418,6 +17594,7 @@ document.addEventListener("change", (e) => {
   if (worksChange(k, el)) return;
   if (termsChange(k, el)) return;
   if (shotsChange(k, el)) return;
+  if (loginsChange(k, el)) return;
   if (k === "credSite") {
     const s = st.mine.find((y) => y.id === el.value);
     st.form.site = el.value;
@@ -17707,7 +17884,7 @@ window.addEventListener("focus", () => {
   await cloudCfg(API);
   draw();
   try {
-    await Promise.all([loadMine(), loadProjects(), loadAcct(), loadLatest("me"), loadDls(), loadConf(), loadLib()]);
+    await Promise.all([loadMine(), loadProjects(), loadAcct(), loadLatest("me"), loadDls(), loadConf(), loadLib(), loginsLoad()]);
   } catch (e) {
     st.err = e.message;
   }
