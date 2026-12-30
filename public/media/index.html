@@ -412,6 +412,8 @@ td.ckc,th.ckc{width:30px;padding-right:0}
 .shw{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:var(--mu)}
 .shvw{display:grid;gap:8px}.shvw p{margin:0}.shst{height:min(58vh,620px);overflow:auto;background:var(--bg1);border:1px solid var(--bd)}
 #shc{display:block;max-width:100%;margin:0 auto}#shc.tool{cursor:crosshair;touch-action:none}.shf{display:grid;gap:6px;justify-items:start}
+.shlv{display:flex;align-items:center;justify-content:center}.shlv video{max-width:100%;max-height:100%}#shcp{display:block;max-width:100%;margin:0 auto;cursor:crosshair;touch-action:none}
+.shpk{display:grid;gap:6px}.shpk .btn{justify-content:center}.shpk p{margin:0 0 8px}
 /*! Adobe Spectrum design tokens（@adobe/spectrum-tokens 15.9.1）
 Copyright 2026 Adobe
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License.
@@ -2099,10 +2101,10 @@ async function odPut(rel, blob, onp) {
     return okJson(r);
   }
   const s = await okJson(await req("od", odPath(rel) + ":/createUploadSession", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ item: { "@microsoft.graph.conflictBehavior": "rename" } }) }));
-  const C = 320 * 1024 * 16;
+  const C2 = 320 * 1024 * 16;
   let j = null;
-  for (let o = 0; o < blob.size; o += C) {
-    const e = Math.min(blob.size, o + C);
+  for (let o = 0; o < blob.size; o += C2) {
+    const e = Math.min(blob.size, o + C2);
     const r = await fetch(s.uploadUrl, { method: "PUT", headers: { "Content-Range": "bytes " + o + "-" + (e - 1) + "/" + blob.size }, body: blob.slice(o, e) });
     if (!r.ok && r.status !== 202) await okJson(r);
     j = r.status === 202 ? null : await r.json();
@@ -2290,8 +2292,8 @@ async function gPut(pv, meta2, blob, id2, onp) {
   if (!loc) throw new Error("アップロードを始められませんでした");
   const put2 = (o2) => isTm(pv) ? tmReq(pv, loc, o2) : fetch(loc, o2);
   if (!blob.size) return okJson(await put2({ method: "PUT", body: blob }));
-  const C = 256 * 1024 * (isTm(pv) ? 80 : 20);
-  let size2 = C, bad = 0, o = 0;
+  const C2 = 256 * 1024 * (isTm(pv) ? 80 : 20);
+  let size2 = C2, bad = 0, o = 0;
   const upto = (r) => {
     const m = /-(\d+)$/.exec(r.headers.get("range") || "");
     return m ? +m[1] + 1 : -1;
@@ -4242,7 +4244,7 @@ function fontsView() {
   F$1.mine.forEach(function(f) {
     have[f.fsId + "-" + f.weight] = 1;
   });
-  var cat = F$1.busy ? '<p class="mu">フォントの一覧を読み込んでいます…</p>' : F$1.err ? '<p class="mu">フォントの一覧を読み込めませんでした：' + h2(F$1.err) + "</p>" + btn2("fontRetry", null, "読み込み直す") : L2.length ? L2.slice(0, LIMIT).map(function(x) {
+  var cat2 = F$1.busy ? '<p class="mu">フォントの一覧を読み込んでいます…</p>' : F$1.err ? '<p class="mu">フォントの一覧を読み込めませんでした：' + h2(F$1.err) + "</p>" + btn2("fontRetry", null, "読み込み直す") : L2.length ? L2.slice(0, LIMIT).map(function(x) {
     var w = wOf(x), done = have[x.id + "-" + w], pr = F$1.prog[x.id];
     return '<div class="frow"><div class="fpv" data-fsp="' + h2(x.id) + '">' + h2(sampleOf()) + '</div><div class="fmeta"><b>' + h2(x.family) + '</b><span class="mu">' + h2([KIND[x.category] || x.category, x.license].filter(Boolean).join("・")) + '</span></div><div class="fops">' + ((x.weights || []).length > 1 ? '<select data-ch="fontW" data-v="' + h2(x.id) + '" aria-label="太さ">' + x.weights.map(function(n) {
       return '<option value="' + n + '"' + (n === w ? " selected" : "") + ">" + n + "</option>";
@@ -4251,7 +4253,7 @@ function fontsView() {
   var kinds = '<select data-ch="fontKind" aria-label="分類"><option value="">すべての分類</option>' + Object.keys(KIND).map(function(k) {
     return '<option value="' + k + '"' + (F$1.kind === k ? " selected" : "") + ">" + KIND[k] + "</option>";
   }).join("") + "</select>";
-  return '<main class="main fonts"><div class="hd"><h1>フォント</h1>' + btn2("fontFile", null, "ファイルから追加…") + '</div><p class="mu fnote">追加したフォントは、Matsuko Editor で使用できます。「探す」の一覧は Fontsource（Google Fonts と同じ SIL Open Font License などのフォント）です。</p><div class="ftool"><input data-in="fontQ" placeholder="フォントを検索" aria-label="フォントを検索" value="' + h2(F$1.q) + '"><input data-in="fontS" placeholder="見本の文" aria-label="見本の文" value="' + h2(F$1.sample) + '">' + kinds + '<label class="ck"><input type="checkbox" data-ch="fontJp"' + (F$1.jp ? " checked" : "") + ">日本語のフォントだけ</label></div>" + mine2 + '<section class="fsec"><h2>探す</h2>' + cat + "</section></main>";
+  return '<main class="main fonts"><div class="hd"><h1>フォント</h1>' + btn2("fontFile", null, "ファイルから追加…") + '</div><p class="mu fnote">追加したフォントは、Matsuko Editor で使用できます。「探す」の一覧は Fontsource（Google Fonts と同じ SIL Open Font License などのフォント）です。</p><div class="ftool"><input data-in="fontQ" placeholder="フォントを検索" aria-label="フォントを検索" value="' + h2(F$1.q) + '"><input data-in="fontS" placeholder="見本の文" aria-label="見本の文" value="' + h2(F$1.sample) + '">' + kinds + '<label class="ck"><input type="checkbox" data-ch="fontJp"' + (F$1.jp ? " checked" : "") + ">日本語のフォントだけ</label></div>" + mine2 + '<section class="fsec"><h2>探す</h2>' + cat2 + "</section></main>";
 }
 function fontsAfter() {
   if (!F$1.cat) return;
@@ -4800,6 +4802,11 @@ function slices(w, h2, pw, ph) {
     if (y + n >= h2) return o;
   }
 }
+function scrollYs(h2, vh, max2) {
+  const o = [0], end = Math.max(0, h2 - vh);
+  for (let y = vh; y < end + vh - 1 && o.length < max2; y += vh) o.push(Math.min(y, end));
+  return o;
+}
 let X$1 = null, V = null, M = null;
 function shotsInit(x) {
   X$1 = x;
@@ -4985,7 +4992,7 @@ function shotsSec(sc, site, id2) {
   const loc = LOC[k] || [], L2 = (c.shots || []).concat(loc), ed = X$1.canEditScope(sc), old = X$1.oldShot(id2);
   if (!L2.length && !ed && !old) return "";
   const warn2 = sc !== "me" && loc.length ? '<div class="shw"><span>' + loc.length + " 件はこの端末だけにあり、メンバーには表示されません" + (where(sc) ? "" : "。チームの保存場所を設定すると共有できます") + "</span>" + (where(sc) && ed ? X$1.btn("shSend", k, "チームに共有", "sm") : "") + "</div>" : "";
-  return '<section class="shs" data-shk="' + X$1.h(k) + '"><div class="sh"><h2>画像</h2><span class="mu">' + (L2.length ? L2.length + " 件" : "") + '</span><span class="grow"></span>' + (old && ed ? X$1.btn("shOld", k, "以前のスクリーンショットを追加", "sm") : "") + (ed ? X$1.btn("shAdd", k, "画像を追加…", "sm") : "") + "</div>" + warn2 + (L2.length ? '<div class="shg">' + L2.map((x, i) => '<button class="sht" data-a="shOpen" data-v="' + X$1.h(k + "|" + i) + '" title="' + X$1.h(x.name) + '">' + (x.type === "application/pdf" ? '<span class="shp">PDF</span>' : '<img data-shi="' + X$1.h(x.id) + '" alt="">') + '<span class="mu">' + X$1.h(x.name) + "</span></button>").join("") + "</div>" : ed ? '<p class="mu shd">ここにドラッグするか、コピーした画像を貼り付けて追加できます</p>' : "") + "</section>";
+  return '<section class="shs" data-shk="' + X$1.h(k) + '"><div class="sh"><h2>画像</h2><span class="mu">' + (L2.length ? L2.length + " 件" : "") + '</span><span class="grow"></span>' + (old && ed ? X$1.btn("shOld", k, "以前のスクリーンショットを追加", "sm") : "") + (ed && CANCAP() ? X$1.btn("shLive", k, "画面を撮影…", "sm") : "") + (ed ? X$1.btn("shAdd", k, "画像を追加…", "sm") : "") + "</div>" + warn2 + (L2.length ? '<div class="shg">' + L2.map((x, i) => '<button class="sht" data-a="shOpen" data-v="' + X$1.h(k + "|" + i) + '" title="' + X$1.h(x.name) + '">' + (x.type === "application/pdf" ? '<span class="shp">PDF</span>' : '<img data-shi="' + X$1.h(x.id) + '" alt="">') + '<span class="mu">' + X$1.h(x.name) + "</span></button>").join("") + "</div>" : ed ? '<p class="mu shd">ここにドラッグするか、コピーした画像を貼り付けて追加できます</p>' : "") + "</section>";
 }
 const TH = {};
 async function render(b, ed, w, whole) {
@@ -5026,6 +5033,8 @@ const TOOLS = [["c", "切り抜き"], ["b", "黒塗り"], ["r", "枠線"]];
 function shotsDlg() {
   const st2 = X$1 && X$1.st;
   if (!st2) return "";
+  if (C && st2.dlg !== C.dlg) capEnd();
+  if (C) return capDlg();
   if (st2.dlg === "shv" && V) {
     const x = V.L[V.i], ed = V.can, pdf = x.type === "application/pdf";
     if (V.del) return X$1.sheet("画像を削除", "<p>「" + X$1.h(x.name) + "」を削除しますか？</p>" + (V.sc === "me" ? "" : '<p class="mu">チームのメンバー全員の画面から削除されます。</p>') + err$1(), X$1.btn("shDelNo", null, "キャンセル") + X$1.btn("shDelOk", null, "削除", "dng"));
@@ -5047,6 +5056,7 @@ function shotsDlg() {
 const err$1 = () => X$1.st.err ? '<p class="er">' + X$1.h(X$1.st.err) + "</p>" : "";
 let IMG = { id: "", m: null };
 async function shotsStage() {
+  if (C) capStage();
   if (!V || X$1.st.dlg !== "shv" || V.del) return;
   const x = V.L[V.i], v = V;
   if (x.type === "application/pdf") return;
@@ -5193,7 +5203,282 @@ document.addEventListener("drop", (e) => {
   e.preventDefault();
   if (!take(imgs(e.dataTransfer))) X$1.toast("画像か PDF を追加できます");
 });
+const CANCAP = () => !X$1.DESK && !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !matchMedia("(pointer: coarse)").matches;
+let C = null;
+function capEnd() {
+  if (C && C.stream) C.stream.getTracks().forEach((t) => t.stop());
+  C = null;
+}
+function capDlg() {
+  const st2 = X$1.st, b = st2.busy ? " disabled" : "";
+  if (C.dlg === "shpick") return X$1.sheet("規約の画面を撮影", '<div class="shpk"><button class="btn" data-a="shSnap">表示中の画面</button><p class="mu">撮影したあとで、必要な範囲を選べます。</p><button class="btn" data-a="shFull">ページ全体</button><p class="mu">上から下まで自動でスクロールして撮影します。</p></div>', X$1.btn("shCapEnd", null, "キャンセル"));
+  if (C.cv) return X$1.sheet(
+    "撮影した画面",
+    '<div class="shvw"><p class="mu">必要な範囲だけを保存するときは、ドラッグして選んでください。</p><div class="shst"><canvas id="shcp" class="tool"></canvas></div>' + err$1() + "</div>",
+    (C.box ? X$1.btn("shBoxNo", null, "範囲の選択を解除") : "") + '<span class="grow"></span>' + X$1.btn(C.stream ? "shRetake" : "shCapEnd", null, C.stream ? "撮り直す" : "キャンセル") + '<button class="btn pri" data-a="shCapAdd"' + b + ">" + (C.box ? "選んだ範囲を追加" : "追加") + "</button>"
+  ).replace('class="sheet"', 'class="sheet wide"');
+  return X$1.sheet(
+    "画面を撮影",
+    '<div class="shvw"><p class="mu">規約のページを表示して「撮影」を押してください。ページをスクロールすると、続けて撮影できます。</p><div class="shst shlv" id="shlv"></div>' + (C.n ? '<p class="mu">' + C.n + " 件を追加しました</p>" : "") + err$1() + "</div>",
+    X$1.btn("shCapEnd", null, C.n ? "終了" : "キャンセル") + '<button class="btn pri" data-a="shShoot"' + b + ">撮影</button>"
+  ).replace('class="sheet"', 'class="sheet wide"');
+}
+function capStage(tmp) {
+  if (!C) return;
+  const v = document.getElementById("shlv");
+  if (v && C.video && C.video.parentNode !== v) {
+    v.appendChild(C.video);
+    C.video.play().catch(() => {
+    });
+  }
+  const c = document.getElementById("shcp"), b = tmp || C.box;
+  if (c && C.cv) paintShot(c, C.cv, C.cv.width, C.cv.height, b ? { c: b } : null, 1640, true);
+}
+let CD = null;
+const cat = (e) => {
+  const r = document.getElementById("shcp").getBoundingClientRect();
+  return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+};
+document.addEventListener("pointerdown", (e) => {
+  if (!C || !C.cv || e.button || e.target.id !== "shcp") return;
+  e.preventDefault();
+  try {
+    e.target.setPointerCapture(e.pointerId);
+  } catch (x) {
+  }
+  CD = cat(e);
+});
+document.addEventListener("pointermove", (e) => {
+  if (CD && C && document.getElementById("shcp")) capStage(toBox(CD, cat(e)));
+});
+document.addEventListener("pointerup", (e) => {
+  if (!CD) return;
+  const a = CD;
+  CD = null;
+  if (!C || !document.getElementById("shcp")) return;
+  const b = toBox(a, cat(e));
+  if (b) C.box = b;
+  X$1.draw();
+});
+document.addEventListener("pointercancel", () => {
+  CD = null;
+  capStage();
+});
+const two = (n) => String(n).padStart(2, "0");
+function shotName(i) {
+  const d = /* @__PURE__ */ new Date();
+  return "規約の画面 " + d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + " " + two(d.getHours()) + two(d.getMinutes()) + two(d.getSeconds()) + (i ? " (" + i + ")" : "");
+}
+async function toFile(c, i) {
+  const b = await new Promise((ok) => c.toBlob(ok, "image/png"));
+  if (!b) throw new Error("画像を作成できませんでした");
+  if (b.size <= 6e6) return new File([b], shotName(i) + ".png", { type: "image/png" });
+  return new File([await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.9))], shotName(i) + ".jpg", { type: "image/jpeg" });
+}
+const canvas = (w, h2) => {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h2;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, w, h2);
+  return c;
+};
+async function copyFor(sc, site, url) {
+  const L2 = (await X$1.api("media/terms?scope=" + encodeURIComponent(sc) + "&site=" + encodeURIComponent(site))).copies || [];
+  if (L2.length) return L2[0].id;
+  const j = await X$1.api("media/terms/text", { scope: sc, site, url, plain: "画像だけの写し（" + X$1.at(Date.now()) + "）" });
+  return j.copy ? j.copy.id : j.last.id;
+}
+const nap = (ms) => new Promise((ok) => {
+  setTimeout(ok, ms);
+});
+const png = async (tab) => createImageBitmap(new Blob([await X$1.call("mb_tab_png", { id: tab })], { type: "image/png" }));
+async function fullPage(tab) {
+  const PART = 5e3, MAX2 = 80, out = [], parts = {};
+  let W2 = 0, k = 0, cut2 = false;
+  const go2 = (act2, y) => X$1.call("mb_tab_scroll", { id: tab, act: act2, y });
+  const flush2 = async (upto, h2) => {
+    for (const i of Object.keys(parts).map(Number).sort((a, b2) => a - b2)) if ((i + 1) * PART <= upto) {
+      const p = parts[i];
+      delete parts[i];
+      const n = Math.min(PART, h2 - i * PART);
+      if (n < 1) continue;
+      const c = canvas(W2, Math.max(1, Math.round(n * k)));
+      c.getContext("2d").drawImage(p, 0, 0);
+      p.width = 0;
+      out.push(await toFile(c, out.length + 1));
+      c.width = 0;
+    }
+  };
+  let b = await go2("begin", 0), url = b.url;
+  try {
+    for (let i = 0; ; i++) {
+      const ys = scrollYs(b.h, b.vh, MAX2);
+      if (i >= ys.length) {
+        cut2 = b.h > ys[ys.length - 1] + b.vh + 1;
+        break;
+      }
+      b = await go2("move", ys[i]);
+      if (b.url !== url || X$1.st.tab !== tab || X$1.st.dlg) throw new Error("撮影中にページやタブが切り替わったため、中止しました");
+      await nap(i ? 260 : 400);
+      if (i % 4 === 0) X$1.toast("ページ全体を撮影しています（" + (i + 1) + "/" + ys.length + "）");
+      const m = await png(tab);
+      if (!W2) {
+        W2 = Math.min(m.width, 1600);
+        k = W2 / b.w;
+      }
+      for (let q2 = Math.floor(b.y / PART); q2 * PART < b.y + b.vh; q2++) {
+        if (!parts[q2]) parts[q2] = canvas(W2, Math.round(PART * k));
+        parts[q2].getContext("2d").drawImage(m, 0, (b.y - q2 * PART) * k, W2, m.height * W2 / m.width);
+      }
+      m.close();
+      await flush2(b.y, b.h);
+    }
+    await flush2(Infinity, Math.min(b.h, b.y + b.vh));
+  } finally {
+    await go2("end", 0).catch(() => {
+    });
+  }
+  if (out.length === 1) out[0] = new File([out[0]], out[0].name.replace(" (1)", ""), { type: out[0].type });
+  return { files: out, url, cut: cut2 };
+}
 const SHOTS_ACT = {
+  /* ブラウザ版：押したときに、すぐ画面の共有を始める（押した操作の中でしか始められない） */
+  shLive: async (v) => {
+    const [sc, site, id2] = v.split("|");
+    let s;
+    try {
+      const o = { video: { frameRate: 5 }, audio: false, selfBrowserSurface: "exclude" };
+      if (window.CaptureController) {
+        o.controller = new window.CaptureController();
+        try {
+          o.controller.setFocusBehavior("no-focus-change");
+        } catch (e) {
+        }
+      }
+      s = await navigator.mediaDevices.getDisplayMedia(o);
+    } catch (e) {
+      if (!e || e.name !== "NotAllowedError") X$1.toast("画面を撮影できませんでした");
+      return;
+    }
+    capEnd();
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.srcObject = s;
+    C = { dlg: "shlive", sc, site, id: id2, stream: s, video, n: 0 };
+    const me2 = C;
+    s.getVideoTracks()[0].addEventListener("ended", () => {
+      if (C === me2) {
+        C.stream = null;
+        if (C.cv) X$1.draw();
+        else {
+          capEnd();
+          X$1.close();
+        }
+      }
+    });
+    X$1.st.err = "";
+    X$1.st.busy = false;
+    X$1.st.dlg = "shlive";
+    X$1.draw();
+  },
+  shShoot: () => {
+    const v = C.video;
+    if (!v.videoWidth) {
+      X$1.st.err = "画面を読み込んでいます。少し待ってから、もう一度押してください";
+      X$1.draw();
+      return;
+    }
+    X$1.st.err = "";
+    const c = canvas(v.videoWidth, v.videoHeight);
+    c.getContext("2d").drawImage(v, 0, 0);
+    C.cv = c;
+    C.box = null;
+    X$1.draw();
+  },
+  shRetake: () => {
+    C.cv = null;
+    C.box = null;
+    X$1.st.err = "";
+    X$1.draw();
+  },
+  shBoxNo: () => {
+    C.box = null;
+    X$1.draw();
+  },
+  shCapEnd: () => {
+    capEnd();
+    X$1.close();
+  },
+  shCapAdd: () => busy(async () => {
+    const me2 = C, m = me2.cv, b = me2.box || [0, 0, 1, 1], w = Math.max(1, Math.round(b[2] * m.width)), h2 = Math.max(1, Math.round(b[3] * m.height)), c = canvas(w, h2);
+    c.getContext("2d").drawImage(m, -Math.round(b[0] * m.width), -Math.round(b[1] * m.height));
+    const f = await toFile(c, 0);
+    if (!me2.id) me2.id = await copyFor(me2.sc, me2.site, me2.url);
+    const n = await addShots(me2.sc, me2.site, me2.id, [f]);
+    if (!n) throw new Error("画像を追加できませんでした");
+    if (C !== me2) return;
+    me2.n += n;
+    me2.cv = null;
+    me2.box = null;
+    if (!me2.stream) {
+      capEnd();
+      X$1.close();
+    }
+  }),
+  /* デスクトップ版：開いているページ */
+  shPick: (v) => {
+    const t = X$1.tab(v);
+    if (!t || X$1.st.saving) return;
+    C = { dlg: "shpick", sc: t.scope, site: t.site, tab: v, n: 0 };
+    X$1.st.err = "";
+    X$1.st.busy = false;
+    X$1.st.dlg = "shpick";
+    X$1.draw();
+  },
+  shSnap: async () => {
+    const me2 = C;
+    X$1.st.dlg = "";
+    C = null;
+    X$1.st.saving = me2.tab;
+    X$1.draw();
+    let cv = null;
+    try {
+      await nap(450);
+      const b = await X$1.call("mb_tab_scroll", { id: me2.tab, act: "end", y: -1 }), m = await png(me2.tab);
+      cv = canvas(m.width, m.height);
+      cv.getContext("2d").drawImage(m, 0, 0);
+      m.close();
+      me2.url = b.url;
+    } catch (e) {
+      X$1.toast(e && e.message || String(e));
+    }
+    X$1.st.saving = "";
+    if (cv && !X$1.st.dlg) {
+      C = Object.assign(me2, { cv, dlg: "shcap" });
+      X$1.st.dlg = "shcap";
+    }
+    X$1.draw();
+  },
+  shFull: async () => {
+    const me2 = C;
+    X$1.st.dlg = "";
+    C = null;
+    X$1.st.saving = me2.tab;
+    X$1.draw();
+    try {
+      await nap(450);
+      const r = await fullPage(me2.tab), id2 = await copyFor(me2.sc, me2.site, r.url);
+      const n = await addShots(me2.sc, me2.site, id2, r.files);
+      if (n && r.cut) X$1.toast("ページが長いため、途中まで追加しました");
+    } catch (e) {
+      X$1.toast(e && e.message || String(e));
+    }
+    X$1.st.saving = "";
+    X$1.draw();
+  },
   shAdd: (v) => {
     const [sc, site, id2] = v.split("|");
     files((L2) => addShots(sc, site, id2, L2));
@@ -15702,6 +15987,7 @@ termsInit({ st, api, me, h, btn, sheet, toast, day: fmtDay, draw: () => draw(), 
 shotsInit({
   st,
   DESK,
+  tab: (id2) => st.tabsList.find((x) => x.id === id2),
   api,
   call,
   h,
@@ -16216,7 +16502,7 @@ function place() {
 function webView(t) {
   const s = t.site ? siteIn(t.scope, t.site) : null;
   const canTerms = s && s.terms && logged() && canEditScope(t.scope);
-  const bar = '<div class="wbar">' + ib("go", "back", "back", "戻る") + ib("go", "forward", "fwd", "進む") + (t.loading ? ib("go", "stop", "x", "止める") : ib("go", "reload", "reload", "再読み込み")) + '<form id="af" class="addr"><input data-in="addr" value="' + h(t.url) + '" placeholder="URL" aria-label="URL" spellcheck="false" autocomplete="off"></form>' + (canTerms ? btn("webTerms", t.id, st.saving === t.id ? "保存しています…" : "規約を保存", "sm") : "") + ib("pane", null, "pane", st.pane ? "パネルを閉じる" : "パネルを開く", st.pane ? "on" : "") + "</div>";
+  const bar = '<div class="wbar">' + ib("go", "back", "back", "戻る") + ib("go", "forward", "fwd", "進む") + (t.loading ? ib("go", "stop", "x", "止める") : ib("go", "reload", "reload", "再読み込み")) + '<form id="af" class="addr"><input data-in="addr" value="' + h(t.url) + '" placeholder="URL" aria-label="URL" spellcheck="false" autocomplete="off"></form>' + (canTerms ? btn("webTerms", t.id, st.saving === t.id ? "保存しています…" : "規約を保存", "sm") : "") + (s && t.url && logged() && canEditScope(t.scope) ? btn("shPick", t.id, "画面を撮影…", "sm") : "") + ib("pane", null, "pane", st.pane ? "パネルを閉じる" : "パネルを開く", st.pane ? "on" : "") + "</div>";
   return '<main class="web">' + bar + '<div class="wvw">' + (t.url ? '<div class="wv" id="wv"></div>' : startPage()) + (st.pane && t.url ? webPane(t, s) : "") + "</div></main>";
 }
 const CLOUD_NAMES = { onedrive: "OneDrive", gdrive: "Google ドライブ", icloud: "iCloud Drive", dropbox: "Dropbox" };
