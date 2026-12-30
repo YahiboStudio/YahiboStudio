@@ -404,6 +404,14 @@ td.ckc,th.ckc{width:30px;padding-right:0}
 .tpkr.tpkh{border-top:1px solid var(--dv);margin-top:4px;padding-top:8px}.tpkr.tpkh>span{font-weight:600}
 .tpkr:hover{background:var(--bg1)}.tpkl.only .tpkr:not(.on){display:none}
 @media (pointer:coarse){.tpkr{padding:9px 6px}}
+/* 規約の写しの画像 */
+.shs{margin:0 0 18px}.shs .sh{margin-bottom:8px}.shg{display:flex;flex-wrap:wrap;gap:12px}
+.sht{width:132px;display:grid;gap:4px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.sht img,.shp{display:flex;align-items:center;justify-content:center;width:132px;height:96px;object-fit:cover;object-position:top;background:var(--bg1);border:1px solid var(--bd);color:var(--mu)}
+.sht .mu{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.shw{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:var(--mu)}
+.shvw{display:grid;gap:8px}.shvw p{margin:0}.shst{height:min(58vh,620px);overflow:auto;background:var(--bg1);border:1px solid var(--bd)}
+#shc{display:block;max-width:100%;margin:0 auto}#shc.tool{cursor:crosshair;touch-action:none}.shf{display:grid;gap:6px;justify-items:start}
 /*! Adobe Spectrum design tokens（@adobe/spectrum-tokens 15.9.1）
 Copyright 2026 Adobe
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License.
@@ -474,11 +482,11 @@ const sig = (e) => e.tagName + "." + (e.classList[0] || "") + "#" + (e.id || "")
 function keepScroll(opt2 = {}) {
   const recs = /* @__PURE__ */ new Map();
   const doc2 = document.scrollingElement || document.documentElement;
-  const keyOf = (el) => {
+  const keyOf2 = (el) => {
     const d = el.closest("[role=dialog],[role=alertdialog]");
     return (opt2.screen ? opt2.screen(el) : "") + (d ? "|" + plain(d.getAttribute("aria-label") || d.querySelector("h1,h2,h3")?.textContent || "") : "");
   };
-  const put = (el, r) => {
+  const put2 = (el, r) => {
     const y = Math.min(r.y, el.scrollHeight - el.clientHeight), x = Math.min(r.x, el.scrollWidth - el.clientWidth);
     if (y > el.scrollTop) el.scrollTop = y;
     if (x > el.scrollLeft) el.scrollLeft = x;
@@ -487,12 +495,12 @@ function keepScroll(opt2 = {}) {
   document.addEventListener("scroll", (e) => {
     const el = e.target === document ? doc2 : e.target;
     if (!(el instanceof Element) || opt2.skip && el.matches(opt2.skip)) return;
-    const y = el.scrollTop, x = el.scrollLeft, o = recs.get(el), k = keyOf(el);
+    const y = el.scrollTop, x = el.scrollLeft, o = recs.get(el), k = keyOf2(el);
     if (o && o.k === k && y < o.y - 1 && el.scrollHeight - el.clientHeight <= y + 1) {
       if (!o.till) o.till = Date.now() + HOLD;
       return;
     }
-    if (o && o.till && y <= o.y && put(el, o) && Math.abs(el.scrollTop - o.y) <= 1) {
+    if (o && o.till && y <= o.y && put2(el, o) && Math.abs(el.scrollTop - o.y) <= 1) {
       o.till = 0;
       return;
     }
@@ -538,21 +546,21 @@ function keepScroll(opt2 = {}) {
     const now2 = Date.now();
     [...recs].forEach(([el, r]) => {
       if (el.isConnected) {
-        if (r.till && (now2 > r.till || keyOf(el) !== r.k)) {
+        if (r.till && (now2 > r.till || keyOf2(el) !== r.k)) {
           r.till = 0;
           r.y = el.scrollTop;
           r.x = el.scrollLeft;
         } else if (r.till) {
-          if (put(el, r)) r.till = 0;
-        } else if (!el.scrollTop && !el.scrollLeft && ms.some((m) => [...m.removedNodes].some((q2) => q2.contains(el)))) put(el, r);
+          if (put2(el, r)) r.till = 0;
+        } else if (!el.scrollTop && !el.scrollLeft && ms.some((m) => [...m.removedNodes].some((q2) => q2.contains(el)))) put2(el, r);
         return;
       }
       const to = twin(el, ms);
       recs.delete(el);
-      if (!to || to.scrollTop || to.scrollLeft || keyOf(to) !== r.k || opt2.skip && to.matches(opt2.skip)) return;
+      if (!to || to.scrollTop || to.scrollLeft || keyOf2(to) !== r.k || opt2.skip && to.matches(opt2.skip)) return;
       const left = r.till ? r.till : now2 + HOLD;
       if (now2 > left) return;
-      recs.set(to, { ...r, till: put(to, r) ? 0 : left });
+      recs.set(to, { ...r, till: put2(to, r) ? 0 : left });
     });
   };
   const mo = new MutationObserver(run2);
@@ -636,7 +644,7 @@ function copyText(t) {
 }
 let PG = null;
 let E$1, BOX = null, BACK = null;
-let V$1 = "load", ERR = "", PICK = false, BUSY = false, ED = "", N = 0;
+let V$2 = "load", ERR = "", PICK = false, BUSY = false, ED = "", N = 0;
 let L = null, T$3 = null;
 let MQ = "";
 const matRow = (x, pick) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h$1(x.name) + '</b><span class="ytm-mu">' + (x.by ? "<span data-noi18n>" + h$1(x.by) + "</span>　" : "") + h$1(new Date(x.at).toLocaleDateString("ja-JP")) + "</span></div></div>";
@@ -657,7 +665,7 @@ const cur$1 = () => (L || []).find((t) => t.id === T$3?.id) || null;
 const btn$1 = (label, a, v = "", k = "") => '<button type="button" class="' + E$1.c.b + (k === "pri" ? " " + E$1.c.pri : k === "s" ? " " + E$1.c.s + " ytm-s" : "") + '" data-ytm="' + a + '"' + (v ? ' data-v="' + h$1(v) + '"' : "") + ">" + h$1(label) + "</button>";
 const field = (id2, label, v = "", x = "") => '<label class="ytm-f"><span>' + h$1(label) + '</span><input id="' + id2 + '" maxlength="' + (id2 === "ytmCode" ? 400 : 80) + '" autocomplete="off" value="' + h$1(v) + '"' + x + "></label>";
 const when = (t) => t ? new Date(t).toLocaleDateString("ja-JP", { year: "numeric", month: "numeric", day: "numeric" }) : "";
-const inPage = () => !!PG && ["load", "err", "list", "team"].includes(V$1);
+const inPage = () => !!PG && ["load", "err", "list", "team"].includes(V$2);
 function frame(title, body, foot, w = 600) {
   if (PG) {
     if (inPage()) {
@@ -673,12 +681,12 @@ function frame(title, body, foot, w = 600) {
   }
   if (!BOX) return;
   const a = document.activeElement, key2 = a && BOX.contains(a) ? a.dataset.ytm ? '[data-ytm="' + a.dataset.ytm + '"]' + (a.dataset.v ? '[data-v="' + CSS.escape(a.dataset.v) + '"]' : "") : a.id ? "#" + a.id : "" : "";
-  const top = BOX.querySelector(".ytm-b")?.scrollTop || 0, same = BOX.dataset.v === V$1;
+  const top = BOX.querySelector(".ytm-b")?.scrollTop || 0, same = BOX.dataset.v === V$2;
   const moved = !!BOX.dataset.v;
-  BOX.dataset.v = V$1;
+  BOX.dataset.v = V$2;
   if (inPage()) {
     const at2 = scroller(PG), y = at2?.scrollTop || 0;
-    BOX.innerHTML = "<h1>" + h$1(V$1 === "team" ? "チームの管理" : "チーム") + "</h1>" + (foot ? '<div class="phacts">' + foot + "</div>" : "") + body;
+    BOX.innerHTML = "<h1>" + h$1(V$2 === "team" ? "チームの管理" : "チーム") + "</h1>" + (foot ? '<div class="phacts">' + foot + "</div>" : "") + body;
     if (same) {
       if (at2) at2.scrollTop = y;
       if (key2) BOX.querySelector(key2)?.focus({ preventScroll: true });
@@ -698,22 +706,22 @@ function scroller(e) {
   for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
   return document.scrollingElement;
 }
-const err$1 = () => '<p class="ytm-er" role="alert">' + h$1(ERR) + "</p>";
+const err$2 = () => '<p class="ytm-er" role="alert">' + h$1(ERR) + "</p>";
 function draw$1() {
   if (!BOX) return;
-  if (V$1 === "load") return frame(PICK ? "プロジェクトを選ぶ" : "チームの管理", '<p class="ytm-mu">読み込んでいます…</p>', PG ? "" : btn$1("閉じる", "close"));
-  if (V$1 === "err") return frame("チームの管理", '<p class="ytm-er">チームを読み込めませんでした：' + h$1(ERR) + "</p>", PG ? btn$1("チームの一覧", "list") : btn$1("閉じる", "close", "", "pri"));
-  if (V$1 === "mat") return frame("チームの素材を選ぶ", '<label class="ytm-f"><span>素材を検索</span><input id="ytmMq" type="search" autocomplete="off" value="' + h$1(MQ) + '"></label><div class="ytm-ml">' + matList() + "</div>" + err$1(), btn$1("キャンセル", "close"), 520);
-  if (V$1 === "list") return list$2();
-  if (V$1 === "team") return team();
-  if (V$1 === "ask" && Q) return frame(Q.t, "<p>" + h$1(Q.m) + "</p>", btn$1("キャンセル", "team") + btn$1(Q.yes, "yes", "", "pri"), 440);
-  if (V$1 === "code" && T$3) return frame("招待コード", '<div class="ytm-big">' + h$1(T$3.code) + '</div><p class="ytm-mu ytm-c">' + h$1(E$1.site.replace(/^https?:\/\//, "").replace(/\/$/, "")) + "</p>", btn$1("閉じる", "team", "", "pri"), 720);
-  const nm = E$1.me().name || "", back = btn$1("キャンセル", V$1 === "pj" || V$1 === "me" || V$1 === "inv" ? "team" : "list");
-  if (V$1 === "new") return frame("チームを作成", field("ytmTeam", "チームの名前", "") + field("ytmPj", "最初のプロジェクトの名前", "新しいプロジェクト") + field("ytmName", "表示名", nm) + (isAcct() ? '<div class="ytm-f"><span>招待するメンバー（あとからでも招待できます）</span></div>' + ivBox() + '<div class="ytm-sv">' + svBody() + "</div>" : "") + err$1(), back + btn$1("作成", "go", "", "pri"), 520);
-  if (V$1 === "inv") return frame("メンバーを招待", ivBox() + '<p class="ytm-mu">招待された人が「参加する」を押すと、「' + h$1(T$3?.name) + "」のメンバーになります。</p>" + err$1(), back + btn$1("招待する", "go", "", "pri"), 520);
-  if (V$1 === "join") return frame("招待コードで参加", field("ytmCode", "招待コード", "", ' class="ytm-cd" autocapitalize="characters"') + field("ytmName", "表示名", nm) + '<p class="ytm-mu">参加すると、最初は閲覧者になります。</p>' + err$1(), back + btn$1("参加する", "go", "", "pri"), 440);
-  if (V$1 === "pj") return frame("プロジェクトを作成", field("ytmPj", "プロジェクトの名前", "新しいプロジェクト") + '<p class="ytm-mu">「' + h$1(T$3?.name) + "」のメンバー全員が使えます。</p>" + err$1(), back + btn$1("作成", "go", "", "pri"), 440);
-  if (V$1 === "me") return frame("表示名を変更", field("ytmName", "表示名", mine()?.name || nm) + err$1(), back + btn$1("変更", "go", "", "pri"), 440);
+  if (V$2 === "load") return frame(PICK ? "プロジェクトを選ぶ" : "チームの管理", '<p class="ytm-mu">読み込んでいます…</p>', PG ? "" : btn$1("閉じる", "close"));
+  if (V$2 === "err") return frame("チームの管理", '<p class="ytm-er">チームを読み込めませんでした：' + h$1(ERR) + "</p>", PG ? btn$1("チームの一覧", "list") : btn$1("閉じる", "close", "", "pri"));
+  if (V$2 === "mat") return frame("チームの素材を選ぶ", '<label class="ytm-f"><span>素材を検索</span><input id="ytmMq" type="search" autocomplete="off" value="' + h$1(MQ) + '"></label><div class="ytm-ml">' + matList() + "</div>" + err$2(), btn$1("キャンセル", "close"), 520);
+  if (V$2 === "list") return list$2();
+  if (V$2 === "team") return team();
+  if (V$2 === "ask" && Q) return frame(Q.t, "<p>" + h$1(Q.m) + "</p>", btn$1("キャンセル", "team") + btn$1(Q.yes, "yes", "", "pri"), 440);
+  if (V$2 === "code" && T$3) return frame("招待コード", '<div class="ytm-big">' + h$1(T$3.code) + '</div><p class="ytm-mu ytm-c">' + h$1(E$1.site.replace(/^https?:\/\//, "").replace(/\/$/, "")) + "</p>", btn$1("閉じる", "team", "", "pri"), 720);
+  const nm = E$1.me().name || "", back = btn$1("キャンセル", V$2 === "pj" || V$2 === "me" || V$2 === "inv" ? "team" : "list");
+  if (V$2 === "new") return frame("チームを作成", field("ytmTeam", "チームの名前", "") + field("ytmPj", "最初のプロジェクトの名前", "新しいプロジェクト") + field("ytmName", "表示名", nm) + (isAcct() ? '<div class="ytm-f"><span>招待するメンバー（あとからでも招待できます）</span></div>' + ivBox() + '<div class="ytm-sv">' + svBody() + "</div>" : "") + err$2(), back + btn$1("作成", "go", "", "pri"), 520);
+  if (V$2 === "inv") return frame("メンバーを招待", ivBox() + '<p class="ytm-mu">招待された人が「参加する」を押すと、「' + h$1(T$3?.name) + "」のメンバーになります。</p>" + err$2(), back + btn$1("招待する", "go", "", "pri"), 520);
+  if (V$2 === "join") return frame("招待コードで参加", field("ytmCode", "招待コード", "", ' class="ytm-cd" autocapitalize="characters"') + field("ytmName", "表示名", nm) + '<p class="ytm-mu">参加すると、最初は閲覧者になります。</p>' + err$2(), back + btn$1("参加する", "go", "", "pri"), 440);
+  if (V$2 === "pj") return frame("プロジェクトを作成", field("ytmPj", "プロジェクトの名前", "新しいプロジェクト") + '<p class="ytm-mu">「' + h$1(T$3?.name) + "」のメンバー全員が使えます。</p>" + err$2(), back + btn$1("作成", "go", "", "pri"), 440);
+  if (V$2 === "me") return frame("表示名を変更", field("ytmName", "表示名", mine()?.name || nm) + err$2(), back + btn$1("変更", "go", "", "pri"), 440);
 }
 const svBody = () => SV.length ? '<label class="ytm-f"><span>チームの保存先</span><select id="ytmSto"><option value="">あとで決める</option>' + SV.map((x) => '<option value="' + h$1(x) + '" data-noi18n>Google ドライブ（' + h$1(x) + "）</option>").join("") + "</select></label>" : "";
 const conErr = (e) => {
@@ -736,7 +744,7 @@ function loadStore() {
   if (!t || t.st || !c || !(c.store || has(mine(), "管理者"))) return;
   E$1.api("p/" + encodeURIComponent(t.id) + "/tstore?quota=1").then((j) => {
     t.st = j;
-    if (T$3 === t && V$1 === "team") draw$1();
+    if (T$3 === t && V$2 === "team") draw$1();
   }, () => {
   });
 }
@@ -746,7 +754,7 @@ function stored(id2, on, t) {
   if (T$3?.id === id2) T$3.st = void 0;
   E$1.toast(t);
   E$1.changed?.(id2, true);
-  if (T$3?.id === id2 && V$1 === "team") {
+  if (T$3?.id === id2 && V$2 === "team") {
     draw$1();
     loadStore();
   }
@@ -770,7 +778,7 @@ const say = (t) => {
 function ivStart() {
   IV = [];
   if (!isAcct()) return;
-  if (V$1 !== "team") E$1.api("stores").then((j) => {
+  if (V$2 !== "team") E$1.api("stores").then((j) => {
     SV = j.stores || [];
     const b = BOX?.querySelector(".ytm-sv");
     if (b) b.innerHTML = svBody();
@@ -820,13 +828,13 @@ async function answer(team2, ok) {
     if (n !== N || !BOX) return;
     if (ok) {
       L = null;
-      if (PICK) show("list");
-      else show("team", team2);
+      if (PICK) show$1("list");
+      else show$1("team", team2);
     } else draw$1();
   } catch (e) {
     BUSY = false;
     E$1.toast(msg$1(e));
-    if (n === N && BOX) show("list");
+    if (n === N && BOX) show$1("list");
   }
 }
 function pjRow(p) {
@@ -852,7 +860,7 @@ function myUid() {
         localStorage.setItem(UK, JSON.stringify({ pid, uid: uid2 }));
       } catch {
       }
-      if (V$1 === "list" && BOX && !PICK) draw$1();
+      if (V$2 === "list" && BOX && !PICK) draw$1();
     }, () => {
       UB = "";
     });
@@ -893,9 +901,9 @@ async function loadTeam$1() {
   t.code = j.code || "";
   t.inv = j.invites || [];
 }
-async function show(v, id2 = "") {
+async function show$1(v, id2 = "") {
   const n = ++N;
-  V$1 = "load";
+  V$2 = "load";
   ERR = "";
   ED = "";
   draw$1();
@@ -912,11 +920,11 @@ async function show(v, id2 = "") {
       await loadTeam$1();
     }
     if (n !== N) return;
-    V$1 = v;
+    V$2 = v;
     if (v === "team") loadStore();
   } catch (e) {
     if (n !== N) return;
-    V$1 = "err";
+    V$2 = "err";
     ERR = msg$1(e);
   }
   draw$1();
@@ -939,7 +947,7 @@ async function save$2(p, ok) {
     } catch {
     }
   }
-  if (n === N && T$3 === t && V$1 === "team") draw$1();
+  if (n === N && T$3 === t && V$2 === "team") draw$1();
 }
 function role(r, on) {
   const k = ED, m = T$3?.mem[k];
@@ -966,19 +974,19 @@ function need(id2, t) {
 }
 async function go() {
   if (BUSY) return;
-  if ((V$1 === "new" || V$1 === "inv") && val("ytmUid")) {
+  if ((V$2 === "new" || V$2 === "inv") && val("ytmUid")) {
     const n0 = N;
     if (!await ivAdd() || n0 !== N || BUSY) return;
   }
-  if (V$1 === "inv") return sendInv();
-  if (V$1 === "new" && need("ytmTeam", "チームの名前を入力してください") || (V$1 === "new" || V$1 === "pj") && need("ytmPj", "プロジェクトの名前を入力してください") || V$1 === "join" && need("ytmCode", "招待コードを入力してください") || V$1 !== "pj" && need("ytmName", "表示名を入力してください")) return;
-  const sto = V$1 === "new" ? BOX?.querySelector("#ytmSto")?.value || "" : "";
-  const v = V$1, n = N, name = val("ytmName"), er = BOX?.querySelector(".ytm-er");
+  if (V$2 === "inv") return sendInv();
+  if (V$2 === "new" && need("ytmTeam", "チームの名前を入力してください") || (V$2 === "new" || V$2 === "pj") && need("ytmPj", "プロジェクトの名前を入力してください") || V$2 === "join" && need("ytmCode", "招待コードを入力してください") || V$2 !== "pj" && need("ytmName", "表示名を入力してください")) return;
+  const sto = V$2 === "new" ? BOX?.querySelector("#ytmSto")?.value || "" : "";
+  const v = V$2, n = N, name = val("ytmName"), er = BOX?.querySelector(".ytm-er");
   if (er) er.textContent = "";
   if (v === "me") {
     const m = mine();
     if (m) m.name = name;
-    V$1 = "team";
+    V$2 = "team";
     draw$1();
     await save$2(write$1("update", "members/" + E$1.me().pid, { name }), "表示名を変更しました");
     return;
@@ -994,15 +1002,15 @@ async function go() {
     if (se) E$1.toast("チームを作成しましたが、保存先に接続できませんでした：" + se);
     E$1.changed?.(j.id);
     if (n !== N || !BOX) return;
-    if (PICK && v === "join") show("list");
+    if (PICK && v === "join") show$1("list");
     else if (PICK) {
       E$1.link?.set({ id: j.id, name: j.name });
       PICK = false;
       close();
-    } else show("team", j.team || j.id);
+    } else show$1("team", j.team || j.id);
   } catch (e) {
     BUSY = false;
-    if (n === N && V$1 === v) {
+    if (n === N && V$2 === v) {
       const p = BOX?.querySelector(".ytm-er");
       if (p) p.textContent = msg$1(e);
     } else E$1.toast(msg$1(e));
@@ -1021,7 +1029,7 @@ async function sendInv() {
     if (n !== N || !BOX) return;
     if (!bad.length) {
       N++;
-      V$1 = "team";
+      V$2 = "team";
       draw$1();
       return;
     }
@@ -1041,27 +1049,27 @@ const newCode = () => {
 };
 function ask(t, m, yes, f) {
   Q = { t, m, yes, go: f };
-  V$1 = "ask";
+  V$2 = "ask";
   draw$1();
 }
 function act$1(a, v) {
   if (a === "close") return close();
   if (a === "list") {
     if (T$3 || !L) {
-      show("list");
+      show$1("list");
     } else {
       N++;
-      V$1 = "list";
+      V$2 = "list";
       ERR = "";
       draw$1();
     }
     return;
   }
   if (a === "team") {
-    if (v) show("team", v);
+    if (v) show$1("team", v);
     else {
       N++;
-      V$1 = "team";
+      V$2 = "team";
       ERR = "";
       draw$1();
     }
@@ -1070,7 +1078,7 @@ function act$1(a, v) {
   if (a === "new" || a === "join" || a === "pj" || a === "me" || a === "code" || a === "inv") {
     if (a === "new" || a === "inv") ivStart();
     N++;
-    V$1 = a;
+    V$2 = a;
     ERR = "";
     draw$1();
     return;
@@ -1104,7 +1112,7 @@ function act$1(a, v) {
   if (a === "yes") {
     const f = Q?.go;
     Q = null;
-    V$1 = "team";
+    V$2 = "team";
     draw$1();
     f?.();
     return;
@@ -1200,7 +1208,7 @@ function key(e) {
   if (e.key === "Escape" && !e.isComposing) {
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (V$1 === "ask" || V$1 === "code" || V$1 === "me" || V$1 === "pj" || V$1 === "inv") act$1("team", "");
+    if (V$2 === "ask" || V$2 === "code" || V$2 === "me" || V$2 === "pj" || V$2 === "inv") act$1("team", "");
     else if (PG) act$1("list", "");
     else close();
     return;
@@ -1250,12 +1258,12 @@ function openTeams(env, o = {}) {
   document.body.appendChild(BOX);
   if (o.view) {
     N++;
-    V$1 = o.view;
+    V$2 = o.view;
     ERR = "";
     if (o.view === "new") ivStart();
     draw$1();
-  } else if (o.team) show("team", o.team);
-  else show("list");
+  } else if (o.team) show$1("team", o.team);
+  else show$1("list");
 }
 function begin$1(env) {
   E$1 = env;
@@ -2059,7 +2067,7 @@ async function odKids(rel) {
   return (await okJson(r)).value || [];
 }
 async function odList() {
-  const files = [];
+  const files2 = [];
   async function walk(rel, depth) {
     const v = await odKids(rel);
     const subs = [];
@@ -2067,12 +2075,12 @@ async function odList() {
       const p = rel ? rel + "/" + x.name : x.name;
       if (x.folder) {
         if (depth < 2 && x.name[0] !== ".") subs.push(walk(p, depth + 1));
-      } else if (x.file) files.push({ id: x.id, name: x.name, rel: p, size: x.size || 0, mt: Date.parse(x.lastModifiedDateTime) || 0, thumb: x.thumbnails && x.thumbnails[0] && x.thumbnails[0].medium ? x.thumbnails[0].medium.url : "" });
+      } else if (x.file) files2.push({ id: x.id, name: x.name, rel: p, size: x.size || 0, mt: Date.parse(x.lastModifiedDateTime) || 0, thumb: x.thumbnails && x.thumbnails[0] && x.thumbnails[0].medium ? x.thumbnails[0].medium.url : "" });
     });
     await Promise.all(subs);
   }
   await walk("", 0);
-  return files;
+  return files2;
 }
 async function odBlob(id2) {
   const r = await req("od", GRAPH + "/me/drive/items/" + encodeURIComponent(id2) + "/content");
@@ -2215,7 +2223,7 @@ async function tmPlayUrl(pv, id2) {
   return TEAM.api + j.u.replace(/^\/api\//, "");
 }
 async function gList(pv, lib) {
-  const files = [], root = await gRoot(pv, false), seen = {};
+  const files2 = [], root = await gRoot(pv, false), seen = {};
   const F2 = "id,name,size,modifiedTime,mimeType,thumbnailLink" + (isTm(pv) ? ",description,createdTime,appProperties" : "");
   const note = (x) => {
     if (!x.description) return {};
@@ -2235,7 +2243,7 @@ async function gList(pv, lib) {
         if (depth < 2 && x.name[0] !== ".") subs.push(walk(x.id, p, depth + 1));
       } else {
         seen[x.id] = 1;
-        files.push({ id: x.id, name: x.name, rel: p, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, thumb: x.thumbnailLink || "", parent: id2, ...note(x), ...tmInfoOf(x) });
+        files2.push({ id: x.id, name: x.name, rel: p, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, thumb: x.thumbnailLink || "", parent: id2, ...note(x), ...tmInfoOf(x) });
       }
     });
     await Promise.all(subs);
@@ -2251,9 +2259,9 @@ async function gList(pv, lib) {
       await walk(x.id, x.name, 1);
       return;
     }
-    files.push({ id: x.id, name: x.name, rel: "gd:" + x.id, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, thumb: x.thumbnailLink || "", picked: true });
+    files2.push({ id: x.id, name: x.name, rel: "gd:" + x.id, size: +x.size || 0, mt: Date.parse(x.modifiedTime) || 0, thumb: x.thumbnailLink || "", picked: true });
   }));
-  return files;
+  return files2;
 }
 async function gBlob(pv, id2) {
   const r = await req(pv, GAPI + "/files/" + encodeURIComponent(id2) + "?alt=media");
@@ -2280,8 +2288,8 @@ async function gPut(pv, meta2, blob, id2, onp) {
   if (!r0.ok) await okJson(r0);
   const loc = r0.headers.get(isTm(pv) ? "x-gdr-location" : "location");
   if (!loc) throw new Error("アップロードを始められませんでした");
-  const put = (o2) => isTm(pv) ? tmReq(pv, loc, o2) : fetch(loc, o2);
-  if (!blob.size) return okJson(await put({ method: "PUT", body: blob }));
+  const put2 = (o2) => isTm(pv) ? tmReq(pv, loc, o2) : fetch(loc, o2);
+  if (!blob.size) return okJson(await put2({ method: "PUT", body: blob }));
   const C = 256 * 1024 * (isTm(pv) ? 80 : 20);
   let size2 = C, bad = 0, o = 0;
   const upto = (r) => {
@@ -2292,7 +2300,7 @@ async function gPut(pv, meta2, blob, id2, onp) {
     const e = Math.min(blob.size, o + size2);
     let r;
     try {
-      r = await put({ method: "PUT", headers: { "Content-Range": "bytes " + o + "-" + (e - 1) + "/" + blob.size }, body: blob.slice(o, e) });
+      r = await put2({ method: "PUT", headers: { "Content-Range": "bytes " + o + "-" + (e - 1) + "/" + blob.size }, body: blob.slice(o, e) });
     } catch (er) {
       if (!(er instanceof TypeError) || ++bad > 4) throw er;
       size2 = Math.max(256 * 1024 * 20, Math.floor(size2 / 2 / 262144) * 262144);
@@ -2300,7 +2308,7 @@ async function gPut(pv, meta2, blob, id2, onp) {
         setTimeout(ok, 1e3 * bad);
       });
       try {
-        r = await put({ method: "PUT", headers: { "Content-Range": "bytes */" + blob.size } });
+        r = await put2({ method: "PUT", headers: { "Content-Range": "bytes */" + blob.size } });
       } catch (e2) {
         if (!(e2 instanceof TypeError)) throw e2;
         continue;
@@ -2368,12 +2376,12 @@ async function gdPick() {
 function gdUseRoot(id2) {
   setRoot(id2);
 }
-function pair(files) {
-  const M = {};
-  files.forEach((x) => {
-    if (/\.ymeta\.json$/i.test(x.name)) M[x.rel.replace(/\.ymeta\.json$/i, "")] = x;
+function pair(files2) {
+  const M2 = {};
+  files2.forEach((x) => {
+    if (/\.ymeta\.json$/i.test(x.name)) M2[x.rel.replace(/\.ymeta\.json$/i, "")] = x;
   });
-  return files.filter((x) => !/\.ymeta\.json$/i.test(x.name) && x.name[0] !== "." && x.name.indexOf("~$") !== 0 && !/\.part$/i.test(x.name)).map((x) => Object.assign(x, { metaFile: M[x.rel] || null, meta: x.meta || null }));
+  return files2.filter((x) => !/\.ymeta\.json$/i.test(x.name) && x.name[0] !== "." && x.name.indexOf("~$") !== 0 && !/\.part$/i.test(x.name)).map((x) => Object.assign(x, { metaFile: M2[x.rel] || null, meta: x.meta || null }));
 }
 async function cloudList$1(pv) {
   try {
@@ -2386,8 +2394,8 @@ async function cloudList$1(pv) {
 }
 async function listOf(pv) {
   const lib = await cloudLib(pv);
-  const files = pv === "od" ? await odList() : await gList(pv, lib);
-  const L2 = pair(files);
+  const files2 = pv === "od" ? await odList() : await gList(pv, lib);
+  const L2 = pair(files2);
   const need2 = L2.filter((x) => x.metaFile && !x.meta).slice(0, 300);
   await Promise.all(need2.map(async (x) => {
     try {
@@ -2485,6 +2493,17 @@ async function cloudRange(pv, id2) {
       return r.arrayBuffer();
     }
   };
+}
+async function termsPut(pv, name, blob) {
+  if (pv === "od") return (await odPut(".規約/" + name, blob, null)).id;
+  const go2 = async () => (await gPut(pv, { name, parents: [await gSub(pv, ".規約", true)] }, blob, "", null)).id;
+  try {
+    return await go2();
+  } catch (e) {
+    if (!isTm(pv) || e.status !== 404 || !G[pv]) throw e;
+    delete G[pv];
+    return go2();
+  }
 }
 typeof SuppressedError === "function" ? SuppressedError : function(error, suppressed, message) {
   var e = new Error(message);
@@ -3105,12 +3124,12 @@ function summarize(p) {
 const T$2 = window.__TAURI_INTERNALS__, DESK$2 = !!T$2;
 const call$2 = (c, a) => T$2.invoke(c, a || {});
 const WEB_KEY = "matsuko.web.projects", PM_CH = "matsuko.projmedia";
-const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const rid$1 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 async function localProjects() {
   if (DESK$2) {
     const L2 = await call$2("pm_projects");
     const th = await call$2("thumb_get", { keys: L2.map((x) => "dir:" + x.dir) }).catch(() => ({}));
-    return L2.map((x) => ({ key: "d:" + x.dir, dir: x.dir, pkg: x.pkg, name: x.name, at: x.mt || 0, thumb: th["dir:" + x.dir] || "", place: "この PC", project: norm$1(x.project) }));
+    return L2.map((x) => ({ key: "d:" + x.dir, dir: x.dir, pkg: x.pkg, name: x.name, at: x.mt || 0, thumb: th["dir:" + x.dir] || "", place: "この PC", project: norm$2(x.project) }));
   }
   let s = null;
   try {
@@ -3120,11 +3139,11 @@ async function localProjects() {
   const out = [];
   for (const e of parseLib(s).list) {
     const p = await readWeb(e.db).catch(() => null);
-    if (p) out.push({ key: "w:" + e.id, id: e.id, db: e.db, src: e.src || "", name: e.name || p.name || "無題のプロジェクト", at: e.at, thumb: e.thumb || "", place: "このブラウザ", project: norm$1(p) });
+    if (p) out.push({ key: "w:" + e.id, id: e.id, db: e.db, src: e.src || "", name: e.name || p.name || "無題のプロジェクト", at: e.at, thumb: e.thumb || "", place: "このブラウザ", project: norm$2(p) });
   }
   return out.sort((a, b) => b.at - a.at);
 }
-const norm$1 = (p) => {
+const norm$2 = (p) => {
   ["media", "clips", "tracks"].forEach((k) => {
     if (!Array.isArray(p[k])) p[k] = [];
   });
@@ -3171,10 +3190,10 @@ async function readCloud(e) {
   const b = at2.from + at2.size <= n ? head.slice(at2.from, at2.from + at2.size) : await R2.range(at2.from, at2.from + at2.size);
   const j = JSON.parse(new TextDecoder().decode(b));
   if (!j || !j.project || !j.meta || j.meta.app !== "Matsuko Editor") throw new Error("Matsuko Editor のプロジェクトファイルではありません");
-  const p = norm$1(j.project), files = j.meta.files || {};
+  const p = norm$2(j.project), files2 = j.meta.files || {};
   p.media.forEach((m) => {
     delete m.missing;
-    if (m.file && !files[m.id] && !(m.cm && m.cm.id)) m.missing = 1;
+    if (m.file && !files2[m.id] && !(m.cm && m.cm.id)) m.missing = 1;
   });
   return p;
 }
@@ -3221,7 +3240,7 @@ function readWeb(name) {
 function webFile(e, id2) {
   return withDb(e.db, (d) => rq(d.transaction("files").objectStore("files").get(id2)));
 }
-function writeWeb(e, ops, files) {
+function writeWeb(e, ops, files2) {
   return withDb(e.db, (d) => new Promise((ok, no) => {
     const hs = d.objectStoreNames.contains("history");
     const t = d.transaction(["kv", "files"].concat(hs ? ["history"] : []), "readwrite"), kv = t.objectStore("kv"), fs = t.objectStore("files");
@@ -3231,7 +3250,7 @@ function writeWeb(e, ops, files) {
     const g = kv.get("project");
     g.onsuccess = () => {
       try {
-        const p = norm$1(g.result);
+        const p = norm$2(g.result);
         if (hs) try {
           t.objectStore("history").add({ at: Date.now(), kind: "media", summary: summarize(p), data: slimForSnapshot(p) }).onerror = (x) => {
             x.preventDefault();
@@ -3240,7 +3259,7 @@ function writeWeb(e, ops, files) {
         } catch (x) {
         }
         const r = applyOps(p, ops);
-        Object.keys(files).forEach((id2) => fs.put(files[id2], id2));
+        Object.keys(files2).forEach((id2) => fs.put(files2[id2], id2));
         r.removed.forEach((id2) => fs.delete(id2));
         kv.put(p, "project");
       } catch (x) {
@@ -3252,14 +3271,14 @@ function writeWeb(e, ops, files) {
     if (!r) throw new Error("プロジェクトが見つかりません");
   });
 }
-function putFiles(e, files, del) {
-  const ids = Object.keys(files);
+function putFiles(e, files2, del) {
+  const ids = Object.keys(files2);
   if (!ids.length) return Promise.resolve();
   return withDb(e.db, (d) => new Promise((ok, no) => {
     const t = d.transaction("files", "readwrite"), s = t.objectStore("files");
     ids.forEach((id2) => {
       if (del) s.delete(id2);
-      else s.put(files[id2], id2);
+      else s.put(files2[id2], id2);
     });
     t.oncomplete = () => ok(true);
     t.onerror = t.onabort = () => no(t.error || new Error("保存できませんでした"));
@@ -3267,7 +3286,7 @@ function putFiles(e, files, del) {
 }
 function askTab(e, ops, first) {
   return new Promise((ok, no) => {
-    const ch = new BroadcastChannel(PM_CH), id2 = rid();
+    const ch = new BroadcastChannel(PM_CH), id2 = rid$1();
     let t = setTimeout(() => end(() => ok("NONE")), first);
     const end = (f) => {
       clearTimeout(t);
@@ -3285,15 +3304,15 @@ function askTab(e, ops, first) {
     ch.postMessage({ id: id2, proj: e.id, ops, exp: Date.now() + first - 500 });
   });
 }
-async function viaTab(e, ops, files, first) {
-  await putFiles(e, files);
+async function viaTab(e, ops, files2, first) {
+  await putFiles(e, files2);
   const r = await askTab(e, ops, first);
-  if (r === "NONE") await putFiles(e, files, true);
+  if (r === "NONE") await putFiles(e, files2, true);
   return r;
 }
-async function saveWeb(e, ops, files) {
+async function saveWeb(e, ops, files2) {
   const direct = async () => {
-    await writeWeb(e, ops, files);
+    await writeWeb(e, ops, files2);
     touchWeb(e.id);
   };
   if (navigator.locks) {
@@ -3303,10 +3322,10 @@ async function saveWeb(e, ops, files) {
       return true;
     });
     if (got) return;
-    if (await viaTab(e, ops, files, 6e3) === "NONE") throw new Error("Matsuko Editor で開いています。閉じてからもう一度操作してください");
+    if (await viaTab(e, ops, files2, 6e3) === "NONE") throw new Error("Matsuko Editor で開いています。閉じてからもう一度操作してください");
     return;
   }
-  if (typeof BroadcastChannel !== "undefined" && await viaTab(e, ops, files, 1500) !== "NONE") return;
+  if (typeof BroadcastChannel !== "undefined" && await viaTab(e, ops, files2, 1500) !== "NONE") return;
   await direct();
 }
 function touchWeb(id2) {
@@ -3324,10 +3343,10 @@ async function saveDesk(e, ops) {
     const r = await call$2("pm_read", { dir: e.dir });
     try {
       if (r.open) {
-        await call$2("pm_send", { id: rid(), dir: e.dir, ops });
+        await call$2("pm_send", { id: rid$1(), dir: e.dir, ops });
         return;
       }
-      const p = norm$1(r.project);
+      const p = norm$2(r.project);
       applyOps(p, ops);
       if (e.pkg) p.mbEdit = 1;
       await call$2("pm_write", { dir: e.dir, project: p, rev: r.rev });
@@ -3338,65 +3357,65 @@ async function saveDesk(e, ops) {
   }
   throw new Error("プロジェクトがほかで変更されています。もう一度操作してください");
 }
-function saveOps(e, ops, files) {
-  return DESK$2 ? saveDesk(e, ops) : saveWeb(e, ops, files || {});
+function saveOps(e, ops, files2) {
+  return DESK$2 ? saveDesk(e, ops) : saveWeb(e, ops, files2 || {});
 }
 const DESK$1 = !!window.__TAURI_INTERNALS__;
 const call$1 = (c, a) => window.__TAURI_INTERNALS__.invoke(c, a || {});
-const V = { loc: [], cl: [], ready: false, busy: false, work: "", tab: "m", flt: "all", sel: "", ck: /* @__PURE__ */ new Set(), dlg: null, err: "", req: 0, urls: {} };
-let X$3 = null;
+const V$1 = { loc: [], cl: [], ready: false, busy: false, work: "", tab: "m", flt: "all", sel: "", ck: /* @__PURE__ */ new Set(), dlg: null, err: "", req: 0, urls: {} };
+let X$4 = null;
 function projInit(ctx2) {
-  X$3 = ctx2;
+  X$4 = ctx2;
 }
 const isPj = (v) => v === "pj" || v.startsWith("pj:");
-const all = () => V.loc.concat(V.cl);
+const all = () => V$1.loc.concat(V$1.cl);
 const cur = () => {
-  const v = X$3.view();
+  const v = X$4.view();
   return v.startsWith("pj:") ? all().find((p) => p.key === v.slice(3)) || null : null;
 };
 const msg = (e) => String(e && e.message || e);
 let loading = null;
 function projLoad(cloud) {
   if (loading) return loading;
-  V.busy = true;
+  V$1.busy = true;
   loading = (async () => {
     try {
-      V.loc = await localProjects();
-      V.err = "";
+      V$1.loc = await localProjects();
+      V$1.err = "";
     } catch (e) {
-      V.err = msg(e);
+      V$1.err = msg(e);
     }
-    V.ready = true;
-    X$3.draw();
+    V$1.ready = true;
+    X$4.draw();
     if (cloud) {
       const r = await cloudList();
       r.list.forEach((x) => {
-        const o = V.cl.find((y) => y.key === x.key);
+        const o = V$1.cl.find((y) => y.key === x.key);
         if (o && o.at === x.at && o.project) x.project = o.project;
       });
-      V.cl = r.list.concat(V.cl.filter((x) => r.errs.some((y) => y[0] === x.cloud)));
+      V$1.cl = r.list.concat(V$1.cl.filter((x) => r.errs.some((y) => y[0] === x.cloud)));
       r.errs.forEach((y) => {
-        const m = X$3.cloudErr(y[1], y[0]);
-        if (m !== "cancel") X$3.toast(m);
+        const m = X$4.cloudErr(y[1], y[0]);
+        if (m !== "cancel") X$4.toast(m);
       });
     }
   })().finally(() => {
     loading = null;
-    V.busy = false;
-    X$3.draw();
+    V$1.busy = false;
+    X$4.draw();
   });
   return loading;
 }
 function projEnter() {
-  V.tab = "m";
-  V.flt = "all";
-  V.sel = "";
-  V.ck.clear();
-  V.dlg = null;
-  Object.values(V.urls).forEach((u) => {
+  V$1.tab = "m";
+  V$1.flt = "all";
+  V$1.sel = "";
+  V$1.ck.clear();
+  V$1.dlg = null;
+  Object.values(V$1.urls).forEach((u) => {
     if (u && u.startsWith("blob:")) URL.revokeObjectURL(u);
   });
-  V.urls = {};
+  V$1.urls = {};
   const e = cur();
   if (e && e.cloud) loadOne(e);
   else projLoad(true);
@@ -3407,10 +3426,10 @@ async function loadOne(e) {
   try {
     e.project = await readCloud(e);
   } catch (x) {
-    const m = X$3.cloudErr(x, e.cloud);
+    const m = X$4.cloudErr(x, e.cloud);
     e.err = m === "cancel" ? "ログインが切れました" : m;
   }
-  X$3.draw();
+  X$4.draw();
 }
 function info(e) {
   const p = e.project;
@@ -3423,57 +3442,57 @@ function info(e) {
   const bad = L2.filter((m) => s[m.id] === "missing" || s[m.id] === "nocred").length;
   return e.inf = { p, L: L2, n, s, bad, size: L2.reduce((a, m) => a + (+m.size || 0), 0) };
 }
-const big = (n) => n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : X$3.fmtSize(n);
+const big = (n) => n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : X$4.fmtSize(n);
 const ST$2 = { missing: ["er", "見つかりません"], nocred: ["wn", "ダウンロード元 未設定"], unused: ["no", "未使用"], used: ["ok", "使用中"] };
 const FL = { all: ["すべて", () => true], unused: ["未使用", (m, i) => !i.n[m.id]], missing: ["見つかりません", (m, i) => i.s[m.id] === "missing"], nocred: ["ダウンロード元 未設定", (m, i) => i.s[m.id] === "nocred"] };
 const badge = (i) => i.bad ? '<span class="st st-wn">要確認 ' + i.bad + "</span>" : '<span class="st st-ok">問題なし</span>';
 const fname = (m) => m.f || m.n || "";
 const srcName = (m) => m.cred ? m.cred.name : m.sample || m.r === "own" || m.k === "テイク" ? "自分の素材" : "—";
 function projUsing(path) {
-  return path ? V.loc.filter((e) => e.project.media.some((m) => m.path === path)).map((e) => e.name) : [];
+  return path ? V$1.loc.filter((e) => e.project.media.some((m) => m.path === path)).map((e) => e.name) : [];
 }
 function projNav(n, hd) {
   const row2 = (e2) => {
     const i = info(e2);
     return n("pj:" + e2.key, e2.cloud ? e2.cloud.startsWith("tm:") ? "team" : "cloud" : "film", e2.name, i ? i.bad || i.L.length || "" : "", i && i.bad ? "wn" : "");
   };
-  const L2 = V.loc.slice(0, 6).concat(V.cl.slice(0, 4)), e = cur();
+  const L2 = V$1.loc.slice(0, 6).concat(V$1.cl.slice(0, 4)), e = cur();
   if (e && !L2.includes(e)) L2.push(e);
   return hd("プロジェクト") + n("pj", "grid", "すべてのプロジェクト", all().length || "") + L2.map(row2).join("");
 }
-const art = (e, cls) => e.thumb ? '<img class="' + cls + '" src="' + X$3.h(e.thumb) + '" alt="">' : '<span class="' + cls + ' none">' + X$3.svg("film") + "</span>";
+const art = (e, cls) => e.thumb ? '<img class="' + cls + '" src="' + X$4.h(e.thumb) + '" alt="">' : '<span class="' + cls + ' none">' + X$4.svg("film") + "</span>";
 function listView() {
-  const h2 = X$3.h, q2 = X$3.q().trim().toLowerCase(), L2 = all().filter((e) => !q2 || e.name.toLowerCase().includes(q2));
+  const h2 = X$4.h, q2 = X$4.q().trim().toLowerCase(), L2 = all().filter((e) => !q2 || e.name.toLowerCase().includes(q2));
   const cards = L2.map((e) => {
     const i = info(e);
-    return '<button class="pjc" data-a="view" data-v="' + h2("pj:" + e.key) + '">' + art(e, "pjt") + '<span class="in"><b>' + h2(e.name) + '</b><span class="mu">' + h2(e.place + (e.at ? "・" + X$3.whenOf(e.at) : "")) + '</span><span class="mu">' + h2(i ? "素材 " + i.L.length + (i.size ? "・" + big(i.size) : "") : e.bytes ? big(e.bytes) : "") + "</span>" + (i ? badge(i) : "") + "</span></button>";
+    return '<button class="pjc" data-a="view" data-v="' + h2("pj:" + e.key) + '">' + art(e, "pjt") + '<span class="in"><b>' + h2(e.name) + '</b><span class="mu">' + h2(e.place + (e.at ? "・" + X$4.whenOf(e.at) : "")) + '</span><span class="mu">' + h2(i ? "素材 " + i.L.length + (i.size ? "・" + big(i.size) : "") : e.bytes ? big(e.bytes) : "") + "</span>" + (i ? badge(i) : "") + "</span></button>";
   }).join("");
-  return '<main class="main"><div class="hd"><h1>すべてのプロジェクト</h1><span class="mu">' + L2.length + ' 件</span><span class="grow"></span>' + X$3.ib("pjReload", null, "reload", "読み込み直す") + "</div>" + (V.err ? '<p class="er">' + h2(V.err) + "</p>" : "") + (cards ? '<div class="pjg">' + cards + "</div>" : '<div class="empty">' + (V.busy || !V.ready ? "読み込んでいます…" : q2 ? "該当するプロジェクトはありません" : "プロジェクトはありません") + "</div>") + "</main>";
+  return '<main class="main"><div class="hd"><h1>すべてのプロジェクト</h1><span class="mu">' + L2.length + ' 件</span><span class="grow"></span>' + X$4.ib("pjReload", null, "reload", "読み込み直す") + "</div>" + (V$1.err ? '<p class="er">' + h2(V$1.err) + "</p>" : "") + (cards ? '<div class="pjg">' + cards + "</div>" : '<div class="empty">' + (V$1.busy || !V$1.ready ? "読み込んでいます…" : q2 ? "該当するプロジェクトはありません" : "プロジェクトはありません") + "</div>") + "</main>";
 }
 function thOf(m) {
-  if (m.thumb && String(m.thumb).startsWith("data:image/")) return '<img class="pth" src="' + X$3.h(m.thumb) + '" alt="" loading="lazy">';
+  if (m.thumb && String(m.thumb).startsWith("data:image/")) return '<img class="pth" src="' + X$4.h(m.thumb) + '" alt="" loading="lazy">';
   const k = m.k === "映像" || m.k === "画像" ? "visual" : "music";
-  return '<span class="ext k-' + k + '">' + X$3.h(((/\.([a-z0-9]+)$/i.exec(fname(m)) || [])[1] || m.k).toUpperCase().slice(0, 4)) + "</span>";
+  return '<span class="ext k-' + k + '">' + X$4.h(((/\.([a-z0-9]+)$/i.exec(fname(m)) || [])[1] || m.k).toUpperCase().slice(0, 4)) + "</span>";
 }
 function matsTab(e, i) {
-  const h2 = X$3.h, ed = !e.cloud, q2 = X$3.q().trim().toLowerCase();
-  const L2 = i.L.filter((m) => FL[V.flt][1](m, i) && (!q2 || (fname(m) + " " + (m.n || "") + " " + srcName(m)).toLowerCase().includes(q2)));
-  const on = L2.length > 0 && L2.every((m) => V.ck.has(m.id));
-  const flt = '<div class="flt" role="group" aria-label="絞り込み">' + Object.keys(FL).map((k) => '<button class="fl' + (V.flt === k ? " on" : "") + '" aria-pressed="' + (V.flt === k) + '" data-a="pjFlt" data-v="' + k + '">' + FL[k][0] + " " + i.L.filter((m) => FL[k][1](m, i)).length + "</button>").join("") + "</div>";
-  const bulk = V.ck.size ? '<div class="bulk"><b>' + V.ck.size + ' 件を選択</b><span class="grow"></span>' + X$3.btn("pjLib", null, "すべての素材に追加", "sm") + (X$3.tms().length ? X$3.btn("pjTm", null, "チームの保存先に追加…", "sm") : "") + X$3.btn("pjCopy", null, "別のプロジェクトにコピー…", "sm") + X$3.btn("pjCred", null, "ダウンロード元を設定…", "sm") + X$3.btn("pjDel", null, "プロジェクトから削除", "sm dng") + "</div>" : "";
+  const h2 = X$4.h, ed = !e.cloud, q2 = X$4.q().trim().toLowerCase();
+  const L2 = i.L.filter((m) => FL[V$1.flt][1](m, i) && (!q2 || (fname(m) + " " + (m.n || "") + " " + srcName(m)).toLowerCase().includes(q2)));
+  const on = L2.length > 0 && L2.every((m) => V$1.ck.has(m.id));
+  const flt = '<div class="flt" role="group" aria-label="絞り込み">' + Object.keys(FL).map((k) => '<button class="fl' + (V$1.flt === k ? " on" : "") + '" aria-pressed="' + (V$1.flt === k) + '" data-a="pjFlt" data-v="' + k + '">' + FL[k][0] + " " + i.L.filter((m) => FL[k][1](m, i)).length + "</button>").join("") + "</div>";
+  const bulk = V$1.ck.size ? '<div class="bulk"><b>' + V$1.ck.size + ' 件を選択</b><span class="grow"></span>' + X$4.btn("pjLib", null, "すべての素材に追加", "sm") + (X$4.tms().length ? X$4.btn("pjTm", null, "チームの保存先に追加…", "sm") : "") + X$4.btn("pjCopy", null, "別のプロジェクトにコピー…", "sm") + X$4.btn("pjCred", null, "ダウンロード元を設定…", "sm") + X$4.btn("pjDel", null, "プロジェクトから削除", "sm dng") + "</div>" : "";
   if (!L2.length) return flt + '<div class="empty">' + (i.L.length ? "該当する素材はありません" : "素材はありません") + "</div>";
   return flt + bulk + '<table class="tbl mt"><thead><tr>' + (ed ? '<th class="ckc"><input type="checkbox" data-a="pjAll" aria-label="すべて選択"' + (on ? " checked" : "") + "></th>" : "") + '<th class="c-nm">名前</th><th class="c-by hide-s">ダウンロード元</th><th class="c-n hide-s">使用</th><th class="c-t2">状態</th><th class="c-sz hide-s">サイズ</th></tr></thead><tbody>' + L2.map((m) => {
     const s = ST$2[i.s[m.id]], n = i.n[m.id];
-    return '<tr class="' + (V.sel === m.id ? "sel" : "") + '" data-a="pjSel" data-v="' + h2(m.id) + '">' + (ed ? '<td class="ckc"><input type="checkbox" data-a="pjCk" data-v="' + h2(m.id) + '" aria-label="' + h2(fname(m)) + ' を選択"' + (V.ck.has(m.id) ? " checked" : "") + "></td>" : "") + '<td class="c-nm">' + thOf(m) + '<span class="nmw"><b>' + h2(fname(m)) + '</b><span class="mu">' + h2(m.k) + '</span></span></td><td class="c-by hide-s">' + h2(srcName(m)) + '</td><td class="c-n hide-s">' + (n ? n + " か所" : "—") + '</td><td class="c-t2"><span class="st st-' + s[0] + '">' + s[1] + '</span></td><td class="c-sz hide-s">' + h2(big(+m.size || 0)) + "</td></tr>";
+    return '<tr class="' + (V$1.sel === m.id ? "sel" : "") + '" data-a="pjSel" data-v="' + h2(m.id) + '">' + (ed ? '<td class="ckc"><input type="checkbox" data-a="pjCk" data-v="' + h2(m.id) + '" aria-label="' + h2(fname(m)) + ' を選択"' + (V$1.ck.has(m.id) ? " checked" : "") + "></td>" : "") + '<td class="c-nm">' + thOf(m) + '<span class="nmw"><b>' + h2(fname(m)) + '</b><span class="mu">' + h2(m.k) + '</span></span></td><td class="c-by hide-s">' + h2(srcName(m)) + '</td><td class="c-n hide-s">' + (n ? n + " か所" : "—") + '</td><td class="c-t2"><span class="st st-' + s[0] + '">' + s[1] + '</span></td><td class="c-sz hide-s">' + h2(big(+m.size || 0)) + "</td></tr>";
   }).join("") + "</tbody></table>";
 }
 const credits = (e, i) => creditText(creditRows(e.project.media, Object.fromEntries(i.L.filter((m) => i.n[m.id]).map((m) => [m.id, 1]))));
 function credTab(e, i) {
   const t = credits(e, i);
-  return t ? '<pre class="crt">' + X$3.h(t) + '</pre><div class="row">' + X$3.btn("pjCopyCred", null, "コピー", "pri") + "</div>" : '<div class="empty">クレジットはありません</div>';
+  return t ? '<pre class="crt">' + X$4.h(t) + '</pre><div class="row">' + X$4.btn("pjCopyCred", null, "コピー", "pri") + "</div>" : '<div class="empty">クレジットはありません</div>';
 }
 function siteTab(i) {
-  const h2 = X$3.h, by = {};
+  const h2 = X$4.h, by = {};
   i.L.forEach((m) => {
     const c = cleanCred(m.cred);
     if (!c) return;
@@ -3485,37 +3504,37 @@ function siteTab(i) {
   const L2 = Object.values(by);
   if (!L2.length) return '<div class="empty">素材サイトはありません</div>';
   return '<table class="tbl"><thead><tr><th class="c-nm">サイト</th><th class="c-n">素材</th><th class="c-t">規約の写し</th><th class="c-op"></th></tr></thead><tbody>' + L2.map((x) => {
-    const c = x.c, last2 = c.site ? X$3.latest(c.sc || "me", c.site) : null, chg = c.site && X$3.changed(c.sc || "me", c.site) || last2 && Object.keys(x.tids).some((t) => t !== last2.id);
-    return '<tr><td class="c-nm">' + X$3.fv(c) + '<span class="nmw"><b>' + h2(c.name) + '</b></span></td><td class="c-n">' + x.n + '</td><td class="c-t">' + (chg ? '<span class="tag warn">規約が変わりました</span>' : '<span class="mu">' + h2(x.tat ? ymd(x.tat).replace(/-/g, "/") : "—") + "</span>") + '</td><td class="c-op">' + (/^https?:/.test(c.su || "") ? X$3.openLink(c.su, "開く", "", c.site) : "") + "</td></tr>";
+    const c = x.c, last2 = c.site ? X$4.latest(c.sc || "me", c.site) : null, chg = c.site && X$4.changed(c.sc || "me", c.site) || last2 && Object.keys(x.tids).some((t) => t !== last2.id);
+    return '<tr><td class="c-nm">' + X$4.fv(c) + '<span class="nmw"><b>' + h2(c.name) + '</b></span></td><td class="c-n">' + x.n + '</td><td class="c-t">' + (chg ? '<span class="tag warn">規約が変わりました</span>' : '<span class="mu">' + h2(x.tat ? ymd(x.tat).replace(/-/g, "/") : "—") + "</span>") + '</td><td class="c-op">' + (/^https?:/.test(c.su || "") ? X$4.openLink(c.su, "開く", "", c.site) : "") + "</td></tr>";
   }).join("") + "</tbody></table>";
 }
 function oneView(e) {
-  const h2 = X$3.h, i = info(e);
-  const head = '<div class="phd">' + art(e, "pjh") + '<div class="t"><h1>' + h2(e.name) + '</h1><span class="mu">' + h2([e.place, e.at ? X$3.whenOf(e.at) : "", i ? "素材 " + i.L.length : "", i && i.size ? big(i.size) : ""].filter(Boolean).join("・")) + "</span>" + (i ? badge(i) : "") + '</div><div class="row">' + X$3.btn("pjOpen", null, "Matsuko Editor で開く") + (e.cloud ? "" : X$3.btn("pjAdd", null, X$3.svg("plus") + "素材を追加", "pri")) + X$3.ib("pjReload", null, "reload", "読み込み直す") + "</div></div>";
-  if (!i) return '<main class="main">' + head + '<div class="empty">' + (e.err ? h2(e.err) + '<div class="row">' + X$3.btn("pjReload", null, "読み込み直す") + "</div>" : "読み込んでいます…") + "</div></main>";
-  const tabs2 = '<div class="ptb" role="tablist">' + [["m", "素材"], ["c", "クレジット"], ["s", "素材サイト"]].map((t) => '<button role="tab" aria-selected="' + (V.tab === t[0]) + '" class="' + (V.tab === t[0] ? "on" : "") + '" data-a="pjTab" data-v="' + t[0] + '">' + t[1] + "</button>").join("") + "</div>";
-  return '<main class="main">' + head + (V.work ? '<div class="bulk" role="status">' + h2(V.work) + "</div>" : "") + tabs2 + (V.tab === "m" ? matsTab(e, i) : V.tab === "c" ? credTab(e, i) : siteTab(i)) + "</main>";
+  const h2 = X$4.h, i = info(e);
+  const head = '<div class="phd">' + art(e, "pjh") + '<div class="t"><h1>' + h2(e.name) + '</h1><span class="mu">' + h2([e.place, e.at ? X$4.whenOf(e.at) : "", i ? "素材 " + i.L.length : "", i && i.size ? big(i.size) : ""].filter(Boolean).join("・")) + "</span>" + (i ? badge(i) : "") + '</div><div class="row">' + X$4.btn("pjOpen", null, "Matsuko Editor で開く") + (e.cloud ? "" : X$4.btn("pjAdd", null, X$4.svg("plus") + "素材を追加", "pri")) + X$4.ib("pjReload", null, "reload", "読み込み直す") + "</div></div>";
+  if (!i) return '<main class="main">' + head + '<div class="empty">' + (e.err ? h2(e.err) + '<div class="row">' + X$4.btn("pjReload", null, "読み込み直す") + "</div>" : "読み込んでいます…") + "</div></main>";
+  const tabs2 = '<div class="ptb" role="tablist">' + [["m", "素材"], ["c", "クレジット"], ["s", "素材サイト"]].map((t) => '<button role="tab" aria-selected="' + (V$1.tab === t[0]) + '" class="' + (V$1.tab === t[0] ? "on" : "") + '" data-a="pjTab" data-v="' + t[0] + '">' + t[1] + "</button>").join("") + "</div>";
+  return '<main class="main">' + head + (V$1.work ? '<div class="bulk" role="status">' + h2(V$1.work) + "</div>" : "") + tabs2 + (V$1.tab === "m" ? matsTab(e, i) : V$1.tab === "c" ? credTab(e, i) : siteTab(i)) + "</main>";
 }
 function projView() {
-  if (X$3.view() === "pj") return listView();
+  if (X$4.view() === "pj") return listView();
   const e = cur();
   if (e) return oneView(e);
-  return '<main class="main"><div class="empty">' + (V.busy || !V.ready ? "読み込んでいます…" : 'プロジェクトが見つかりません<div class="row">' + X$3.btn("view", "pj", "すべてのプロジェクト") + "</div>") + "</div></main>";
+  return '<main class="main"><div class="empty">' + (V$1.busy || !V$1.ready ? "読み込んでいます…" : 'プロジェクトが見つかりません<div class="row">' + X$4.btn("view", "pj", "すべてのプロジェクト") + "</div>") + "</div></main>";
 }
 const selM = () => {
   const e = cur(), i = e && info(e);
-  return i && V.tab === "m" ? i.L.find((m) => m.id === V.sel) || null : null;
+  return i && V$1.tab === "m" ? i.L.find((m) => m.id === V$1.sel) || null : null;
 };
 const projHasSel = () => !!selM();
 function projPanel() {
   const e = cur(), m = selM();
   if (!m) return "";
-  const h2 = X$3.h, i = info(e), s = ST$2[i.s[m.id]], n = i.n[m.id], ed = !e.cloud;
+  const h2 = X$4.h, i = info(e), s = ST$2[i.s[m.id]], n = i.n[m.id], ed = !e.cloud;
   const kv = (k, v) => v ? '<span class="k">' + k + '</span><span class="v">' + v + "</span>" : "";
-  const can = ed && !m.missing && m.file && /^(映像|画像|音声|テイク)$/.test(m.k);
-  const prev = can ? '<div class="mpv" data-mpv="' + h2("p:" + m.id) + '"></div>' : m.thumb && String(m.thumb).startsWith("data:image/") ? '<div class="mprev cp"><img src="' + h2(m.thumb) + '" alt=""></div>' : '<div class="mprev k-' + (sameGroup(m.k, "画像") ? "visual" : "music") + '">' + X$3.svg(sameGroup(m.k, "画像") ? "image" : "note") + "</div>";
+  const can2 = ed && !m.missing && m.file && /^(映像|画像|音声|テイク)$/.test(m.k);
+  const prev = can2 ? '<div class="mpv" data-mpv="' + h2("p:" + m.id) + '"></div>' : m.thumb && String(m.thumb).startsWith("data:image/") ? '<div class="mprev cp"><img src="' + h2(m.thumb) + '" alt=""></div>' : '<div class="mprev k-' + (sameGroup(m.k, "画像") ? "visual" : "music") + '">' + X$4.svg(sameGroup(m.k, "画像") ? "image" : "note") + "</div>";
   const swap = ed && n && (sameGroup(m.k, "画像") || sameGroup(m.k, "音声"));
-  return '<aside class="rp" aria-label="素材の情報"><div class="rph">' + X$3.ib("pjSel", "", "back", "戻る", "only-s") + '<b>素材の情報</b><span class="grow"></span>' + X$3.ib("pjSel", "", "x", "閉じる", "hide-s") + '</div><div class="rpb">' + prev + '<div><div class="mnm">' + h2(fname(m)) + '</div><div class="mu">' + h2([m.k, big(+m.size || 0)].filter(Boolean).join("・")) + '</div></div><div class="kvg">' + kv("状態", '<span class="st st-' + s[0] + '">' + s[1] + "</span>") + kv("使用", n ? n + " か所" : "なし") + kv("ダウンロード元", m.cred ? h2(m.cred.name) : srcName(m) === "—" ? '<span class="t-wn">未設定</span>' : h2(srcName(m))) + kv("クレジット", m.cred ? h2(m.cred.credit || "") : "") + kv("場所", DESK$1 && m.path ? '<span title="' + h2(m.path) + '">' + h2(m.path) + "</span>" : "") + "</div>" + (ed ? (m.missing ? X$3.btn("pjLink", m.id, "ファイルを探す…", "pri wide") : "") + '<div class="row">' + (m.sample ? "" : X$3.btn("pjCred", m.id, "ダウンロード元を設定…")) + (swap ? X$3.btn("pjSwap", m.id, "素材を差し替え…") : "") + X$3.btn("pjDel", m.id, "プロジェクトから削除", "dng") + "</div>" : "") + "</div></aside>";
+  return '<aside class="rp" aria-label="素材の情報"><div class="rph">' + X$4.ib("pjSel", "", "back", "戻る", "only-s") + '<b>素材の情報</b><span class="grow"></span>' + X$4.ib("pjSel", "", "x", "閉じる", "hide-s") + '</div><div class="rpb">' + prev + '<div><div class="mnm">' + h2(fname(m)) + '</div><div class="mu">' + h2([m.k, big(+m.size || 0)].filter(Boolean).join("・")) + '</div></div><div class="kvg">' + kv("状態", '<span class="st st-' + s[0] + '">' + s[1] + "</span>") + kv("使用", n ? n + " か所" : "なし") + kv("ダウンロード元", m.cred ? h2(m.cred.name) : srcName(m) === "—" ? '<span class="t-wn">未設定</span>' : h2(srcName(m))) + kv("クレジット", m.cred ? h2(m.cred.credit || "") : "") + kv("場所", DESK$1 && m.path ? '<span title="' + h2(m.path) + '">' + h2(m.path) + "</span>" : "") + "</div>" + (ed ? (m.missing ? X$4.btn("pjLink", m.id, "ファイルを探す…", "pri wide") : "") + '<div class="row">' + (m.sample ? "" : X$4.btn("pjCred", m.id, "ダウンロード元を設定…")) + (swap ? X$4.btn("pjSwap", m.id, "素材を差し替え…") : "") + X$4.btn("pjDel", m.id, "プロジェクトから削除", "dng") + "</div>" : "") + "</div></aside>";
 }
 function projPrev(key2) {
   if (!key2.startsWith("p:")) return null;
@@ -3523,67 +3542,67 @@ function projPrev(key2) {
   if (!m || "p:" + m.id !== key2) return null;
   return { key: key2, kind: m.k === "テイク" ? "音声" : m.k, name: fname(m), ctx: {}, src: async () => {
     if (DESK$1) return convertFileSrc(m.path);
-    if (!V.urls[m.id]) {
+    if (!V$1.urls[m.id]) {
       const b = await webFile(e, m.id);
       if (!b) return "";
-      V.urls[m.id] = URL.createObjectURL(b);
+      V$1.urls[m.id] = URL.createObjectURL(b);
     }
-    return V.urls[m.id];
+    return V$1.urls[m.id];
   } };
 }
 const act = (a, label, off, cls) => '<button class="btn ' + (cls || "pri") + '" data-a="' + a + '"' + (off ? " disabled" : "") + ">" + label + "</button>";
 function libRows(L2, type) {
-  const h2 = X$3.h, d = V.dlg;
+  const h2 = X$4.h, d = V$1.dlg;
   return L2.map((x) => '<label class="rrow"><input type="' + type + '" name="pjl" data-a="pjPick" data-v="' + h2(x.key) + '"' + (d.pick.has(x.key) ? " checked" : "") + ">" + (x.thumb ? '<img class="thm" src="' + h2(x.thumb) + '" alt="" referrerpolicy="no-referrer">' : '<span class="fv">' + h2(((/\.([a-z0-9]+)$/i.exec(x.name) || [])[1] || "").toUpperCase().slice(0, 4)) + "</span>") + '<span class="grow"><b>' + h2(x.name) + '</b><span class="mu">' + h2(x.sub || "") + "</span></span></label>").join("");
 }
-const libOf = (e, ok) => X$3.mats().filter((x) => !x.twin && ok(x) && !already(e.project, { path: DESK$1 && !x.cloud ? x.path : "", f: x.name, size: x.size })).map((x) => ({ key: "l:" + x.key, name: x.name, thumb: x.thumb, sub: [x.ctx.name, x.cloud && x.cloud.pv.startsWith("tm:") ? x.where[0] : ""].filter(Boolean).join("・"), x }));
+const libOf = (e, ok) => X$4.mats().filter((x) => !x.twin && ok(x) && !already(e.project, { path: DESK$1 && !x.cloud ? x.path : "", f: x.name, size: x.size })).map((x) => ({ key: "l:" + x.key, name: x.name, thumb: x.thumb, sub: [x.ctx.name, x.cloud && x.cloud.pv.startsWith("tm:") ? x.where[0] : ""].filter(Boolean).join("・"), x }));
 function pickList(e) {
-  const d = V.dlg, w = (d.q || "").trim().toLowerCase(), hit = (x) => !w || (x.name + " " + x.sub).toLowerCase().includes(w);
+  const d = V$1.dlg, w = (d.q || "").trim().toLowerCase(), hit = (x) => !w || (x.name + " " + x.sub).toLowerCase().includes(w);
   if (d.t === "add") return libOf(e, (x) => /^(映像|音声|画像)$/.test(x.kind)).filter(hit);
   const m = e.project.media.find((y) => y.id === d.id);
   if (!m) return [];
   return info(e).L.filter((y) => y.id !== m.id && !y.missing && y.file && sameGroup(m.k, y.k)).map((y) => ({ key: "m:" + y.id, name: fname(y), thumb: y.thumb, sub: "このプロジェクト" })).concat(libOf(e, (x) => sameGroup(m.k, x.kind))).filter(hit);
 }
 function projDlg() {
-  const d = V.dlg, e = cur();
+  const d = V$1.dlg, e = cur();
   if (!d || !e || !e.project) return "";
-  const h2 = X$3.h, no = X$3.btn("pjNo", null, "キャンセル"), er = d.err ? '<p class="er" role="alert">' + h2(d.err) + "</p>" : "", off = !!V.work;
-  const busy = V.work ? '<span class="grow mu" role="status">' + h2(V.work) + "</span>" : "";
+  const h2 = X$4.h, no = X$4.btn("pjNo", null, "キャンセル"), er = d.err ? '<p class="er" role="alert">' + h2(d.err) + "</p>" : "", off = !!V$1.work;
+  const busy2 = V$1.work ? '<span class="grow mu" role="status">' + h2(V$1.work) + "</span>" : "";
   if (d.t === "add" || d.t === "swap") {
     const L2 = pickList(e).slice(0, 200), add = d.t === "add", m = add ? null : e.project.media.find((y) => y.id === d.id);
-    return X$3.sheet(
+    return X$4.sheet(
       add ? "「" + h2(e.name) + "」に素材を追加" : "「" + h2(m ? fname(m) : "") + "」を差し替え",
-      '<label class="srch pjq">' + X$3.svg("srch") + '<input data-in="pjq" type="search" placeholder="検索" aria-label="検索" value="' + h2(d.q || "") + '"></label>' + (L2.length ? '<div class="recl pjl">' + libRows(L2, add ? "checkbox" : "radio") + "</div>" : '<div class="empty">該当する素材はありません</div>') + er,
-      (busy || X$3.btn("pjFile", null, "ファイルを選ぶ…") + '<span class="grow"></span>') + no + act(add ? "pjAddOk" : "pjSwapOk", add ? "追加" : "差し替える", off || !d.pick.size)
+      '<label class="srch pjq">' + X$4.svg("srch") + '<input data-in="pjq" type="search" placeholder="検索" aria-label="検索" value="' + h2(d.q || "") + '"></label>' + (L2.length ? '<div class="recl pjl">' + libRows(L2, add ? "checkbox" : "radio") + "</div>" : '<div class="empty">該当する素材はありません</div>') + er,
+      (busy2 || X$4.btn("pjFile", null, "ファイルを選ぶ…") + '<span class="grow"></span>') + no + act(add ? "pjAddOk" : "pjSwapOk", add ? "追加" : "差し替える", off || !d.pick.size)
     );
   }
-  if (d.t === "link") return X$3.sheet("ファイルを探す", er, busy + no + act("pjFile", "ファイルを選ぶ…", off));
+  if (d.t === "link") return X$4.sheet("ファイルを探す", er, busy2 + no + act("pjFile", "ファイルを選ぶ…", off));
   if (d.t === "del") {
     const u = d.ids.filter((id2) => info(e).n[id2]).length;
-    return X$3.sheet("プロジェクトから削除", "<p>" + d.ids.length + " 件の素材を「" + h2(e.name) + "」から削除します。元のファイルは" + (DESK$1 ? "残ります。" : "パソコンに残りますが、このブラウザに保存した写しは削除されます。") + "</p>" + (u ? '<p class="er">使用中の素材が ' + u + " 件あります。タイムラインのクリップも削除されます。</p>" : "") + er, busy + no + act("pjDelOk", "削除", off, "dngp"));
+    return X$4.sheet("プロジェクトから削除", "<p>" + d.ids.length + " 件の素材を「" + h2(e.name) + "」から削除します。元のファイルは" + (DESK$1 ? "残ります。" : "パソコンに残りますが、このブラウザに保存した写しは削除されます。") + "</p>" + (u ? '<p class="er">使用中の素材が ' + u + " 件あります。タイムラインのクリップも削除されます。</p>" : "") + er, busy2 + no + act("pjDelOk", "削除", off, "dngp"));
   }
   if (d.t === "copy") {
-    const L2 = V.loc.filter((x) => x !== e);
-    return X$3.sheet("別のプロジェクトにコピー", (L2.length ? '<div class="recl pjl">' + L2.map((x) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(x.key) + '"' + (d.pick.has(x.key) ? " checked" : "") + '><span class="grow"><b>' + h2(x.name) + '</b><span class="mu">' + h2(x.place + (x.at ? "・" + X$3.whenOf(x.at) : "")) + "</span></span></label>").join("") + "</div>" : '<div class="empty">ほかのプロジェクトはありません</div>') + er, busy + no + act("pjCopyOk", "コピー", off || !d.pick.size));
+    const L2 = V$1.loc.filter((x) => x !== e);
+    return X$4.sheet("別のプロジェクトにコピー", (L2.length ? '<div class="recl pjl">' + L2.map((x) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(x.key) + '"' + (d.pick.has(x.key) ? " checked" : "") + '><span class="grow"><b>' + h2(x.name) + '</b><span class="mu">' + h2(x.place + (x.at ? "・" + X$4.whenOf(x.at) : "")) + "</span></span></label>").join("") + "</div>" : '<div class="empty">ほかのプロジェクトはありません</div>') + er, busy2 + no + act("pjCopyOk", "コピー", off || !d.pick.size));
   }
-  if (d.t === "tm") return X$3.sheet("チームの保存先に追加", '<p class="mu">' + d.ids.length + ' 件</p><div class="recl pjl">' + X$3.tms().map((x) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(x.pv) + '"' + (d.pick.has(x.pv) ? " checked" : "") + '><span class="grow"><b>' + h2(x.name) + "</b></span></label>").join("") + "</div>" + er, busy + no + act("pjTmOk", "追加", off || !d.pick.size));
+  if (d.t === "tm") return X$4.sheet("チームの保存先に追加", '<p class="mu">' + d.ids.length + ' 件</p><div class="recl pjl">' + X$4.tms().map((x) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(x.pv) + '"' + (d.pick.has(x.pv) ? " checked" : "") + '><span class="grow"><b>' + h2(x.name) + "</b></span></label>").join("") + "</div>" + er, busy2 + no + act("pjTmOk", "追加", off || !d.pick.size));
   if (d.t === "cred") {
     const row2 = (k, name, sub) => '<label class="rrow"><input type="radio" name="pjl" data-a="pjPick" data-v="' + h2(k) + '"' + (d.pick.has(k) ? " checked" : "") + '><span class="grow"><b>' + h2(name) + "</b>" + (sub ? '<span class="mu">' + h2(sub) + "</span>" : "") + "</span></label>";
-    return X$3.sheet("ダウンロード元を設定", '<div class="recl pjl">' + row2("own", "自分の素材") + X$3.sites().map((x, k) => row2("s:" + k, x.s.name, [x.label, x.s.credit].filter(Boolean).join("・"))).join("") + row2("none", "未設定にする") + "</div>" + er, busy + no + act("pjCredOk", "設定", off || !d.pick.size));
+    return X$4.sheet("ダウンロード元を設定", '<div class="recl pjl">' + row2("own", "自分の素材") + X$4.sites().map((x, k) => row2("s:" + k, x.s.name, [x.label, x.s.credit].filter(Boolean).join("・"))).join("") + row2("none", "未設定にする") + "</div>" + er, busy2 + no + act("pjCredOk", "設定", off || !d.pick.size));
   }
   return "";
 }
-const projDlgOpen = () => !!V.dlg;
+const projDlgOpen = () => !!V$1.dlg;
 function projClose() {
-  if (V.work) return;
-  V.dlg = null;
-  V.err = "";
-  X$3.draw();
+  if (V$1.work) return;
+  V$1.dlg = null;
+  V$1.err = "";
+  X$4.draw();
 }
 function projInput(k, el) {
-  if (k !== "pjq" || !V.dlg) return false;
-  V.dlg.q = el.value;
-  X$3.draw();
+  if (k !== "pjq" || !V$1.dlg) return false;
+  V$1.dlg.q = el.value;
+  X$4.draw();
   return true;
 }
 function projChange(k, el) {
@@ -3606,42 +3625,42 @@ function fileIn() {
   return f;
 }
 async function run$1(text, fn) {
-  if (V.work) return;
-  V.work = text;
-  if (V.dlg) V.dlg.err = "";
-  X$3.draw();
+  if (V$1.work) return;
+  V$1.work = text;
+  if (V$1.dlg) V$1.dlg.err = "";
+  X$4.draw();
   try {
     await fn((t) => {
-      V.work = t;
-      X$3.draw();
+      V$1.work = t;
+      X$4.draw();
     });
-    V.dlg = null;
+    V$1.dlg = null;
   } catch (e) {
-    const m = X$3.cloudErr(e, X$3.pv());
+    const m = X$4.cloudErr(e, X$4.pv());
     if (m !== "cancel") {
-      if (V.dlg) V.dlg.err = m;
-      else X$3.toast(m);
+      if (V$1.dlg) V$1.dlg.err = m;
+      else X$4.toast(m);
     }
   }
-  V.work = "";
-  X$3.draw();
+  V$1.work = "";
+  X$4.draw();
 }
-async function commit(e, ops, files) {
-  await saveOps(e, ops, files);
+async function commit(e, ops, files2) {
+  await saveOps(e, ops, files2);
   await (loading || Promise.resolve());
   await projLoad(false);
-  if (e.pkg || e.src) X$3.toast("変更しました。クラウドや .matsuko ファイルには、Matsuko Editor で保存すると反映されます");
+  if (e.pkg || e.src) X$4.toast("変更しました。クラウドや .matsuko ファイルには、Matsuko Editor で保存すると反映されます");
 }
 const hm = () => {
   const d = /* @__PURE__ */ new Date(), z = (n) => ("0" + n).slice(-2);
   return z(d.getHours()) + ":" + z(d.getMinutes());
 };
-async function toMedia(L2, tell, files) {
+async function toMedia(L2, tell, files2) {
   const out = [];
   if (DESK$1) {
     for (const x of L2) if (x.cloud) {
       tell("「" + x.name + "」を読み込んでいます…");
-      x.path = (await X$3.keep(x)).path;
+      x.path = (await X$4.keep(x)).path;
     }
     const R2 = await call$1("media_probe", { paths: L2.map((x) => x.path) });
     R2.forEach((r, k) => {
@@ -3653,11 +3672,11 @@ async function toMedia(L2, tell, files) {
   }
   for (const [k, x] of L2.entries()) {
     tell("読み込んでいます " + (k + 1) + "／" + L2.length);
-    const b = x.blob || await X$3.cloudBlob(x.cloud.pv, x.cloud.id), kind = kindOfName(x.name);
+    const b = x.blob || await X$4.cloudBlob(x.cloud.pv, x.cloud.id), kind = kindOfName(x.name);
     if (kind === "その他") throw new Error("「" + x.name + "」は対応していない形式です");
     let i;
     try {
-      i = await probeWeb(X$3.typed(b, x.name), kind);
+      i = await probeWeb(X$4.typed(b, x.name), kind);
     } catch (e) {
       throw new Error("「" + x.name + "」：" + msg(e));
     }
@@ -3666,14 +3685,14 @@ async function toMedia(L2, tell, files) {
       m.wf = i.wf;
       m.peaks = i.peaks;
     }
-    files[m.id] = b;
+    files2[m.id] = b;
     out.push(m);
   }
   return out;
 }
 const fromLib = (x) => ({ name: x.name, path: x.path, cloud: x.cloud, size: x.size, url: x.url, page: x.page, ctx: x.ctx, cred: credFromDownload({ url: x.url, page: x.page, at: x.at, ctx: x.ctx }) });
 const picked = (e) => {
-  const d = V.dlg;
+  const d = V$1.dlg;
   return pickList(Object.assign({}, e)).concat(d.q ? (() => {
     const q2 = d.q;
     d.q = "";
@@ -3683,30 +3702,30 @@ const picked = (e) => {
   })() : []).filter((x, i, A) => d.pick.has(x.key) && A.findIndex((y) => y.key === x.key) === i);
 };
 async function addThese(e, L2, tell) {
-  const files = {}, M = await toMedia(L2, tell, files);
+  const files2 = {}, M2 = await toMedia(L2, tell, files2);
   tell("保存しています…");
-  await commit(e, [{ t: "add", media: M }], files);
-  X$3.toast(M.length + " 件を追加しました");
+  await commit(e, [{ t: "add", media: M2 }], files2);
+  X$4.toast(M2.length + " 件を追加しました");
 }
 async function swapTo(e, id2, to, tell) {
   const m = e.project.media.find((y) => y.id === id2);
   if (!m) throw new Error("素材が見つかりません");
-  const files = {}, ops = [];
+  const files2 = {}, ops = [];
   let tid = to.mid;
   if (!tid) {
-    const N2 = (await toMedia([to], tell, files))[0];
+    const N2 = (await toMedia([to], tell, files2))[0];
     if (!sameGroup(m.k, N2.k)) throw new Error(m.k + "の素材を選んでください");
     ops.push({ t: "add", media: [N2] });
     tid = N2.id;
   }
   ops.push({ t: "swap", from: id2, to: tid });
   tell("保存しています…");
-  await commit(e, ops, files);
-  V.sel = tid;
-  X$3.toast("差し替えました");
+  await commit(e, ops, files2);
+  V$1.sel = tid;
+  X$4.toast("差し替えました");
 }
 function useFiles(L2) {
-  const e = cur(), d = V.dlg;
+  const e = cur(), d = V$1.dlg;
   if (!e || !d) return;
   const S = L2.map((f) => typeof f === "string" ? { name: f.split(/[\\/]/).pop(), path: f } : { name: f.name, blob: f, size: f.size });
   if (d.t === "swap") {
@@ -3715,31 +3734,31 @@ function useFiles(L2) {
   }
   if (d.t === "link") {
     run$1("読み込んでいます…", async (tell) => {
-      const m = e.project.media.find((y) => y.id === d.id), files = {};
+      const m = e.project.media.find((y) => y.id === d.id), files2 = {};
       if (!m) throw new Error("素材が見つかりません");
-      const N2 = (await toMedia([S[0]], tell, files))[0];
+      const N2 = (await toMedia([S[0]], tell, files2))[0];
       if (!sameGroup(m.k, N2.k)) throw new Error(m.k + "のファイルを選んでください");
       const len = Math.max(0, ...eachSeq(e.project).flatMap((s) => s.clips.filter((c) => c.m === m.id).map((c) => c.out)));
       if (N2.k !== "画像" && N2.d + 0.1 < len) throw new Error("選んだファイルは、使っている範囲より短いため、つなぎ直せません");
       await commit(e, [{ t: "link", id: m.id, path: N2.path, f: N2.f, size: N2.size }], S[0].blob ? { [m.id]: S[0].blob } : {});
-      X$3.toast("ファイルをつなぎ直しました");
+      X$4.toast("ファイルをつなぎ直しました");
     });
     return;
   }
   const F2 = S.filter((x) => !already(e.project, { path: x.path, f: x.name, size: x.size }));
   if (!F2.length) {
     d.err = "すでにプロジェクトにある素材です";
-    X$3.draw();
+    X$4.draw();
     return;
   }
   run$1("読み込んでいます…", (t) => addThese(e, F2, t));
 }
-const chosen = (v) => (v ? [v] : Array.from(V.ck)).filter((id2) => cur().project.media.some((m) => m.id === id2));
+const chosen = (v) => (v ? [v] : Array.from(V$1.ck)).filter((id2) => cur().project.media.some((m) => m.id === id2));
 const ctx = (c) => c ? { site: c.site || "", scope: c.sc || "me", name: c.name, credit: c.credit || "", url: c.su || "", tid: c.tid || "", tat: c.tat || 0 } : null;
 const metaOf = (m) => m.cred ? { url: m.cred.dl || "", page: m.cred.page || m.cred.su || "", site: ctx(m.cred) } : null;
 async function fileOf(e, m) {
   if (!DESK$1) return webFile(e, m.id);
-  const r = await fetch(await X$3.srcOf(m.path));
+  const r = await fetch(await X$4.srcOf(m.path));
   if (!r.ok) throw new Error("「" + fname(m) + "」が見つかりません");
   return r.blob();
 }
@@ -3749,85 +3768,85 @@ const PROJ_ACT = {
     if (e && e.cloud) {
       e.project = null;
       e.inf = null;
-      X$3.draw();
+      X$4.draw();
       loadOne(e);
     } else projLoad(true);
   },
   pjTab: (v) => {
-    V.tab = v;
-    X$3.draw();
+    V$1.tab = v;
+    X$4.draw();
   },
   pjFlt: (v) => {
-    V.flt = v;
-    V.ck.clear();
-    X$3.draw();
+    V$1.flt = v;
+    V$1.ck.clear();
+    X$4.draw();
   },
   pjSel: (v) => {
-    V.sel = v || "";
-    X$3.draw();
+    V$1.sel = v || "";
+    X$4.draw();
   },
   pjCk: (v) => {
-    if (V.ck.has(v)) V.ck.delete(v);
-    else V.ck.add(v);
-    X$3.draw();
+    if (V$1.ck.has(v)) V$1.ck.delete(v);
+    else V$1.ck.add(v);
+    X$4.draw();
   },
   pjAll: (v, ev) => {
     const e = cur(), i = info(e), on = ev.target.checked;
     document.querySelectorAll('[data-a="pjCk"]').forEach((x) => {
-      if (on) V.ck.add(x.dataset.v);
-      else V.ck.delete(x.dataset.v);
+      if (on) V$1.ck.add(x.dataset.v);
+      else V$1.ck.delete(x.dataset.v);
     });
-    if (!i) V.ck.clear();
-    X$3.draw();
+    if (!i) V$1.ck.clear();
+    X$4.draw();
   },
   pjNo: () => projClose(),
   pjPick: (v, ev) => {
-    const d = V.dlg;
+    const d = V$1.dlg;
     if (!d) return;
     if (ev.target.type === "radio") d.pick = /* @__PURE__ */ new Set([v]);
     else if (d.pick.has(v)) d.pick.delete(v);
     else d.pick.add(v);
-    X$3.draw();
+    X$4.draw();
   },
   pjAdd: () => {
-    V.dlg = { t: "add", pick: /* @__PURE__ */ new Set(), q: "" };
-    X$3.draw();
-    X$3.loadTm();
+    V$1.dlg = { t: "add", pick: /* @__PURE__ */ new Set(), q: "" };
+    X$4.draw();
+    X$4.loadTm();
   },
   pjSwap: (v) => {
-    V.dlg = { t: "swap", id: v, pick: /* @__PURE__ */ new Set(), q: "" };
-    X$3.draw();
-    X$3.loadTm();
+    V$1.dlg = { t: "swap", id: v, pick: /* @__PURE__ */ new Set(), q: "" };
+    X$4.draw();
+    X$4.loadTm();
   },
   pjLink: (v) => {
-    V.dlg = { t: "link", id: v };
-    X$3.draw();
+    V$1.dlg = { t: "link", id: v };
+    X$4.draw();
     PROJ_ACT.pjFile();
   },
   pjDel: (v) => {
-    V.dlg = { t: "del", ids: chosen(v) };
-    X$3.draw();
+    V$1.dlg = { t: "del", ids: chosen(v) };
+    X$4.draw();
   },
   pjCopy: () => {
-    V.dlg = { t: "copy", ids: chosen(), pick: /* @__PURE__ */ new Set() };
-    X$3.draw();
+    V$1.dlg = { t: "copy", ids: chosen(), pick: /* @__PURE__ */ new Set() };
+    X$4.draw();
   },
   pjCred: (v) => {
-    V.dlg = { t: "cred", ids: chosen(v), pick: /* @__PURE__ */ new Set() };
-    X$3.draw();
+    V$1.dlg = { t: "cred", ids: chosen(v), pick: /* @__PURE__ */ new Set() };
+    X$4.draw();
   },
   pjFile: async () => {
     if (!DESK$1) {
       const f = fileIn();
-      f.multiple = V.dlg.t === "add";
+      f.multiple = V$1.dlg.t === "add";
       f.click();
       return;
     }
     try {
-      const L2 = await call$1("media_pick", { multiple: V.dlg.t === "add" });
-      if (L2 && L2.length && V.dlg) useFiles(L2);
+      const L2 = await call$1("media_pick", { multiple: V$1.dlg.t === "add" });
+      if (L2 && L2.length && V$1.dlg) useFiles(L2);
     } catch (e) {
-      X$3.toast(msg(e));
+      X$4.toast(msg(e));
     }
   },
   pjAddOk: () => {
@@ -3835,38 +3854,38 @@ const PROJ_ACT = {
     if (L2.length) run$1("読み込んでいます…", (t) => addThese(e, L2, t));
   },
   pjSwapOk: () => {
-    const e = cur(), id2 = V.dlg.id, y = picked(e)[0];
+    const e = cur(), id2 = V$1.dlg.id, y = picked(e)[0];
     if (y) run$1("読み込んでいます…", (t) => swapTo(e, id2, y.x ? fromLib(y.x) : { mid: y.key.slice(2) }, t));
   },
   pjDelOk: () => {
-    const e = cur(), ids = V.dlg.ids;
+    const e = cur(), ids = V$1.dlg.ids;
     run$1("削除しています…", async () => {
       await commit(e, [{ t: "rm", ids }]);
-      V.ck.clear();
-      if (ids.includes(V.sel)) V.sel = "";
-      X$3.toast(ids.length + " 件を削除しました");
+      V$1.ck.clear();
+      if (ids.includes(V$1.sel)) V$1.sel = "";
+      X$4.toast(ids.length + " 件を削除しました");
     });
   },
   pjCredOk: () => {
-    const e = cur(), ids = V.dlg.ids, k = Array.from(V.dlg.pick)[0], x = k.startsWith("s:") ? X$3.sites()[+k.slice(2)] : null;
+    const e = cur(), ids = V$1.dlg.ids, k = Array.from(V$1.dlg.pick)[0], x = k.startsWith("s:") ? X$4.sites()[+k.slice(2)] : null;
     let op;
     if (k === "own") op = { t: "own", ids };
     else if (!x) op = { t: "cred", ids, cred: null };
     else {
-      const l = X$3.latest(x.sc, x.s.id);
+      const l = X$4.latest(x.sc, x.s.id);
       op = { t: "cred", ids, cred: cleanCred({ site: x.s.id, sc: x.sc, name: x.s.name, su: x.s.url, credit: x.s.credit, at: Date.now(), tid: l ? l.id : "", tat: l ? l.at : void 0 }) };
     }
     run$1("保存しています…", async () => {
       await commit(e, [op]);
-      V.ck.clear();
-      X$3.toast("ダウンロード元を設定しました");
+      V$1.ck.clear();
+      X$4.toast("ダウンロード元を設定しました");
     });
   },
   pjCopyOk: () => {
-    const e = cur(), to = V.loc.find((x) => V.dlg.pick.has(x.key)), ids = V.dlg.ids;
+    const e = cur(), to = V$1.loc.find((x) => V$1.dlg.pick.has(x.key)), ids = V$1.dlg.ids;
     if (!to) return;
     run$1("コピーしています…", async (tell) => {
-      const files = {}, M = [];
+      const files2 = {}, M2 = [];
       let had = 0, lost = 0;
       for (const id2 of ids) {
         const m = e.project.media.find((y) => y.id === id2);
@@ -3885,25 +3904,25 @@ const PROJ_ACT = {
             lost++;
             continue;
           }
-          files[c.id] = b;
-          tell("コピーしています " + (M.length + 1) + "／" + ids.length);
+          files2[c.id] = b;
+          tell("コピーしています " + (M2.length + 1) + "／" + ids.length);
         }
-        M.push(c);
+        M2.push(c);
       }
-      if (!M.length) throw new Error(had ? "「" + to.name + "」にすでにある素材です" : "コピーできる素材がありません");
-      await commit(to, [{ t: "add", media: M }], files);
-      V.ck.clear();
-      X$3.toast("「" + to.name + "」に " + M.length + " 件をコピーしました" + (had ? "（" + had + " 件はすでにあります）" : "") + (lost ? "（" + lost + " 件はファイルがありません）" : ""));
+      if (!M2.length) throw new Error(had ? "「" + to.name + "」にすでにある素材です" : "コピーできる素材がありません");
+      await commit(to, [{ t: "add", media: M2 }], files2);
+      V$1.ck.clear();
+      X$4.toast("「" + to.name + "」に " + M2.length + " 件をコピーしました" + (had ? "（" + had + " 件はすでにあります）" : "") + (lost ? "（" + lost + " 件はファイルがありません）" : ""));
     });
   },
   pjLib: () => {
     const e = cur(), L2 = chosen().map((id2) => e.project.media.find((m) => m.id === id2)).filter((m) => m.file && !m.missing);
     if (!L2.length) {
-      X$3.toast("追加できる素材がありません");
+      X$4.toast("追加できる素材がありません");
       return;
     }
-    if (!DESK$1 && !X$3.pv()) {
-      X$3.toast("クラウドにログインしてください");
+    if (!DESK$1 && !X$4.pv()) {
+      X$4.toast("クラウドにログインしてください");
       return;
     }
     run$1("追加しています…", async (tell) => {
@@ -3913,63 +3932,63 @@ const PROJ_ACT = {
         return { id: uid("p"), at: Date.now(), name: String(m.path).split(/[\\/]/).pop(), path: m.path, url: c.dl || "", page: c.page || "", ctx: ctx(m.cred) || {}, state: "done", size: +m.size || 0 };
       }) });
       else {
-        const have = new Set(X$3.mats().map((x) => dupKey(x.name, x.size)));
+        const have = new Set(X$4.mats().map((x) => dupKey(x.name, x.size)));
         for (const m of L2) {
           const b = await webFile(e, m.id);
           if (!b || have.has(dupKey(m.f, b.size))) continue;
           tell("アップロードしています " + (n + 1) + "／" + L2.length);
-          await X$3.upload(m.f, b, metaOf(m));
+          await X$4.upload(m.f, b, metaOf(m));
           n++;
         }
       }
-      V.ck.clear();
-      if (n) await X$3.reloadMats();
-      X$3.toast(n ? "すべての素材に " + n + " 件を追加しました" : "すでに追加されています");
+      V$1.ck.clear();
+      if (n) await X$4.reloadMats();
+      X$4.toast(n ? "すべての素材に " + n + " 件を追加しました" : "すでに追加されています");
     });
   },
   pjTm: () => {
-    const T2 = X$3.tms();
-    V.dlg = { t: "tm", ids: chosen(), pick: new Set(T2.length === 1 ? [T2[0].pv] : []) };
-    X$3.draw();
+    const T2 = X$4.tms();
+    V$1.dlg = { t: "tm", ids: chosen(), pick: new Set(T2.length === 1 ? [T2[0].pv] : []) };
+    X$4.draw();
   },
   pjTmOk: () => {
-    const e = cur(), pv = Array.from(V.dlg.pick)[0], L2 = V.dlg.ids.map((id2) => e.project.media.find((m) => m.id === id2)).filter((m) => m && m.file && !m.missing);
+    const e = cur(), pv = Array.from(V$1.dlg.pick)[0], L2 = V$1.dlg.ids.map((id2) => e.project.media.find((m) => m.id === id2)).filter((m) => m && m.file && !m.missing);
     run$1("追加しています…", async (tell) => {
       if (!L2.length) throw new Error("追加できる素材がありません");
-      const have = await X$3.tmHas(pv);
+      const have = await X$4.tmHas(pv);
       let n = 0;
       for (const m of L2) {
         const b = await fileOf(e, m);
         if (!b || have.has(dupKey(m.f, b.size))) continue;
         tell("アップロードしています " + (n + 1) + "／" + L2.length);
-        await X$3.upload(m.f, b, metaOf(m), pv);
+        await X$4.upload(m.f, b, metaOf(m), pv);
         n++;
       }
-      V.ck.clear();
-      if (n) X$3.tmReload(pv);
-      X$3.toast(n ? "チームの保存先に " + n + " 件を追加しました" : "すでに追加されています");
+      V$1.ck.clear();
+      if (n) X$4.tmReload(pv);
+      X$4.toast(n ? "チームの保存先に " + n + " 件を追加しました" : "すでに追加されています");
     });
   },
   pjCopyCred: () => {
     const e = cur();
-    X$3.copyText(credits(e, info(e))).then(() => X$3.toast("コピーしました"), () => X$3.toast("コピーできませんでした"));
+    X$4.copyText(credits(e, info(e))).then(() => X$4.toast("コピーしました"), () => X$4.toast("コピーできませんでした"));
   },
   pjOpen: () => {
     const e = cur();
     if (!e) return;
     if (e.cloud && e.cloud.startsWith("tm:")) {
-      if (DESK$1) call$1("app_open_gd", { id: "tm:" + e.id, name: e.cloud }).catch((x) => X$3.toast(msg(x)));
+      if (DESK$1) call$1("app_open_gd", { id: "tm:" + e.id, name: e.cloud }).catch((x) => X$4.toast(msg(x)));
       else location.href = new URL("../editor/", location.href).href + "?share=" + encodeURIComponent(e.cloud.slice(3)) + "&cloud=tm&id=" + encodeURIComponent(e.id);
       return;
     }
-    if (DESK$1) (e.cloud ? call$1("app_open_gd", { id: (e.cloud === "od" ? "od:" : "") + e.id, name: e.file }) : call$1("app_open_project", { dir: e.dir })).catch((x) => X$3.toast(msg(x)));
+    if (DESK$1) (e.cloud ? call$1("app_open_gd", { id: (e.cloud === "od" ? "od:" : "") + e.id, name: e.file }) : call$1("app_open_project", { dir: e.dir })).catch((x) => X$4.toast(msg(x)));
     else location.href = new URL("../editor/", location.href).href + (e.cloud ? "?cloud=" + e.cloud + "&id=" : "?open=") + encodeURIComponent(e.id);
   }
 };
 var DB = "yahibo-fonts", ST$1 = "fonts", CH = "yahibo-fonts";
-var dbp = null;
-function db() {
-  if (!dbp) dbp = new Promise(function(ok, ng) {
+var dbp$1 = null;
+function db$1() {
+  if (!dbp$1) dbp$1 = new Promise(function(ok, ng) {
     if (typeof indexedDB === "undefined") return ng(new Error("IndexedDB を使えません"));
     var r = indexedDB.open(DB, 1);
     r.onupgradeneeded = function() {
@@ -3982,10 +4001,10 @@ function db() {
       ng(r.error);
     };
   });
-  return dbp;
+  return dbp$1;
 }
 function tx(mode, fn) {
-  return db().then(function(d) {
+  return db$1().then(function(d) {
     return new Promise(function(ok, ng) {
       var t = d.transaction(ST$1, mode), s = t.objectStore(ST$1), out = fn(s);
       t.oncomplete = function() {
@@ -4169,15 +4188,15 @@ function fileAdd(file, name) {
   });
 }
 var F$1 = { cat: null, err: "", busy: false, mine: [], q: "", jp: true, kind: "", sample: "", prog: {}, w: {}, file: null, fileName: "", fileOk: false };
-var X$2 = null;
+var X$3 = null;
 var KIND = { "sans-serif": "ゴシック", serif: "明朝", display: "デザイン", handwriting: "手書き風", monospace: "等幅" };
 var LIMIT = 120;
 function fontsInit(ctx2) {
-  X$2 = ctx2;
+  X$3 = ctx2;
   function re() {
     fontRegisterAll().then(function(L2) {
       F$1.mine = L2;
-      if (X$2.isView()) X$2.draw();
+      if (X$3.isView()) X$3.draw();
     });
   }
   re();
@@ -4196,7 +4215,7 @@ function load() {
     F$1.err = String(e && e.message || e);
   }).then(function() {
     F$1.busy = false;
-    X$2.draw();
+    X$3.draw();
   });
 }
 function sampleOf() {
@@ -4213,10 +4232,10 @@ function wOf(x) {
   return F$1.w[x.id] || (W2.indexOf(400) >= 0 ? 400 : W2[0]);
 }
 function fontsView() {
-  var h2 = X$2.h, btn2 = X$2.btn;
+  var h2 = X$3.h, btn2 = X$3.btn;
   load();
   var mine2 = F$1.mine.length ? '<section class="fsec"><h2>追加したフォント（' + F$1.mine.length + "）</h2>" + F$1.mine.map(function(f) {
-    return `<div class="frow"><div class="fpv" style="font-family:'` + h2(familyOf(f.id)) + `',sans-serif">` + h2(sampleOf()) + '</div><div class="fmeta"><b>' + h2(f.name) + '</b><span class="mu">' + h2([f.source === "file" ? "ファイルから追加" : "Fontsource", f.license, Math.round(f.size / 1024 / 1024 * 10) / 10 + " MB"].filter(Boolean).join("・")) + '</span></div><div class="fops">' + (f.licenseUrl ? X$2.web(f.licenseUrl, "ライセンス") : "") + btn2("fontDel", f.id, "削除") + "</div></div>";
+    return `<div class="frow"><div class="fpv" style="font-family:'` + h2(familyOf(f.id)) + `',sans-serif">` + h2(sampleOf()) + '</div><div class="fmeta"><b>' + h2(f.name) + '</b><span class="mu">' + h2([f.source === "file" ? "ファイルから追加" : "Fontsource", f.license, Math.round(f.size / 1024 / 1024 * 10) / 10 + " MB"].filter(Boolean).join("・")) + '</span></div><div class="fops">' + (f.licenseUrl ? X$3.web(f.licenseUrl, "ライセンス") : "") + btn2("fontDel", f.id, "削除") + "</div></div>";
   }).join("") + "</section>" : "";
   var L2 = list$1(), more = L2.length > LIMIT;
   var have = {};
@@ -4249,7 +4268,7 @@ function fontsAfter() {
   });
 }
 function fontsDlg() {
-  var h2 = X$2.h, btn2 = X$2.btn;
+  var h2 = X$3.h, btn2 = X$3.btn;
   if (F$1.del) return '<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fdT"><h2 id="fdT">「' + h2(F$1.del.name) + '」を削除しますか？</h2><p class="mu">このフォントを使っているテロップは、ゴシックで表示されます。</p><div class="ft">' + btn2("fontDelNo", null, "キャンセル") + btn2("fontDelGo", null, "削除", "pri") + "</div></div></div>";
   if (!F$1.file) return "";
   return '<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ffT"><h2 id="ffT">ファイルからフォントを追加</h2><div class="fld"><span>ファイル</span><span>' + h2(F$1.file.name) + '</span></div><label class="fld"><span>名前</span><input data-in="fontName" value="' + h2(F$1.fileName) + '"></label><label class="ck" style="margin-top:10px"><input type="checkbox" data-ch="fontOk"' + (F$1.fileOk ? " checked" : "") + '>このフォントを動画で使ってよいか、ライセンスを確かめました</label><div class="ft">' + btn2("fontFileNo", null, "キャンセル") + '<button class="btn pri" data-a="fontFileGo"' + (F$1.fileOk ? "" : " disabled") + ">追加</button></div></div></div>";
@@ -4257,7 +4276,7 @@ function fontsDlg() {
 function fontsInput(k, el) {
   if (k === "fontQ") {
     F$1.q = el.value;
-    X$2.draw();
+    X$3.draw();
     return true;
   }
   if (k === "fontS") {
@@ -4278,22 +4297,22 @@ function fontsInput(k, el) {
 function fontsChange(k, el) {
   if (k === "fontJp") {
     F$1.jp = el.checked;
-    X$2.draw();
+    X$3.draw();
     return true;
   }
   if (k === "fontKind") {
     F$1.kind = el.value;
-    X$2.draw();
+    X$3.draw();
     return true;
   }
   if (k === "fontW") {
     F$1.w[el.dataset.v] = +el.value;
-    X$2.draw();
+    X$3.draw();
     return true;
   }
   if (k === "fontOk") {
     F$1.fileOk = el.checked;
-    X$2.draw();
+    X$3.draw();
     return true;
   }
   return false;
@@ -4302,7 +4321,7 @@ var FONT_ACT = {
   fontRetry: function() {
     F$1.err = "";
     load();
-    X$2.draw();
+    X$3.draw();
   },
   fontAdd: function(id2) {
     var x = (F$1.cat || []).find(function(y) {
@@ -4310,7 +4329,7 @@ var FONT_ACT = {
     });
     if (!x || F$1.prog[id2]) return;
     F$1.prog[id2] = "読み込んでいます…";
-    X$2.draw();
+    X$3.draw();
     fsAdd(x, wOf(x), function(n, all2) {
       F$1.prog[id2] = n + " / " + all2;
       var el = document.querySelector('[data-fsp="' + id2 + '"]');
@@ -4319,12 +4338,12 @@ var FONT_ACT = {
         if (o) o.textContent = F$1.prog[id2];
       }
     }).then(function() {
-      X$2.toast("「" + x.family + "」を追加しました");
+      X$3.toast("「" + x.family + "」を追加しました");
     }, function(e) {
-      X$2.toast("追加できませんでした：" + (e && e.message || e));
+      X$3.toast("追加できませんでした：" + (e && e.message || e));
     }).then(function() {
       delete F$1.prog[id2];
-      X$2.draw();
+      X$3.draw();
     });
   },
   fontDel: function(id2) {
@@ -4333,18 +4352,18 @@ var FONT_ACT = {
     });
     if (!f) return;
     F$1.del = f;
-    X$2.draw();
+    X$3.draw();
   },
   fontDelNo: function() {
     F$1.del = null;
-    X$2.draw();
+    X$3.draw();
   },
   fontDelGo: function() {
     var f = F$1.del;
     F$1.del = null;
-    X$2.draw();
+    X$3.draw();
     if (f) fontRemove(f.id).then(function() {
-      X$2.toast("「" + f.name + "」を削除しました");
+      X$3.toast("「" + f.name + "」を削除しました");
     });
   },
   fontFile: function() {
@@ -4357,23 +4376,23 @@ var FONT_ACT = {
       F$1.file = f;
       F$1.fileName = f.name.replace(/\.(ttf|otf|woff2?)$/i, "");
       F$1.fileOk = false;
-      X$2.draw();
+      X$3.draw();
     };
     inp.click();
   },
   fontFileNo: function() {
     F$1.file = null;
-    X$2.draw();
+    X$3.draw();
   },
   fontFileGo: function() {
     if (!F$1.file || !F$1.fileOk) return;
     var f = F$1.file, n = F$1.fileName.trim() || f.name;
     F$1.file = null;
-    X$2.draw();
+    X$3.draw();
     fileAdd(f, n).then(function() {
-      X$2.toast("「" + n + "」を追加しました");
+      X$3.toast("「" + n + "」を追加しました");
     }, function(e) {
-      X$2.toast("追加できませんでした：" + (e && e.message || e));
+      X$3.toast("追加できませんでした：" + (e && e.message || e));
     });
   }
 };
@@ -4466,43 +4485,43 @@ function fromPicked(L2, s) {
   const o = L2.map((l) => set.has(l) || W2.length === 1 && l.includes(a));
   return o.some(Boolean) ? o : null;
 }
-let X$1 = null;
+let X$2 = null;
 let T$1 = null;
 let R = null;
 function termsInit(x) {
-  X$1 = x;
+  X$2 = x;
 }
 const E = encodeURIComponent;
 function openPick(o) {
   T$1 = Object.assign({ only: false, last: -1 }, o);
-  X$1.st.err = "";
-  X$1.st.busy = false;
-  X$1.st.dlg = "tsel";
-  X$1.draw();
+  X$2.st.err = "";
+  X$2.st.busy = false;
+  X$2.st.dlg = "tsel";
+  X$2.draw();
 }
 const count = () => T$1.on.filter(Boolean).length;
 const sumText = () => count() + " / " + T$1.L.length + " 行";
 function row(l, i) {
   const hd = T$1.hd[i];
-  return '<div class="tpkr' + (T$1.on[i] ? " on" : "") + (hd ? " tpkh" : "") + '" data-ti="' + i + '"><input type="checkbox" data-tc="' + i + '" aria-label="' + X$1.h(l.slice(0, 60)) + '"' + (T$1.on[i] ? " checked" : "") + "><span>" + X$1.h(l) + "</span>" + (hd ? '<button class="lnkb" data-a="tsSec" data-v="' + i + '" title="次の見出しまでをまとめて切り替える">まとめて</button>' : "") + "</div>";
+  return '<div class="tpkr' + (T$1.on[i] ? " on" : "") + (hd ? " tpkh" : "") + '" data-ti="' + i + '"><input type="checkbox" data-tc="' + i + '" aria-label="' + X$2.h(l.slice(0, 60)) + '"' + (T$1.on[i] ? " checked" : "") + "><span>" + X$2.h(l) + "</span>" + (hd ? '<button class="lnkb" data-a="tsSec" data-v="' + i + '" title="次の見出しまでをまとめて切り替える">まとめて</button>' : "") + "</div>";
 }
 function termsDlg() {
-  const st2 = X$1 && X$1.st;
+  const st2 = X$2 && X$2.st;
   if (!st2) return "";
   if (st2.dlg === "tsel" && T$1) {
     T$1.hd = T$1.hd || T$1.L.map((_, i) => isHead(T$1.L, i));
     const b = (k, l) => '<button class="btn sm" data-a="tsSet" data-v="' + k + '">' + l + "</button>";
-    return X$1.sheet(
+    return X$2.sheet(
       "必要な部分を選択",
-      '<div class="tpkw"><div class="mu">' + X$1.h(T$1.name) + "　" + X$1.h(T$1.note || "") + '</div><div class="row tpkbar">' + b("all", "すべて") + b("auto", "自動") + (T$1.prev ? b("prev", "前回と同じ") : "") + b("none", "解除") + '<span class="grow"></span><label class="ck"><input type="checkbox" data-ch="tsOnly"' + (T$1.only ? " checked" : "") + '>選択した行だけ表示</label></div><div class="tpkl' + (T$1.only ? " only" : "") + '" id="tpkl">' + T$1.L.map(row).join("") + "</div>" + (st2.err ? '<p class="er">' + X$1.h(st2.err) + "</p>" : "") + "</div>",
-      '<span class="mu" id="tsn">' + sumText() + '</span><span class="grow"></span>' + X$1.btn("close", null, "キャンセル") + '<button class="btn pri" id="tsok" data-a="tsOk"' + (st2.busy || !count() ? " disabled" : "") + ">" + (st2.busy ? "保存しています…" : "保存") + "</button>"
+      '<div class="tpkw"><div class="mu">' + X$2.h(T$1.name) + "　" + X$2.h(T$1.note || "") + '</div><div class="row tpkbar">' + b("all", "すべて") + b("auto", "自動") + (T$1.prev ? b("prev", "前回と同じ") : "") + b("none", "解除") + '<span class="grow"></span><label class="ck"><input type="checkbox" data-ch="tsOnly"' + (T$1.only ? " checked" : "") + '>選択した行だけ表示</label></div><div class="tpkl' + (T$1.only ? " only" : "") + '" id="tpkl">' + T$1.L.map(row).join("") + "</div>" + (st2.err ? '<p class="er">' + X$2.h(st2.err) + "</p>" : "") + "</div>",
+      '<span class="mu" id="tsn">' + sumText() + '</span><span class="grow"></span>' + X$2.btn("close", null, "キャンセル") + '<button class="btn pri" id="tsok" data-a="tsOk"' + (st2.busy || !count() ? " disabled" : "") + ">" + (st2.busy ? "保存しています…" : "保存") + "</button>"
     ).replace('class="sheet"', 'class="sheet wide"');
   }
   if (st2.dlg === "tshare" && R) {
-    return X$1.sheet(
+    return X$2.sheet(
       "チームに共有",
-      '<div class="form"><p>' + X$1.h(R.name) + "の規約の写し（" + X$1.h(X$1.day(R.at)) + '）</p><label class="fld"><span>チーム</span><select data-ch="tsTo">' + teams().map((p) => '<option value="' + X$1.h(p.id) + '"' + (p.id === R.to ? " selected" : "") + ">" + X$1.h(p.name || "無題のチーム") + "</option>").join("") + '</select></label><p class="mu">チームのメンバー全員が見られるようになります。自分の写しは残ります。</p>' + (st2.err ? '<p class="er">' + X$1.h(st2.err) + "</p>" : "") + "</div>",
-      X$1.btn("close", null, "キャンセル") + '<button class="btn pri" data-a="tsShareOk"' + (st2.busy ? " disabled" : "") + ">" + (st2.busy ? "共有しています…" : "共有") + "</button>"
+      '<div class="form"><p>' + X$2.h(R.name) + "の規約の写し（" + X$2.h(X$2.day(R.at)) + '）</p><label class="fld"><span>チーム</span><select data-ch="tsTo">' + teams().map((p) => '<option value="' + X$2.h(p.id) + '"' + (p.id === R.to ? " selected" : "") + ">" + X$2.h(p.name || "無題のチーム") + "</option>").join("") + '</select></label><p class="mu">チームのメンバー全員が見られるようになります。自分の写しは残ります。</p>' + (st2.err ? '<p class="er">' + X$2.h(st2.err) + "</p>" : "") + "</div>",
+      X$2.btn("close", null, "キャンセル") + '<button class="btn pri" data-a="tsShareOk"' + (st2.busy ? " disabled" : "") + ">" + (st2.busy ? "共有しています…" : "共有") + "</button>"
     );
   }
   return "";
@@ -4519,7 +4538,7 @@ function mark(i, v) {
 function after() {
   const n = document.getElementById("tsn"), k = document.getElementById("tsok");
   if (n) n.textContent = sumText();
-  if (k) k.disabled = X$1.st.busy || !count();
+  if (k) k.disabled = X$2.st.busy || !count();
 }
 function span(a, b, v) {
   for (let i = Math.min(a, b); i <= Math.max(a, b); i++) mark(i, v);
@@ -4530,7 +4549,7 @@ const rowAt = (t) => {
   return r ? +r.dataset.ti : -1;
 };
 document.addEventListener("pointerdown", (e) => {
-  if (!T$1 || X$1.st.dlg !== "tsel" || e.pointerType === "touch" || e.button || e.target.closest("button")) return;
+  if (!T$1 || X$2.st.dlg !== "tsel" || e.pointerType === "touch" || e.button || e.target.closest("button")) return;
   const i = rowAt(e.target);
   if (i < 0) return;
   e.preventDefault();
@@ -4558,11 +4577,11 @@ document.addEventListener("pointermove", (e) => {
   if (P) {
     P = null;
     skip = Date.now();
-    if (T$1 && T$1.only) X$1.draw();
+    if (T$1 && T$1.only) X$2.draw();
   }
 }));
 document.addEventListener("click", (e) => {
-  if (!T$1 || X$1.st.dlg !== "tsel" || e.target.closest("button") || e.target.dataset.tc != null) return;
+  if (!T$1 || X$2.st.dlg !== "tsel" || e.target.closest("button") || e.target.dataset.tc != null) return;
   const i = rowAt(e.target);
   if (i < 0 || Date.now() - skip < 400) return;
   mark(i, !T$1.on[i]);
@@ -4572,7 +4591,7 @@ document.addEventListener("click", (e) => {
 function termsChange(k, el) {
   if (k === "tsOnly") {
     T$1.only = el.checked;
-    X$1.draw();
+    X$2.draw();
     return true;
   }
   if (k === "tsTo") {
@@ -4592,7 +4611,7 @@ async function begin(sc, s, j, send, picked2, done) {
   let prev = null;
   if (j.last) {
     try {
-      const c = await X$1.copy(sc, s.id, j.last.id);
+      const c = await X$2.copy(sc, s.id, j.last.id);
       prev = carry(c.text, c.sel, j.text);
     } catch (e) {
     }
@@ -4601,38 +4620,40 @@ async function begin(sc, s, j, send, picked2, done) {
   openPick({ kind: "new", sc, site: s.id, name: s.name, L: L2, prev, on: pk || prev || guess(L2), note: pk ? "ページで選択した部分" : prev ? "前回の選択を引き継ぎました" : "", hash: j.hash, send, done });
 }
 async function pickAndSave(sc, s, body, act2, picked2, done) {
-  const j = await X$1.api("media/terms/" + act2, Object.assign({}, body, { save: false, text: true }));
+  const j = await X$2.api("media/terms/" + act2, Object.assign({}, body, { save: false, text: true }));
   if (j.same) {
     await done(j);
     return;
   }
-  await begin(sc, s, j, (sel, want) => X$1.api("media/terms/" + act2, Object.assign({}, body, { save: true, sel, want })), picked2, done);
+  await begin(sc, s, j, (sel, want) => X$2.api("media/terms/" + act2, Object.assign({}, body, { save: true, sel, want })), picked2, done);
 }
-const teams = () => X$1.st.projects.filter((p) => X$1.canEditScope(p.id));
+const teams = () => X$2.st.projects.filter((p) => X$2.canEditScope(p.id));
 const canShare = () => teams().length > 0;
 async function shareCopy(to, siteId, id2) {
-  const s = X$1.st.mine.find((x) => x.id === siteId);
+  const s = X$2.st.mine.find((x) => x.id === siteId);
   if (!s) throw new Error("素材サイトが見つかりません");
-  if (!X$1.st.team[to]) await X$1.loadTeam(to);
-  const L2 = X$1.st.team[to] || [];
+  if (!X$2.st.team[to]) await X$2.loadTeam(to);
+  const L2 = X$2.st.team[to] || [];
   let t = L2.find((x) => x.id === s.id) || (hasSite(L2, s.url) ? L2.find((x) => hasSite([x], s.url)) : null);
   if (!t) {
-    const m = X$1.me();
-    t = Object.assign({}, s, { by: m.pid, byName: X$1.st.acct && X$1.st.acct.name || m.name || "" });
-    await X$1.api("p/" + E(to) + "/write", { op: "set", path: "media/sites/" + t.id, data: siteData(t) });
-    X$1.st.team[to] = L2.concat([t]);
+    const m = X$2.me();
+    t = Object.assign({}, s, { by: m.pid, byName: X$2.st.acct && X$2.st.acct.name || m.name || "" });
+    await X$2.api("p/" + E(to) + "/write", { op: "set", path: "media/sites/" + t.id, data: siteData(t) });
+    X$2.st.team[to] = L2.concat([t]);
   }
-  const j = await X$1.api("media/terms/share", { site: siteId, id: id2, to, tosite: t.id });
-  delete X$1.st.copies[to + "|" + t.id];
-  await X$1.loadLatest(to).catch(() => {
+  const j = await X$2.api("media/terms/share", { site: siteId, id: id2, to, tosite: t.id });
+  delete X$2.st.copies[to + "|" + t.id];
+  await X$2.loadLatest(to).catch(() => {
   });
-  return { sc: to, site: t.id, id: j.id, at: j.at, had: j.had };
+  const r = { sc: to, site: t.id, id: j.id, at: j.at, had: j.had }, g = await X$2.shareShots(siteId, id2, r).catch(() => ({ bad: 1 }));
+  r.bad = g.bad || 0;
+  return r;
 }
 const TERMS_ACT = {
   tsSet: (v) => {
     T$1.on = v === "all" ? T$1.L.map(() => true) : v === "none" ? T$1.L.map(() => false) : v === "prev" ? T$1.prev.slice() : guess(T$1.L);
     T$1.last = -1;
-    X$1.draw();
+    X$2.draw();
   },
   tsSec: (v) => {
     const a = +v, b = sectionEnd(T$1.L, a);
@@ -4643,11 +4664,11 @@ const TERMS_ACT = {
     after();
   },
   tsOk: async () => {
-    const t = T$1, st2 = X$1.st;
+    const t = T$1, st2 = X$2.st;
     if (!t || st2.busy || !count()) return;
     st2.busy = true;
     st2.err = "";
-    X$1.draw();
+    X$2.draw();
     try {
       const sel = toSel(t.on), j = await t.send(sel, t.hash);
       if (T$1 !== t) return;
@@ -4659,25 +4680,25 @@ const TERMS_ACT = {
         t.hash = j.hash;
         st2.busy = false;
         st2.err = "ページの内容が変わったため、読み込み直しました。もう一度選択してください";
-        X$1.draw();
+        X$2.draw();
         return;
       }
       T$1 = null;
       st2.busy = false;
-      X$1.close();
+      X$2.close();
       await t.done(j);
     } catch (e) {
       if (T$1 !== t) return;
       st2.busy = false;
       st2.err = String(e && e.message || e);
-      X$1.draw();
+      X$2.draw();
     }
   },
   /* 保存した写しの選び直し：「持ち主|サイト|写し」 */
   tsEdit: async (v) => {
-    const [sc, site, id2] = v.split("|"), s = X$1.siteIn(sc, site);
+    const [sc, site, id2] = v.split("|"), s = X$2.siteIn(sc, site);
     try {
-      const c = await X$1.copy(sc, site, id2), L2 = toLines(c.text);
+      const c = await X$2.copy(sc, site, id2), L2 = toLines(c.text);
       openPick({
         kind: "edit",
         sc,
@@ -4687,62 +4708,675 @@ const TERMS_ACT = {
         prev: c.sel ? toFlags(c.sel, L2.length) : null,
         on: c.sel ? toFlags(c.sel, L2.length) : guess(L2),
         hash: "",
-        send: (sel) => X$1.api("media/terms/sel", { scope: sc, site, id: id2, sel }),
+        send: (sel) => X$2.api("media/terms/sel", { scope: sc, site, id: id2, sel }),
         done: async () => {
-          X$1.forget(id2);
-          await Promise.all([X$1.loadCopies(sc, site), X$1.copy(sc, site, id2)]);
-          X$1.toast("必要な部分を変更しました");
-          X$1.draw();
+          X$2.forget(id2);
+          await Promise.all([X$2.loadCopies(sc, site), X$2.copy(sc, site, id2)]);
+          X$2.toast("必要な部分を変更しました");
+          X$2.draw();
         }
       });
     } catch (e) {
-      X$1.toast(e.message || String(e));
+      X$2.toast(e.message || String(e));
     }
   },
   tsShare: (v) => {
-    const [site, id2] = v.split("|"), s = X$1.st.mine.find((x) => x.id === site), c = (X$1.st.copies["me|" + site] || []).find((x) => x.id === id2), P0 = teams();
+    const [site, id2] = v.split("|"), s = X$2.st.mine.find((x) => x.id === site), c = (X$2.st.copies["me|" + site] || []).find((x) => x.id === id2), P0 = teams();
     if (!s || !P0.length) return;
     R = { site, id: id2, name: s.name, at: c ? c.at : 0, to: P0[0].id };
-    X$1.st.err = "";
-    X$1.st.busy = false;
-    X$1.st.dlg = "tshare";
-    X$1.draw();
+    X$2.st.err = "";
+    X$2.st.busy = false;
+    X$2.st.dlg = "tshare";
+    X$2.draw();
   },
   tsShareOk: async () => {
-    const r = R, st2 = X$1.st;
+    const r = R, st2 = X$2.st;
     if (!r || st2.busy) return;
     st2.busy = true;
     st2.err = "";
-    X$1.draw();
+    X$2.draw();
     try {
       const j = await shareCopy(r.to, r.site, r.id);
       if (R !== r) return;
       R = null;
       st2.busy = false;
-      X$1.close();
-      X$1.toast(j.had ? "同じ写しがすでに共有されています" : "チームに共有しました");
+      X$2.close();
+      X$2.toast(j.bad ? "規約の文を共有しました。画像は共有できませんでした（チームの保存場所を確認してください）" : j.had ? "同じ写しがすでに共有されています" : "チームに共有しました");
     } catch (e) {
       if (R !== r) return;
       st2.busy = false;
       st2.err = String(e && e.message || e);
-      X$1.draw();
+      X$2.draw();
     }
   }
+};
+const r4 = (n) => Math.round(n * 1e4) / 1e4, in1 = (n) => Math.max(0, Math.min(1, n));
+function toBox(a, b) {
+  const x0 = r4(in1(Math.min(a[0], b[0]))), y0 = r4(in1(Math.min(a[1], b[1]))), w = r4(in1(Math.max(a[0], b[0])) - x0), h2 = r4(in1(Math.max(a[1], b[1])) - y0);
+  return w < 5e-3 || h2 < 2e-3 ? null : [x0, y0, w, h2];
+}
+function cleanEd(e) {
+  const o = {};
+  if (!e) return null;
+  if (e.c && !(e.c[0] === 0 && e.c[1] === 0 && e.c[2] === 1 && e.c[3] === 1)) o.c = e.c;
+  if (e.b && e.b.length) o.b = e.b;
+  if (e.r && e.r.length) o.r = e.r;
+  return Object.keys(o).length ? o : null;
+}
+function paintShot(c, img, w, h2, ed, maxW, whole) {
+  const e = ed || {}, k = whole || !e.c ? [0, 0, 1, 1] : e.c, sw = k[2] * w, sh = k[3] * h2;
+  const s = Math.min(1, maxW / sw, 16e3 / sh, Math.sqrt(6e7 / (sw * sh)));
+  c.width = Math.max(1, Math.round(sw * s));
+  c.height = Math.max(1, Math.round(sh * s));
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, c.width, c.height);
+  g.save();
+  g.translate(-k[0] * w * s, -k[1] * h2 * s);
+  g.drawImage(img, 0, 0, w * s, h2 * s);
+  const at2 = (b) => [b[0] * w * s, b[1] * h2 * s, b[2] * w * s, b[3] * h2 * s];
+  g.fillStyle = "#000";
+  (e.b || []).forEach((b) => g.fillRect(...at2(b)));
+  g.strokeStyle = "#d00000";
+  g.lineWidth = Math.max(2, w * s / 320);
+  (e.r || []).forEach((b) => g.strokeRect(...at2(b)));
+  if (whole && e.c) {
+    const [x, y, bw, bh] = at2(e.c), W2 = w * s, H2 = h2 * s;
+    g.fillStyle = "rgba(0,0,0,.55)";
+    g.fillRect(0, 0, W2, y);
+    g.fillRect(0, y + bh, W2, H2 - y - bh);
+    g.fillRect(0, y, x, bh);
+    g.fillRect(x + bw, y, W2 - x - bw, bh);
+  }
+  g.restore();
+}
+function slices(w, h2, pw, ph) {
+  const one = Math.floor(w * ph / pw);
+  if (h2 <= one * 1.35) return [[0, h2]];
+  const o = [], lap = Math.round(one * 0.03);
+  for (let y = 0; ; y += one - lap) {
+    const n = Math.min(one, h2 - y);
+    o.push([y, n]);
+    if (y + n >= h2) return o;
+  }
+}
+let X$1 = null, V = null, M = null;
+function shotsInit(x) {
+  X$1 = x;
+}
+const TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"], MAX = 20 * 1048576, KEEP = 60;
+const rid = () => {
+  const a = new Uint8Array(12);
+  crypto.getRandomValues(a);
+  return Array.from(a, (n) => "abcdefghijkmnpqrstuvwxyz23456789"[n % 32]).join("");
+};
+const keyOf = (sc, site, id2) => sc + "|" + site + "|" + id2;
+let dbp = null;
+function db() {
+  return dbp || (dbp = new Promise((ok, ng) => {
+    const q2 = indexedDB.open("yahibo-terms", 1);
+    q2.onupgradeneeded = () => {
+      q2.result.createObjectStore("shots", { keyPath: "id" }).createIndex("k", "k");
+      q2.result.createObjectStore("cache", { keyPath: "fid" }).createIndex("at", "at");
+    };
+    q2.onsuccess = () => ok(q2.result);
+    q2.onerror = () => {
+      dbp = null;
+      ng(new Error("この端末に保存できません"));
+    };
+  }));
+}
+async function idb(store2, mode, fn) {
+  const d = await db();
+  return new Promise((ok, ng) => {
+    const t = d.transaction(store2, mode), r = fn(t.objectStore(store2));
+    t.oncomplete = () => ok(r && r.result);
+    t.onerror = t.onabort = () => ng(t.error || new Error("この端末に保存できません"));
+  });
+}
+const LOC = {};
+async function loadLoc(k) {
+  try {
+    LOC[k] = (await idb("shots", "readonly", (s) => s.index("k").getAll(k))).sort((a, b) => a.ord - b.ord || a.at - b.at).map((x) => Object.assign(x, { local: true }));
+  } catch (e) {
+    LOC[k] = [];
+  }
+}
+async function cached(fid) {
+  try {
+    const r = await idb("cache", "readonly", (s) => s.get(fid));
+    return r ? r.blob : null;
+  } catch (e) {
+    return null;
+  }
+}
+async function cachePut(fid, blob) {
+  try {
+    await idb("cache", "readwrite", (s) => s.put({ fid, blob, at: Date.now() }));
+    const L2 = await idb("cache", "readonly", (s) => s.index("at").getAllKeys());
+    if (L2.length > KEEP) await idb("cache", "readwrite", (s) => {
+      L2.slice(0, L2.length - KEEP).forEach((x) => s.delete(x));
+    });
+  } catch (e) {
+  }
+}
+function where(sc) {
+  if (sc !== "me") return cloudOn("tm:" + sc) && cloudWrite("tm:" + sc) ? "tm:" + sc : "";
+  return ["gd", "od"].find((p) => cloudOn(p) && cloudUser(p) && !cloudExpired(p)) || "";
+}
+const pvOf = (sc, x) => x.pv === "tm" ? "tm:" + sc : x.pv;
+async function shotsOf(sc, site, id2) {
+  const c = await X$1.copy(sc, site, id2), k = keyOf(sc, site, id2);
+  if (!LOC[k]) await loadLoc(k);
+  return (c.shots || []).concat(LOC[k]);
+}
+async function shotBlob(sc, x) {
+  if (x.local) return x.blob;
+  const c = await cached(x.fid);
+  if (c) return c;
+  const pv = pvOf(sc, x);
+  if (!cloudOn(pv) || !cloudUser(pv)) throw new Error(x.pv === "tm" ? "チームの保存場所に接続できません" : (x.pv === "od" ? "OneDrive" : "Google ドライブ") + " に接続してください");
+  const b = new Blob([await (await cloudBlob(pv, x.fid)).arrayBuffer()], { type: x.type });
+  await cachePut(x.fid, b);
+  return b;
+}
+const post = (sc, site, id2, o) => X$1.api("media/terms/shot", Object.assign({ scope: sc, site, id: id2 }, o));
+async function reload(sc, site, id2) {
+  X$1.forget(id2);
+  LOC[keyOf(sc, site, id2)] = null;
+  await Promise.all([shotsOf(sc, site, id2), X$1.loadCopies(sc, site)]);
+}
+async function norm$1(f) {
+  let type = f.type || (/\.pdf$/i.test(f.name) ? "application/pdf" : "");
+  if (!TYPES.includes(type)) {
+    let b;
+    try {
+      b = await createImageBitmap(f);
+    } catch (e) {
+      throw new Error("「" + (f.name || "画像") + "」は追加できない形式です");
+    }
+    const c = document.createElement("canvas");
+    c.width = b.width;
+    c.height = b.height;
+    c.getContext("2d").drawImage(b, 0, 0);
+    b.close();
+    f = new File([await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.92))], (f.name || "画像").replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+    type = f.type;
+  }
+  if (f.size > MAX) throw new Error("「" + f.name + "」は大きすぎます（20 MB まで）");
+  return new File([f], (f.name || "画像").slice(-120), { type });
+}
+async function putShot(sc, site, id2, file, ed, far) {
+  const f = await norm$1(file), pv = where(sc), sid = rid();
+  if (pv) {
+    let fid = "";
+    try {
+      fid = await termsPut(pv, id2 + "_" + sid + "_" + f.name.replace(/[\\/:*?"<>|#%]/g, "_"), f);
+    } catch (e) {
+      fid = "";
+    }
+    if (fid) {
+      try {
+        await post(sc, site, id2, { op: "add", shot: { id: sid, pv: sc === "me" ? pv : "tm", fid, name: f.name, type: f.type, ed: ed || null } });
+      } catch (e) {
+        cloudDelete(pv, { id: fid }).catch(() => {
+        });
+        throw e;
+      }
+      await cachePut(fid, f);
+      return true;
+    }
+  }
+  if (far) return false;
+  const k = keyOf(sc, site, id2);
+  if (!LOC[k]) await loadLoc(k);
+  await idb("shots", "readwrite", (s) => s.put({ id: sid, k, name: f.name, type: f.type, ed: ed || null, at: Date.now(), ord: Date.now(), blob: f }));
+  LOC[k] = null;
+  return false;
+}
+const HID = "この端末だけに保存しました。";
+async function addShots(sc, site, id2, files2) {
+  let n = 0, far = true;
+  for (const f of files2) {
+    if (files2.length > 1 || f.size > 2e6) X$1.toast("画像を追加しています（" + (n + 1) + "/" + files2.length + "）");
+    try {
+      if (!await putShot(sc, site, id2, f)) far = false;
+      n++;
+    } catch (e) {
+      X$1.toast(e.message || String(e));
+    }
+  }
+  if (n) {
+    await reload(sc, site, id2).catch(() => {
+    });
+    X$1.toast(far ? n + " 件の画像を追加しました" : HID + (sc === "me" ? "" : "メンバーには表示されません"));
+  }
+  X$1.draw();
+  return n;
+}
+async function shareShots(site, id2, to) {
+  const L2 = await shotsOf("me", site, id2);
+  if (!L2.length) return { n: 0 };
+  X$1.forget(to.id);
+  const have = await shotsOf(to.sc, to.site, to.id);
+  X$1.forget(to.id);
+  if (to.had && have.length) return { n: 0 };
+  let n = 0, bad = 0;
+  for (const x of L2) {
+    try {
+      const b = await shotBlob("me", x);
+      if (await putShot(to.sc, to.site, to.id, new File([b], x.name, { type: x.type }), x.ed)) n++;
+      else bad++;
+    } catch (e) {
+      bad++;
+    }
+  }
+  X$1.forget(to.id);
+  return { n, bad };
+}
+function shotsSec(sc, site, id2) {
+  const c = X$1.st.texts[id2], k = keyOf(sc, site, id2);
+  if (!c) return "";
+  if (!LOC[k]) {
+    loadLoc(k).then(() => {
+      if (LOC[k].length) X$1.draw();
+    });
+  }
+  const loc = LOC[k] || [], L2 = (c.shots || []).concat(loc), ed = X$1.canEditScope(sc), old = X$1.oldShot(id2);
+  if (!L2.length && !ed && !old) return "";
+  const warn2 = sc !== "me" && loc.length ? '<div class="shw"><span>' + loc.length + " 件はこの端末だけにあり、メンバーには表示されません" + (where(sc) ? "" : "。チームの保存場所を設定すると共有できます") + "</span>" + (where(sc) && ed ? X$1.btn("shSend", k, "チームに共有", "sm") : "") + "</div>" : "";
+  return '<section class="shs" data-shk="' + X$1.h(k) + '"><div class="sh"><h2>画像</h2><span class="mu">' + (L2.length ? L2.length + " 件" : "") + '</span><span class="grow"></span>' + (old && ed ? X$1.btn("shOld", k, "以前のスクリーンショットを追加", "sm") : "") + (ed ? X$1.btn("shAdd", k, "画像を追加…", "sm") : "") + "</div>" + warn2 + (L2.length ? '<div class="shg">' + L2.map((x, i) => '<button class="sht" data-a="shOpen" data-v="' + X$1.h(k + "|" + i) + '" title="' + X$1.h(x.name) + '">' + (x.type === "application/pdf" ? '<span class="shp">PDF</span>' : '<img data-shi="' + X$1.h(x.id) + '" alt="">') + '<span class="mu">' + X$1.h(x.name) + "</span></button>").join("") + "</div>" : ed ? '<p class="mu shd">ここにドラッグするか、コピーした画像を貼り付けて追加できます</p>' : "") + "</section>";
+}
+const TH = {};
+async function render(b, ed, w, whole) {
+  const m = await createImageBitmap(b), c = document.createElement("canvas");
+  paintShot(c, m, m.width, m.height, ed, w, whole);
+  m.close();
+  return c;
+}
+async function shotsFill() {
+  const s = document.querySelector(".shs");
+  if (!s) return;
+  const [sc, site, id2] = s.dataset.shk.split("|"), L2 = await shotsOf(sc, site, id2).catch(() => []);
+  for (const x of L2) {
+    const el = () => document.querySelector('img[data-shi="' + x.id + '"]');
+    if (!el()) continue;
+    const t = x.id + JSON.stringify(x.ed || 0);
+    if (!TH[t]) TH[t] = shotBlob(sc, x).then((b) => render(b, x.ed, 240)).then((c) => c.toDataURL("image/jpeg", 0.8)).catch(() => {
+      delete TH[t];
+      return "";
+    });
+    const u = await TH[t], g = el();
+    if (g) {
+      if (u) {
+        if (g.src !== u) g.src = u;
+      } else g.replaceWith(Object.assign(document.createElement("span"), { className: "shp", textContent: "表示できません" }));
+    }
+  }
+}
+async function shotPages(sc, site, id2) {
+  const o = [];
+  for (const x of await shotsOf(sc, site, id2)) {
+    const b = await shotBlob(sc, x);
+    o.push(x.type === "application/pdf" ? new File([b], x.name, { type: x.type }) : await render(b, x.ed, 2400));
+  }
+  return o;
+}
+const TOOLS = [["c", "切り抜き"], ["b", "黒塗り"], ["r", "枠線"]];
+function shotsDlg() {
+  const st2 = X$1 && X$1.st;
+  if (!st2) return "";
+  if (st2.dlg === "shv" && V) {
+    const x = V.L[V.i], ed = V.can, pdf = x.type === "application/pdf";
+    if (V.del) return X$1.sheet("画像を削除", "<p>「" + X$1.h(x.name) + "」を削除しますか？</p>" + (V.sc === "me" ? "" : '<p class="mu">チームのメンバー全員の画面から削除されます。</p>') + err$1(), X$1.btn("shDelNo", null, "キャンセル") + X$1.btn("shDelOk", null, "削除", "dng"));
+    return X$1.sheet(
+      X$1.h(x.name),
+      '<div class="shvw"><div class="row tpkbar">' + (ed && !pdf ? TOOLS.map(([k, l]) => '<button class="btn sm' + (V.tool === k ? " pri" : "") + '" aria-pressed="' + (V.tool === k) + '" data-a="shTool" data-v="' + k + '">' + l + "</button>").join("") + '<button class="btn sm" data-a="shUndo"' + (V.H.length ? "" : " disabled") + '>元に戻す</button><button class="btn sm" data-a="shClear"' + (cleanEd(V.ed) ? "" : " disabled") + ">編集を解除</button>" : "") + '<span class="grow"></span>' + (ed && V.L.length > 1 && !x.local === !(V.L[V.i - 1] || x).local ? '<button class="btn sm" data-a="shMove" data-v="-1"' + (V.i ? "" : " disabled") + ">前へ移動</button>" : "") + (ed && V.L.length > 1 ? '<button class="btn sm" data-a="shMove" data-v="1"' + (V.i < V.L.length - 1 && !x.local === !V.L[V.i + 1].local ? "" : " disabled") + ">後ろへ移動</button>" : "") + (ed ? X$1.btn("shDel", null, "削除", "sm") : "") + '</div><div class="shst" id="shst">' + (pdf ? '<div class="empty"><b>PDF</b>' + X$1.btn("shPdf", null, "開く") + "</div>" : '<canvas id="shc"' + (V.tool ? ' class="tool"' : "") + "></canvas>") + "</div>" + (V.tool ? '<p class="mu">' + (V.tool === "c" ? "残す範囲" : V.tool === "b" ? "隠す範囲" : "囲む範囲") + "をドラッグしてください。元の画像は、編集を解除すると元に戻せます" + (V.tool === "b" && V.sc !== "me" ? "（ほかのメンバーも解除できます）" : "") + "。</p>" : "") + '<p class="mu">' + (x.byName ? X$1.h(x.byName) + "　" : "") + X$1.h(X$1.day(x.at)) + "</p>" + err$1() + "</div>",
+      (V.L.length > 1 ? '<button class="btn" data-a="shGo" data-v="-1"' + (V.i ? "" : " disabled") + '>前</button><span class="mu">' + (V.i + 1) + " / " + V.L.length + '</span><button class="btn" data-a="shGo" data-v="1"' + (V.i < V.L.length - 1 ? "" : " disabled") + ">次</button>" : "") + '<span class="grow"></span>' + (ed && !pdf ? X$1.btn("close", null, "キャンセル") + '<button class="btn pri" data-a="shSave"' + (st2.busy ? " disabled" : "") + ">完了</button>" : X$1.btn("close", null, "閉じる"))
+    ).replace('class="sheet"', 'class="sheet wide"');
+  }
+  if (st2.dlg === "tman" && M) {
+    return X$1.sheet(
+      "規約を手動で追加",
+      '<div class="form"><label class="fld"><span>規約のページの URL</span><input data-ch="tmUrl" value="' + X$1.h(M.url) + '" maxlength="2000" placeholder="https://"></label><label class="fld"><span>規約の文（任意）</span><textarea data-ch="tmText" rows="9" placeholder="ページからコピーした文を貼り付けてください">' + X$1.h(M.text) + '</textarea></label><div class="fld"><span>画像・PDF（任意）</span><div class="shf">' + M.files.map((f, i) => '<span class="wkf"><span>' + X$1.h(f.name || "画像") + '</span><button class="lnkb" data-a="tmDel" data-v="' + i + '">削除</button></span>').join("") + X$1.btn("tmFile", null, "ファイルを追加…", "sm") + "</div></div>" + err$1() + "</div>",
+      X$1.btn("close", null, "キャンセル") + '<button class="btn pri" data-a="tmOk"' + (st2.busy ? " disabled" : "") + ">" + (st2.busy ? "保存しています…" : "保存") + "</button>"
+    );
+  }
+  return "";
+}
+const err$1 = () => X$1.st.err ? '<p class="er">' + X$1.h(X$1.st.err) + "</p>" : "";
+let IMG = { id: "", m: null };
+async function shotsStage() {
+  if (!V || X$1.st.dlg !== "shv" || V.del) return;
+  const x = V.L[V.i], v = V;
+  if (x.type === "application/pdf") return;
+  if (IMG.id !== x.id) {
+    try {
+      const m = await createImageBitmap(await shotBlob(v.sc, x));
+      if (IMG.m) IMG.m.close();
+      IMG = { id: x.id, m };
+    } catch (e) {
+      if (V === v && !X$1.st.err) {
+        X$1.st.err = e.message || "画像を表示できませんでした";
+        X$1.draw();
+      }
+      return;
+    }
+  }
+  if (V === v && V.L[V.i] === x) paint();
+}
+function paint(tmp) {
+  const c = document.getElementById("shc");
+  if (!c || !IMG.m) return;
+  const e = tmp ? put(V.ed, tmp) : V.ed;
+  paintShot(c, IMG.m, IMG.m.width, IMG.m.height, e, 1640, V.can);
+}
+function put(ed, b) {
+  const e = Object.assign({}, ed);
+  if (V.tool === "c") e.c = b;
+  else e[V.tool] = (e[V.tool] || []).concat([b]);
+  return e;
+}
+let D = null;
+const at$1 = (e) => {
+  const r = document.getElementById("shc").getBoundingClientRect();
+  return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+};
+document.addEventListener("pointerdown", (e) => {
+  if (!V || !V.tool || e.button || e.target.id !== "shc") return;
+  e.preventDefault();
+  try {
+    e.target.setPointerCapture(e.pointerId);
+  } catch (x) {
+  }
+  D = { a: at$1(e), id: e.pointerId };
+});
+document.addEventListener("pointermove", (e) => {
+  if (!D || e.pointerId !== D.id) return;
+  const b = toBox(D.a, at$1(e));
+  paint(b);
+});
+document.addEventListener("pointerup", (e) => {
+  if (!D || e.pointerId !== D.id) return;
+  const b = toBox(D.a, at$1(e));
+  D = null;
+  if (b) {
+    V.H.push(V.ed);
+    V.ed = put(V.ed, b);
+    X$1.draw();
+  } else paint();
+});
+document.addEventListener("pointercancel", () => {
+  if (D) {
+    D = null;
+    paint();
+  }
+});
+const show = (i) => {
+  V.i = i;
+  V.ed = V.L[i].ed || {};
+  V.H = [];
+  V.tool = "";
+  X$1.st.err = "";
+  X$1.st.busy = false;
+};
+async function saveEd() {
+  const x = V.L[V.i], e = cleanEd(V.ed);
+  if (JSON.stringify(e) === JSON.stringify(cleanEd(x.ed))) return false;
+  if (x.local) await idb("shots", "readwrite", (s) => {
+    const o = Object.assign({}, x, { ed: e });
+    delete o.local;
+    return s.put(o);
+  });
+  else await post(V.sc, V.site, V.id, { op: "ed", sid: x.id, ed: e });
+  x.ed = e;
+  return true;
+}
+async function busy(fn) {
+  const st2 = X$1.st;
+  if (st2.busy) return;
+  st2.busy = true;
+  st2.err = "";
+  try {
+    await fn();
+  } catch (e) {
+    st2.err = String(e && e.message || e);
+  }
+  st2.busy = false;
+  X$1.draw();
+}
+function files(cb) {
+  const i = document.createElement("input");
+  i.type = "file";
+  i.multiple = true;
+  i.accept = "image/*,.pdf,application/pdf";
+  i.onchange = () => {
+    if (i.files.length) cb([...i.files]);
+  };
+  i.click();
+}
+function shotsChange(k, el) {
+  if (k === "tmUrl") {
+    M.url = el.value;
+    return true;
+  }
+  if (k === "tmText") {
+    M.text = el.value;
+    return true;
+  }
+  return false;
+}
+const imgs = (t) => [...t && t.files || []].filter((f) => /^image\//.test(f.type) || f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+function take(L2) {
+  if (!L2.length) return false;
+  if (X$1.st.dlg === "tman" && M) {
+    M.files.push(...L2);
+    X$1.draw();
+    return true;
+  }
+  const s = !X$1.st.dlg && document.querySelector(".shs");
+  if (!s) return false;
+  const [sc, site, id2] = s.dataset.shk.split("|");
+  if (!X$1.canEditScope(sc)) return false;
+  addShots(sc, site, id2, L2);
+  return true;
+}
+document.addEventListener("paste", (e) => {
+  if (X$1 && take(imgs(e.clipboardData))) e.preventDefault();
+});
+const can = () => X$1 && (X$1.st.dlg === "tman" || !X$1.st.dlg && document.querySelector(".shs"));
+document.addEventListener("dragover", (e) => {
+  if (can() && [...e.dataTransfer.types].includes("Files")) e.preventDefault();
+});
+document.addEventListener("drop", (e) => {
+  if (!can() || !e.dataTransfer.files.length) return;
+  e.preventDefault();
+  if (!take(imgs(e.dataTransfer))) X$1.toast("画像か PDF を追加できます");
+});
+const SHOTS_ACT = {
+  shAdd: (v) => {
+    const [sc, site, id2] = v.split("|");
+    files((L2) => addShots(sc, site, id2, L2));
+  },
+  shOpen: async (v) => {
+    const [sc, site, id2, i] = v.split("|");
+    try {
+      V = { sc, site, id: id2, can: X$1.canEditScope(sc), L: await shotsOf(sc, site, id2) };
+      if (!V.L[+i]) return;
+      show(+i);
+      X$1.st.dlg = "shv";
+      X$1.draw();
+    } catch (e) {
+      X$1.toast(e.message || String(e));
+    }
+  },
+  shGo: (v) => busy(async () => {
+    if (V.can) await saveEd();
+    show(V.i + +v);
+    X$1.st.busy = true;
+  }),
+  shTool: (v) => {
+    V.tool = V.tool === v ? "" : v;
+    X$1.draw();
+  },
+  shUndo: () => {
+    if (V.H.length) V.ed = V.H.pop();
+    X$1.draw();
+  },
+  shClear: () => {
+    V.H.push(V.ed);
+    V.ed = {};
+    X$1.draw();
+  },
+  shSave: () => busy(async () => {
+    await saveEd();
+    const v = V;
+    await reload(v.sc, v.site, v.id);
+    V = null;
+    X$1.close();
+  }),
+  shMove: (v) => busy(async () => {
+    await saveEd();
+    const i = V.i, j = i + +v, L2 = V.L;
+    if (!L2[j] || !L2[i].local !== !L2[j].local) return;
+    [L2[i], L2[j]] = [L2[j], L2[i]];
+    V.i = j;
+    if (L2[j].local) await idb("shots", "readwrite", (s) => {
+      L2.filter((x) => x.local).forEach((x, n) => {
+        x.ord = n + 1;
+        const o = Object.assign({}, x);
+        delete o.local;
+        s.put(o);
+      });
+    });
+    else await post(V.sc, V.site, V.id, { op: "order", ids: L2.filter((x) => !x.local).map((x) => x.id) });
+    await reload(V.sc, V.site, V.id);
+  }),
+  shDel: () => {
+    V.del = true;
+    X$1.draw();
+  },
+  shDelNo: () => {
+    V.del = false;
+    X$1.draw();
+  },
+  shDelOk: () => busy(async () => {
+    const v = V, x = v.L[v.i];
+    if (x.local) await idb("shots", "readwrite", (s) => s.delete(x.id));
+    else {
+      await post(v.sc, v.site, v.id, { op: "del", sid: x.id });
+      await cloudDelete(pvOf(v.sc, x), { id: x.fid }).catch(() => {
+      });
+      idb("cache", "readwrite", (s) => s.delete(x.fid)).catch(() => {
+      });
+    }
+    await reload(v.sc, v.site, v.id);
+    V = null;
+    X$1.close();
+    X$1.toast("画像を削除しました");
+  }),
+  shPdf: async () => {
+    const v = V, x = v.L[v.i];
+    const w = X$1.DESK ? null : window.open("", "_blank");
+    try {
+      const b = await shotBlob(v.sc, x);
+      if (X$1.DESK) {
+        const p = await X$1.call("save_pick", { name: x.name, ext: "pdf" });
+        if (p) {
+          await window.__TAURI_INTERNALS__.invoke("save_write", new Uint8Array(await b.arrayBuffer()));
+          X$1.toast("保存しました");
+        }
+        return;
+      }
+      const u = URL.createObjectURL(b);
+      if (w) w.location.href = u;
+      setTimeout(() => URL.revokeObjectURL(u), 6e4);
+    } catch (e) {
+      if (w) w.close();
+      X$1.toast(e.message || String(e));
+    }
+  },
+  /* この端末だけにある画像を、チームの保存場所へ送る */
+  shSend: async (v) => {
+    const [sc, site, id2] = v.split("|");
+    if (X$1.st.saving) return;
+    X$1.st.saving = v;
+    let n = 0;
+    const L2 = (LOC[v] || []).slice();
+    X$1.toast("共有しています…");
+    for (const x of L2) {
+      try {
+        if (await putShot(sc, site, id2, new File([x.blob], x.name, { type: x.type }), x.ed, true)) {
+          await idb("shots", "readwrite", (s) => s.delete(x.id));
+          n++;
+        }
+      } catch (e) {
+        X$1.toast(e.message || String(e));
+      }
+    }
+    await reload(sc, site, id2).catch(() => {
+    });
+    X$1.st.saving = "";
+    X$1.toast(n === L2.length ? "チームに共有しました" : "共有できなかった画像があります");
+    X$1.draw();
+  },
+  shOld: async (v) => {
+    const [sc, site, id2] = v.split("|");
+    try {
+      const f = await X$1.readShot(X$1.oldShot(id2));
+      if (await addShots(sc, site, id2, [f])) {
+        X$1.dropShot(id2);
+        X$1.draw();
+      }
+    } catch (e) {
+      X$1.toast("スクリーンショットを読み込めませんでした");
+    }
+  },
+  /* 手動で追加 */
+  tMan: (v) => {
+    const i = v.indexOf("|"), sc = v.slice(0, i), s = X$1.siteIn(sc, v.slice(i + 1));
+    if (!s) return;
+    M = { sc, site: s.id, url: s.terms || s.url, text: "", files: [] };
+    X$1.st.err = "";
+    X$1.st.busy = false;
+    X$1.st.dlg = "tman";
+    X$1.draw();
+  },
+  tmFile: () => files((L2) => {
+    if (M) {
+      M.files.push(...L2);
+      X$1.draw();
+    }
+  }),
+  tmDel: (v) => {
+    M.files.splice(+v, 1);
+    X$1.draw();
+  },
+  tmOk: () => busy(async () => {
+    const m = M, t = m.text.trim();
+    if (!t && !m.files.length) throw new Error("規約の文か、画像・PDF を追加してください");
+    X$1.draw();
+    const j = await X$1.api("media/terms/text", { scope: m.sc, site: m.site, url: m.url.trim(), plain: t || "画像だけの写し（" + X$1.at(Date.now()) + "）" }), id2 = j.copy ? j.copy.id : j.last.id;
+    M = null;
+    X$1.close();
+    if (m.files.length) await addShots(m.sc, m.site, id2, m.files);
+    await X$1.done(m.sc, m.site, j, id2);
+  })
 };
 function imgPdf(pages, title) {
   const enc2 = new TextEncoder(), parts = [], off = [];
   let n = 0;
-  const put = (x2) => {
+  const put2 = (x2) => {
     const b = typeof x2 === "string" ? enc2.encode(x2) : x2;
     parts.push(b);
     n += b.length;
   };
   const obj = (i, s) => {
     off[i] = n;
-    put(i + " 0 obj\n" + s + "\nendobj\n");
+    put2(i + " 0 obj\n" + s + "\nendobj\n");
   };
   const W2 = 595.28, H2 = 841.89, hex = "FEFF" + Array.from({ length: title.length }, (_, i) => title.charCodeAt(i).toString(16).padStart(4, "0")).join("").toUpperCase();
-  put("%PDF-1.4\n");
+  put2("%PDF-1.4\n");
   obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
   obj(2, "<< /Type /Pages /Count " + pages.length + " /Kids [" + pages.map((_, i) => 4 + i * 3 + " 0 R").join(" ") + "] >>");
   obj(3, "<< /Title <" + hex + "> >>");
@@ -4751,12 +5385,12 @@ function imgPdf(pages, title) {
     obj(k, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W2 + " " + H2 + "] /Resources << /XObject << /I " + (k + 2) + " 0 R >> >> /Contents " + (k + 1) + " 0 R >>");
     obj(k + 1, "<< /Length " + c.length + " >>\nstream\n" + c + "\nendstream");
     off[k + 2] = n;
-    put(k + 2 + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + p.w + " /Height " + p.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + p.jpg.length + " >>\nstream\n");
-    put(p.jpg);
-    put("\nendstream\nendobj\n");
+    put2(k + 2 + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + p.w + " /Height " + p.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + p.jpg.length + " >>\nstream\n");
+    put2(p.jpg);
+    put2("\nendstream\nendobj\n");
   });
   const x = n, N2 = 4 + pages.length * 3;
-  put("xref\n0 " + N2 + "\n0000000000 65535 f \n" + Array.from({ length: N2 - 1 }, (_, i) => String(off[i + 1]).padStart(10, "0") + " 00000 n \n").join("") + "trailer\n<< /Size " + N2 + " /Root 1 0 R /Info 3 0 R >>\nstartxref\n" + x + "\n%%EOF\n");
+  put2("xref\n0 " + N2 + "\n0000000000 65535 f \n" + Array.from({ length: N2 - 1 }, (_, i) => String(off[i + 1]).padStart(10, "0") + " 00000 n \n").join("") + "trailer\n<< /Size " + N2 + " /Root 1 0 R /Info 3 0 R >>\nstartxref\n" + x + "\n%%EOF\n");
   const o = new Uint8Array(n);
   let q2 = 0;
   for (const b of parts) {
@@ -14247,6 +14881,16 @@ async function filePages(no, f) {
   b.close();
   return [await jpg(p.c)];
 }
+async function longPages(no, c) {
+  const o = [];
+  for (const [y, n] of slices(c.width, c.height, W - 120, H - 180)) {
+    const p = page(no), s = Math.min((W - 120) / c.width, (H - 180) / n);
+    p.g.drawImage(c, 0, y, c.width, n, (W - c.width * s) / 2, 120, c.width * s, n * s);
+    o.push(await jpg(p.c));
+  }
+  c.width = 0;
+  return o;
+}
 async function make(f) {
   const out = [];
   if (f.idx) out.push(...await textPages("", [["添付書類の一覧", 40, 1], [f.title, 28], [" ", 20]].concat(f.L.flatMap((w) => [[w.no + "　" + (w.x.n || "名称未記入"), 26, 1], ...[w.x.c, w.x.p, w.x.s].some(Boolean) ? [["　　" + [w.x.c, w.x.p, w.x.s].filter(Boolean).join("　"), 22]] : [], ["　　許諾：" + ST[+w.x.st || 0].replace(/（.*/, "") + "　書類：" + ([w.tc && w.on ? "規約の写し" : ""].concat(w.files.map((q2) => q2.name)).filter(Boolean).join("、") || "なし"), 22], [" ", 12]]))));
@@ -14261,6 +14905,7 @@ async function make(f) {
       const s = X.siteOf(w.tc.sc, w.tc.site), t = pickText(c.text, c.sel), u = c.url || s && s.terms || "";
       out.push(...await textPages(w.no, [["利用規約の写し" + (c.sel ? "（抜粋）" : "") + (s ? "　" + s.name : ""), 32, 1], [(u ? u + "　" : "") + "保存した日　" + X.day(w.tc.at), 20], ...c.sel ? [["全文は、上の URL のページから保存したものです。必要な部分だけを載せています。", 20]] : [], ["対象　" + (w.x.n || ""), 20], [" ", 16]].concat(t.replace(/\n{3,}/g, "\n\n").split("\n").map((l) => [l || " ", 22]))));
     }
+    if (w.tc && w.on) for (const q2 of await X.shotPages(w.tc.sc || "me", w.tc.site, w.tc.id)) out.push(...q2 instanceof File ? await filePages(w.no, q2) : await longPages(w.no, q2));
     for (const q2 of w.files) out.push(...await filePages(w.no, q2));
   }
   return imgPdf(out, (f.title || "番組") + " 添付書類");
@@ -14648,12 +15293,12 @@ async function loadText(sc, site, id2) {
   if (st.texts[id2]) return st.texts[id2];
   const j = await api("media/terms/" + encodeURIComponent(id2) + "?scope=" + encodeURIComponent(sc) + "&site=" + encodeURIComponent(site));
   if (!j.copy) throw new Error("規約の写しがありません");
-  st.texts[id2] = { text: j.copy.text, sel: j.copy.sel || null, url: j.copy.url || "", at: j.copy.at || 0 };
+  st.texts[id2] = { text: j.copy.text, sel: j.copy.sel || null, url: j.copy.url || "", at: j.copy.at || 0, shots: j.copy.shots || [] };
   return st.texts[id2];
 }
 async function checkTerms(sc, s) {
   const last2 = (st.latest[sc] || {})[s.id];
-  if (!logged() || !s.terms || !last2) return;
+  if (!logged() || !s.terms || !last2 || last2.id[0] === "m") return;
   const k = tkey(sc, s.id), chk = loadJson("ymb.chk");
   if (Date.now() - (chk[k] || 0) < 864e5) return;
   chk[k] = Date.now();
@@ -14784,11 +15429,11 @@ const tmNav = (n) => tmPvs().map((pv) => n("cloud:" + pv, "team", matName(pv), s
 function nav() {
   const n = (v, icon, label, c, cls) => '<button class="nv' + (st.view === v ? " on" : "") + (cls ? " " + cls : "") + '" data-a="view" data-v="' + h(v) + '">' + svg(icon) + '<span class="nl">' + h(label) + "</span>" + (c ? '<span class="c">' + c + "</span>" : "") + "</button>";
   const hd = (t, extra) => '<div class="nvh"><span>' + h(t) + "</span>" + (extra || "") + "</div>";
-  const A = HASMAT() ? mats() : [], M = A.filter((x) => !x.twin), cnt = (c) => M.filter((x) => matIn(x, c)).length || "";
-  let s = n("home", "clock", "最近") + (HASMAT() ? n("star", "star", "スター付き", M.filter((x) => x.meta.star).length || "") : "");
+  const A = HASMAT() ? mats() : [], M2 = A.filter((x) => !x.twin), cnt = (c) => M2.filter((x) => matIn(x, c)).length || "";
+  let s = n("home", "clock", "最近") + (HASMAT() ? n("star", "star", "スター付き", M2.filter((x) => x.meta.star).length || "") : "");
   if (HASMAT()) {
     if (DESK) s += n("dl", "down", "ダウンロード", st.dls.filter((r) => r.state === "doing").length ? '<b class="dot">' + st.dls.filter((r) => r.state === "doing").length + "</b>" : "");
-    s += hd("素材") + n("m:all", "grid", "すべての素材", M.length || "") + n("m:music", "note", "音楽", cnt("music")) + n("m:se", "bell", "効果音", cnt("se")) + n("m:visual", "image", "画像・動画", cnt("visual")) + n("m:nc", "warn", "要確認", cnt("nc"), cnt("nc") ? "wn" : "") + n("fonts", "font", "フォント", fontsCount() || "") + (cols().length ? hd("コレクション") + cols().map((c) => n("col:" + c[0], "folder", c[0], c[1])).join("") : "");
+    s += hd("素材") + n("m:all", "grid", "すべての素材", M2.length || "") + n("m:music", "note", "音楽", cnt("music")) + n("m:se", "bell", "効果音", cnt("se")) + n("m:visual", "image", "画像・動画", cnt("visual")) + n("m:nc", "warn", "要確認", cnt("nc"), cnt("nc") ? "wn" : "") + n("fonts", "font", "フォント", fontsCount() || "") + (cols().length ? hd("コレクション") + cols().map((c) => n("col:" + c[0], "folder", c[0], c[1])).join("") : "");
     if (!DESK) s += hd("クラウド") + ["od", "gd"].filter(cloudOn).map((pv) => n("cloud:" + pv, "cloud", cloudName(pv), st.cloud[pv] ? st.cloud[pv].length || "" : cloudUser(pv) ? "" : '<span class="mu">ログイン</span>')).join("") + tmNav(n);
     else s += hd("保存先") + n("dest:pc", "pc", "この PC") + (st.conf.dests || []).map((d) => n("dest:" + d.id, d.kind === "team" || d.kind === "folder" ? "team" : "cloud", d.name, d.on ? "" : '<span class="mu">オフ</span>')).join("") + tmNav(n) + '<button class="nva" data-a="view" data-v="dl">' + svg("plus") + "保存先を追加</button>";
   }
@@ -15034,14 +15679,14 @@ function cloudView(pv) {
   return '<main class="main"><div class="hd"><h1>' + h(nm) + '</h1><span class="mu hide-s">' + h(u.email || u.name) + "・" + L2.length + ' 件</span><span class="grow"></span>' + tools + "</div>" + body + "</main>";
 }
 function homeView() {
-  const sites = st.mine.slice(0, 8), M = HASMAT() ? mats() : [], nc = M.filter(needsCheck).length;
-  const why = [["クレジット未設定", M.filter(noCred).length], ["期限", M.filter((x) => x.exp.st).length], ["規約", M.filter((x) => chgOf(x) || x.old).length], ["重複", M.filter((x) => x.dup > 1).length]].filter((y) => y[1]).map((y) => y[0] + " " + y[1]).join("・");
-  const hero = '<div class="hero"><div class="hcard"><div class="hct"><b>素材サイトを<span>探して開く</span></b>' + (DESK ? btn("newTab", null, svg("plus") + "サイトを開く", "pri") : "") + "</div>" + (DESK ? "" : '<div class="wsrch">' + searchBox("wq", "Web を検索、または URL を入力") + "</div>") + "</div>" + (M.length && nc ? '<div class="hcard hwn"><b>確認が必要な素材が ' + nc + ' 件</b><span class="mu">' + h(why) + "</span><div>" + btn("view", "m:nc", "素材を見る") + "</div></div>" : "") + "</div>";
+  const sites = st.mine.slice(0, 8), M2 = HASMAT() ? mats() : [], nc = M2.filter(needsCheck).length;
+  const why = [["クレジット未設定", M2.filter(noCred).length], ["期限", M2.filter((x) => x.exp.st).length], ["規約", M2.filter((x) => chgOf(x) || x.old).length], ["重複", M2.filter((x) => x.dup > 1).length]].filter((y) => y[1]).map((y) => y[0] + " " + y[1]).join("・");
+  const hero = '<div class="hero"><div class="hcard"><div class="hct"><b>素材サイトを<span>探して開く</span></b>' + (DESK ? btn("newTab", null, svg("plus") + "サイトを開く", "pri") : "") + "</div>" + (DESK ? "" : '<div class="wsrch">' + searchBox("wq", "Web を検索、または URL を入力") + "</div>") + "</div>" + (M2.length && nc ? '<div class="hcard hwn"><b>確認が必要な素材が ' + nc + ' 件</b><span class="mu">' + h(why) + "</span><div>" + btn("view", "m:nc", "素材を見る") + "</div></div>" : "") + "</div>";
   const cards = sites.length ? '<div class="scards">' + sites.map((x) => {
-    const l = (st.latest.me || {})[x.id], chg = st.chg[tkey("me", x.id)], n = M.filter((m) => m.ctx.site === x.id).length;
+    const l = (st.latest.me || {})[x.id], chg = st.chg[tkey("me", x.id)], n = M2.filter((m) => m.ctx.site === x.id).length;
     return '<button class="scard" data-a="tileGo" data-v="' + h(x.id) + '" data-scope="me" title="' + h(x.name) + '">' + fv(x) + '<span class="scn"><b>' + h(x.name) + '</b><span class="mu">' + (x.kinds || []).map(kindLabel).join("・") + '</span></span><span class="scm">' + (DESK ? "<span>" + n + " 件</span>" : "") + (chg ? '<span class="t-wn">規約が変わった</span>' : l ? '<span class="mu">規約 ' + fmtDay(l.at) + "</span>" : x.terms ? "" : '<span class="mu">規約なし</span>') + "</span></button>";
   }).join("") + "</div>" : '<div class="empty"><b>素材サイトがありません</b><div class="row">' + btn("rec", null, "おすすめから追加") + btn("add", null, svg("plus") + "サイトを追加", "pri") + "</div></div>";
-  const recent = DESK || M.length ? '<section class="sec"><div class="sh"><h2>最近の素材</h2><span class="grow"></span>' + btn("view", "m:all", "すべて") + "</div>" + matTable(matQ(M).slice(0, 8)) + "</section>" : "";
+  const recent = DESK || M2.length ? '<section class="sec"><div class="sh"><h2>最近の素材</h2><span class="grow"></span>' + btn("view", "m:all", "すべて") + "</div>" + matTable(matQ(M2).slice(0, 8)) + "</section>" : "";
   return '<main class="main"><section class="sec"><div class="sh"><h2>よく使う操作</h2></div>' + hero + '</section><section class="sec"><div class="sh"><h2>素材サイト</h2><span class="grow"></span>' + btn("view", "mine", "すべて") + "</div>" + cards + "</section>" + recent + "</main>";
 }
 function canWork() {
@@ -15050,10 +15695,38 @@ function canWork() {
 function workPjs() {
   return (st.allPj || []).filter((p) => (p.roles || []).some((r) => EDIT_ROLES.includes(r)));
 }
-worksInit({ st, DESK, SITE, API, api, me, h, btn, sheet, toast, call, pjs: workPjs, mat: (k) => mats().find((m) => m.key === k), copy: loadText, siteOf: (sc, id2) => siteIn(sc || "me", id2), canEditScope, shareCopy, loadTm: (id2) => Promise.all([st.team[id2] ? 0 : loadTeam(id2), loadLatest(id2)]), draw: () => draw(), close: () => ACT.close(), kind: catOf, day: fmtDay });
+worksInit({ st, DESK, SITE, API, api, me, h, btn, sheet, toast, call, pjs: workPjs, mat: (k) => mats().find((m) => m.key === k), copy: loadText, siteOf: (sc, id2) => siteIn(sc || "me", id2), canEditScope, shareCopy, shotPages, loadTm: (id2) => Promise.all([st.team[id2] ? 0 : loadTeam(id2), loadLatest(id2)]), draw: () => draw(), close: () => ACT.close(), kind: catOf, day: fmtDay });
 termsInit({ st, api, me, h, btn, sheet, toast, day: fmtDay, draw: () => draw(), close: () => ACT.close(), copy: loadText, forget: (id2) => {
   delete st.texts[id2];
-}, siteIn, canEditScope, loadTeam, loadCopies, loadLatest });
+}, siteIn, canEditScope, loadTeam, loadCopies, loadLatest, shareShots });
+shotsInit({
+  st,
+  DESK,
+  api,
+  call,
+  h,
+  btn,
+  sheet,
+  toast,
+  day: fmtDay,
+  at: fmtAt,
+  draw: () => draw(),
+  close: () => ACT.close(),
+  copy: loadText,
+  forget: (id2) => {
+    delete st.texts[id2];
+  },
+  siteIn,
+  canEditScope,
+  loadCopies,
+  oldShot: (id2) => DESK ? shotOf(id2) : "",
+  dropShot: (id2) => setShot(id2, ""),
+  readShot,
+  done: async (sc, site, j, id2) => {
+    await termsDone(sc, site, j, "");
+    if (!(j.saved && j.changed && j.last)) openCompare(sc, site, "", id2);
+  }
+});
 function termsView() {
   const L2 = [{ id: "me", name: "自分" }].concat(st.projects).flatMap((p) => (p.id === "me" ? st.mine : st.team[p.id] || []).filter((x) => x.terms).map((x) => ({ sc: p.id, own: p.id === "me" ? "自分だけ" : p.name || "無題のチーム", x })));
   return '<main class="main"><div class="hd"><h1>規約の写し</h1><span class="grow"></span>' + (canWork() ? btn("wkDocs", null, svg("down") + "<span>添付書類をまとめる…</span>") : "") + "</div>" + (L2.length ? '<table class="tbl"><thead><tr><th class="c-nm">素材サイト</th><th class="c-by">共有</th><th class="c-t">最後の写し</th><th class="c-op"></th></tr></thead><tbody>' + L2.map(({ sc, own, x }) => '<tr data-a="termsGo" data-v="' + h(sc + "|" + x.id) + '"><td class="c-nm">' + fv(x) + '<span class="nmw"><b>' + h(x.name) + '</b><span class="mu">' + h(hostOf$1(x.terms)) + '</span></span></td><td class="c-by">' + h(own) + '</td><td class="c-t">' + termsCellOf(sc, x) + '</td><td class="c-op">' + btn("termsGo", sc + "|" + x.id, "開く", "sm") + "</td></tr>").join("") + "</tbody></table>" : '<div class="empty">規約のページを登録したサイトはありません</div>') + "</main>";
@@ -15202,8 +15875,8 @@ function termsBox(s, ed) {
   let body = "";
   if (!L2) body = '<div class="mu">読み込んでいます…</div>';
   else if (!L2.length) body = '<div class="mu">なし</div>';
-  else body = '<ul class="cps">' + L2.map((c, i) => '<li><span class="grow"><b>' + fmtAt(c.at) + '</b><span class="mu">' + c.len.toLocaleString() + " 文字" + (c.sel ? "・抜粋" : "") + (i === L2.length - 1 ? "・最初の写し" : "") + (c.byName ? "・" + h(c.byName) : "") + "</span></span>" + btn("cmp", c.id, i < L2.length - 1 ? "比べる" : "見る", "sm") + "</li>").join("") + "</ul>";
-  return '<div class="fld"><label>規約の写し</label>' + (chg ? '<div class="warnbox">規約が変わりました</div>' : st.chgm[k] ? '<div class="mu">選択していない部分が変わりました</div>' : "") + (ed ? '<div class="row">' + btn("termsSave", s.id, st.saving === s.id ? "保存しています…" : "規約を保存…", chg ? "pri" : "") + (sc === "me" && L2 && L2.length && canShare() ? btn("tsShare", s.id + "|" + L2[0].id, "チームに共有…") : "") + "</div>" : "") + body + "</div>";
+  else body = '<ul class="cps">' + L2.map((c, i) => '<li><span class="grow"><b>' + fmtAt(c.at) + '</b><span class="mu">' + c.len.toLocaleString() + " 文字" + (c.id[0] === "m" ? "・手動" : "") + (c.sel ? "・抜粋" : "") + (c.shots ? "・画像 " + c.shots : "") + (i === L2.length - 1 ? "・最初の写し" : "") + (c.byName ? "・" + h(c.byName) : "") + "</span></span>" + btn("cmp", c.id, i < L2.length - 1 ? "比べる" : "見る", "sm") + "</li>").join("") + "</ul>";
+  return '<div class="fld"><label>規約の写し</label>' + (chg ? '<div class="warnbox">規約が変わりました</div>' : st.chgm[k] ? '<div class="mu">選択していない部分が変わりました</div>' : "") + (ed ? '<div class="row">' + btn("termsSave", s.id, st.saving === s.id ? "保存しています…" : "規約を保存…", chg ? "pri" : "") + (sc === "me" && L2 && L2.length && canShare() ? btn("tsShare", s.id + "|" + L2[0].id, "チームに共有…") : "") + btn("tMan", sc + "|" + s.id, "手動で追加…") + "</div>" : "") + body + "</div>";
 }
 function compareView(t) {
   const s = siteIn(t.scope, t.site), L2 = st.copies[tkey(t.scope, t.site)] || [];
@@ -15218,7 +15891,7 @@ function compareView(t) {
   const cell = (x, cls) => '<td class="' + cls + '">' + (x == null ? "" : h(x)) + "</td>";
   const side = '<table class="dif"><colgroup><col><col></colgroup>' + (t.a ? "<thead><tr><th>前の写し</th><th>今回の写し</th></tr></thead>" : "") + "<tbody>" + F2.map((r) => "fold" in r ? '<tr class="fold"><td colspan="2">同じ ' + r.fold + " 行</td></tr>" : '<tr class="o-' + r.op + '">' + (t.a ? cell(r.left, r.op === "d" || r.op === "c" ? "l del" : "l") : "") + cell(r.right, r.op === "a" || r.op === "c" ? "r add" : "r") + "</tr>").join("") + "</tbody></table>";
   const uni = '<div class="uni">' + (st.fold && t.a ? foldUni(d) : d).map((x) => "fold" in x ? '<div class="fold">同じ ' + x.fold + " 行</div>" : '<div class="u-' + x.op + '">' + (x.op === "d" ? "−" : x.op === "a" ? "＋" : "") + h(x.text) + "</div>").join("") + "</div>";
-  return '<main class="main cmpw' + (t.a ? "" : " one") + '">' + head + sum + side + uni + "</main>";
+  return '<main class="main cmpw' + (t.a ? "" : " one") + '">' + head + sum + shotsSec(t.scope, t.site, t.b) + side + uni + "</main>";
 }
 function foldUni(d) {
   const keep = d.map(() => false), out = [];
@@ -15242,7 +15915,7 @@ function sheet(title, body, foot) {
   return '<div class="shade" data-a="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">' + title + "</h2>" + body + '<div class="ft">' + foot + "</div></div></div>";
 }
 function dlg() {
-  const wd = worksDlg() || termsDlg();
+  const wd = worksDlg() || termsDlg() || shotsDlg();
   if (wd) return wd;
   if (st.dlg === "cred") {
     const f = st.form, sites = st.mine;
@@ -15402,6 +16075,8 @@ function draw() {
   wfFill();
   if (v === "fonts") fontsAfter();
   mountPrev();
+  shotsFill();
+  shotsStage();
 }
 function engine() {
   const id2 = ls("ymb.engine");
@@ -15431,9 +16106,15 @@ function shots() {
 function shotOf(id2) {
   return shots()[id2] || "";
 }
+async function readShot(path) {
+  const r = await fetch(await srcOf(path));
+  if (!r.ok) throw new Error("読み込めませんでした");
+  return new File([await r.blob()], path.split(/[\\/]/).pop(), { type: "image/png" });
+}
 function setShot(id2, path) {
   const o = shots();
-  o[id2] = path;
+  if (path) o[id2] = path;
+  else delete o[id2];
   ls("ymb.shots", JSON.stringify(o));
 }
 function canEditScope(sc) {
@@ -15540,12 +16221,12 @@ function webView(t) {
 }
 const CLOUD_NAMES = { onedrive: "OneDrive", gdrive: "Google ドライブ", icloud: "iCloud Drive", dropbox: "Dropbox" };
 function destRows() {
-  const D = st.conf.dests || [], F2 = st.conf.found || [];
+  const D2 = st.conf.dests || [], F2 = st.conf.found || [];
   const rows = F2.map((f) => {
-    const d = D.find((x) => x.path === f.path);
+    const d = D2.find((x) => x.path === f.path);
     return { key: "f:" + f.path, d, name: f.name || CLOUD_NAMES[f.service] || f.service, path: f.path, kind: f.service, found: true };
   });
-  D.forEach((d) => {
+  D2.forEach((d) => {
     if (!F2.some((f) => f.path === d.path)) rows.push({ key: "d:" + d.id, d, name: d.name, path: d.path, kind: d.kind, found: false });
   });
   return rows;
@@ -15703,7 +16384,13 @@ async function capture(t) {
     const c = await call("mb_tab_capture", { id: t.id });
     await pickAndSave(t.scope, s, { scope: t.scope, site: s.id, url: c.url, html: c.html }, "save", c.picked || "", async (j) => {
       const cid = j.copy ? j.copy.id : j.last ? j.last.id : "";
-      if (c.shot && cid && (j.saved || !shotOf(cid))) setShot(cid, c.shot);
+      if (c.shot && cid && j.saved) {
+        try {
+          if (!await addShots(t.scope, s.id, cid, [await readShot(c.shot)])) throw 0;
+        } catch (e) {
+          setShot(cid, c.shot);
+        }
+      }
       await termsDone(t.scope, s.id, j, c.shot ? "" : "（スクリーンショットを取得できませんでした）");
     });
   } catch (e) {
@@ -16218,6 +16905,7 @@ const ACT = {
     ACT.sel(v.slice(i + 1));
   },
   ...TERMS_ACT,
+  ...SHOTS_ACT,
   full: () => {
     st.full = !st.full;
     draw();
@@ -16400,6 +17088,7 @@ document.addEventListener("click", (e) => {
   }
 });
 document.addEventListener("input", (e) => {
+  if (e.target.dataset && e.target.dataset.ch && shotsChange(e.target.dataset.ch, e.target)) return;
   const el = e.target, k = el.dataset && el.dataset.in;
   if (k && fontsInput(k, el)) return;
   if (k && projInput(k, el)) return;
@@ -16442,6 +17131,7 @@ document.addEventListener("change", (e) => {
   if (projChange(k, el)) return;
   if (worksChange(k, el)) return;
   if (termsChange(k, el)) return;
+  if (shotsChange(k, el)) return;
   if (k === "credSite") {
     const s = st.mine.find((y) => y.id === el.value);
     st.form.site = el.value;
@@ -16499,7 +17189,7 @@ document.addEventListener("change", (e) => {
   }
   draw();
 });
-async function upload(files) {
+async function upload(files2) {
   const pv = st.up.pv, [sc, sid] = (st.up.site || "").split("|"), s = sid ? siteIn(sc, sid) : null;
   st.dlg = "";
   draw();
@@ -16508,16 +17198,16 @@ async function upload(files) {
     const l = s ? (st.latest[sc] || {})[s.id] : null;
     const ctx2 = s ? { site: s.id, scope: sc, name: s.name, credit: s.credit || "", url: s.url, tid: l ? l.id : "", tat: l ? l.at : 0 } : null;
     let i = 0;
-    for (const f of files) {
+    for (const f of files2) {
       i++;
-      const pre = (files.length > 1 ? i + "/" + files.length + "：" : "") + f.name;
+      const pre = (files2.length > 1 ? i + "/" + files2.length + "：" : "") + f.name;
       toast(pre + " をアップロードしています");
       const meta2 = ctx2 ? { v: 1, app: "Yahibo Media Browser", name: f.name, url: "", page: s.url, at: Date.now(), size: f.size, site: ctx2 } : null;
       await cloudUpload(pv, folderName(s ? s.name : ""), f, meta2, (a, b) => {
         if (b > 4 * 1048576) toast(pre + "：" + Math.round(a / b * 100) + "%");
       }, isTm(pv) && s && kdOf(f.name) === "m" ? (s.kinds || []).includes("se") && !(s.kinds || []).includes("music") ? "s" : "m" : "");
     }
-    toast(files.length + " 件をアップロードしました");
+    toast(files2.length + " 件をアップロードしました");
     st.view = "cloud:" + pv;
     await loadCloud(pv);
   } catch (e) {
