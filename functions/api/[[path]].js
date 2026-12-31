@@ -59,6 +59,9 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS media_terms_at ON media_terms (scope, site, at)',
   // 規約の写しに付けた画像・PDF の一覧。本体はサーバーに置かない（pv：tm チームの保存場所・od・gd 自分のクラウド、fid：そのファイルの ID）。ed：切り抜き・黒塗り・枠線
   'CREATE TABLE IF NOT EXISTS media_shots (scope TEXT NOT NULL, site TEXT NOT NULL, copy TEXT NOT NULL, id TEXT NOT NULL, pv TEXT NOT NULL, fid TEXT NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL, ed TEXT, ord INTEGER NOT NULL, by TEXT, at INTEGER NOT NULL, PRIMARY KEY (scope, site, copy, id))',
+  // 規約の写しのメモ（1 項目 1 行）：q.<項目>＝確認メモ、memo＝メモ、p.<ID>＝規約の追加のページ、chk＝変更がないことを確かめた日
+  //   追加のページの写しは、media_terms に「<サイト>__<ページの ID>」を site として入れる
+  'CREATE TABLE IF NOT EXISTS media_tnote (scope TEXT NOT NULL, site TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, by TEXT, at INTEGER NOT NULL, PRIMARY KEY (scope, site, k))',
   // 規約の写しの「必要な部分」：残す行の範囲（[[始め, 終わり], …]。0 から、終わりを含む）。全文は media_terms にそのまま残す
   'CREATE TABLE IF NOT EXISTS media_tsel (scope TEXT NOT NULL, site TEXT NOT NULL, id TEXT NOT NULL, sel TEXT NOT NULL, by TEXT, at INTEGER NOT NULL, PRIMARY KEY (scope, site, id))',
   // デスクトップ版へのクラウドのログインの受け渡し（MatsukoEditor の docs/cloud-sync-plan.md の段階 3）。
@@ -1628,6 +1631,39 @@ async function termsShot(db, pid, b) {
   if (b.op === 'del') { await db.prepare('DELETE FROM media_shots WHERE ' + W + ' AND id = ?').bind(...K, b.sid).run(); return json({ ok: true }); }
   return json({ error: 'ありません' }, 404);
 }
+const TPAGES = 60;
+/** メモの中身を確かめて、保存する文字列にする。形が違えば null */
+function termsNoteVal(k, v) {
+  const s = (x, n) => (x == null ? '' : typeof x === 'string' && x.length <= n ? x : null);
+  if (k === 'memo') { const m = s(v, 2000); return m == null ? null : JSON.stringify(m); }
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  if (k[0] === 'p') {
+    const u = typeof v.url === 'string' && v.url.length <= 2000 ? publicHttps(v.url) : '', l = s(v.label, 80);
+    return u && l && l.trim() ? JSON.stringify(Object.assign({ label: l.trim(), url: u }, v.m ? { m: 1 } : {})) : null;
+  }
+  const t = s(v.t, 400);
+  if (!['', 'y', 'c', 'n', 'u'].includes(v.v) || t == null || (v.c && !isId(v.c)) || (v.s && !isId(v.s))) return null;
+  return JSON.stringify(Object.assign({ v: v.v }, t ? { t, c: v.c || '', s: v.s || '' } : {}));
+}
+async function putNote(db, scope, site, k, v, pid) {
+  const at = Date.now();
+  await db.prepare('INSERT INTO media_tnote (scope, site, k, v, by, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(scope, site, k) DO UPDATE SET v = excluded.v, by = excluded.by, at = excluded.at').bind(scope, site, k, v, pid, at).run();
+  return at;
+}
+// POST /api/media/terms/note {scope, site, k, v}：メモを 1 項目だけ変える。v が null なら消す
+async function termsNote(db, pid, b) {
+  if (!b || !isId(b.site) || typeof b.k !== 'string' || !/^(q\.(biz|credit|edit|contest)|memo|p\.[a-z0-9]{1,12})$/.test(b.k)) return json({ error: '形が違います' }, 400);
+  const sc = await termsScope(db, pid, b.scope || '', true);
+  if (sc.err) return sc.err;
+  if (b.v == null) { await db.prepare('DELETE FROM media_tnote WHERE scope = ? AND site = ? AND k = ?').bind(sc.scope, b.site, b.k).run(); return json({ ok: true }); }
+  const v = termsNoteVal(b.k, b.v);
+  if (v == null) return json({ error: b.k[0] === 'p' ? 'https:// で始まる公開のアドレスと、名前を入力してください' : '形が違います' }, 400);
+  if (b.k[0] === 'p') {
+    const n = await db.prepare("SELECT COUNT(*) AS n FROM media_tnote WHERE scope = ? AND site = ? AND k LIKE 'p.%' AND k <> ?").bind(sc.scope, b.site, b.k).first();
+    if (n.n >= TPAGES) return json({ error: 'ページが多すぎます（1 つのサイトに ' + TPAGES + ' 件まで）' }, 409);
+  }
+  return json({ ok: true, v: JSON.parse(v), at: await putNote(db, sc.scope, b.site, b.k, v, pid) });
+}
 async function putSel(db, scope, site, id, sel, pid) {
   if (sel) await db.prepare('INSERT INTO media_tsel (scope, site, id, sel, by, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(scope, site, id) DO UPDATE SET sel = excluded.sel, by = excluded.by, at = excluded.at').bind(scope, site, id, sel, pid, Date.now()).run();
   else await db.prepare('DELETE FROM media_tsel WHERE scope = ? AND site = ? AND id = ?').bind(scope, site, id).run();
@@ -1664,7 +1700,9 @@ async function mediaTerms(req, db, pid, act, url) {
         const l = await db.prepare('SELECT id, hash FROM media_terms WHERE scope = ? AND site = ? AND at = ?').bind(sc.scope, r.site, r.at).first();
         out.push({ site: r.site, at: r.at, n: r.n, id: l && l.id, hash: l && l.hash });
       }
-      return json({ latest: out });
+      const N = (await db.prepare('SELECT site, k, v, by, at FROM media_tnote WHERE scope = ?').bind(sc.scope).all()).results;
+      const nm = await termsNames(db, sc.scope, N.map((r) => r.by));
+      return json({ latest: out, notes: N.map((r) => ({ site: r.site, k: r.k, v: JSON.parse(r.v), byName: nm[r.by] || '', at: r.at })) });
     }
     const site = q.get('site');
     if (!isId(site)) return json({ error: '形が違います' }, 400);
@@ -1690,9 +1728,10 @@ async function mediaTerms(req, db, pid, act, url) {
   //   どちらも text: true で取り出した文も返す（保存の前に部分を選ぶ画面）。sel は残す行の範囲、want は選んだときの文の hash
   // POST /api/media/terms/sel {scope, site, id, sel}：保存した写しの、残す行を変える（null は全文）
   // POST /api/media/terms/share {site, id, to, tosite}：自分の写しを、チームの写しとして写す（元は残す）
-  if (req.method !== 'POST' || !['fetch', 'save', 'sel', 'share', 'text', 'shot'].includes(act)) return json({ error: 'ありません' }, 404);
+  if (req.method !== 'POST' || !['fetch', 'save', 'sel', 'share', 'text', 'shot', 'note'].includes(act)) return json({ error: 'ありません' }, 404);
   const b = await req.json().catch(() => null);
   if (act === 'shot') return termsShot(db, pid, b);
+  if (act === 'note') return termsNote(db, pid, b);
   if (act === 'sel') {
     if (!b || !isId(b.site) || !isId(b.id)) return json({ error: '形が違います' }, 400);
     const sc = await termsScope(db, pid, b.scope || '', true);
@@ -1724,7 +1763,7 @@ async function mediaTerms(req, db, pid, act, url) {
   // POST /api/media/terms/text {scope, site, url, plain}：手で貼り付けた文・画像だけの写し。ID は m で始まる（ページから取った写しは t）
   if (act === 'text') { b.save = true; if (typeof b.plain !== 'string' || !b.plain.trim() || b.plain.length > TERMS_MAX_TEXT) return json({ error: '形が違います' }, 400); }
   if (act === 'save') { if (b.save !== false) b.save = true; if (typeof b.html !== 'string' || !b.html || b.html.length > 2000000) return json({ error: '形が違います' }, 400); }
-  const sc = await termsScope(db, pid, b.scope || '', !!b.save);
+  const sc = await termsScope(db, pid, b.scope || '', !!b.save || !!b.chk);
   if (sc.err) return sc.err;
   let got;
   if (act === 'text') {
@@ -1746,6 +1785,8 @@ async function mediaTerms(req, db, pid, act, url) {
   const changed = !!last && last.hash !== hash;
   const base = { same: !!last && !changed, changed, hash, title: got.title, len: got.text.length, last: last || null };
   if (b.text) base.text = got.text;
+  // 前の写しと同じことを確かめた日（chk を付けて頼まれたときだけ）
+  if (b.chk && base.same && act !== 'text') base.chk = await putNote(db, sc.scope, b.site, 'chk', '1', pid);
   if (!b.save || (last && last.hash === hash)) {
     // 選んだ部分が変わっていないなら、そのことも返す
     if (changed && !b.text) {
