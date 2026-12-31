@@ -969,7 +969,7 @@ async function show$1(v, id2 = "") {
   }
   draw$1();
 }
-const write$1 = (op, path, data) => E$1.api("p/" + encodeURIComponent(T$3.id) + "/write", { op, path, data });
+const write$2 = (op, path, data) => E$1.api("p/" + encodeURIComponent(T$3.id) + "/write", { op, path, data });
 async function save$3(p, ok) {
   const t = T$3, n = N;
   try {
@@ -1002,7 +1002,7 @@ function role(r, on) {
   }
   m.roles = ROLES.filter((y) => x.includes(y)).concat(x.filter((y) => !ROLES.includes(y)));
   draw$1();
-  save$3(write$1("update", "members/" + k, { roles: m.roles }), (m.name || "名前なし") + "さんのロールを変更しました");
+  save$3(write$2("update", "members/" + k, { roles: m.roles }), (m.name || "名前なし") + "さんのロールを変更しました");
 }
 const val = (id2) => (BOX?.querySelector("#" + id2)?.value || "").trim();
 function need(id2, t) {
@@ -1028,7 +1028,7 @@ async function go() {
     if (m) m.name = name;
     V$2 = "team";
     draw$1();
-    await save$3(write$1("update", "members/" + E$1.me().pid, { name }), "表示名を変更しました");
+    await save$3(write$2("update", "members/" + E$1.me().pid, { name }), "表示名を変更しました");
     return;
   }
   BUSY = true;
@@ -1201,10 +1201,10 @@ function act$1(a, v) {
     const c = newCode();
     T$3.code = c;
     draw$1();
-    save$3(write$1("update", "meta/project", { code: c }), "招待コードを再発行しました");
+    save$3(write$2("update", "meta/project", { code: c }), "招待コードを再発行しました");
   });
   if (a === "del") ask("メンバーを削除しますか？", "「" + (T$3.mem[v]?.name || "名前なし") + "」さんは、このチームのプロジェクトをすべて開けなくなります。", "削除", () => {
-    const p = write$1("delete", "members/" + v);
+    const p = write$2("delete", "members/" + v);
     delete T$3.mem[v];
     const t = cur$1();
     if (t) t.members--;
@@ -1700,6 +1700,122 @@ function folderName(s) {
   const n = (s || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").replace(/^[.\s]+|[.\s]+$/g, "").slice(0, 60);
   return n || "アップロード";
 }
+const GONE = "UPLOAD_GONE";
+const unit = (k) => (k === "od" ? 320 : 256) * 1024;
+const sleep = (ms) => new Promise((ok) => {
+  setTimeout(ok, ms);
+});
+function online(ms) {
+  if (typeof navigator === "undefined" || navigator.onLine !== false || typeof addEventListener !== "function") return sleep(ms);
+  return new Promise((ok) => {
+    const f = () => {
+      clearTimeout(t);
+      removeEventListener("online", f);
+      ok();
+    }, t = setTimeout(f, Math.max(ms, 12e4));
+    addEventListener("online", f);
+  });
+}
+const again = (s) => s === 408 || s === 429 || s >= 500;
+function nextOffset(kind, r, j) {
+  if (kind === "od") {
+    const m2 = /^(\d+)/.exec(j && j.nextExpectedRanges && j.nextExpectedRanges[0] || "");
+    return m2 ? +m2[1] : -1;
+  }
+  const m = /-(\d+)$/.exec(r.headers.get("range") || "");
+  return m ? +m[1] + 1 : -1;
+}
+async function sendParts(o) {
+  const { kind, blob, put: put2 } = o, total = blob.size, U = unit(kind), wait2 = o.wait || online, max2 = o.tries || 6;
+  const more2 = kind === "od" ? 202 : 308;
+  let size2 = Math.max(U, Math.floor(o.chunk / U) * U), off = 0, bad = 0, ask2 = !!o.resume, first = !!o.resume;
+  for (; ; ) {
+    let r;
+    try {
+      if (ask2) {
+        r = kind === "od" ? await put2({ method: "GET" }) : await put2({ method: "PUT", headers: { "Content-Range": "bytes */" + total } });
+        if (again(r.status)) throw new TypeError("HTTP " + r.status);
+        if (r.status === 404 || r.status === 410 || first && r.status >= 400) {
+          const j = !first && o.done ? await o.done() : null;
+          if (j) return new Response(JSON.stringify(j), { status: 200, headers: { "content-type": "application/json" } });
+          throw new Error(GONE);
+        }
+        if (kind === "gd" && r.status !== more2) return r;
+        if (kind === "od" && !r.ok) return r;
+        const n2 = nextOffset(kind, r, kind === "od" ? await r.json().catch(() => null) : null);
+        off = n2 >= 0 && n2 < total ? n2 : kind === "gd" && n2 < 0 ? 0 : Math.min(off, Math.max(0, total - 1));
+        ask2 = first = false;
+      }
+      if (o.onp) o.onp(off, total);
+      const end = Math.min(off + size2, total);
+      r = await put2({ method: "PUT", headers: { "Content-Range": "bytes " + off + "-" + (end - 1) + "/" + total }, body: blob.slice(off, end) });
+      if (again(r.status)) throw new TypeError("HTTP " + r.status);
+      if (kind === "od" && r.status === 416) throw new TypeError("HTTP 416");
+      if (r.status !== more2) {
+        if (r.ok && o.onp) o.onp(total, total);
+        return r;
+      }
+      const n = nextOffset(kind, r, kind === "od" ? await r.json().catch(() => null) : null), to = n > 0 && n <= total ? n : end;
+      if (to > off) bad = 0;
+      off = to;
+    } catch (e) {
+      if (!(e instanceof TypeError) || ++bad > max2) throw e;
+      size2 = Math.max(Math.min(size2, o.min || U * 16), Math.floor(size2 / 2 / U) * U);
+      await wait2(Math.min(3e4, 1e3 * 2 ** (bad - 1)));
+      ask2 = true;
+    }
+  }
+}
+const KEY$2 = "yahibo.up", KEEP$1 = 3 * 864e5;
+function read(s, now2) {
+  let m = {};
+  try {
+    m = JSON.parse(s.getItem(KEY$2) || "{}") || {};
+  } catch (e) {
+    m = {};
+  }
+  Object.keys(m).forEach((k) => {
+    if (!m[k] || !m[k].u || now2 - m[k].at > KEEP$1) delete m[k];
+  });
+  return m;
+}
+const write$1 = (s, m) => {
+  try {
+    s.setItem(KEY$2, JSON.stringify(m));
+  } catch (e) {
+  }
+};
+const fileKey = (dest, b) => {
+  const f = b;
+  return f.lastModified && f.name ? [dest, f.name, f.size, f.lastModified].join("|") : "";
+};
+async function sendKept(key2, make2, opt2, s = localStorage, now2 = Date.now) {
+  const drop = () => {
+    if (!key2) return;
+    const m = read(s, now2());
+    delete m[key2];
+    write$1(s, m);
+  };
+  const old = key2 ? read(s, now2())[key2] : null;
+  for (const u of [old ? old.u : "", ""]) {
+    const url = u || await make2();
+    if (key2 && !u) {
+      const m = read(s, now2());
+      m[key2] = { u: url, at: now2() };
+      write$1(s, m);
+    }
+    try {
+      const r = await sendParts(Object.assign(opt2(url), { resume: !!u }));
+      drop();
+      return r;
+    } catch (e) {
+      if (e.message !== GONE) throw e;
+      drop();
+      if (!u) throw new Error("アップロードの受付の期限が切れました。もう一度お試しください");
+    }
+  }
+  throw new Error("アップロードできませんでした");
+}
 const KEY$1 = "matsuko.gd";
 const AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
 const GSCOPE = "openid email profile https://www.googleapis.com/auth/drive.file";
@@ -2138,17 +2254,20 @@ async function odPut(rel, blob, onp) {
     const r = await req("od", odPath(rel) + ":/content?@microsoft.graph.conflictBehavior=rename", { method: "PUT", body: blob });
     return okJson(r);
   }
-  const s = await okJson(await req("od", odPath(rel) + ":/createUploadSession", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ item: { "@microsoft.graph.conflictBehavior": "rename" } }) }));
-  const C2 = 320 * 1024 * 16;
-  let j = null;
-  for (let o = 0; o < blob.size; o += C2) {
-    const e = Math.min(blob.size, o + C2);
-    const r = await fetch(s.uploadUrl, { method: "PUT", headers: { "Content-Range": "bytes " + o + "-" + (e - 1) + "/" + blob.size }, body: blob.slice(o, e) });
-    if (!r.ok && r.status !== 202) await okJson(r);
-    j = r.status === 202 ? null : await r.json();
-    if (onp) onp(e, blob.size);
-  }
-  return j;
+  const make2 = async () => (await okJson(await req("od", odPath(rel) + ":/createUploadSession", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ item: { "@microsoft.graph.conflictBehavior": "rename" } }) }))).uploadUrl, t0 = Date.now();
+  return okJson(await sendKept(fileKey("od:" + rel, blob), make2, (u) => ({
+    kind: "od",
+    blob,
+    chunk: 320 * 1024 * 16,
+    put: (o) => fetch(u, o),
+    onp,
+    done: async () => {
+      const r = await req("od", odPath(rel));
+      if (!r.ok) return null;
+      const x = await r.json();
+      return x.size === blob.size && Date.parse(x.lastModifiedDateTime) > t0 - 6e5 ? x : null;
+    }
+  })));
 }
 async function odSetText(rel, text) {
   await okJson(await req("od", odPath(rel) + ":/content", { method: "PUT", headers: { "content-type": "application/json" }, body: text }));
@@ -2324,50 +2443,16 @@ async function gPut(pv, meta2, blob, id2, onp) {
     return j1;
   }
   const url = id2 ? GUP + "/files/" + encodeURIComponent(id2) + "?uploadType=resumable&fields=id,name" : GUP + "/files?uploadType=resumable&fields=id,name";
-  const r0 = await req(pv, url, { method: id2 ? "PATCH" : "POST", headers: { "content-type": "application/json; charset=UTF-8", "X-Upload-Content-Type": blob.type || "application/octet-stream", "X-Upload-Content-Length": String(blob.size) }, body: JSON.stringify(id2 ? {} : meta2) });
-  if (!r0.ok) await okJson(r0);
-  const loc = r0.headers.get(isTm(pv) ? "x-gdr-location" : "location");
-  if (!loc) throw new Error("アップロードを始められませんでした");
-  const put2 = (o2) => isTm(pv) ? tmReq(pv, loc, o2) : fetch(loc, o2);
-  if (!blob.size) return okJson(await put2({ method: "PUT", body: blob }));
+  const make2 = async () => {
+    const r0 = await req(pv, url, { method: id2 ? "PATCH" : "POST", headers: { "content-type": "application/json; charset=UTF-8", "X-Upload-Content-Type": blob.type || "application/octet-stream", "X-Upload-Content-Length": String(blob.size) }, body: JSON.stringify(id2 ? {} : meta2) });
+    if (!r0.ok) await okJson(r0);
+    const loc = r0.headers.get(isTm(pv) ? "x-gdr-location" : "location");
+    if (!loc) throw new Error("アップロードを始められませんでした");
+    return loc;
+  }, put2 = (loc) => (o) => isTm(pv) ? tmReq(pv, loc, o) : fetch(loc, o);
+  if (!blob.size) return okJson(await put2(await make2())({ method: "PUT", body: blob }));
   const C2 = 256 * 1024 * (isTm(pv) ? 80 : 20);
-  let size2 = C2, bad = 0, o = 0;
-  const upto = (r) => {
-    const m = /-(\d+)$/.exec(r.headers.get("range") || "");
-    return m ? +m[1] + 1 : -1;
-  };
-  for (; ; ) {
-    const e = Math.min(blob.size, o + size2);
-    let r;
-    try {
-      r = await put2({ method: "PUT", headers: { "Content-Range": "bytes " + o + "-" + (e - 1) + "/" + blob.size }, body: blob.slice(o, e) });
-    } catch (er) {
-      if (!(er instanceof TypeError) || ++bad > 4) throw er;
-      size2 = Math.max(256 * 1024 * 20, Math.floor(size2 / 2 / 262144) * 262144);
-      await new Promise((ok) => {
-        setTimeout(ok, 1e3 * bad);
-      });
-      try {
-        r = await put2({ method: "PUT", headers: { "Content-Range": "bytes */" + blob.size } });
-      } catch (e2) {
-        if (!(e2 instanceof TypeError)) throw e2;
-        continue;
-      }
-      if (r.status === 308) {
-        o = Math.max(0, upto(r));
-        continue;
-      }
-    }
-    if (r.status === 308) {
-      const n = upto(r);
-      o = n > 0 ? n : e;
-      if (onp) onp(o, blob.size);
-      continue;
-    }
-    const j = await okJson(r);
-    if (onp) onp(blob.size, blob.size);
-    return j;
-  }
+  return okJson(await sendKept(fileKey([pv, id2 || "", meta2 && meta2.parents || ""].join(":"), blob), make2, (loc) => ({ kind: "gd", blob, chunk: C2, min: 256 * 1024 * 20, put: put2(loc), onp })));
 }
 async function gTrash(pv, id2) {
   const r = await req(pv, GAPI + "/files/" + encodeURIComponent(id2), { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ trashed: true }) });
