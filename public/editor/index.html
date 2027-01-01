@@ -71055,6 +71055,438 @@ function onFontsChanged(f2) {
     f2();
   });
 }
+var SV = function(p, w) {
+  return '<svg viewBox="0 0 48 48" width="' + (w || 48) + '" height="' + (w || 48) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>";
+};
+var PIC = {
+  plus: '<rect x="8" y="8" width="32" height="32" rx="2"/><path d="M24 17v14M17 24h14"/>',
+  tv: '<rect x="5" y="10" width="38" height="24" rx="2"/><path d="M18 40h12M24 34v6"/><path d="M21 18l8 4-8 4z" fill="currentColor"/>',
+  k4: '<rect x="4" y="9" width="40" height="26" rx="2"/><path d="M18 41h12M24 35v6"/><text x="24" y="26.5" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">4K</text>',
+  hd: '<rect x="8" y="12" width="32" height="20" rx="2"/><path d="M19 38h10M24 32v6"/><text x="24" y="26" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none">HD</text>',
+  phone: '<rect x="14" y="4" width="20" height="40" rx="4"/><path d="M21 8h6"/><path d="M21 20l8 4-8 4z" fill="currentColor"/>',
+  phone4k: '<rect x="14" y="4" width="20" height="40" rx="4"/><path d="M21 8h6"/><text x="24" y="28" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none">4K</text>',
+  phonehd: '<rect x="15" y="6" width="18" height="36" rx="4"/><path d="M21 10h6"/><text x="24" y="28" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor" stroke="none">HD</text>',
+  square: '<rect x="8" y="8" width="32" height="32" rx="3"/><circle cx="18" cy="18" r="3"/><path d="M10 36l10-10 6 6 5-5 9 9"/>',
+  file: '<path d="M14 5h14l9 9v29H14z"/><path d="M28 5v9h9M19 24h13M19 30h13M19 36h8"/>',
+  script: '<rect x="10" y="6" width="28" height="36" rx="2"/><path d="M16 14h16M16 20h16M16 26h10"/><circle cx="33" cy="35" r="6" fill="var(--bg1)"/><path d="M30.5 35h5M33 32.5v5"/>',
+  folder: '<path d="M5 13a3 3 0 0 1 3-3h10l4 4h18a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M5 20h38"/>',
+  proj: '<rect x="5" y="10" width="38" height="28" rx="3"/><path d="M5 31h38M12 35h4M20 35h10"/><path d="M21 17l7 4-7 4z" fill="currentColor"/>',
+  team: '<circle cx="18" cy="17" r="5"/><circle cx="32" cy="19" r="4"/><path d="M8 38c1-6 5-9 10-9s9 3 10 9M28 30c4 0 8 3 9 8"/>',
+  land: '<rect x="6" y="14" width="36" height="20" rx="2"/>',
+  port: '<rect x="14" y="6" width="20" height="36" rx="2"/>'
+};
+var CATS = [["recent", "プロジェクト"], ["video", "動画"], ["sns", "SNS・スマホ"], ["script", "台本から"]];
+var PRESETS = {
+  video: [
+    { id: "fhd", pic: "tv", n: "フル HD", w: 1920, h: 1080, fps: "29.97", d: "YouTube・テレビなど、ふつうの動画" },
+    { id: "4k", pic: "k4", n: "4K", w: 3840, h: 2160, fps: "29.97", d: "きれいに残したい動画（重い）" },
+    { id: "hd", pic: "hd", n: "HD", w: 1280, h: 720, fps: "29.97", d: "軽く作りたい動画" }
+  ],
+  sns: [
+    { id: "short", pic: "phone", n: "ショート動画", w: 1080, h: 1920, fps: "30", d: "TikTok・リール・ショート（縦長）" },
+    { id: "short4k", pic: "phone4k", n: "縦長 4K", w: 2160, h: 3840, fps: "30", d: "きれいな縦長の動画（重い）" },
+    { id: "shorthd", pic: "phonehd", n: "縦長 HD", w: 720, h: 1280, fps: "30", d: "軽く作りたい縦長の動画" },
+    { id: "sq", pic: "square", n: "正方形", w: 1080, h: 1080, fps: "30", d: "SNS の投稿（1:1）" }
+  ]
+};
+var NP = null;
+function openNewProject(cat2, src2) {
+  var p = PRESETS.video[0];
+  NP = { cat: cat2 || "video", preset: p.id, name: "", named: false, w: p.w, h: p.h, fps: p.fps, src: null, list: null, th: {}, anim: true, it: {}, dest: HOST ? "pc" : "web" };
+  if (src2) {
+    NP.src = src2;
+    nameFrom(src2.team ? src2.team.name : src2.file.name);
+  }
+  if (NP.cat === "recent" && !recents().length && openPlaces().length < 2) NP.cat = "video";
+  render$3();
+  loadThumbs();
+  var all2 = function() {
+    if (NP) openPlaces().forEach(function(x) {
+      loadPlace(x.id);
+    });
+    if (NP) render$3();
+  };
+  all2();
+  if (tmOn()) tmList().then(all2).catch(function() {
+  });
+  var i = document.getElementById("npName");
+  if (i) i.focus();
+  loadTeam$1();
+}
+function loadTeam$1() {
+  if (!teamOk() || NP.list !== null) return;
+  teamList().then(function(L2) {
+    if (!NP) return;
+    NP.list = L2;
+    pickTeam();
+    render$3();
+  }, function(e) {
+    if (!NP) return;
+    NP.list = e.message || String(e);
+    render$3();
+  });
+}
+function pickTeam() {
+  var t2 = NP.src && NP.src.team;
+  if (!t2) return;
+  var x = NP.list.filter(function(p) {
+    return p.id === t2.id;
+  })[0];
+  if (x) {
+    NP.src = { team: x };
+    if (!NP.named) NP.name = x.name || NP.name;
+  } else NP.list = [t2].concat(NP.list);
+}
+function newFromTeam(id2, name2) {
+  if (!/^[A-Za-z0-9_-]{1,80}$/.test(id2 || "")) return openNewProject("video");
+  if (!teamOk()) {
+    openNewProject("video");
+    return toast("台本を読み込むには、Yahibo Studio にログインしてください");
+  }
+  openNewProject("video", { team: { id: id2, name: String(name2 || "").slice(0, 80) } });
+}
+function newFromFile(path2, name2) {
+  openNewProject("video", { file: { path: path2, name: name2 || "台本" } });
+}
+function recents() {
+  var dm = HOST ? deskMap() : null;
+  if (HOST) return (RECENT || []).map(function(r, i) {
+    return { k: "dir:" + r.dir, i, name: r.name, at: r.mt || 0, src: (dm[r.dir] || {}).src || "", cl: r.cl || "", cur: !!(HOST.project.current && HOST.project.current.dir === r.dir) };
+  });
+  return webList().map(function(e) {
+    return { k: e.id, id: e.id, name: e.name, at: e.at, thumb: e.thumb, src: e.src, cur: e.cur };
+  });
+}
+function itemSrc(pl, x) {
+  return pl === "team" ? x.prov === "tm" ? "tm:" + x.pj + "/" + x.fid : x.prov + ":" + x.fid : /^tm:/.test(pl) ? pl + "/" + x.id : pl + ":" + x.id;
+}
+function srcWhere(s) {
+  if (s.slice(0, 3) !== "tm:") return s.slice(0, 3) === "gd:" ? "Google ドライブ" : "OneDrive";
+  var pj2 = s.slice(3).split("/")[0], t2 = tmCached().filter(function(x) {
+    return x.id === pj2;
+  })[0];
+  return t2 ? "チーム：" + t2.name : "チームの保存先";
+}
+function adopt$1() {
+  if (!HOST) return;
+  var pvs = openPlaces().map(function(x) {
+    return x.id;
+  }).filter(function(x) {
+    return x === "od" || x === "gd";
+  });
+  if (pvs.some(function(x) {
+    return !NP.it[x] || NP.it[x] === "load";
+  })) return;
+  pvs = pvs.filter(function(x) {
+    return Array.isArray(NP.it[x]);
+  });
+  recents().forEach(function(r) {
+    if (r.src || !r.cl) return;
+    var hit2 = [];
+    pvs.forEach(function(pv2) {
+      NP.it[pv2].forEach(function(y) {
+        if (y.raw.name === r.cl) hit2.push(pv2 + ":" + y.raw.id);
+      });
+    });
+    if (hit2.length !== 1 || !deskAdopt(r.k.slice(4), hit2[0])) return;
+    if (r.cur && !(S.od && S.od.p === P)) cloudRelink();
+  });
+}
+function when(t2) {
+  if (!t2) return "";
+  var d = new Date(t2), n = /* @__PURE__ */ new Date(), p = function(x) {
+    return ("0" + x).slice(-2);
+  };
+  return (d.toDateString() === n.toDateString() ? "今日 " : d.getMonth() + 1 + "月" + d.getDate() + "日 ") + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function openPlaces() {
+  var L2 = [{ id: "recent", n: "最近" }];
+  if (odOn()) L2.push({ id: "od", n: "OneDrive" });
+  if (gdOn()) L2.push({ id: "gd", n: "Google ドライブ" });
+  if (shareOk()) L2.push({ id: "team", n: "チームで共有" });
+  return L2;
+}
+function destPlaces() {
+  var L2 = [HOST ? { id: "pc", n: "この PC" } : { id: "web", n: "このブラウザ" }];
+  if (odOn()) L2.push({ id: "od", n: "OneDrive" });
+  if (gdOn()) L2.push({ id: "gd", n: "Google ドライブ" });
+  if (tmOn()) tmCached().forEach(function(t2) {
+    L2.push({ id: "tm:" + t2.id, n: "チームの保存先：" + t2.name });
+  });
+  return L2;
+}
+function ready$1(pv2) {
+  var b4 = cloudBack(pv2);
+  return b4.ready() ? "ok" : b4.user() ? "expired" : "login";
+}
+function loadPlace(pv2) {
+  if (pv2 === "recent" || NP.it[pv2]) return;
+  var put2 = function(v) {
+    if (!NP) return;
+    NP.it[pv2] = v;
+    if (NP.cat === "recent") render$3();
+  };
+  if (pv2 === "team") {
+    NP.it[pv2] = "load";
+    teamList$1().then(function(L2) {
+      put2(L2.map(function(x) {
+        return { name: String(x.name || "").replace(/\.matsuko$/i, ""), at: x.saved || x.at || 0, raw: x, cur: !!(S.od && S.od.p === P && S.od.id === x.fid), by: x.editor && !(S.od && S.od.id === x.fid) ? x.editorName || "ほかのメンバー" : "" };
+      }));
+    }).catch(function(e) {
+      put2({ err: String(e && e.message || e) });
+    });
+    return;
+  }
+  var st = ready$1(pv2);
+  if (st !== "ok") {
+    NP.it[pv2] = { st };
+    return;
+  }
+  NP.it[pv2] = "load";
+  cloudList(pv2).then(function(L2) {
+    put2(L2.map(function(x) {
+      return { name: String(x.name || "").replace(/\.matsuko$/i, ""), at: x.mt, raw: x, cur: !!(S.od && S.od.p === P && S.od.id === x.id), by: x.lockedBy || "" };
+    }));
+  }).catch(function(e) {
+    put2(isLoginErr(e) ? { st: "expired" } : { err: String(e && e.message || e) });
+  });
+}
+function loadThumbs() {
+  if (!HOST || !HOST.sys || !HOST.sys.thumbGet) return;
+  var keys2 = recents().map(function(r) {
+    return r.k;
+  });
+  if (!keys2.length) return;
+  HOST.sys.thumbGet(keys2).then(function(m) {
+    if (!NP || !m) return;
+    NP.th = m;
+    if (NP.cat === "recent") render$3();
+  }).catch(function() {
+  });
+}
+function stem(n) {
+  return String(n || "").replace(/\.(swdx|link\.json|json|zip)$/i, "");
+}
+function nameFrom(n) {
+  if (!NP.named && n) NP.name = stem(n);
+}
+function card$3(act2, v, on2, pic2, title, sub2, desc2) {
+  return '<button class="npc' + (on2 ? " on" : "") + '"' + A(act2, v) + ' aria-pressed="' + on2 + '"><span class="npp">' + SV(PIC[pic2], 56) + "</span><b>" + h(title) + '</b><span class="npz">' + h(sub2) + "</span></button>";
+}
+function render$3() {
+  var d = document.getElementById("dlg"), grid = "";
+  if (NP.cat === "recent") {
+    adopt$1();
+    var L2 = recents().map(function(r) {
+      return { pl: "recent", local: true, src: r.src || "", key: String(HOST ? r.i : r.id), name: r.name, at: r.at || 0, th: r.thumb || NP.th[r.k], cur: r.cur, by: "", where: r.src ? srcWhere(r.src) : r.cl ? "クラウド" : HOST ? "この PC" : "このブラウザ" };
+    }), wait2 = false, need2 = [];
+    openPlaces().forEach(function(x) {
+      if (x.id === "recent") return;
+      var it = NP.it[x.id];
+      if (!it || it === "load") wait2 = true;
+      else if (it.st) need2.push({ id: x.id, n: x.n, st: it.st });
+      else if (Array.isArray(it)) it.forEach(function(r, i2) {
+        L2.push({ pl: x.id, src: itemSrc(x.id, r.raw), team: x.id === "team", key: x.id + "|" + i2, name: r.name, at: r.at || 0, cur: r.cur, by: r.by, where: x.id === "team" ? "チーム：" + (r.raw.pjName || "チームで共有") : x.n });
+      });
+    });
+    L2 = mergeSame(L2);
+    L2.sort(function(a, b4) {
+      return (b4.cur ? 1 : 0) - (a.cur ? 1 : 0) || (b4.at || 0) - (a.at || 0);
+    });
+    grid = '<button class="npc"' + A("npCat", "video") + '><span class="npp">' + SV(PIC.plus, 56) + '</span><b>新規作成</b><span class="npz">空のプロジェクトから</span></button><button class="npc"' + A("npOpenFile", "") + '><span class="npp">' + SV(PIC.folder, 56) + '</span><b>開く…</b><span class="npz">ファイル・クラウドから</span></button>' + L2.map(function(r) {
+      return '<button class="npc npr2' + (r.cur ? " on" : "") + '"' + A("npOpenItem", r.key) + ' title="' + h(r.name) + '"><span class="npth">' + (r.th ? '<img src="' + h(r.th) + '" alt="">' : SV(r.pl === "team" ? PIC.team : PIC.proj, 40)) + "</span><b>" + h(r.name || "無題のプロジェクト") + '</b><span class="npz">' + [r.cur ? "開いています" : r.by ? h(r.by) + " が編集中" : h(when(r.at)), h(r.where)].filter(Boolean).map(function(x) {
+        return "<span>" + x + "</span>";
+      }).join(" / ") + "</span></button>";
+    }).join("") + need2.map(function(x) {
+      return '<button class="npc"' + A("npLogin", x.id) + '><span class="npp">' + SV(x.id === "team" ? PIC.team : PIC.folder, 56) + "</span><b>" + h(x.n) + '</b><span class="npz">' + (x.st === "expired" ? "再接続" : "ログインして表示") + "</span></button>";
+    }).join("") + (wait2 ? '<p class="mu npnote">クラウドのプロジェクトを読み込んでいます…</p>' : "");
+  } else if (NP.cat === "script") {
+    grid = card$3("npFile", "", NP.src && NP.src.file, "file", NP.src && NP.src.file ? NP.src.file.name : "ファイルから選ぶ", ".swdx・連携ファイル");
+    if (!teamOk()) grid += '<p class="mu npnote">Yahibo Studio にログインすると、チームのプロジェクトからも作れます</p>';
+    else if (NP.list === null) grid += '<p class="mu npnote">チームのプロジェクトを読み込んでいます…</p>';
+    else if (typeof NP.list === "string") grid += '<p class="t-er npnote">' + h(NP.list) + "</p>";
+    else NP.list.forEach(function(p, i2) {
+      grid += card$3("npTeam", String(i2), !!(NP.src && NP.src.team === p), "team", p.name || "無題のプロジェクト", "チーム" + ((p.roles || []).length ? "・" + p.roles.join("・") : ""));
+    });
+  } else grid = PRESETS[NP.cat].map(function(p) {
+    return card$3("npPreset", p.id, NP.preset === p.id, p.pic, p.n, p.w + " × " + p.h);
+  }).join("");
+  var land = NP.w >= NP.h;
+  d.innerHTML = '<div class="dlg npd np-' + NP.cat + (NP.anim ? " npan" : "") + '" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="npl"><h2 id="dlgT">新規プロジェクト</h2><button class="npx"' + A("dlgNo", "") + ' aria-label="閉じる">' + SV('<path d="M12 12l24 24M36 12L12 36"/>', 24) + '</button><nav class="nptab" role="tablist" aria-label="用途">' + CATS.map(function(c) {
+    return '<button role="tab" aria-selected="' + (NP.cat === c[0]) + '"' + A("npCat", c[0]) + ">" + c[1] + "</button>";
+  }).join("") + '</nav><div class="npg">' + grid + '</div></div><div class="npr"><h3>詳しい設定</h3><label class="npf"><span>名前</span><input class="inp" id="npName" value="' + h(NP.name) + '" placeholder="無題のプロジェクト" maxlength="80"></label><div class="npf2"><label class="npf"><span>幅</span><input class="inp" type="number" min="16" max="7680" step="2" data-npn="w" value="' + NP.w + '"></label><label class="npf"><span>高さ</span><input class="inp" type="number" min="16" max="7680" step="2" data-npn="h" value="' + NP.h + '"></label><div class="npf"><span>向き</span><span class="npo"><button class="' + (land ? "on" : "") + '"' + A("npOri", "land") + ' aria-label="横向き" title="横向き">' + SV(PIC.land, 22) + '</button><button class="' + (!land ? "on" : "") + '"' + A("npOri", "port") + ' aria-label="縦向き" title="縦向き">' + SV(PIC.port, 22) + '</button></span></div></div><label class="npf"><span>フレームレート</span><select class="inp" data-np="fps">' + FPS_OPTS.map(function(f2) {
+    return '<option value="' + f2 + '"' + (f2 === NP.fps ? " selected" : "") + ">" + f2 + " fps</option>";
+  }).join("") + '</select></label><label class="npf"><span>台本（Scenario Writer）</span><select class="inp" data-npsrc><option value="none"' + (!NP.src ? " selected" : "") + '>なし</option><option value="file"' + (NP.src && NP.src.file ? " selected" : "") + ">" + h(NP.src && NP.src.file ? "ファイル：" + NP.src.file.name : "ファイルから選ぶ…") + "</option>" + (Array.isArray(NP.list) ? NP.list.map(function(p, i2) {
+    return '<option value="t' + i2 + '"' + (NP.src && NP.src.team === p ? " selected" : "") + ">" + h("チーム：" + (p.name || "無題のプロジェクト")) + "</option>";
+  }).join("") : "") + '</select></label><label class="npf"><span>保存先</span><select class="inp" data-npdest>' + destPlaces().map(function(x) {
+    return '<option value="' + h(x.id) + '"' + (NP.dest === x.id ? " selected" : "") + ">" + h(x.n) + "</option>";
+  }).join("") + '</select></label><p class="mu npnote2">設定はあとから「プロジェクト設定」で変えられます。</p><div class="row" style="gap:8px;justify-content:flex-end;margin-top:auto">' + btn$2("キャンセル", "dlgNo", "", "sec") + btn$2("作成", "npOk", "", "pri") + "</div></div></div>";
+  d.hidden = false;
+  NP.anim = false;
+  var i = d.querySelector("#npName");
+  i.addEventListener("input", function() {
+    NP.name = i.value;
+    NP.named = !!i.value.trim();
+  });
+  i.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      npCreate();
+    }
+  });
+  var fps = d.querySelector('[data-np="fps"]');
+  fps.addEventListener("change", function() {
+    NP.fps = fps.value;
+  });
+  var ds = d.querySelector("[data-npdest]");
+  ds.addEventListener("change", function() {
+    NP.dest = ds.value;
+  });
+  var ss = d.querySelector("[data-npsrc]");
+  ss.addEventListener("change", function() {
+    var v = ss.value;
+    if (v === "none") npNoSrc();
+    else if (v === "file") {
+      render$3();
+      npFile();
+    } else npTeam(v.slice(1));
+  });
+  [].forEach.call(d.querySelectorAll("[data-npn]"), function(el2) {
+    el2.addEventListener("change", function() {
+      var v = Math.round((+el2.value || 0) / 2) * 2;
+      if (v < 16 || v > 7680) {
+        el2.value = NP[el2.dataset.npn];
+        return;
+      }
+      NP[el2.dataset.npn] = v;
+      NP.preset = null;
+      render$3();
+    });
+  });
+}
+function npOpenFile() {
+  document.getElementById("dlg").hidden = true;
+  NP = null;
+  fileDlg("open");
+}
+function npOpenRecent(v) {
+  var cur2 = recents().filter(function(r2) {
+    return String(HOST ? r2.i : r2.id) === v;
+  })[0];
+  document.getElementById("dlg").hidden = true;
+  NP = null;
+  if (!cur2 || cur2.cur) return;
+  if (HOST) {
+    var r = RECENT[+v];
+    if (r) openProject(function() {
+      return HOST.project.openRecent(r.dir);
+    });
+    return;
+  }
+  webOpen(v);
+}
+function npLogin(pv2) {
+  cloudLogin(pv2).then(function() {
+    if (!NP) return;
+    delete NP.it[pv2];
+    loadPlace(pv2);
+    render$3();
+  }).catch(function(e) {
+    toast(String(e && e.message || e));
+  });
+}
+function npOpenItem(v) {
+  var k = v.indexOf("|");
+  if (k < 0) return npOpenRecent(v);
+  var pv2 = v.slice(0, k), it = NP.it[pv2], x = Array.isArray(it) ? it[+v.slice(k + 1)] : null;
+  document.getElementById("dlg").hidden = true;
+  NP = null;
+  if (!x || x.cur) return;
+  if (pv2 === "team" && x.raw.prov === "tm") openTeamFile(x.raw.pj, x.raw.fid);
+  else if (pv2 === "team") openShare(x.raw.pj, x.raw.prov, x.raw.fid);
+  else cloudOpen(pv2, x.raw);
+}
+function npCat(v) {
+  NP.cat = v;
+  NP.anim = true;
+  render$3();
+  loadTeam$1();
+}
+function npPreset(id2) {
+  var p = null;
+  Object.keys(PRESETS).forEach(function(k) {
+    PRESETS[k].forEach(function(x) {
+      if (x.id === id2) p = x;
+    });
+  });
+  if (!p) return;
+  NP.preset = id2;
+  NP.w = p.w;
+  NP.h = p.h;
+  NP.fps = p.fps;
+  render$3();
+}
+function npOri(v) {
+  var land = NP.w >= NP.h;
+  if (v === "land" !== land) {
+    var t2 = NP.w;
+    NP.w = NP.h;
+    NP.h = t2;
+    NP.preset = null;
+  }
+  render$3();
+}
+function npFile() {
+  chooseScript(function(x) {
+    if (!NP) return;
+    NP.src = { file: x };
+    nameFrom(x.name);
+    render$3();
+  });
+}
+function npTeam(i) {
+  var p = NP.list && NP.list[+i];
+  if (!p) return;
+  NP.src = { team: p };
+  nameFrom(p.name);
+  render$3();
+}
+function npNoSrc() {
+  NP.src = null;
+  render$3();
+}
+function npCreate() {
+  if (!NP) return;
+  var name2 = (NP.name || "").trim() || "無題のプロジェクト", np = emptyProject(), x = NP;
+  np.settings = { res: x.w + "×" + x.h, fps: x.fps };
+  var done2 = function() {
+    document.getElementById("dlg").hidden = true;
+    NP = null;
+    toast("プロジェクト「" + name2 + "」を作成しました");
+    if (x.src && x.src.file) useScript(x.src.file);
+    else if (x.src && x.src.team) teamUse(x.src.team);
+    var pv2 = x.dest;
+    if (pv2 === "pc" || pv2 === "web") return;
+    (ready$1(pv2) === "ok" ? Promise.resolve() : cloudLogin(pv2)).then(function() {
+      return cloudSaveAs(pv2, name2 + ".matsuko", false);
+    }).catch(function(e) {
+      toast("保存先に保存できませんでした：" + (e && e.message || e));
+    });
+  };
+  if (HOST) saveNow().then(function() {
+    return HOST.project.create(name2, null, np);
+  }).then(function(o) {
+    loadOpened(o);
+    go$3("media");
+    done2();
+  }).catch(function(e) {
+    toast(String(e));
+  });
+  else webCreate(name2, np).then(function() {
+    go$3("media");
+    done2();
+  });
+}
 var HOST;
 var JOBS;
 var RECENT;
@@ -71658,7 +72090,13 @@ function openPending() {
     }
     return HOST.project.takeGd().then(function(g2) {
       if (g2) {
-        if (g2[0].indexOf("tm:") === 0 && /^tm:[a-z0-9]{1,40}$/.test(g2[1] || "")) openTeamFile(g2[1].slice(3), g2[0].slice(3));
+        if (g2[0].indexOf("sw:") === 0) newFromTeam(g2[0].slice(3), g2[1]);
+        else if (g2[0].indexOf("swf:") === 0) HOST.script.handed(g2[0].slice(4)).then(function(p22) {
+          newFromFile(p22, g2[1]);
+        }).catch(function(e) {
+          toast(String(e));
+        });
+        else if (g2[0].indexOf("tm:") === 0 && /^tm:[a-z0-9]{1,40}$/.test(g2[1] || "")) openTeamFile(g2[1].slice(3), g2[0].slice(3));
         else if (/^share:[A-Za-z0-9_-]{1,40}$/.test(g2[1] || "")) openShare(g2[1].slice(6), "gd", g2[0]);
         else if (g2[0].indexOf("od:") === 0) openById("od", g2[0].slice(3));
         else openById("gd", g2[0]);
@@ -73368,7 +73806,7 @@ function live$1(L2) {
 function head2(t2, note2, k) {
   return "<h2>" + t2 + "</h2>" + (note2 ? '<p class="swd">' + note2 + "</p>" : "") + (can$3(k) ? "" : '<p class="swno">' + (W.ro ? "同時編集のサーバーに接続できないため、閲覧のみです。" : "この項目を編集する権限がありません。" + (NEED[k] ? "必要なロール：管理者、" + NEED[k].join("、") : "")) + "</p>");
 }
-function card$3(x, cls) {
+function card$2(x, cls) {
   return '<div class="swc' + (cls ? " " + cls : "") + '">' + x + "</div>";
 }
 function more(k) {
@@ -73387,9 +73825,9 @@ var V = {
     }), who2 = [["", "（未割り当て）"]].concat(ms2.map(function(m) {
       return [m.uid, m.name || "名前なし"];
     }));
-    return head2("企画書", "", "plan") + card$3('<div class="swg3">' + fld("番組名", inp("plan", p, "title", "番組名")) + fld("尺", inp("plan", p, "len", "尺")) + fld("対象視聴者", inp("plan", p, "target", "対象視聴者")) + "</div>" + fld("テーマ", inp("plan", p, "theme", "テーマ")) + fld("番組概要", area$1("plan", p, "over", "番組概要", 4)) + fld("企画意図", area$1("plan", p, "intent", "企画意図", 4))) + "<h2>メンバー</h2>" + card$3(ms2.map(function(m) {
+    return head2("企画書", "", "plan") + card$2('<div class="swg3">' + fld("番組名", inp("plan", p, "title", "番組名")) + fld("尺", inp("plan", p, "len", "尺")) + fld("対象視聴者", inp("plan", p, "target", "対象視聴者")) + "</div>" + fld("テーマ", inp("plan", p, "theme", "テーマ")) + fld("番組概要", area$1("plan", p, "over", "番組概要", 4)) + fld("企画意図", area$1("plan", p, "intent", "企画意図", 4))) + "<h2>メンバー</h2>" + card$2(ms2.map(function(m) {
       return '<div class="swmm"><b>' + h(m.name || "名前なし") + (W.me && m.uid === W.me.uid ? "（自分）" : "") + '</b><span class="mu">' + h((m.roles || []).join("、")) + "</span></div>";
-    }).join("") + '<p class="swad">' + btn$2("チームの管理…", "teamMng", W.id) + "</p>") + head2("担当・進捗", "", "scenes") + card$3("<b>全体の進捗　" + pc + '%</b><i class="swpb"><b style="width:' + pc + '%"></b></i><span class="mu">完了 ' + done2 + " / " + L2.length + " シーン</span>") + '<div class="sww"><table class="swt swtm"><thead><tr><th>シーン</th><th>担当者</th><th>状態</th></tr></thead><tbody>' + L2.map(function(x, i) {
+    }).join("") + '<p class="swad">' + btn$2("チームの管理…", "teamMng", W.id) + "</p>") + head2("担当・進捗", "", "scenes") + card$2("<b>全体の進捗　" + pc + '%</b><i class="swpb"><b style="width:' + pc + '%"></b></i><span class="mu">完了 ' + done2 + " / " + L2.length + " シーン</span>") + '<div class="sww"><table class="swt swtm"><thead><tr><th>シーン</th><th>担当者</th><th>状態</th></tr></thead><tbody>' + L2.map(function(x, i) {
       return '<tr data-swid="' + h(x.id) + '"><td>S' + (i + 1) + '　<span data-swv="' + h("scenes|" + x.id + "|t") + '">' + h(x.t || "") + "</span></td><td>" + sel$1("scenes", x, "w", "担当者", who2) + "</td><td>" + sel$1("scenes", x, "s", "状態", STS.map(function(t2, k) {
         return [k, t2];
       })) + "</td></tr>";
@@ -73399,7 +73837,7 @@ var V = {
     var L2 = d.read("scenes");
     return head2("番組構成", "行をクリックして選択します。選択したシーンは、絵コンテと連動します。", "scenes") + L2.map(function(x, i) {
       return '<div class="swr" data-swid="' + h(x.id) + '" data-swpk="' + h(x.id) + '"' + (S.swSel === x.id ? ' aria-current="true"' : "") + "><b>S" + (i + 1) + "</b>" + inp("scenes", x, "t", "シーン名") + inp("scenes", x, "m", "開始時間") + acts("scenes", x.id, i, L2.length) + "</div>";
-    }).join("") + (L2.length ? "" : card$3("シーンはまだありません", "mu")) + more("scenes");
+    }).join("") + (L2.length ? "" : card$2("シーンはまだありません", "mu")) + more("scenes");
   },
   cast: function(d) {
     var L2 = d.read("cast"), sc = d.read("scenes");
@@ -73408,7 +73846,7 @@ var V = {
       return '<div class="swc" data-swid="' + h(x.id) + '"><div class="swch"><span class="mu">' + (i + 1) + '</span><b data-swv="' + h("cast|" + x.id + "|role") + '">' + h(x.role || "") + "</b>" + acts("cast", x.id, i, L2.length) + '</div><div class="swg3">' + fld("役名・人物名", inp("cast", x, "role", "役名・人物名")) + fld("演者", inp("cast", x, "actor", "演者")) + fld("区分", sel$1("cast", x, "kind", "区分", [["", "（なし）"]].concat(same(KINDS)))) + "</div>" + fld("人物の設定・説明", area$1("cast", x, "desc", "人物の設定・説明")) + '<div class="swf"><span>出演シーン</span><div class="swck">' + (sc.length ? sc.map(function(s, k) {
         return '<label><input type="checkbox" data-swcs="' + h(x.id + "|" + s.id) + '"' + (on2.indexOf(s.id) >= 0 ? " checked" : "") + dis("cast") + "> S" + (k + 1) + "　" + h(s.t || "") + "</label>";
       }).join("") : '<span class="mu">シーンがありません</span>') + "</div></div>" + fld("メモ", inp("cast", x, "note", "メモ")) + "</div>";
-    }).join("") || card$3("キャストはまだいません", "mu"));
+    }).join("") || card$2("キャストはまだいません", "mu"));
   },
   cards: function(d) {
     var L2 = d.read("cards"), sc = [["", "（シーン未割り当て）"]].concat(sceneOpts(d.read("scenes"))), im = {};
@@ -73426,7 +73864,7 @@ var V = {
       return a + secOf(c.sec);
     }, 0)) + "</span>" + btn$2("タイムラインに並べる…", "swBoard", "", "pri") + "</div>" : "") + (L2.length ? '<div class="swcds">' + L2.map(function(x, i) {
       return '<div class="swcd" data-swid="' + h(x.id) + '" data-swpk="' + h(x.sceneId || "") + '"' + (x.sceneId && S.swSel === x.sceneId ? ' aria-current="true"' : "") + '><div class="swim">' + (im[x.id] ? '<img src="' + h(im[x.id]) + '" alt="">' : "") + "</div>" + (im[x.id] ? "" : '<div class="mu">画像は共有されていません</div>') + (x.name ? '<div class="mu swnm" title="' + h(x.name) + '">' + h(x.name) + "</div>" : "") + fld("シーン", sel$1("cards", x, "sceneId", "シーン", sc)) + inp("cards", x, "cap", "カードのメモ", "メモ（任意）") + (can$3("cards") ? "<div>" + btn$2(im[x.id] ? "画像を変更…" : "画像を選ぶ…", "swImg", x.id, "s") + "</div>" : "") + acts("cards", x.id, i, L2.length) + "</div>";
-    }).join("") + "</div>" : card$3("絵コンテはまだありません", "mu")) + more("cards");
+    }).join("") + "</div>" : card$2("絵コンテはまだありません", "mu")) + more("cards");
   },
   rows: function(d) {
     var all2 = d.read("rows"), L2 = live$1(all2), sc = sceneOpts(d.read("scenes")), del2 = all2.filter(function(r) {
@@ -73441,7 +73879,7 @@ var V = {
       return r.ty === "テロップ";
     }).length + " 行</span>" + btn$2("タイムラインに並べる…", "swTelop", "", "pri") + "</div>" : "") + roughBar(d.read("plan")) + '<div class="sww"><table class="swt swts"><colgroup><col style="width:58px"><col style="width:124px"><col style="width:70px"><col style="width:124px"><col style="width:144px"><col><col style="width:140px"><col style="width:118px"></colgroup><thead><tr><th>行</th><th>シーン</th><th>時間</th><th>図画・音楽</th><th>映像</th><th>内容</th><th>種別</th><th>操作</th></tr></thead><tbody>' + L2.map(function(x, i) {
       return '<tr data-swid="' + h(x.id) + '"><td class="swno1" title="' + h(x.id) + '">' + no3(i) + "</td>" + td("シーン", sel$1("rows", x, "sceneId", "シーン", sc)) + td("時間", inp("rows", x, "tm", "時間")) + td("図画・音楽", inp("rows", x, "mu", "図画・音楽")) + td("映像", inp("rows", x, "vi", "映像")) + td("内容", area$1("rows", x, "bd", "内容", 1), "swbd") + td("種別", sel$1("rows", x, "ty", "種別", same(TYPES))) + "<td>" + acts("rows", x.id, i, L2.length, '<button class="b"' + A("swMore", x.id) + ' aria-haspopup="menu" aria-label="その他の操作" title="その他の操作">…</button>') + "</td></tr>";
-    }).join("") + (L2.length ? "" : '<tr><td colspan="8" class="mu">行がありません</td></tr>') + "</tbody></table></div>" + more("rows") + (del2.length ? card$3("<b>削除済みの行（" + del2.length + "）</b>" + del2.map(function(r) {
+    }).join("") + (L2.length ? "" : '<tr><td colspan="8" class="mu">行がありません</td></tr>') + "</tbody></table></div>" + more("rows") + (del2.length ? card$2("<b>削除済みの行（" + del2.length + "）</b>" + del2.map(function(r) {
       return '<div class="swgo"><span class="mu" title="' + h(r.id) + '">' + h((r.tm || "") + "　" + (r.bd || "") + (r.mergedInto ? "　（結合済み）" : "")) + "</span>" + (can$3("rows") ? btn$2("元に戻す", "swRow", "restore|" + r.id) : "") + "</div>";
     }).join("")) : "");
   }
@@ -74272,7 +74710,7 @@ var store$1 = {
     });
   }
 };
-function ready$1() {
+function ready() {
   return HOST ? !!HOST.project.current : !!(IDB && IDB.db);
 }
 function historyReset() {
@@ -74281,7 +74719,7 @@ function historyReset() {
 }
 function historyTick(kind) {
   kind = kind || "auto";
-  if (!ready$1()) return Promise.resolve(null);
+  if (!ready()) return Promise.resolve(null);
   var now2 = Date.now();
   if (kind === "auto" && !dueForSnapshot(lastAt, now2)) return Promise.resolve(null);
   var s = slimForSnapshot(P);
@@ -74308,8 +74746,8 @@ function openHistory(tab2) {
   T$1 = HX.team ? HX.team() : null;
   TL = [];
   MORE = "";
-  if (tab2 !== "mine" && T$1) return frame$2("team", loadTeam$1);
-  if (!ready$1()) return toast(HOST ? "プロジェクトを開くと、変更履歴が記録されるようになります" : "このブラウザでは変更履歴を使えません");
+  if (tab2 !== "mine" && T$1) return frame$2("team", loadTeam);
+  if (!ready()) return toast(HOST ? "プロジェクトを開くと、変更履歴が記録されるようになります" : "このブラウザでは変更履歴を使えません");
   frame$2("mine", loadMine);
 }
 function box$1() {
@@ -74354,7 +74792,7 @@ function teamHtml() {
     return '<div class="hsnap ht' + (r.name ? " nm" : "") + '"><span>' + h(formatTime(r.at)) + '</span><span class="hwho"><span class="cmav" style="background:' + COLORS$2[who2.indexOf(r.pid || r.by) % COLORS$2.length] + '" aria-hidden="true">' + h(Array.from(n)[0]) + '</span><span title="' + h(n) + '">' + h(n) + '</span></span><span class="hds"><b>' + (r.name ? h(r.name) : r.now ? "現在のバージョン" : r.kind === "restore" ? "復元する前" : "保存") + '</b><span class="t2">' + h(r.sum || (r.size ? size$2(r.size) : "")) + '</span></span><span class="row" style="gap:6px;justify-content:flex-end">' + (T$1.ro ? "" : (T$1.name ? btn$2(r.name ? "名前を変更" : "名前を付ける", "histName", String(i), "s") : "") + (r.now ? "" : btn$2("復元", "histTeam", String(i), "s"))) + "</span></div>";
   }).join("") + (MORE ? '<div style="padding:10px;text-align:center">' + btn$2("さらに表示", "histMore", "", "s") + "</div>" : "") : msg$1("まだ履歴がありません。保存すると、ここに表示されます。"));
 }
-function loadTeam$1(add2) {
+function loadTeam(add2) {
   var t2 = T$1;
   return t2.list(add2 ? MORE : "").then(function(o) {
     if (t2 !== T$1) return;
@@ -74368,7 +74806,7 @@ function loadTeam$1(add2) {
   });
 }
 function historyMore() {
-  if (T$1 && MORE) loadTeam$1(true);
+  if (T$1 && MORE) loadTeam(true);
 }
 function historyName(i) {
   var r = TL[+i], t2 = T$1;
@@ -78967,7 +79405,7 @@ function paint$2() {
   if (RAF) return;
   RAF = requestAnimationFrame(function() {
     RAF = 0;
-    render$3();
+    render$2();
   });
 }
 var fov0 = 2 * Math.atan(BASE_H / 2 / camDist(16 / 9)) * 180 / Math.PI;
@@ -79001,7 +79439,7 @@ function shot$1(L2, m, W2, H2, o) {
   if (o.keep) VM = { m: its[0].mat, f: H2 / 2 / Math.tan(cam.fov / 2 * Math.PI / 180), z: camDist(16 / 9), W: W2, H: H2, k: 900 / Math.max(m.glb.x, m.glb.y, m.glb.z) };
   return render3(L2, its, cam, W2, H2, null);
 }
-function render$3() {
+function render$2() {
   var m = med(), L2 = three(), v = S.mde, cv = document.querySelector("#mded [data-mdcv]");
   if (!m || !L2 || !cv) return;
   var b4 = cv.parentElement.getBoundingClientRect(), k = Math.min(window.devicePixelRatio || 1, 2, 1600 / Math.max(b4.width, b4.height, 1)), W2 = Math.max(2, Math.round(b4.width * k)), H2 = Math.max(2, Math.round(b4.height * k));
@@ -79496,7 +79934,7 @@ function dlgHtml(inner2) {
   d.innerHTML = '<div class="dlg upd" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="ph2"><h2 id="dlgT">更新</h2></div>' + inner2 + "</div>";
   d.hidden = false;
 }
-function render$2(state, extra) {
+function render$1(state, extra) {
   var cur2 = U ? U.current : "";
   if (state === "checking") return dlgHtml("<p>確認中…</p>");
   if (state === "none") return dlgHtml("<p>お使いのバージョン（" + h(cur2) + '）は最新です。</p><div class="row" style="justify-content:flex-end">' + btn$2("閉じる", "dlgNo", "", "pri") + "</div>");
@@ -79509,18 +79947,18 @@ function checkUpdate(quiet2) {
   if (!HOST || !HOST.update || BUSY$1) return;
   var go2 = function() {
     if (!U.enabled) {
-      if (!quiet2) render$2("off");
+      if (!quiet2) render$1("off");
       return;
     }
-    if (!quiet2) render$2("checking");
+    if (!quiet2) render$1("checking");
     HOST.update.check().then(function(a) {
       AV = a;
       if (a) {
         if (quiet2) toast("新しいバージョン " + a.version + " があります（ヘルプ → 更新を確認…）");
-        else render$2("found");
-      } else if (!quiet2) render$2("none");
+        else render$1("found");
+      } else if (!quiet2) render$1("none");
     }).catch(function(e) {
-      if (!quiet2) render$2("error", String(e));
+      if (!quiet2) render$1("error", String(e));
     });
   };
   if (U) go2();
@@ -79533,10 +79971,10 @@ function checkUpdate(quiet2) {
 function installUpdate() {
   if (!AV || BUSY$1) return;
   BUSY$1 = true;
-  render$2("installing", 0);
+  render$1("installing", 0);
   HOST.update.install().catch(function(e) {
     BUSY$1 = false;
-    render$2("error", String(e));
+    render$1("error", String(e));
   });
 }
 function init$l() {
@@ -80764,411 +81202,6 @@ function showLicense(i) {
   if (!x) return;
   Promise.all(x[2].map(load$1)).then(function(L2) {
     infoDlg(x[0], '<div class="row" style="margin-bottom:10px">' + btn$2("一覧に戻る", "licenses", "", "sec") + '</div><pre class="lictx">' + h(L2.filter(Boolean).join("\n\n----------------------------------------\n\n")) + "</pre>");
-  });
-}
-var SV = function(p, w) {
-  return '<svg viewBox="0 0 48 48" width="' + (w || 48) + '" height="' + (w || 48) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>";
-};
-var PIC = {
-  plus: '<rect x="8" y="8" width="32" height="32" rx="2"/><path d="M24 17v14M17 24h14"/>',
-  tv: '<rect x="5" y="10" width="38" height="24" rx="2"/><path d="M18 40h12M24 34v6"/><path d="M21 18l8 4-8 4z" fill="currentColor"/>',
-  k4: '<rect x="4" y="9" width="40" height="26" rx="2"/><path d="M18 41h12M24 35v6"/><text x="24" y="26.5" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">4K</text>',
-  hd: '<rect x="8" y="12" width="32" height="20" rx="2"/><path d="M19 38h10M24 32v6"/><text x="24" y="26" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none">HD</text>',
-  phone: '<rect x="14" y="4" width="20" height="40" rx="4"/><path d="M21 8h6"/><path d="M21 20l8 4-8 4z" fill="currentColor"/>',
-  phone4k: '<rect x="14" y="4" width="20" height="40" rx="4"/><path d="M21 8h6"/><text x="24" y="28" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none">4K</text>',
-  phonehd: '<rect x="15" y="6" width="18" height="36" rx="4"/><path d="M21 10h6"/><text x="24" y="28" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor" stroke="none">HD</text>',
-  square: '<rect x="8" y="8" width="32" height="32" rx="3"/><circle cx="18" cy="18" r="3"/><path d="M10 36l10-10 6 6 5-5 9 9"/>',
-  file: '<path d="M14 5h14l9 9v29H14z"/><path d="M28 5v9h9M19 24h13M19 30h13M19 36h8"/>',
-  script: '<rect x="10" y="6" width="28" height="36" rx="2"/><path d="M16 14h16M16 20h16M16 26h10"/><circle cx="33" cy="35" r="6" fill="var(--bg1)"/><path d="M30.5 35h5M33 32.5v5"/>',
-  folder: '<path d="M5 13a3 3 0 0 1 3-3h10l4 4h18a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M5 20h38"/>',
-  proj: '<rect x="5" y="10" width="38" height="28" rx="3"/><path d="M5 31h38M12 35h4M20 35h10"/><path d="M21 17l7 4-7 4z" fill="currentColor"/>',
-  team: '<circle cx="18" cy="17" r="5"/><circle cx="32" cy="19" r="4"/><path d="M8 38c1-6 5-9 10-9s9 3 10 9M28 30c4 0 8 3 9 8"/>',
-  land: '<rect x="6" y="14" width="36" height="20" rx="2"/>',
-  port: '<rect x="14" y="6" width="20" height="36" rx="2"/>'
-};
-var CATS = [["recent", "プロジェクト"], ["video", "動画"], ["sns", "SNS・スマホ"], ["script", "台本から"]];
-var PRESETS = {
-  video: [
-    { id: "fhd", pic: "tv", n: "フル HD", w: 1920, h: 1080, fps: "29.97", d: "YouTube・テレビなど、ふつうの動画" },
-    { id: "4k", pic: "k4", n: "4K", w: 3840, h: 2160, fps: "29.97", d: "きれいに残したい動画（重い）" },
-    { id: "hd", pic: "hd", n: "HD", w: 1280, h: 720, fps: "29.97", d: "軽く作りたい動画" }
-  ],
-  sns: [
-    { id: "short", pic: "phone", n: "ショート動画", w: 1080, h: 1920, fps: "30", d: "TikTok・リール・ショート（縦長）" },
-    { id: "short4k", pic: "phone4k", n: "縦長 4K", w: 2160, h: 3840, fps: "30", d: "きれいな縦長の動画（重い）" },
-    { id: "shorthd", pic: "phonehd", n: "縦長 HD", w: 720, h: 1280, fps: "30", d: "軽く作りたい縦長の動画" },
-    { id: "sq", pic: "square", n: "正方形", w: 1080, h: 1080, fps: "30", d: "SNS の投稿（1:1）" }
-  ]
-};
-var NP = null;
-function openNewProject(cat2) {
-  var p = PRESETS.video[0];
-  NP = { cat: cat2 || "video", preset: p.id, name: "", named: false, w: p.w, h: p.h, fps: p.fps, src: null, list: null, th: {}, anim: true, it: {}, dest: HOST ? "pc" : "web" };
-  if (NP.cat === "recent" && !recents().length && openPlaces().length < 2) NP.cat = "video";
-  render$1();
-  loadThumbs();
-  var all2 = function() {
-    if (NP) openPlaces().forEach(function(x) {
-      loadPlace(x.id);
-    });
-    if (NP) render$1();
-  };
-  all2();
-  if (tmOn()) tmList().then(all2).catch(function() {
-  });
-  var i = document.getElementById("npName");
-  if (i) i.focus();
-  loadTeam();
-}
-function loadTeam() {
-  if (!teamOk() || NP.list !== null) return;
-  teamList().then(function(L2) {
-    if (!NP) return;
-    NP.list = L2;
-    render$1();
-  }, function(e) {
-    if (!NP) return;
-    NP.list = e.message || String(e);
-    render$1();
-  });
-}
-function recents() {
-  var dm = HOST ? deskMap() : null;
-  if (HOST) return (RECENT || []).map(function(r, i) {
-    return { k: "dir:" + r.dir, i, name: r.name, at: r.mt || 0, src: (dm[r.dir] || {}).src || "", cl: r.cl || "", cur: !!(HOST.project.current && HOST.project.current.dir === r.dir) };
-  });
-  return webList().map(function(e) {
-    return { k: e.id, id: e.id, name: e.name, at: e.at, thumb: e.thumb, src: e.src, cur: e.cur };
-  });
-}
-function itemSrc(pl, x) {
-  return pl === "team" ? x.prov === "tm" ? "tm:" + x.pj + "/" + x.fid : x.prov + ":" + x.fid : /^tm:/.test(pl) ? pl + "/" + x.id : pl + ":" + x.id;
-}
-function srcWhere(s) {
-  if (s.slice(0, 3) !== "tm:") return s.slice(0, 3) === "gd:" ? "Google ドライブ" : "OneDrive";
-  var pj2 = s.slice(3).split("/")[0], t2 = tmCached().filter(function(x) {
-    return x.id === pj2;
-  })[0];
-  return t2 ? "チーム：" + t2.name : "チームの保存先";
-}
-function adopt$1() {
-  if (!HOST) return;
-  var pvs = openPlaces().map(function(x) {
-    return x.id;
-  }).filter(function(x) {
-    return x === "od" || x === "gd";
-  });
-  if (pvs.some(function(x) {
-    return !NP.it[x] || NP.it[x] === "load";
-  })) return;
-  pvs = pvs.filter(function(x) {
-    return Array.isArray(NP.it[x]);
-  });
-  recents().forEach(function(r) {
-    if (r.src || !r.cl) return;
-    var hit2 = [];
-    pvs.forEach(function(pv2) {
-      NP.it[pv2].forEach(function(y) {
-        if (y.raw.name === r.cl) hit2.push(pv2 + ":" + y.raw.id);
-      });
-    });
-    if (hit2.length !== 1 || !deskAdopt(r.k.slice(4), hit2[0])) return;
-    if (r.cur && !(S.od && S.od.p === P)) cloudRelink();
-  });
-}
-function when(t2) {
-  if (!t2) return "";
-  var d = new Date(t2), n = /* @__PURE__ */ new Date(), p = function(x) {
-    return ("0" + x).slice(-2);
-  };
-  return (d.toDateString() === n.toDateString() ? "今日 " : d.getMonth() + 1 + "月" + d.getDate() + "日 ") + p(d.getHours()) + ":" + p(d.getMinutes());
-}
-function openPlaces() {
-  var L2 = [{ id: "recent", n: "最近" }];
-  if (odOn()) L2.push({ id: "od", n: "OneDrive" });
-  if (gdOn()) L2.push({ id: "gd", n: "Google ドライブ" });
-  if (shareOk()) L2.push({ id: "team", n: "チームで共有" });
-  return L2;
-}
-function destPlaces() {
-  var L2 = [HOST ? { id: "pc", n: "この PC" } : { id: "web", n: "このブラウザ" }];
-  if (odOn()) L2.push({ id: "od", n: "OneDrive" });
-  if (gdOn()) L2.push({ id: "gd", n: "Google ドライブ" });
-  if (tmOn()) tmCached().forEach(function(t2) {
-    L2.push({ id: "tm:" + t2.id, n: "チームの保存先：" + t2.name });
-  });
-  return L2;
-}
-function ready(pv2) {
-  var b4 = cloudBack(pv2);
-  return b4.ready() ? "ok" : b4.user() ? "expired" : "login";
-}
-function loadPlace(pv2) {
-  if (pv2 === "recent" || NP.it[pv2]) return;
-  var put2 = function(v) {
-    if (!NP) return;
-    NP.it[pv2] = v;
-    if (NP.cat === "recent") render$1();
-  };
-  if (pv2 === "team") {
-    NP.it[pv2] = "load";
-    teamList$1().then(function(L2) {
-      put2(L2.map(function(x) {
-        return { name: String(x.name || "").replace(/\.matsuko$/i, ""), at: x.saved || x.at || 0, raw: x, cur: !!(S.od && S.od.p === P && S.od.id === x.fid), by: x.editor && !(S.od && S.od.id === x.fid) ? x.editorName || "ほかのメンバー" : "" };
-      }));
-    }).catch(function(e) {
-      put2({ err: String(e && e.message || e) });
-    });
-    return;
-  }
-  var st = ready(pv2);
-  if (st !== "ok") {
-    NP.it[pv2] = { st };
-    return;
-  }
-  NP.it[pv2] = "load";
-  cloudList(pv2).then(function(L2) {
-    put2(L2.map(function(x) {
-      return { name: String(x.name || "").replace(/\.matsuko$/i, ""), at: x.mt, raw: x, cur: !!(S.od && S.od.p === P && S.od.id === x.id), by: x.lockedBy || "" };
-    }));
-  }).catch(function(e) {
-    put2(isLoginErr(e) ? { st: "expired" } : { err: String(e && e.message || e) });
-  });
-}
-function loadThumbs() {
-  if (!HOST || !HOST.sys || !HOST.sys.thumbGet) return;
-  var keys2 = recents().map(function(r) {
-    return r.k;
-  });
-  if (!keys2.length) return;
-  HOST.sys.thumbGet(keys2).then(function(m) {
-    if (!NP || !m) return;
-    NP.th = m;
-    if (NP.cat === "recent") render$1();
-  }).catch(function() {
-  });
-}
-function stem(n) {
-  return String(n || "").replace(/\.[^.]+$/, "");
-}
-function nameFrom(n) {
-  if (!NP.named && n) NP.name = stem(n);
-}
-function card$2(act2, v, on2, pic2, title, sub2, desc2) {
-  return '<button class="npc' + (on2 ? " on" : "") + '"' + A(act2, v) + ' aria-pressed="' + on2 + '"><span class="npp">' + SV(PIC[pic2], 56) + "</span><b>" + h(title) + '</b><span class="npz">' + h(sub2) + "</span></button>";
-}
-function render$1() {
-  var d = document.getElementById("dlg"), grid = "";
-  if (NP.cat === "recent") {
-    adopt$1();
-    var L2 = recents().map(function(r) {
-      return { pl: "recent", local: true, src: r.src || "", key: String(HOST ? r.i : r.id), name: r.name, at: r.at || 0, th: r.thumb || NP.th[r.k], cur: r.cur, by: "", where: r.src ? srcWhere(r.src) : r.cl ? "クラウド" : HOST ? "この PC" : "このブラウザ" };
-    }), wait2 = false, need2 = [];
-    openPlaces().forEach(function(x) {
-      if (x.id === "recent") return;
-      var it = NP.it[x.id];
-      if (!it || it === "load") wait2 = true;
-      else if (it.st) need2.push({ id: x.id, n: x.n, st: it.st });
-      else if (Array.isArray(it)) it.forEach(function(r, i2) {
-        L2.push({ pl: x.id, src: itemSrc(x.id, r.raw), team: x.id === "team", key: x.id + "|" + i2, name: r.name, at: r.at || 0, cur: r.cur, by: r.by, where: x.id === "team" ? "チーム：" + (r.raw.pjName || "チームで共有") : x.n });
-      });
-    });
-    L2 = mergeSame(L2);
-    L2.sort(function(a, b4) {
-      return (b4.cur ? 1 : 0) - (a.cur ? 1 : 0) || (b4.at || 0) - (a.at || 0);
-    });
-    grid = '<button class="npc"' + A("npCat", "video") + '><span class="npp">' + SV(PIC.plus, 56) + '</span><b>新規作成</b><span class="npz">空のプロジェクトから</span></button><button class="npc"' + A("npOpenFile", "") + '><span class="npp">' + SV(PIC.folder, 56) + '</span><b>開く…</b><span class="npz">ファイル・クラウドから</span></button>' + L2.map(function(r) {
-      return '<button class="npc npr2' + (r.cur ? " on" : "") + '"' + A("npOpenItem", r.key) + ' title="' + h(r.name) + '"><span class="npth">' + (r.th ? '<img src="' + h(r.th) + '" alt="">' : SV(r.pl === "team" ? PIC.team : PIC.proj, 40)) + "</span><b>" + h(r.name || "無題のプロジェクト") + '</b><span class="npz">' + [r.cur ? "開いています" : r.by ? h(r.by) + " が編集中" : h(when(r.at)), h(r.where)].filter(Boolean).map(function(x) {
-        return "<span>" + x + "</span>";
-      }).join(" / ") + "</span></button>";
-    }).join("") + need2.map(function(x) {
-      return '<button class="npc"' + A("npLogin", x.id) + '><span class="npp">' + SV(x.id === "team" ? PIC.team : PIC.folder, 56) + "</span><b>" + h(x.n) + '</b><span class="npz">' + (x.st === "expired" ? "再接続" : "ログインして表示") + "</span></button>";
-    }).join("") + (wait2 ? '<p class="mu npnote">クラウドのプロジェクトを読み込んでいます…</p>' : "");
-  } else if (NP.cat === "script") {
-    grid = card$2("npFile", "", NP.src && NP.src.file, "file", NP.src && NP.src.file ? NP.src.file.name : "ファイルから選ぶ", ".swdx・連携ファイル");
-    if (!teamOk()) grid += '<p class="mu npnote">Yahibo Studio にログインすると、チームのプロジェクトからも作れます</p>';
-    else if (NP.list === null) grid += '<p class="mu npnote">チームのプロジェクトを読み込んでいます…</p>';
-    else if (typeof NP.list === "string") grid += '<p class="t-er npnote">' + h(NP.list) + "</p>";
-    else NP.list.forEach(function(p, i2) {
-      grid += card$2("npTeam", String(i2), !!(NP.src && NP.src.team === p), "team", p.name || "無題のプロジェクト", "チーム" + ((p.roles || []).length ? "・" + p.roles.join("・") : ""));
-    });
-  } else grid = PRESETS[NP.cat].map(function(p) {
-    return card$2("npPreset", p.id, NP.preset === p.id, p.pic, p.n, p.w + " × " + p.h);
-  }).join("");
-  var land = NP.w >= NP.h;
-  d.innerHTML = '<div class="dlg npd np-' + NP.cat + (NP.anim ? " npan" : "") + '" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="npl"><h2 id="dlgT">新規プロジェクト</h2><button class="npx"' + A("dlgNo", "") + ' aria-label="閉じる">' + SV('<path d="M12 12l24 24M36 12L12 36"/>', 24) + '</button><nav class="nptab" role="tablist" aria-label="用途">' + CATS.map(function(c) {
-    return '<button role="tab" aria-selected="' + (NP.cat === c[0]) + '"' + A("npCat", c[0]) + ">" + c[1] + "</button>";
-  }).join("") + '</nav><div class="npg">' + grid + '</div></div><div class="npr"><h3>詳しい設定</h3><label class="npf"><span>名前</span><input class="inp" id="npName" value="' + h(NP.name) + '" placeholder="無題のプロジェクト" maxlength="80"></label><div class="npf2"><label class="npf"><span>幅</span><input class="inp" type="number" min="16" max="7680" step="2" data-npn="w" value="' + NP.w + '"></label><label class="npf"><span>高さ</span><input class="inp" type="number" min="16" max="7680" step="2" data-npn="h" value="' + NP.h + '"></label><div class="npf"><span>向き</span><span class="npo"><button class="' + (land ? "on" : "") + '"' + A("npOri", "land") + ' aria-label="横向き" title="横向き">' + SV(PIC.land, 22) + '</button><button class="' + (!land ? "on" : "") + '"' + A("npOri", "port") + ' aria-label="縦向き" title="縦向き">' + SV(PIC.port, 22) + '</button></span></div></div><label class="npf"><span>フレームレート</span><select class="inp" data-np="fps">' + FPS_OPTS.map(function(f2) {
-    return '<option value="' + f2 + '"' + (f2 === NP.fps ? " selected" : "") + ">" + f2 + " fps</option>";
-  }).join("") + '</select></label><label class="npf"><span>台本（Scenario Writer）</span><select class="inp" data-npsrc><option value="none"' + (!NP.src ? " selected" : "") + '>なし</option><option value="file"' + (NP.src && NP.src.file ? " selected" : "") + ">" + h(NP.src && NP.src.file ? "ファイル：" + NP.src.file.name : "ファイルから選ぶ…") + "</option>" + (Array.isArray(NP.list) ? NP.list.map(function(p, i2) {
-    return '<option value="t' + i2 + '"' + (NP.src && NP.src.team === p ? " selected" : "") + ">" + h("チーム：" + (p.name || "無題のプロジェクト")) + "</option>";
-  }).join("") : "") + '</select></label><label class="npf"><span>保存先</span><select class="inp" data-npdest>' + destPlaces().map(function(x) {
-    return '<option value="' + h(x.id) + '"' + (NP.dest === x.id ? " selected" : "") + ">" + h(x.n) + "</option>";
-  }).join("") + '</select></label><p class="mu npnote2">設定はあとから「プロジェクト設定」で変えられます。</p><div class="row" style="gap:8px;justify-content:flex-end;margin-top:auto">' + btn$2("キャンセル", "dlgNo", "", "sec") + btn$2("作成", "npOk", "", "pri") + "</div></div></div>";
-  d.hidden = false;
-  NP.anim = false;
-  var i = d.querySelector("#npName");
-  i.addEventListener("input", function() {
-    NP.name = i.value;
-    NP.named = !!i.value.trim();
-  });
-  i.addEventListener("keydown", function(e) {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      npCreate();
-    }
-  });
-  var fps = d.querySelector('[data-np="fps"]');
-  fps.addEventListener("change", function() {
-    NP.fps = fps.value;
-  });
-  var ds = d.querySelector("[data-npdest]");
-  ds.addEventListener("change", function() {
-    NP.dest = ds.value;
-  });
-  var ss = d.querySelector("[data-npsrc]");
-  ss.addEventListener("change", function() {
-    var v = ss.value;
-    if (v === "none") npNoSrc();
-    else if (v === "file") {
-      render$1();
-      npFile();
-    } else npTeam(v.slice(1));
-  });
-  [].forEach.call(d.querySelectorAll("[data-npn]"), function(el2) {
-    el2.addEventListener("change", function() {
-      var v = Math.round((+el2.value || 0) / 2) * 2;
-      if (v < 16 || v > 7680) {
-        el2.value = NP[el2.dataset.npn];
-        return;
-      }
-      NP[el2.dataset.npn] = v;
-      NP.preset = null;
-      render$1();
-    });
-  });
-}
-function npOpenFile() {
-  document.getElementById("dlg").hidden = true;
-  NP = null;
-  fileDlg("open");
-}
-function npOpenRecent(v) {
-  var cur2 = recents().filter(function(r2) {
-    return String(HOST ? r2.i : r2.id) === v;
-  })[0];
-  document.getElementById("dlg").hidden = true;
-  NP = null;
-  if (!cur2 || cur2.cur) return;
-  if (HOST) {
-    var r = RECENT[+v];
-    if (r) openProject(function() {
-      return HOST.project.openRecent(r.dir);
-    });
-    return;
-  }
-  webOpen(v);
-}
-function npLogin(pv2) {
-  cloudLogin(pv2).then(function() {
-    if (!NP) return;
-    delete NP.it[pv2];
-    loadPlace(pv2);
-    render$1();
-  }).catch(function(e) {
-    toast(String(e && e.message || e));
-  });
-}
-function npOpenItem(v) {
-  var k = v.indexOf("|");
-  if (k < 0) return npOpenRecent(v);
-  var pv2 = v.slice(0, k), it = NP.it[pv2], x = Array.isArray(it) ? it[+v.slice(k + 1)] : null;
-  document.getElementById("dlg").hidden = true;
-  NP = null;
-  if (!x || x.cur) return;
-  if (pv2 === "team" && x.raw.prov === "tm") openTeamFile(x.raw.pj, x.raw.fid);
-  else if (pv2 === "team") openShare(x.raw.pj, x.raw.prov, x.raw.fid);
-  else cloudOpen(pv2, x.raw);
-}
-function npCat(v) {
-  NP.cat = v;
-  NP.anim = true;
-  render$1();
-  loadTeam();
-}
-function npPreset(id2) {
-  var p = null;
-  Object.keys(PRESETS).forEach(function(k) {
-    PRESETS[k].forEach(function(x) {
-      if (x.id === id2) p = x;
-    });
-  });
-  if (!p) return;
-  NP.preset = id2;
-  NP.w = p.w;
-  NP.h = p.h;
-  NP.fps = p.fps;
-  render$1();
-}
-function npOri(v) {
-  var land = NP.w >= NP.h;
-  if (v === "land" !== land) {
-    var t2 = NP.w;
-    NP.w = NP.h;
-    NP.h = t2;
-    NP.preset = null;
-  }
-  render$1();
-}
-function npFile() {
-  chooseScript(function(x) {
-    if (!NP) return;
-    NP.src = { file: x };
-    nameFrom(x.name);
-    render$1();
-  });
-}
-function npTeam(i) {
-  var p = NP.list && NP.list[+i];
-  if (!p) return;
-  NP.src = { team: p };
-  nameFrom(p.name);
-  render$1();
-}
-function npNoSrc() {
-  NP.src = null;
-  render$1();
-}
-function npCreate() {
-  if (!NP) return;
-  var name2 = (NP.name || "").trim() || "無題のプロジェクト", np = emptyProject(), x = NP;
-  np.settings = { res: x.w + "×" + x.h, fps: x.fps };
-  var done2 = function() {
-    document.getElementById("dlg").hidden = true;
-    NP = null;
-    toast("プロジェクト「" + name2 + "」を作成しました");
-    if (x.src && x.src.file) useScript(x.src.file);
-    else if (x.src && x.src.team) teamUse(x.src.team);
-    var pv2 = x.dest;
-    if (pv2 === "pc" || pv2 === "web") return;
-    (ready(pv2) === "ok" ? Promise.resolve() : cloudLogin(pv2)).then(function() {
-      return cloudSaveAs(pv2, name2 + ".matsuko", false);
-    }).catch(function(e) {
-      toast("保存先に保存できませんでした：" + (e && e.message || e));
-    });
-  };
-  if (HOST) saveNow().then(function() {
-    return HOST.project.create(name2, null, np);
-  }).then(function(o) {
-    loadOpened(o);
-    go$3("media");
-    done2();
-  }).catch(function(e) {
-    toast(String(e));
-  });
-  else webCreate(name2, np).then(function() {
-    go$3("media");
-    done2();
   });
 }
 function fxCut(d) {
@@ -82657,7 +82690,7 @@ function init$g() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.59.0（ブラウザ版）"], ["更新日時", "2027/01/01 10:00"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.59.0（ブラウザ版）"], ["更新日時", "2027/01/01 16:14"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -83928,7 +83961,15 @@ function init$9() {
     var _q = location.search;
     Promise.resolve(webBoot()).then(function() {
       startShigoro();
-      if (!_q) openNewProject("recent");
+      var _sc = new URLSearchParams(_q).get("script");
+      if (_sc !== null) {
+        var _u = new URL(location.href), _sn = _u.searchParams.get("name") || "";
+        ["script", "name"].forEach(function(k) {
+          _u.searchParams.delete(k);
+        });
+        history.replaceState(null, "", _u.pathname + _u.search + _u.hash);
+        newFromTeam(_sc, _sn);
+      } else if (!_q) openNewProject("recent");
     });
   }
 }

@@ -1463,6 +1463,17 @@ var _vp3=_pp;_pp=V.plan=function(){return _vp3().replace(/<\/div>$/,'<p style="m
 var _vct2=V.contest;V.contest=function(){return _vct2().replace('<h2>コンテスト</h2>','<h2>コンテスト</h2><p style="margin:0 0 12px">'+RDB()+'</p>');};
 var _tf3=tabsFor;tabsFor=function(){var t=_tf3();if(rdKs().length||S.view==='reading'){var i=t.findIndex(function(x){return x[0]==='check';});t.splice(i+1,0,['reading','アナウンス・朗読']);}return t;};
 var _pf3=pagesFor;pagesFor=function(){var t=_pf3();if(rdKs().length){var i=t.findIndex(function(x){return x[1]==='v:check';});t.splice(i+1,0,['アナウンス・朗読','v:reading']);}return t;};
+/* 出力ページ：Matsuko Editor の新規プロジェクトの画面を、この台本を選んだ状態で開く。
+   サイト：?script=プロジェクトの id（チームのプロジェクトとして紐づくので、あとの変更も取り込める）。デスクトップ版のサイトの画面：__ysw/editor に頼む。
+   この PC の中だけの画面：今の内容をファイルに渡す。どれでもないところ（1 つの HTML で開いたとき）：連携用のファイルを書き出す */
+function meOpen(){if(!S.plan.pid)migrate();store();var n=(S.plan.title||'').trim()||'無題のプロジェクト',T=window.__TAURI_INTERNALS__;
+if(window.YSW&&YSW.pj){var q=encodeURIComponent(YSW.pj)+'&name='+encodeURIComponent(n.slice(0,80));
+if(window.__yswApp==='desktop'){if(!window.__yswEditor){toast('Matsuko Editor を最新のバージョンにアップデートすると使用できます');return;}location.href=location.origin+'/__ysw/editor?id='+q;return;}
+var w=window.open('/editor/?script='+q,'_blank');if(!w)location.href='/editor/?script='+q;return;}
+if(window.__yswDesktop&&T){T.invoke('app_script_editor',{id:S.plan.pid,name:n,json:JSON.stringify(snap())}).catch(function(x){toast('Matsuko Editor を開けませんでした：'+x);});return;}
+toast('書き出したファイルを、Matsuko Editor の新規プロジェクトの「台本から」で選択してください');lexport();}
+var _voMe=V.out;V.out=function(){return _voMe().replace('<h2>出力</h2>','<h2>出力</h2><div class="card"><div class="fhd"><b>映像制作</b><button class="b pri" data-keep data-meopen>Matsuko Editor で映像作成</button></div><p style="color:var(--mu);margin:4px 0 0">この台本を読み込んだ状態で、Matsuko Editor の新規プロジェクトの画面を開きます。</p></div>');};
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-meopen]');if(b&&!b.disabled)meOpen();});
 applyDesign();buildMb();load();restore();try{setMemoHide(localStorage.getItem('ysw-mh')==='1');}catch(x){setMemoHide(false);}render();collabInit();
 </script>
 </body>
