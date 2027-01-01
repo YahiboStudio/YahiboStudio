@@ -2238,10 +2238,22 @@ async function odList() {
   await walk("", 0);
   return files2;
 }
-async function odBlob(id2) {
+async function blobOf(r, onp) {
+  if (!onp || !r.body) return r.blob();
+  const t = +r.headers.get("content-length") || 0, rd = r.body.getReader(), L2 = [];
+  let n = 0;
+  for (; ; ) {
+    const x = await rd.read();
+    if (x.done) return new Blob(L2, { type: r.headers.get("content-type") || "" });
+    L2.push(x.value);
+    n += x.value.length;
+    onp(n, t);
+  }
+}
+async function odBlob(id2, onp) {
   const r = await req("od", GRAPH + "/me/drive/items/" + encodeURIComponent(id2) + "/content");
   if (!r.ok) await okJson(r);
-  return r.blob();
+  return blobOf(r, onp);
 }
 async function odText(rel) {
   const r = await req("od", odPath(rel) + ":/content");
@@ -2422,10 +2434,10 @@ async function gList(pv, lib) {
   }));
   return files2;
 }
-async function gBlob(pv, id2) {
+async function gBlob(pv, id2, onp) {
   const r = await req(pv, GAPI + "/files/" + encodeURIComponent(id2) + "?alt=media");
   if (!r.ok) await okJson(r);
-  return r.blob();
+  return blobOf(r, onp);
 }
 async function gSub(pv, name, make2) {
   const root = await gRoot(pv, make2);
@@ -2532,8 +2544,8 @@ async function listOf(pv) {
   }));
   return { items: L2, lib };
 }
-function cloudBlob(pv, id2) {
-  return pv === "od" ? odBlob(id2) : gBlob(pv, id2);
+function cloudBlob(pv, id2, onp) {
+  return pv === "od" ? odBlob(id2, onp) : gBlob(pv, id2, onp);
 }
 async function cloudLib(pv) {
   if (pv === "od") return parseLib$1(await odText(LIB_FILE));
