@@ -398,7 +398,7 @@ function onMessage(ev) {
       clearTimeout(timer);
       if (ws) { const w = ws; ws = null; w.onclose = null; try { w.close(); } catch { /* 閉じている */ } }
       synced = false; on = false;
-      toast('同時編集をやめて、ふつうの保存に切り替えました');
+      toast('同時編集を終了し、通常の保存に切り替えました');
       if (typeof g('syncPush') === 'function') g('syncPush')();
       return;
     }

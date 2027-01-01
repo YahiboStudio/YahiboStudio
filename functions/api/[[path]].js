@@ -412,7 +412,7 @@ async function invite(db, pid, team, list) {
   const out = [], L = (Array.isArray(list) ? list : []).slice(0, 20);
   for (const x of L) {
     const uid = cleanUid(x && x.uid), no = (error) => out.push({ uid: uid || String((x && x.uid) || '').slice(0, 20), error });
-    if (!uid) { no('ユーザー ID の形が正しくありません'); continue; }
+    if (!uid) { no('ユーザー ID の形式が正しくありません'); continue; }
     if (!(await uidTry(db, pid))) { no(UID_OVER); continue; }
     const u = await db.prepare('SELECT u.pid, a.name FROM uids u JOIN accounts a ON a.pid = u.pid WHERE u.uid = ?').bind(uid).first();
     if (!u) { no('このユーザー ID は見つかりません'); continue; }
@@ -507,8 +507,8 @@ async function cardImgs(req, db, pid, id, me) {
   if (ids.some(photo) && !canWrite(me, pid, 'sections/plan', 'set', null, null)) return json({ error: 'ロケハンの写真を編集する権限がありません' }, 403);
   const cid = (x) => typeof x === 'string' && /^[\w-]{1,64}$/.test(x);
   const L = (Array.isArray(b.list) ? b.list : []).slice(0, 10), D = (Array.isArray(b.del) ? b.del : []).filter(cid).slice(0, 50);
-  for (const x of L) if (!x || !cid(x.id) || typeof x.img !== 'string' || x.img.length > MAX_CIMG || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.img)) return json({ error: '画像の形が違うか、大きすぎます' }, 400);
-  if (!L.length && !D.length) return json({ error: '形が違います' }, 400);
+  for (const x of L) if (!x || !cid(x.id) || typeof x.img !== 'string' || x.img.length > MAX_CIMG || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.img)) return json({ error: '画像の形式が正しくないか、サイズが大きすぎます' }, 400);
+  if (!L.length && !D.length) return json({ error: '形式が正しくありません' }, 400);
   const c = await db.prepare("SELECT COUNT(*) AS n, COALESCE(MAX(at), 0) AS m FROM cimgs WHERE pj = ?").bind(id).first();
   if (L.length && c.n + L.length > MAX_CIMGS) return json({ error: '1 つのプロジェクトで共有できる絵コンテの画像と写真は、合わせて ' + MAX_CIMGS + ' 枚までです' }, 409);
   // 時刻は 1 枚ずつ必ず増やす（since で受け取り漏れが出ないように）
@@ -536,7 +536,7 @@ async function cardDraws(req, db, pid, id, me) {
   if (req.method !== 'POST') return json({ error: 'ありません' }, 404);
   if (!canWrite(me, pid, 'sections/cards', 'set', null, null)) return json({ error: '絵コンテを編集する権限がありません' }, 403);
   const b = await req.json().catch(() => ({}));
-  if (!nm(b.id) || !nm(b.dw) || typeof b.data !== 'string' || !/^H4sI[A-Za-z0-9+/]+={0,2}$/.test(b.data)) return json({ error: '形が違います' }, 400);
+  if (!nm(b.id) || !nm(b.dw) || typeof b.data !== 'string' || !/^H4sI[A-Za-z0-9+/]+={0,2}$/.test(b.data)) return json({ error: '形式が正しくありません' }, 400);
   if (b.data.length > MAX_CDRAW) return json({ error: '線のデータが大きすぎるため、共有できません' }, 413);
   const c = await db.prepare('SELECT COALESCE(SUM(n), 0) AS n FROM cdraws WHERE pj = ? AND id <> ?').bind(id, b.id).first();
   if (c.n + b.data.length > MAX_CDRAWS) return json({ error: 'このプロジェクトで共有できる線のデータの上限に達しました' }, 409);
@@ -563,7 +563,7 @@ async function boards(req, db, pid, id, me) {
   }
   if (req.method !== 'POST') return json({ error: 'ありません' }, 404);
   const b = await req.json().catch(() => ({})), bid = b.op === 'img' ? b.b : b.id;
-  if (!BD_ID.test(bid || '')) return json({ error: '形が違います' }, 400);
+  if (!BD_ID.test(bid || '')) return json({ error: '形式が正しくありません' }, 400);
   if (b.op === 'ticket') {
     if (!await has1(bid)) return json({ error: 'このボードは削除されています', gone: true }, 404);
     const t = rnd(32), now = Date.now();
@@ -576,7 +576,7 @@ async function boards(req, db, pid, id, me) {
   if (!write) return json({ error: 'ボードを編集する権限がありません' }, 403);
   const thumb = typeof b.thumb === 'string' && b.thumb.length <= MAX_THUMB && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.thumb) ? b.thumb : '', name = typeof b.name === 'string' ? b.name.trim().slice(0, 60) : '';
   if (b.op === 'new' || b.op === 'copy') {
-    if (!name) return json({ error: '形が違います' }, 400);
+    if (!name) return json({ error: '形式が正しくありません' }, 400);
     if (await has1(bid)) return json({ error: '同じボードがあります' }, 409);
     if ((await db.prepare('SELECT COUNT(*) AS n FROM boards WHERE pj = ?').bind(id).first()).n >= MAX_BOARDS) return json({ error: 'ボードは、1 つのプロジェクトに ' + MAX_BOARDS + ' 枚まで作れます', max: true }, 409);
     let doc = b.doc, src = null;
@@ -594,7 +594,7 @@ async function boards(req, db, pid, id, me) {
     return json({ ok: true });
   }
   if (b.op === 'img') {
-    if (!BD_F.test(b.f || '') || typeof b.img !== 'string' || b.img.length > MAX_BIMG || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.img)) return json({ error: '画像の形が違うか、大きすぎます' }, 400);
+    if (!BD_F.test(b.f || '') || typeof b.img !== 'string' || b.img.length > MAX_BIMG || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.img)) return json({ error: '画像の形式が正しくないか、サイズが大きすぎます' }, 400);
     if (await db.prepare('SELECT 1 FROM bimgs WHERE pj = ? AND b = ? AND f = ?').bind(id, bid, b.f).first()) return json({ ok: true });
     if ((await db.prepare('SELECT COUNT(*) AS n FROM bimgs WHERE pj = ?').bind(id).first()).n >= MAX_BIMGS) return json({ error: '1 つのプロジェクトで共有できるボードの画像は ' + MAX_BIMGS + ' 枚までです', max: true }, 409);
     await db.prepare('INSERT OR IGNORE INTO bimgs (pj, b, f, img, at, by) VALUES (?, ?, ?, ?, ?, ?)').bind(id, bid, b.f, b.img, Date.now(), pid).run();
@@ -605,7 +605,7 @@ async function boards(req, db, pid, id, me) {
     await bdCall(id, bid, 'bdwipe', {}).catch(() => {});
     return json({ ok: true });
   }
-  return json({ error: '形が違います' }, 400);
+  return json({ error: '形式が正しくありません' }, 400);
 }
 const bdIds = async (db, pj) => (ROOM_NS ? (await db.prepare('SELECT id FROM boards WHERE pj = ?').bind(pj).all()).results.map((x) => x.id) : []);
 /** プロジェクトを削除したとき：ボードの中身も削除する */
@@ -622,11 +622,11 @@ async function copyBoards(db, pid, from, to) {
   }
 }
 async function toBoardRoom(req, db, id) {
-  if (!ROOM_NS) return json({ error: '共同作成のサーバーに接続できません' }, 503);
-  if (req.headers.get('upgrade') !== 'websocket') return json({ error: 'WebSocket だけです' }, 426);
+  if (!ROOM_NS) return json({ error: '共同編集サーバーに接続できません' }, 503);
+  if (req.headers.get('upgrade') !== 'websocket') return json({ error: 'WebSocket 接続のみ対応しています' }, 426);
   const q = new URL(req.url).searchParams, b = q.get('b') || '';
   const r = BD_ID.test(b) && await db.prepare('DELETE FROM tickets WHERE t = ? AND pj = ? AND exp > ? RETURNING w').bind(await sha(q.get('t') || ''), bdKey(id, b), Date.now()).first();
-  if (!r) return json({ error: 'チケットが違います' }, 403);
+  if (!r) return json({ error: '認証チケットが正しくありません' }, 403);
   const [w, p, n] = r.w.split('|');
   return room(bdKey(id, b)).fetch(new Request('https://room/bdws', { headers: { upgrade: 'websocket', 'x-write': w, 'x-pid': p || '', 'x-name': n || '' } }));
 }
@@ -682,8 +682,8 @@ async function edThumbs(req, db, pid, route) {
   const b = await req.json().catch(() => ({}));
   if (route === 'edthumb') {
     const k = String(b.k || ''), img = typeof b.img === 'string' ? b.img : '';
-    if (!ED_KEY.test(k)) return json({ error: '鍵が正しくありません' }, 400);
-    if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > MAX_THUMB) return json({ error: '形が違います' }, 400);
+    if (!ED_KEY.test(k)) return json({ error: '認証キー（トークン）が正しくありません' }, 400);
+    if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > MAX_THUMB) return json({ error: '形式が正しくありません' }, 400);
     const cur = await db.prepare('SELECT owner FROM edthumbs WHERE k = ?').bind(k).first();
     if (cur && cur.owner !== pid) {
       // ほかの人のファイル：チームで共有されていて、書ける役割のメンバーだけ
@@ -728,7 +728,7 @@ async function edShare(req, db, pid, id, me, project) {
     return json({ shares: L.map((r) => Object.assign(edJson(r, pid, names), { pjName: pn ? pn.name : '' })) });
   }
   const b = await req.json().catch(() => ({}));
-  if (!['od', 'gd'].includes(b.prov) || typeof b.fid !== 'string' || !/^[A-Za-z0-9!_.-]{1,200}$/.test(b.fid)) return json({ error: '形が違います' }, 400);
+  if (!['od', 'gd'].includes(b.prov) || typeof b.fid !== 'string' || !/^[A-Za-z0-9!_.-]{1,200}$/.test(b.fid)) return json({ error: '形式が正しくありません' }, 400);
   const cur = await db.prepare('SELECT * FROM edshares WHERE pj = ? AND prov = ? AND fid = ?').bind(id, b.prov, b.fid).first();
   const now = Date.now();
   if (b.op === 'add') {
@@ -781,7 +781,7 @@ async function edShare(req, db, pid, id, me, project) {
     if (cur.editor === pid) await db.prepare('UPDATE edshares SET editor = NULL, beat = NULL WHERE pj = ? AND prov = ? AND fid = ?').bind(id, b.prov, b.fid).run();
     return json({ ok: true });
   }
-  return json({ error: '形が違います' }, 400);
+  return json({ error: '形式が正しくありません' }, 400);
 }
 
 async function inProject(req, db, pid, id, route) {
@@ -841,7 +841,7 @@ async function inProject(req, db, pid, id, route) {
     if (!member || (!open && !roles(me).some((r) => r !== VIEWER))) return json({ error: 'この操作の権限がありません' }, 403);
     const b = await req.json().catch(() => ({}));
     const img = typeof b.img === 'string' ? b.img : '';
-    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > MAX_THUMB) return json({ error: '形が違います' }, 400);
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > MAX_THUMB) return json({ error: '形式が正しくありません' }, 400);
     await db.prepare('INSERT INTO thumbs (id, img, at) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET img = excluded.img, at = excluded.at').bind(id, img, Date.now()).run();
     return json({ ok: true });
   }
@@ -858,7 +858,7 @@ async function inProject(req, db, pid, id, route) {
     // 前の版の一覧・中身（管理者と講師・ディレクター）
     if (!open && !(me && (roles(me).includes(ADMIN) || roles(me).includes('講師・ディレクター')))) return json({ error: '履歴は、管理者と講師・ディレクターが見られます' }, 403);
     const q = new URL(req.url).searchParams, sec = q.get('sec') || '', at = +q.get('at') || 0;
-    if (!/^[a-z]+$/.test(sec)) return json({ error: '形が違います' }, 400);
+    if (!/^[a-z]+$/.test(sec)) return json({ error: '形式が正しくありません' }, 400);
     if (at) {
       const r = await db.prepare('SELECT at, by, n, j FROM hist WHERE pj = ? AND sec = ? AND at = ?').bind(id, sec, at).first();
       return r ? json({ ver: r }) : json({ error: 'ありません' }, 404);
@@ -894,7 +894,7 @@ async function inProject(req, db, pid, id, route) {
     }
     if (!has(me, ADMIN) || !project) return json({ error: 'この操作の権限がありません' }, 403);
     if (!b.prov) { await db.prepare('DELETE FROM stores WHERE pj = ?').bind(id).run(); return json({ ok: true, store: null }); }
-    if (!['od', 'gd'].includes(b.prov)) return json({ error: '形が違います' }, 400);
+    if (!['od', 'gd'].includes(b.prov)) return json({ error: '形式が正しくありません' }, 400);
     const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
     await db.prepare('INSERT INTO stores (pj, prov, fid, name, owner, email, saved, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(pj) DO UPDATE SET prov = excluded.prov, fid = excluded.fid, name = excluded.name, owner = excluded.owner, email = excluded.email, saved = excluded.saved, at = excluded.at')
       .bind(id, b.prov, str(b.fid, 300), str(b.name, 200), pid, str(b.email, 200), Date.now(), Date.now()).run();
@@ -914,13 +914,13 @@ async function inProject(req, db, pid, id, route) {
 
   if (route === 'write' && req.method === 'POST') {
     const b = await req.json().catch(() => null);
-    if (!b || !['set', 'update', 'delete', 'add'].includes(b.op)) return json({ error: '形が違います' }, 400);
+    if (!b || !['set', 'update', 'delete', 'add'].includes(b.op)) return json({ error: '形式が正しくありません' }, 400);
     let path = b.path;
     if (b.op === 'add') {
-      if (typeof path !== 'string' || !/^[A-Za-z0-9_-]+$/.test(path)) return json({ error: '形が違います' }, 400);
+      if (typeof path !== 'string' || !/^[A-Za-z0-9_-]+$/.test(path)) return json({ error: '形式が正しくありません' }, 400);
       path = path + '/' + Date.now().toString(36) + crypto.randomUUID().slice(0, 6);
     }
-    if (!isRel(path)) return json({ error: '形が違います' }, 400);
+    if (!isRel(path)) return json({ error: '形式が正しくありません' }, 400);
     const size = b.data === undefined ? 0 : JSON.stringify(b.data).length;
     if (size > MAX_DOC) return json({ error: '大きすぎて保存できません' }, 413);
     const old = await getDoc(db, pre + path);
@@ -1049,12 +1049,12 @@ async function teamStore(req, db, pid, id0, me) {
   }
   if (!(await tkey()) || !ENV.GOOGLE_CLIENT_SECRET) return json({ error: 'サーバーの設定（TOKEN_KEY・GOOGLE_CLIENT_SECRET）がありません' }, 501);
   const str = (v) => typeof v === 'string' && v.length > 0 && v.length < 4096;
-  if (!str(b.code) || !str(b.verifier)) return json({ error: '形が違います' }, 400);
+  if (!str(b.code) || !str(b.verifier)) return json({ error: '形式が正しくありません' }, 400);
   let j;
   try {
     j = await gTokenReq(new URLSearchParams({ grant_type: 'authorization_code', code: b.code, code_verifier: b.verifier, redirect_uri: new URL(req.url).origin + '/auth/' }));
   } catch (e) { return json({ error: e.message }, 400); }
-  if (!j.refresh_token) return json({ error: '長く使える鍵を受け取れませんでした。もう一度つないでください' }, 400);
+  if (!j.refresh_token) return json({ error: 'リフレッシュトークンを取得できませんでした。もう一度接続してください' }, 400);
   let email = '';
   try { email = String(b64uJson(String(j.id_token || '').split('.')[1] || '').email || ''); } catch { /* なし */ }
   await db.prepare('INSERT INTO tstore (pj, prov, owner, email, rt, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(pj) DO UPDATE SET prov = excluded.prov, owner = excluded.owner, email = excluded.email, rt = excluded.rt, at = excluded.at')
@@ -1126,7 +1126,7 @@ async function useMedia(req, db, id, me) {
   if (!me || !roles(me).some((x) => x !== VIEWER)) return json({ error: '閲覧者は保存できません' }, 403);
   const b = await req.json().catch(() => ({})), ids = b.ids;
   // 1 件に 2 回まで問い合わせるので、20 件まで（Workers の 1 回の問い合わせは 50 まで）
-  if (!Array.isArray(ids) || !ids.length || ids.length > 20 || ids.some((x) => typeof x !== 'string' || !/^[A-Za-z0-9_-]{1,120}$/.test(x))) return json({ error: '形が違います' }, 400);
+  if (!Array.isArray(ids) || !ids.length || ids.length > 20 || ids.some((x) => typeof x !== 'string' || !/^[A-Za-z0-9_-]{1,120}$/.test(x))) return json({ error: '形式が正しくありません' }, 400);
   let at, team;
   try { team = await teamOf(db, id); at = await teamToken(db, team); } catch { at = ''; }
   if (!at) return json({ error: 'チームの保存先に接続できません' }, 502);
@@ -1181,7 +1181,7 @@ async function teamMedia(db, pj) {
 async function playTicket(req, db, id, me) {
   if (!me) return json({ error: 'メンバーではありません' }, 403);
   const b = await req.json().catch(() => ({}));
-  if (typeof b.id !== 'string' || !/^[A-Za-z0-9_-]{1,120}$/.test(b.id)) return json({ error: '形が違います' }, 400);
+  if (typeof b.id !== 'string' || !/^[A-Za-z0-9_-]{1,120}$/.test(b.id)) return json({ error: '形式が正しくありません' }, 400);
   if (!(await tkey())) return json({ error: 'サーバーの設定（TOKEN_KEY）がありません' }, 501);
   return json({ u: '/api/tplay?t=' + encodeURIComponent(await seal(JSON.stringify({ k: 'play', pj: await teamOf(db, id), id: b.id, exp: Date.now() + 6 * 3600 * 1000 }))) });
 }
@@ -1218,7 +1218,7 @@ const GDR_OK = /^\/(upload\/)?drive\/v3\/files(\/[A-Za-z0-9_-]+)?(\?[^#]*)?$/;
 async function gdRelay(req, db, pid, id, me) {
   if (!me) return json({ error: 'メンバーではありません' }, 403);
   const u = new URL(req.url).searchParams.get('u') || '';
-  if (!GDR_OK.test(u)) return json({ error: '形が違います' }, 400);
+  if (!GDR_OK.test(u)) return json({ error: '形式が正しくありません' }, 400);
   const m = req.method;
   // 書き込みは、ファイルごとの権限も確かめる。閲覧者でも、編集を許可されたファイルがあれば、そのファイルと、ロック・変更履歴だけを書ける
   const wid = m === 'GET' ? '' : (/\/files\/([A-Za-z0-9_-]+)/.exec(u) || [])[1] || '';
@@ -1310,12 +1310,12 @@ async function seedRoom(db, id) {
 }
 
 async function toRoom(req, db, id) {
-  if (!ROOM_NS) return json({ error: '共同作成のサーバーに接続できません' }, 503);
-  if (req.headers.get('upgrade') !== 'websocket') return json({ error: 'WebSocket だけです' }, 426);
+  if (!ROOM_NS) return json({ error: '共同編集サーバーに接続できません' }, 503);
+  if (req.headers.get('upgrade') !== 'websocket') return json({ error: 'WebSocket 接続のみ対応しています' }, 426);
   const t = new URL(req.url).searchParams.get('t') || '';
   const h = await sha(t);
   const r = await db.prepare('DELETE FROM tickets WHERE t = ? AND pj = ? AND exp > ? RETURNING w').bind(h, id, Date.now()).first();
-  if (!r) return json({ error: 'チケットが違います' }, 403);
+  if (!r) return json({ error: '認証チケットが正しくありません' }, 403);
   const hd = new Headers();
   hd.set('upgrade', 'websocket');
   hd.set('x-write', r.w);
@@ -1331,7 +1331,7 @@ async function edTicket(req, db, pid, id, me) {
   if (!me) return json({ error: 'メンバーではありません' }, 403);
   const b = await req.json().catch(() => ({}));
   const key = edRoomKey(id, b.prov, b.fid);
-  if (!key) return json({ error: '形が違います' }, 400);
+  if (!key) return json({ error: '形式が正しくありません' }, 400);
   if (!await edShared(db, id, b.prov, b.fid)) return json({ error: '共有されていません' }, 404);
   const cm = await edComments(db, id, b.prov, b.fid);
   const write = await edMay(db, id, b.prov, b.fid, pid, me);
@@ -1367,12 +1367,12 @@ async function edPerm(req, db, pid, id, me) {
   const get = req.method === 'GET', q = new URL(req.url).searchParams;
   const b = get ? { prov: q.get('prov'), fid: q.get('fid') } : await req.json().catch(() => ({}));
   const key = edRoomKey(id, b.prov, b.fid);
-  if (!key) return json({ error: '形が違います' }, 400);
+  if (!key) return json({ error: '形式が正しくありません' }, 400);
   if (!await edShared(db, id, b.prov, b.fid)) return json({ error: '共有されていません' }, 404);
   const owner = await edOwner(db, id, b.prov, b.fid);
   if (!get) {
     if (!has(me, ADMIN)) return json({ error: 'ロールは、管理者が変更できます' }, 403);
-    if (!['edit', 'view', ''].includes(b.lv) || typeof b.pid !== 'string') return json({ error: '形が違います' }, 400);
+    if (!['edit', 'view', ''].includes(b.lv) || typeof b.pid !== 'string') return json({ error: '形式が正しくありません' }, 400);
     const m = await getDoc(db, 'p/' + id + '/members/' + b.pid);
     if (!m) return json({ error: 'メンバーではありません' }, 404);
     if (has(m, ADMIN) || b.pid === owner) return json({ error: '管理者と持ち主のロールは変更できません' }, 400);
@@ -1415,7 +1415,7 @@ async function edComment(req, db, pid, id, me) {
   if (!me) return json({ error: 'メンバーではありません' }, 403);
   const q = new URL(req.url).searchParams, get = req.method === 'GET';
   const b = get ? { prov: q.get('prov'), fid: q.get('fid') } : await req.json().catch(() => ({}));
-  if (!edRoomKey(id, b.prov, b.fid)) return json({ error: '形が違います' }, 400);
+  if (!edRoomKey(id, b.prov, b.fid)) return json({ error: '形式が正しくありません' }, 400);
   if (!await edShared(db, id, b.prov, b.fid)) return json({ error: '共有されていません' }, 404);
   if (get) return json(await edComments(db, id, b.prov, b.fid));
   const now = Date.now(), W = ' WHERE pj = ? AND prov = ? AND fid = ? AND id = ?';
@@ -1442,7 +1442,7 @@ async function edComment(req, db, pid, id, me) {
     return out(cur.id);
   }
   if (b.op === 'done') {
-    if (cur.root) return json({ error: '形が違います' }, 400);
+    if (cur.root) return json({ error: '形式が正しくありません' }, 400);
     if (!!cur.done !== !!b.on) await db.prepare('UPDATE edcomments SET done = ?, dby = ?, up = ?' + W).bind(b.on ? now : null, b.on ? pid : null, now, id, b.prov, b.fid, cur.id).run();
     return out(cur.id);
   }
@@ -1451,14 +1451,14 @@ async function edComment(req, db, pid, id, me) {
     await db.prepare('DELETE FROM edcomments WHERE pj = ? AND prov = ? AND fid = ? AND (id = ? OR root = ?)').bind(id, b.prov, b.fid, cur.id, cur.id).run();
     return json({ c: { id: cur.id, del: 1 } });
   }
-  return json({ error: '形が違います' }, 400);
+  return json({ error: '形式が正しくありません' }, 400);
 }
 async function toEditRoom(req, db, id) {
-  if (!ROOM_NS) return json({ error: '共同作成のサーバーに接続できません' }, 503);
-  if (req.headers.get('upgrade') !== 'websocket') return json({ error: 'WebSocket だけです' }, 426);
+  if (!ROOM_NS) return json({ error: '共同編集サーバーに接続できません' }, 503);
+  if (req.headers.get('upgrade') !== 'websocket') return json({ error: 'WebSocket 接続のみ対応しています' }, 426);
   const q = new URL(req.url).searchParams, key = edRoomKey(id, q.get('prov'), q.get('fid'));
   const r = key && await db.prepare('DELETE FROM tickets WHERE t = ? AND pj = ? AND exp > ? RETURNING w').bind(await sha(q.get('t') || ''), key, Date.now()).first();
-  if (!r) return json({ error: 'チケットが違います' }, 403);
+  if (!r) return json({ error: '認証チケットが正しくありません' }, 403);
   return room(key).fetch(new Request('https://room/edit', { headers: { upgrade: 'websocket', 'x-write': r.w.split('|')[0], 'x-pid': r.w.split('|')[1] || '' } }));
 }
 
@@ -1480,14 +1480,14 @@ async function mediaSites(req, db, pid, act) {
   }
   if (req.method !== 'POST') return json({ error: 'ありません' }, 404);
   const b = await req.json().catch(() => null);
-  if (!b || !isId(b.id)) return json({ error: '形が違います' }, 400);
+  if (!b || !isId(b.id)) return json({ error: '形式が正しくありません' }, 400);
   if (act === 'delete') {
     await db.prepare('DELETE FROM media_sites WHERE pid = ? AND id = ?').bind(pid, b.id).run();
     return json({ ok: true });
   }
   if (act) return json({ error: 'ありません' }, 404);
   const data = JSON.stringify(b.data);
-  if (!b.data || typeof b.data !== 'object' || data.length > MEDIA_DOC) return json({ error: '形が違います' }, 400);
+  if (!b.data || typeof b.data !== 'object' || data.length > MEDIA_DOC) return json({ error: '形式が正しくありません' }, 400);
   const old = await db.prepare('SELECT 1 FROM media_sites WHERE pid = ? AND id = ?').bind(pid, b.id).first();
   if (!old) {
     const n = await db.prepare('SELECT COUNT(*) AS n FROM media_sites WHERE pid = ?').bind(pid).first();
@@ -1503,7 +1503,7 @@ const TERMS_MAX_BYTES = 2 * 1024 * 1024, TERMS_MAX_TEXT = 200000, TERMS_PER_SITE
 /** 写しの持ち主：自分（me）か、メンバーであるプロジェクト。書けるのは、自分と、プロジェクトの管理者・企画担当 */
 async function termsScope(db, pid, sc, write) {
   if (sc === 'me') return { scope: 'u/' + pid };
-  if (!isId(sc)) return { err: json({ error: '形が違います' }, 400) };
+  if (!isId(sc)) return { err: json({ error: '形式が正しくありません' }, 400) };
   const me = await getDoc(db, 'p/' + sc + '/members/' + pid);
   if (!me) return { err: json({ error: 'このプロジェクトのメンバーではありません' }, 403) };
   if (write && !has(me, ADMIN) && !has(me, '企画担当')) return { err: json({ error: 'この操作の権限がありません' }, 403) };
@@ -1543,17 +1543,17 @@ function termsText(html) {
 /** 規約のページを取ってくる（転送は 3 回まで、2 MB まで、15 秒まで） */
 async function fetchTerms(u) {
   let cur = publicHttps(u);
-  if (!cur) throw new Error('https:// で始まる公開のアドレスを入力してください');
+  if (!cur) throw new Error('https:// で始まる公開 URL を入力してください');
   for (let hop = 0; hop < 4; hop++) {
     const r = await fetch(cur, { redirect: 'manual', headers: { 'user-agent': 'YahiboStudio-MediaBrowser/1 (+' + SITE + '/media/)', accept: 'text/html,text/plain;q=0.9' }, signal: AbortSignal.timeout(15000) });
     if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
       cur = publicHttps(new URL(r.headers.get('location'), cur).href);
-      if (!cur) throw new Error('転送先のアドレスを取りに行けません');
+      if (!cur) throw new Error('転送先の URL を取得できません');
       continue;
     }
-    if (!r.ok) throw new Error('ページを取れませんでした（' + r.status + '）');
+    if (!r.ok) throw new Error('ページを取得できませんでした（' + r.status + '）');
     const ct = (r.headers.get('content-type') || '').toLowerCase();
-    if (ct && !/text\/(html|plain)|application\/xhtml/.test(ct)) throw new Error('文のページではありません');
+    if (ct && !/text\/(html|plain)|application\/xhtml/.test(ct)) throw new Error('テキストのページではありません');
     const reader = r.body.getReader(), parts = [];
     let n = 0;
     for (;;) {
@@ -1572,7 +1572,7 @@ async function fetchTerms(u) {
     try { html = new TextDecoder(cs.toLowerCase()).decode(buf); } catch { html = new TextDecoder('utf-8').decode(buf); }
     const title = ((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || '').replace(/\s+/g, ' ').trim().slice(0, 200);
     const text = ct.includes('text/plain') ? termsText(html.replace(/</g, '&lt;')) : termsText(html);
-    if (!text) throw new Error('ページから文を取り出せませんでした');
+    if (!text) throw new Error('ページからテキストを抽出できませんでした');
     return { url: cur, title, text };
   }
   throw new Error('転送が多すぎます');
@@ -1601,15 +1601,15 @@ function shotEd(v) {
 const SHOTS_PER = 40;
 // POST /api/media/terms/shot {scope, site, id, op}：add {shot}・ed {sid, ed}・order {ids}・del {sid}（一覧から消すだけ。本体は画面がごみ箱へ入れる）
 async function termsShot(db, pid, b) {
-  if (!b || !isId(b.site) || !isId(b.id)) return json({ error: '形が違います' }, 400);
+  if (!b || !isId(b.site) || !isId(b.id)) return json({ error: '形式が正しくありません' }, 400);
   const sc = await termsScope(db, pid, b.scope || '', true);
   if (sc.err) return sc.err;
   const K = [sc.scope, b.site, b.id], W = 'scope = ? AND site = ? AND copy = ?';
   if (b.op === 'add') {
     const x = b.shot || {}, str = (v, n) => typeof v === 'string' && v.length > 0 && v.length <= n;
-    if (!isId(x.id) || !(sc.scope.startsWith('p/') ? x.pv === 'tm' : ['od', 'gd'].includes(x.pv)) || !str(x.fid, 200) || !/^[A-Za-z0-9!_.-]+$/.test(x.fid) || !str(x.name, 200) || !/^(image\/(png|jpeg|webp|gif)|application\/pdf)$/.test(x.type || '')) return json({ error: '形が違います' }, 400);
+    if (!isId(x.id) || !(sc.scope.startsWith('p/') ? x.pv === 'tm' : ['od', 'gd'].includes(x.pv)) || !str(x.fid, 200) || !/^[A-Za-z0-9!_.-]+$/.test(x.fid) || !str(x.name, 200) || !/^(image\/(png|jpeg|webp|gif)|application\/pdf)$/.test(x.type || '')) return json({ error: '形式が正しくありません' }, 400);
     const e = shotEd(x.ed);
-    if (e == null) return json({ error: '形が違います' }, 400);
+    if (e == null) return json({ error: '形式が正しくありません' }, 400);
     if (!(await db.prepare('SELECT 1 FROM media_terms WHERE scope = ? AND site = ? AND id = ?').bind(...K).first())) return json({ error: '規約の写しがありません' }, 404);
     const n = await db.prepare('SELECT COUNT(*) AS n, COALESCE(MAX(ord), 0) AS m FROM media_shots WHERE ' + W).bind(...K).first();
     if (n.n >= SHOTS_PER) return json({ error: '画像が多すぎます（1 つの写しに ' + SHOTS_PER + ' 件まで）' }, 409);
@@ -1617,14 +1617,14 @@ async function termsShot(db, pid, b) {
     return json({ ok: true });
   }
   if (b.op === 'order') {
-    if (!Array.isArray(b.ids) || !b.ids.length || b.ids.length > SHOTS_PER || !b.ids.every(isId)) return json({ error: '形が違います' }, 400);
+    if (!Array.isArray(b.ids) || !b.ids.length || b.ids.length > SHOTS_PER || !b.ids.every(isId)) return json({ error: '形式が正しくありません' }, 400);
     await db.batch(b.ids.map((x, i) => db.prepare('UPDATE media_shots SET ord = ? WHERE ' + W + ' AND id = ?').bind(i + 1, ...K, x)));
     return json({ ok: true });
   }
-  if (!isId(b.sid)) return json({ error: '形が違います' }, 400);
+  if (!isId(b.sid)) return json({ error: '形式が正しくありません' }, 400);
   if (b.op === 'ed') {
     const e = shotEd(b.ed);
-    if (e == null) return json({ error: '形が違います' }, 400);
+    if (e == null) return json({ error: '形式が正しくありません' }, 400);
     await db.prepare('UPDATE media_shots SET ed = ? WHERE ' + W + ' AND id = ?').bind(e || null, ...K, b.sid).run();
     return json({ ok: true });
   }
@@ -1652,12 +1652,12 @@ async function putNote(db, scope, site, k, v, pid) {
 }
 // POST /api/media/terms/note {scope, site, k, v}：メモを 1 項目だけ変える。v が null なら消す
 async function termsNote(db, pid, b) {
-  if (!b || !isId(b.site) || typeof b.k !== 'string' || !/^(q\.(biz|credit|edit|contest)|memo|p\.[a-z0-9]{1,12})$/.test(b.k)) return json({ error: '形が違います' }, 400);
+  if (!b || !isId(b.site) || typeof b.k !== 'string' || !/^(q\.(biz|credit|edit|contest)|memo|p\.[a-z0-9]{1,12})$/.test(b.k)) return json({ error: '形式が正しくありません' }, 400);
   const sc = await termsScope(db, pid, b.scope || '', true);
   if (sc.err) return sc.err;
   if (b.v == null) { await db.prepare('DELETE FROM media_tnote WHERE scope = ? AND site = ? AND k = ?').bind(sc.scope, b.site, b.k).run(); return json({ ok: true }); }
   const v = termsNoteVal(b.k, b.v);
-  if (v == null) return json({ error: b.k[0] === 'p' ? 'https:// で始まる公開のアドレスと、名前を入力してください' : '形が違います' }, 400);
+  if (v == null) return json({ error: b.k[0] === 'p' ? 'https:// で始まる公開 URL と、名前を入力してください' : '形式が正しくありません' }, 400);
   if (b.k[0] === 'p') {
     const n = await db.prepare("SELECT COUNT(*) AS n FROM media_tnote WHERE scope = ? AND site = ? AND k LIKE 'p.%' AND k <> ?").bind(sc.scope, b.site, b.k).first();
     if (n.n >= TPAGES) return json({ error: 'ページが多すぎます（1 つのサイトに ' + TPAGES + ' 件まで）' }, 409);
@@ -1705,7 +1705,7 @@ async function mediaTerms(req, db, pid, act, url) {
       return json({ latest: out, notes: N.map((r) => ({ site: r.site, k: r.k, v: JSON.parse(r.v), byName: nm[r.by] || '', at: r.at })) });
     }
     const site = q.get('site');
-    if (!isId(site)) return json({ error: '形が違います' }, 400);
+    if (!isId(site)) return json({ error: '形式が正しくありません' }, 400);
     // GET /api/media/terms?scope=&site=：そのサイトの写しの一覧（文なし）
     if (!act) {
       const rows = (await db.prepare('SELECT t.id, t.at, t.url, t.hash, t.len, t.by, s.sel, s.by AS sby, s.at AS sat, (SELECT COUNT(*) FROM media_shots h WHERE h.scope = t.scope AND h.site = t.site AND h.copy = t.id) AS shots FROM media_terms t LEFT JOIN media_tsel s ON s.scope = t.scope AND s.site = t.site AND s.id = t.id WHERE t.scope = ? AND t.site = ? ORDER BY t.at DESC').bind(sc.scope, site).all()).results;
@@ -1713,7 +1713,7 @@ async function mediaTerms(req, db, pid, act, url) {
       return json({ copies: rows.map((r) => ({ id: r.id, at: r.at, url: r.url, hash: r.hash, len: r.len, by: r.by, byName: nm[r.by] || '', sel: r.sel ? JSON.parse(r.sel) : null, selName: nm[r.sby] || '', selAt: r.sat || 0, shots: r.shots || 0 })) });
     }
     // GET /api/media/terms/<写しの ID>?scope=&site=：文つき
-    if (!isId(act)) return json({ error: '形が違います' }, 400);
+    if (!isId(act)) return json({ error: '形式が正しくありません' }, 400);
     const r = await db.prepare('SELECT t.id, t.at, t.url, t.hash, t.len, t.by, t.text, s.sel FROM media_terms t LEFT JOIN media_tsel s ON s.scope = t.scope AND s.site = t.site AND s.id = t.id WHERE t.scope = ? AND t.site = ? AND t.id = ?').bind(sc.scope, site, act).first();
     if (r) {
       r.sel = r.sel ? JSON.parse(r.sel) : null;
@@ -1733,18 +1733,18 @@ async function mediaTerms(req, db, pid, act, url) {
   if (act === 'shot') return termsShot(db, pid, b);
   if (act === 'note') return termsNote(db, pid, b);
   if (act === 'sel') {
-    if (!b || !isId(b.site) || !isId(b.id)) return json({ error: '形が違います' }, 400);
+    if (!b || !isId(b.site) || !isId(b.id)) return json({ error: '形式が正しくありません' }, 400);
     const sc = await termsScope(db, pid, b.scope || '', true);
     if (sc.err) return sc.err;
     const r = await db.prepare('SELECT text FROM media_terms WHERE scope = ? AND site = ? AND id = ?').bind(sc.scope, b.site, b.id).first();
     if (!r) return json({ error: 'ありません' }, 404);
     const sel = termsSel(b.sel, r.text.split('\n').length);
-    if (sel == null) return json({ error: '形が違います' }, 400);
+    if (sel == null) return json({ error: '形式が正しくありません' }, 400);
     await putSel(db, sc.scope, b.site, b.id, sel, pid);
     return json({ ok: true });
   }
   if (act === 'share') {
-    if (!b || !isId(b.site) || !isId(b.id) || !isId(b.to) || b.to === 'me' || !isId(b.tosite)) return json({ error: '形が違います' }, 400);
+    if (!b || !isId(b.site) || !isId(b.id) || !isId(b.to) || b.to === 'me' || !isId(b.tosite)) return json({ error: '形式が正しくありません' }, 400);
     const sc = await termsScope(db, pid, b.to, true);
     if (sc.err) return sc.err;
     const from = 'u/' + pid;
@@ -1759,26 +1759,26 @@ async function mediaTerms(req, db, pid, act, url) {
     if (r.sel) await putSel(db, sc.scope, b.tosite, b.id, r.sel, pid);
     return json({ ok: true, id: b.id, at: r.at });
   }
-  if (!b || !isId(b.site) || typeof b.url !== 'string' || b.url.length > 2000) return json({ error: '形が違います' }, 400);
+  if (!b || !isId(b.site) || typeof b.url !== 'string' || b.url.length > 2000) return json({ error: '形式が正しくありません' }, 400);
   // POST /api/media/terms/text {scope, site, url, plain}：手で貼り付けた文・画像だけの写し。ID は m で始まる（ページから取った写しは t）
-  if (act === 'text') { b.save = true; if (typeof b.plain !== 'string' || !b.plain.trim() || b.plain.length > TERMS_MAX_TEXT) return json({ error: '形が違います' }, 400); }
-  if (act === 'save') { if (b.save !== false) b.save = true; if (typeof b.html !== 'string' || !b.html || b.html.length > 2000000) return json({ error: '形が違います' }, 400); }
+  if (act === 'text') { b.save = true; if (typeof b.plain !== 'string' || !b.plain.trim() || b.plain.length > TERMS_MAX_TEXT) return json({ error: '形式が正しくありません' }, 400); }
+  if (act === 'save') { if (b.save !== false) b.save = true; if (typeof b.html !== 'string' || !b.html || b.html.length > 2000000) return json({ error: '形式が正しくありません' }, 400); }
   const sc = await termsScope(db, pid, b.scope || '', !!b.save || !!b.chk);
   if (sc.err) return sc.err;
   let got;
   if (act === 'text') {
     const u = publicHttps(b.url);
-    if (!u) return json({ error: 'https:// で始まる公開のアドレスを入力してください' }, 400);
+    if (!u) return json({ error: 'https:// で始まる公開 URL を入力してください' }, 400);
     got = { url: u, title: '', text: termsText(b.plain.replace(/&/g, '&amp;').replace(/</g, '&lt;')) };
   } else if (act === 'save') {
     const u = publicHttps(b.url);
-    if (!u) return json({ error: 'https:// で始まる公開のアドレスのページだけを保存できます' }, 400);
+    if (!u) return json({ error: 'https:// で始まる公開 URL のページのみ保存できます' }, 400);
     const text = termsText(b.html);
-    if (!text) return json({ error: 'ページから文を取り出せませんでした' }, 422);
+    if (!text) return json({ error: 'ページからテキストを抽出できませんでした' }, 422);
     const title = ((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(b.html) || [])[1] || '').replace(/\s+/g, ' ').trim().slice(0, 200);
     got = { url: u, title, text };
   } else {
-    try { got = await fetchTerms(b.url); } catch (e) { return json({ error: (e && e.name === 'TimeoutError') ? 'ページの応答がありませんでした' : (e && e.message) || 'ページを取れませんでした' }, 502); }
+    try { got = await fetchTerms(b.url); } catch (e) { return json({ error: (e && e.name === 'TimeoutError') ? 'ページの応答がありませんでした' : (e && e.message) || 'ページを取得できませんでした' }, 502); }
   }
   const hash = await sha(got.text);
   const last = await db.prepare('SELECT id, at, hash FROM media_terms WHERE scope = ? AND site = ? ORDER BY at DESC LIMIT 1').bind(sc.scope, b.site).first();
@@ -1798,7 +1798,7 @@ async function mediaTerms(req, db, pid, act, url) {
   // 選んでいるあいだにページが変わったときは、保存せずに新しい文を返す
   if (b.want && b.want !== hash) return json({ saved: false, moved: true, ...base, text: got.text });
   const sel = termsSel(b.sel, got.text.split('\n').length);
-  if (sel == null) return json({ error: '形が違います' }, 400);
+  if (sel == null) return json({ error: '形式が正しくありません' }, 400);
   const n = await db.prepare('SELECT COUNT(*) AS n FROM media_terms WHERE scope = ? AND site = ?').bind(sc.scope, b.site).first();
   if (n.n >= TERMS_PER_SITE) return json({ error: '写しが多すぎます' }, 409);
   const id = (act === 'text' ? 'm' : 't') + rnd(11, 'abcdefghijkmnpqrstuvwxyz23456789'), at = Date.now();
@@ -1901,7 +1901,7 @@ async function uidTry(db, pid) {
 async function uidApi(req, db, pid) {
   if (!acctPid(pid)) return json({ error: 'ログインしていません' }, 401);
   const b = await req.json().catch(() => ({})), uid = cleanUid(b.uid);
-  if (!uid) return json({ error: 'ユーザー ID の形が正しくありません' }, 400);
+  if (!uid) return json({ error: 'ユーザー ID の形式が正しくありません' }, 400);
   if (!(await uidTry(db, pid))) return json({ error: UID_OVER }, 429);
   const r = await db.prepare('SELECT a.name, u.pid FROM uids u JOIN accounts a ON a.pid = u.pid WHERE u.uid = ?').bind(uid).first();
   if (!r) return json({ error: 'このユーザー ID は見つかりません' }, 404);
@@ -2064,7 +2064,7 @@ async function handle(ctx) {
     if (req.method === 'POST') {
       let b = null;
       try { b = await req.json(); } catch (e) {}
-      if (!b || !/^[A-Za-z0-9]{32,64}$/.test(b.c || '') || typeof b.d !== 'string' || !/^[A-Za-z0-9_-]{16,40000}$/.test(b.d)) return json({ error: '受け渡しの形が違います' }, 400);
+      if (!b || !/^[A-Za-z0-9]{32,64}$/.test(b.c || '') || typeof b.d !== 'string' || !/^[A-Za-z0-9_-]{16,40000}$/.test(b.d)) return json({ error: 'データの形式が正しくありません' }, 400);
       await db.prepare('DELETE FROM handoffs WHERE exp < ?').bind(Date.now()).run();
       await db.prepare('INSERT INTO handoffs (h, data, exp) VALUES (?, ?, ?) ON CONFLICT(h) DO NOTHING').bind(await sha(b.c), b.d, Date.now() + 600000).run();
       return json({ ok: true });
