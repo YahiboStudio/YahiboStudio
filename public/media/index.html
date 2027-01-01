@@ -4980,7 +4980,7 @@ const TERMS_ACT = {
       R = null;
       st2.busy = false;
       X$4.close();
-      X$4.toast(j.bad ? "規約の文を共有しました。画像は共有できませんでした（チームの保存場所を確認してください）" : j.had ? "同じ写しがすでに共有されています" : "チームに共有しました");
+      X$4.toast(j.bad ? "規約のテキストを共有しました。画像は共有できませんでした（チームの保存場所を確認してください）" : j.had ? "同じ写しがすでに共有されています" : "チームに共有しました");
     } catch (e) {
       if (R !== r) return;
       st2.busy = false;
@@ -5453,7 +5453,7 @@ function shotsDlg() {
   if (st2.dlg === "tman" && M) {
     return X$2.sheet(
       "規約を手動で追加",
-      '<div class="form"><label class="fld"><span>規約のページの URL</span><input data-ch="tmUrl" value="' + X$2.h(M.url) + '" maxlength="2000" placeholder="https://"></label><label class="fld"><span>規約の文（任意）</span><textarea data-ch="tmText" rows="9" placeholder="ページからコピーした文を貼り付けてください">' + X$2.h(M.text) + '</textarea></label><div class="fld"><span>画像・PDF（任意）</span><div class="shf">' + M.files.map((f, i) => '<span class="wkf"><span>' + X$2.h(f.name || "画像") + '</span><button class="lnkb" data-a="tmDel" data-v="' + i + '">削除</button></span>').join("") + X$2.btn("tmFile", null, "ファイルを追加…", "sm") + "</div></div>" + err$1() + "</div>",
+      '<div class="form"><label class="fld"><span>規約のページの URL</span><input data-ch="tmUrl" value="' + X$2.h(M.url) + '" maxlength="2000" placeholder="https://"></label><label class="fld"><span>規約のテキスト（任意）</span><textarea data-ch="tmText" rows="9" placeholder="ページからコピーしたテキストを貼り付けてください">' + X$2.h(M.text) + '</textarea></label><div class="fld"><span>画像・PDF（任意）</span><div class="shf">' + M.files.map((f, i) => '<span class="wkf"><span>' + X$2.h(f.name || "画像") + '</span><button class="lnkb" data-a="tmDel" data-v="' + i + '">削除</button></span>').join("") + X$2.btn("tmFile", null, "ファイルを追加…", "sm") + "</div></div>" + err$1() + "</div>",
       X$2.btn("close", null, "キャンセル") + '<button class="btn pri" data-a="tmOk"' + (st2.busy ? " disabled" : "") + ">" + (st2.busy ? "保存しています…" : "保存") + "</button>"
     );
   }
@@ -5673,7 +5673,7 @@ document.addEventListener("pointercancel", () => {
 const two = (n) => String(n).padStart(2, "0");
 function shotName(i) {
   const d = /* @__PURE__ */ new Date();
-  return "規約の画面 " + d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + " " + two(d.getHours()) + two(d.getMinutes()) + two(d.getSeconds()) + (i ? " (" + i + ")" : "");
+  return "利用規約の画面 " + d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + " " + two(d.getHours()) + two(d.getMinutes()) + two(d.getSeconds()) + (i ? " (" + i + ")" : "");
 }
 async function toFile(c, i) {
   const b = await new Promise((ok) => c.toBlob(ok, "image/png"));
@@ -6045,7 +6045,7 @@ const SHOTS_ACT = {
   },
   tmOk: () => busy(async () => {
     const m = M, t = m.text.trim();
-    if (!t && !m.files.length) throw new Error("規約の文か、画像・PDF を追加してください");
+    if (!t && !m.files.length) throw new Error("規約のテキストか、画像・PDF を追加してください");
     X$2.draw();
     const j = await X$2.api("media/terms/text", { scope: m.sc, site: m.site, url: m.url.trim(), plain: t || "画像だけの写し（" + X$2.at(Date.now()) + "）" }), id2 = j.copy ? j.copy.id : j.last.id;
     M = null;
@@ -15369,7 +15369,7 @@ function worksDlg() {
   if (st2.dlg === "wkAdd") {
     return X$1.sheet(
       "使用した著作物に追加",
-      '<div class="form">' + pjSel(F$1.pj) + '<label class="fld"><span>種類</span><select data-ch="wk_g">' + opt("ア", "音楽・効果音", F$1.g) + opt("イ", "写真・図・映像", F$1.g) + "</select></label>" + fld("n", F$1.g === "ア" ? "曲名" : "名称") + (F$1.g === "ア" ? fld("c", "作詞・作曲者名") + fld("p", "歌手・演奏家名") : fld("p", "著作者名")) + fld("s", "配付元（サイト名と URL）") + '<label class="fld"><span>許諾</span><select data-ch="wk_st">' + ST.map((t, i) => opt(i, t, F$1.st)).join("") + '</select></label><p class="mu">' + (F$1.tc ? "規約の写し（" + X$1.h(X$1.day(F$1.tc.at)) + "）も記録します" : "規約の写しはありません") + "</p>" + (shTo() ? '<label class="ck"><input type="checkbox" data-ch="wkSh"' + (F$1.sh ? " checked" : "") + "> 規約の写しをチームに共有する</label>" : "") + (st2.err ? '<p class="er">' + X$1.h(st2.err) + "</p>" : "") + "</div>",
+      '<div class="form">' + pjSel(F$1.pj) + '<label class="fld"><span>種類</span><select data-ch="wk_g">' + opt("ア", "音楽・効果音", F$1.g) + opt("イ", "写真・図・映像", F$1.g) + "</select></label>" + fld("n", F$1.g === "ア" ? "曲名" : "名称") + (F$1.g === "ア" ? fld("c", "作詞・作曲者名") + fld("p", "歌手・演奏家名") : fld("p", "著作者名")) + fld("s", "配布元（サイト名と URL）") + '<label class="fld"><span>許諾</span><select data-ch="wk_st">' + ST.map((t, i) => opt(i, t, F$1.st)).join("") + '</select></label><p class="mu">' + (F$1.tc ? "規約の写し（" + X$1.h(X$1.day(F$1.tc.at)) + "）も記録します" : "規約の写しはありません") + "</p>" + (shTo() ? '<label class="ck"><input type="checkbox" data-ch="wkSh"' + (F$1.sh ? " checked" : "") + "> 規約の写しをチームに共有する</label>" : "") + (st2.err ? '<p class="er">' + X$1.h(st2.err) + "</p>" : "") + "</div>",
       X$1.btn("close", null, "キャンセル") + '<button class="btn pri" data-a="wkAddOk"' + (st2.busy ? " disabled" : "") + ">" + (st2.busy ? "追加しています…" : "追加") + "</button>"
     );
   }
@@ -17371,7 +17371,7 @@ function dlRow(r, short2) {
 }
 function webPane(t, s) {
   const L2 = st.dls.filter((r) => r.ctx && s ? r.ctx.site === s.id && r.ctx.scope === t.scope : false).slice(0, 12);
-  return '<aside class="rp wp" aria-label="サイトの情報"><div class="rpb">' + (s ? '<div class="fld"><label>素材サイト</label><div class="val"><b>' + h(s.name) + "</b></div></div>" + (s.credit ? '<div class="fld"><label>クレジットの書き方</label><div class="val">' + h(s.credit) + "</div></div>" : "") + (s.terms ? '<div class="fld"><label>利用規約</label><div class="row">' + btn("webGo", s.terms, "規約のページ", "sm") + "</div></div>" : "") : '<div class="mu">' + h(hostOf$2(t.url)) + "</div>") + '<div class="fld"><label>ダウンロード</label>' + (L2.length ? '<ul class="cps dls">' + L2.map((r) => dlRow(r, true)).join("") + "</ul>" : '<div class="mu">なし</div>') + "</div>" + loginPane(t) + '<div class="fld"><label>保存の場所</label><div class="val mu">' + h(st.conf.dir) + '</div></div><div class="fld"><label>ほかの保存先にも保存</label>' + destList(true) + "</div></div></aside>";
+  return '<aside class="rp wp" aria-label="サイトの情報"><div class="rpb">' + (s ? '<div class="fld"><label>素材サイト</label><div class="val"><b>' + h(s.name) + "</b></div></div>" + (s.credit ? '<div class="fld"><label>クレジットの書き方</label><div class="val">' + h(s.credit) + "</div></div>" : "") + (s.terms ? '<div class="fld"><label>利用規約</label><div class="row">' + btn("webGo", s.terms, "規約のページ", "sm") + "</div></div>" : "") : '<div class="mu">' + h(hostOf$2(t.url)) + "</div>") + '<div class="fld"><label>ダウンロード</label>' + (L2.length ? '<ul class="cps dls">' + L2.map((r) => dlRow(r, true)).join("") + "</ul>" : '<div class="mu">なし</div>') + "</div>" + loginPane(t) + '<div class="fld"><label>保存場所</label><div class="val mu">' + h(st.conf.dir) + '</div></div><div class="fld"><label>ほかの保存先にも保存</label>' + destList(true) + "</div></div></aside>";
 }
 function dirList() {
   const sep = (p) => p.includes("\\") ? "\\" : "/", cur2 = st.conf.dir;
@@ -17384,7 +17384,7 @@ function dirList() {
   return '<ul class="cps dests">' + O.map((o) => '<li><label class="dck"><input type="radio" name="dirSel" data-ch="dirSel" value="' + h(o.v) + '"' + (same(o.path, cur2) ? " checked" : "") + '><span class="dnm"><b>' + h(o.name) + '</b><span class="mu">' + h(o.path) + "</span></span></label>" + (o.cloud ? '<span class="tag">同期</span>' : "") + "</li>").join("") + "</ul>";
 }
 function dlView() {
-  const dir = '<div class="dsec"><h2>保存の場所</h2>' + dirList() + '<div class="row">' + btn("dirOpen", null, "フォルダーを開く", "sm") + btn("dirPick", null, "ほかのフォルダーを選ぶ…", "sm") + '</div></div><div class="flt"><label class="ck"><input type="checkbox" data-ch="rename"' + (st.conf.rename ? " checked" : "") + "> 名前をそろえる（サイト名_素材名_日付）</label></div>";
+  const dir = '<div class="dsec"><h2>保存場所</h2>' + dirList() + '<div class="row">' + btn("dirOpen", null, "フォルダーを開く", "sm") + btn("dirPick", null, "ほかのフォルダーを選ぶ…", "sm") + '</div></div><div class="flt"><label class="ck"><input type="checkbox" data-ch="rename"' + (st.conf.rename ? " checked" : "") + "> 名前をそろえる（サイト名_素材名_日付）</label></div>";
   const body = st.dls.length ? '<table class="tbl"><thead><tr><th class="c-nm">ファイル</th><th class="c-by">素材サイト</th><th class="c-by">日時</th><th class="c-t"></th><th class="c-cp">ほかの保存先</th><th class="c-op"></th></tr></thead><tbody>' + st.dls.map((r) => dlRow(r, false)).join("") + "</tbody></table>" : '<div class="empty">ダウンロードはありません</div>';
   const ds = '<div class="dsec"><h2>ほかの保存先にも保存</h2>' + destList(false) + "</div>";
   return '<main class="main"><div class="hd"><h1>ダウンロード</h1></div>' + dir + ds + body + "</main>";
@@ -17490,11 +17490,11 @@ function DESK_ACT() {
     },
     dirOpen: () => call("mb_open_path", { path: st.conf.dir, reveal: false }).catch((e) => toast(String(e))),
     dirPick: async () => {
-      const p = await call("sys_pick_folder", { title: "ダウンロードの保存の場所" });
+      const p = await call("sys_pick_folder", { title: "ダウンロードの保存先" });
       if (!p) return;
       try {
         st.conf = await call("mb_set_dir", { dir: p });
-        toast("保存の場所を変えました");
+        toast("保存場所を変更しました");
       } catch (e) {
         toast(String(e));
       }
@@ -18266,7 +18266,7 @@ document.addEventListener("change", (e) => {
   if (k === "dirSel") {
     call("mb_set_dir", { dir: el.value }).then((c) => {
       st.conf = c;
-      toast("保存の場所を変えました");
+      toast("保存場所を変更しました");
       draw();
     }, (er) => {
       toast(String(er));
