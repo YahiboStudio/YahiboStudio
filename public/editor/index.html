@@ -5982,7 +5982,9 @@ const en = {
   "時刻（秒）": "Time (s)",
   "灰色の部分には、書き出した映像の 1 コマが入ります。": "Grey areas will show frames from the exported video.",
   "付ける": "Add",
-  "編集…": "Edit…"
+  "編集…": "Edit…",
+  "このコンテストでは、DVD にメニューを付けられません": "This contest doesn't allow a menu on the DVD",
+  "付けない": "Don't add"
 };
 var LANGS$1 = [["ja", "日本語", null], ["en", "English", en]];
 var I18N = { lang: "ja", t: null };
@@ -69284,6 +69286,9 @@ function conf() {
   var x = S.x, m = x.dmenu || {};
   return { on: !!m.on, title: m.title != null ? m.title : x.disc != null ? x.disc : x.file || "", bg: m.bg === DM_BG[1] ? 1 : 0, at: m.at || 0 };
 }
+function dvdMenuOn() {
+  return conf().on;
+}
 function dvdMenuRow() {
   return '<span class="row" style="gap:10px"><label class="ck"><input type="checkbox" data-in="xdmenu"' + (conf().on ? " checked" : "") + '> 付ける</label><span class="grow"></span>' + (conf().on ? btn$2("編集…", "dmEdit", "", "s") : "") + "</span>";
 }
@@ -79393,7 +79398,7 @@ const matOf = (k) => {
 };
 const JH = "NHK杯全国中学校放送コンテスト", HS = "NHK杯全国高校放送コンテスト", SB = "全国高等学校総合文化祭（放送部門）", UN = "NHK全国大学放送コンテスト", EX = "そのほかの映像コンテスト";
 const CONTESTS = {
-  jh43tv: { g: JH, n: "N コン（中学校）テレビ番組", min: 300, max: 480, tv: 1, lead: "tp" },
+  jh43tv: { g: JH, n: "N コン（中学校）テレビ番組", min: 300, max: 480, tv: 1, lead: "tp", nomenu: 1 },
   jh43ra: { g: JH, n: "N コン（中学校）ラジオ番組", min: 300, max: 420 },
   hs73rd: { g: HS, n: "N コン（高校）ラジオドキュメント", min: 390, max: 420, lead: "si" },
   hs73td: { g: HS, n: "N コン（高校）テレビドキュメント", min: 450, max: 480, tv: 1, lead: "tp", cr: 1, mp4: 1 },
@@ -79681,6 +79686,7 @@ function workChecks() {
     o.push([e ? "wn" : "ok", "コンテストの時間", c.n + "　" + hms(len2) + "（規定 " + limText(c) + "）" + (e ? "　" + e : "")]);
     var f2 = xFmt(), x = S.x, r = String(x && x.res || "").split("×").map(Number), q2 = !x || !f2 ? [] : fmtProblems(c, { audio: !!x.audio, tile: xTile(), codec: cdc(f2), w: r[0] || 0, h: r[1] || 0, fps: num$3(x.fps) || 0 });
     o.push(q2.length ? ["wn", "コンテストの形式", q2.join("。"), "形式を合わせる", "wkFit"] : ["ok", "コンテストの形式", "規定に合っています"]);
+    if (c.nomenu && dvdMenuOn() && /^(dvd|iso)$/.test(xTile())) o.push(["wn", "DVD のメニュー", "このコンテストでは、DVD にメニューを付けられません", "付けない", "wkNoMenu"]);
     if (c.lead) {
       var L2 = LEADS[c.lead], n = leadsOf().length;
       o.push(n ? ["ok", L2.n, "前後に付いています（作品の時間には入れていません）"] : ["wn", L2.n, "作品の前後に " + L2.s + " 秒ずつ必要です", "提出用を作る", "wkLead"]);
@@ -79987,7 +79993,9 @@ document.addEventListener("change", function(e) {
   changed();
 });
 function init$k() {
-  Object.assign(ACT, { ctMat: matDlg, wkOpen: open$7, wkGo: send, wkFit: fit$2, wkLead: leadDlg, wkTpPick: leadPick, wkTpGo: function() {
+  Object.assign(ACT, { ctMat: matDlg, wkOpen: open$7, wkGo: send, wkFit: fit$2, wkNoMenu: function() {
+    dvdMenuSet(false);
+  }, wkLead: leadDlg, wkTpPick: leadPick, wkTpGo: function() {
     var m = M$2(LD);
     if (m) leadMake(m);
   } });
@@ -82451,7 +82459,7 @@ function init$g() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.59.0（ブラウザ版）"], ["更新日時", "2027/01/01 09:45"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.59.0（ブラウザ版）"], ["更新日時", "2027/01/01 09:51"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
