@@ -7091,6 +7091,37 @@ function wrapClips(p, ids2, id2, name2, mk2) {
   p.clips.push(...made2);
   return made2;
 }
+const POSE = ["x", "y", "scale", "rot", "op"], PLAIN$1 = /* @__PURE__ */ new Set(["id", "tr", "type", "m", "start", "in", "out", "link", "col", "name", "vol", "sa", "spd", "coBy", "clt", ...POSE]);
+const stays = (c, k) => !(c.kf?.[k] || []).length;
+const nv$1 = (c, k) => {
+  const v = c[k];
+  return v == null ? k === "scale" || k === "op" ? 100 : 0 : +v || 0;
+};
+function takePose$1(o, c, asp2) {
+  if (!POSE.every((k2) => stays(c, k2))) return false;
+  const [x, y, sc, r, op] = POSE.map((k2) => nv$1(c, k2)), k = sc / 100;
+  if (!x && !y && sc === 100 && !r && op === 100) return true;
+  const q2 = o, kf = q2.kf;
+  if (o.type !== "media" && o.type !== "title" || q2.d3 || q2.md) return !(x || y || r || sc !== 100) && op === 100;
+  if (r && !(stays(o, "x") && stays(o, "y"))) return false;
+  const put2 = (key2, f2, d) => {
+    const v = Math.round(f2(nv$1(o, key2)) * 1e4) / 1e4;
+    q2[key2] = v;
+    if (kf?.[key2]) kf[key2] = kf[key2].map((z) => ({ ...z, v: f2(z.v), ...z.o != null && { o: d(z.o) }, ...z.i != null && { i: d(z.i) } }));
+  };
+  const a = r * Math.PI / 180, co2 = Math.cos(a), si = Math.sin(a), x0 = nv$1(o, "x"), y0 = nv$1(o, "y");
+  put2("x", (v) => x + k * (r ? v * co2 - y0 / asp2 * si : v), (v) => v * k);
+  put2("y", (v) => y + k * (r ? v * co2 + x0 * asp2 * si : v), (v) => v * k);
+  if (sc !== 100) put2("scale", (v) => v * k, (v) => v * k);
+  if (r) put2("rot", (v) => v + r, (v) => v);
+  if (op !== 100) put2("op", (v) => v * op / 100, (v) => v * op / 100);
+  return true;
+}
+const hasExtra = (c) => Object.entries(c).some(([k, v]) => {
+  if (PLAIN$1.has(k) || v == null || v === 0 || v === "" || v === false) return false;
+  if (k === "kf") return Object.keys(v).some((z) => !POSE.includes(z) && (v[z] || []).length);
+  return Array.isArray(v) ? v.length > 0 : typeof v === "object" ? Object.keys(v).length > 0 : true;
+});
 const EPS$1 = 1e-6;
 const MIN_SPLIT = 0.04;
 const cLen$1 = (c) => Math.max(0, c.out - c.in);
@@ -7331,6 +7362,40 @@ function addTitle$1(x, st, t2, tid) {
   const c = { id: x.id("t"), tr: tr.id, type: "title", start: t2, in: 0, out: d, st, sz: "中", label: TITLE_TEXT[st] };
   p.clips.push(c);
   return c;
+}
+function overlaps(p) {
+  const out2 = [];
+  for (const tr of p.tracks) {
+    const L2 = onTrack$1(p, tr.id);
+    for (let i = 1; i < L2.length; i++) if (cEnd$1(L2[i - 1]) > L2[i].start + 1e-4) out2.push([L2[i - 1], L2[i]]);
+  }
+  return out2;
+}
+const atOf$1 = (c) => [c.tr, c.start, c.in, c.out].join();
+function overlapMap(p) {
+  const pairs = /* @__PURE__ */ new Set(), at2 = /* @__PURE__ */ new Map();
+  for (const s of eachSeq(p)) {
+    overlaps(s).forEach(([a, b4]) => pairs.add(a.id + "|" + b4.id));
+    s.clips.forEach((c) => at2.set(c.id, atOf$1(c)));
+  }
+  return { pairs, at: at2 };
+}
+function partClips(p, pairs, skip2) {
+  let n = 0;
+  for (const s of eachSeq(p)) {
+    if (skip2(s.id)) continue;
+    const open2 = s.clips === p.clips, q2 = open2 ? p : { tracks: [...s.tracks], clips: s.clips.map((c) => ({ ...c })) }, n0 = n;
+    for (const [a, b4] of overlaps(q2)) {
+      const id2 = pairs.get(a.id + "|" + b4.id), c = id2 === a.id ? a : id2 ? b4 : null, t2 = c && trackOf(q2, c.tr);
+      if (!c || !t2 || t2.lock) continue;
+      const L2 = tracksOf(q2, t2.kind), i = L2.indexOf(t2), from2 = t2.kind === "v" ? L2.slice(0, i).reverse() : L2.slice(i + 1);
+      c.tr = (from2.find((x) => !x.lock && !x.hide && !x.mute && !busy$6(q2, x.id, c.start, cEnd$1(c))) || addTrack$1(q2, t2.kind)).id;
+      delete c.xa;
+      n++;
+    }
+    if (!open2 && n > n0 && p.seqs) p.seqs = p.seqs.map((x) => x.id === s.id ? { ...x, tracks: q2.tracks, clips: q2.clips } : x);
+  }
+  return n;
 }
 const uid$1 = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function sampleProject() {
@@ -8115,6 +8180,76 @@ function dnNode(ctx2) {
       } catch (e) {
       }
       n.port.postMessage({ kill: true });
+    }
+  };
+}
+var RAW$1 = null;
+function dnOffline() {
+  RAW$1 = RAW$1 || fetch(wasmUrl).then(function(r) {
+    if (!r.ok) throw new Error("ノイズ除去を読み込めませんでした");
+    return r.arrayBuffer();
+  }).then(function(b4) {
+    return WebAssembly.compile(b4);
+  });
+  RAW$1.catch(function() {
+    RAW$1 = null;
+  });
+  return RAW$1.then(function(mod) {
+    return function() {
+      return offline(mod);
+    };
+  });
+}
+function offline(mod) {
+  var F2 = 480, N2 = F2 * 8, mem2 = null, inst = new WebAssembly.Instance(mod, { a: {
+    a: function(req2) {
+      req2 >>>= 0;
+      var cur2 = mem2.buffer.byteLength;
+      if (req2 <= cur2) return 1;
+      try {
+        mem2.grow(Math.ceil((req2 - cur2) / 65536));
+        return 1;
+      } catch (e) {
+        return 0;
+      }
+    },
+    b: function(d, s, n) {
+      new Uint8Array(mem2.buffer).copyWithin(d, s, s + n);
+    }
+  } }), x = inst.exports;
+  mem2 = x.c;
+  x.d();
+  var st = [x.f(0), x.f(0)], p = x.g(F2 * 4), inb = [new Float32Array(F2), new Float32Array(F2)], out2 = [new Float32Array(N2), new Float32Array(N2)], k = 0, r = 0, w = F2;
+  var frame2 = function(m) {
+    for (var c = 0; c < 2; c++) {
+      var h2 = new Float32Array(mem2.buffer, p, F2), s = inb[c], d = out2[c], i;
+      for (i = 0; i < F2; i++) h2[i] = s[i] * 32768;
+      x.j(st[c], p, p);
+      h2 = new Float32Array(mem2.buffer, p, F2);
+      for (i = 0; i < F2; i++) d[(w + i) % N2] = h2[i] / 32768 * m + s[i] * (1 - m);
+    }
+    w = (w + F2) % N2;
+  };
+  return {
+    run: function(L2, R2, n, m) {
+      for (var i = 0; i < n; i++) {
+        inb[0][k] = L2[i];
+        inb[1][k] = R2[i];
+        if (++k === F2) {
+          frame2(m);
+          k = 0;
+        }
+        L2[i] = out2[0][r];
+        R2[i] = out2[1][r];
+        r = (r + 1) % N2;
+      }
+    },
+    kill: function() {
+      try {
+        st.forEach(x.h);
+        x.i(p);
+      } catch (e) {
+      }
     }
   };
 }
@@ -35613,7 +35748,7 @@ function fxIcon(id2, size2) {
 }
 var PIC$1 = {}, ASK$2 = false, W$2 = 320, H = 200, ASP = W$2 / H, LIT = { lit: true, cast: true, recv: true, gloss: 0 };
 var CAM = { pos: [0, 0, -camDist(16 / 9)], at: [0, 0, 0], roll: 0, fov: 2 * Math.atan(BASE_H / 2 / camDist(16 / 9)) * 180 / Math.PI };
-function part(L2, n, md, size2, pos, col, o) {
+function part$1(L2, n, md, size2, pos, col, o) {
   var c = Object.assign({ id: "pic", type: "title", st: "shape", md, start: 0, in: 0, out: 9e5, mdW: size2[0], mdH: size2[1], mdD: size2[2], mdK: size2[2], mdC: col || "#c9ced6" }, o), it = modelItems(L2, c, 0, W$2, H, { c, t: 0, cam: CAM, lit: o && o.L ? LIT : null, key: "pic/" + n })[0];
   it.mat = it.mat.slice();
   it.mat[3] = pos[0];
@@ -35623,7 +35758,7 @@ function part(L2, n, md, size2, pos, col, o) {
 }
 function shapes(L2, id2) {
   var n = 0, p = function(md, s, at2, col, o) {
-    return part(L2, n++, md, s, at2, col, o);
+    return part$1(L2, n++, md, s, at2, col, o);
   };
   switch (id2) {
     case "cam3":
@@ -66361,6 +66496,37 @@ function keepMine() {
   });
   return true;
 }
+var CLASH = /* @__PURE__ */ new Map(), clashAt = 0;
+function clash(n) {
+  var a = overlapMap(P), b4 = overlapMap(n);
+  b4.pairs.forEach(function(k) {
+    if (a.pairs.has(k)) return;
+    var q2 = k.split("|");
+    CLASH.set(k, a.at.get(q2[0]) !== b4.at.get(q2[0]) && a.at.get(q2[1]) === b4.at.get(q2[1]) ? q2[0] : q2[1]);
+    clashAt = Date.now();
+  });
+}
+function part() {
+  if (!CLASH.size || Date.now() - clashAt < 1500) return;
+  if (!coLead() || !canSend()) {
+    if (Date.now() - clashAt > 15e3) CLASH.clear();
+    return;
+  }
+  if (hold$3()) return;
+  var n = 0;
+  coPut(function() {
+    n = partClips(P, CLASH, function(id2) {
+      return !!lockOf(id2);
+    });
+  });
+  CLASH.clear();
+  if (n) {
+    saveP();
+    draw$3();
+    sync(S.t.edit, !!E.playing);
+    toast("ほかのメンバーと同じ場所に配置されたクリップを、空いているトラックに移動しました");
+  }
+}
 function apply$2(first2, own, n1) {
   if (!K || !K.room.doc || K.c.p !== P) return;
   if (first2 && keepMine()) return;
@@ -66369,6 +66535,7 @@ function apply$2(first2, own, n1) {
     stash();
     var n = readProject(K.room.doc, null), now2 = {}, was2 = seqId(P);
     openSeq(n, was2);
+    if (!first2 && !own) clash(n);
     P.media.forEach(function(m) {
       now2[m.id] = m;
     });
@@ -66775,6 +66942,7 @@ function tick$2() {
   K.room.drain();
   watchSaved();
   tell();
+  part();
   if (!coLive()) return;
   if (people().some(function(p) {
     return p.s && p.s.pl;
@@ -66926,7 +67094,7 @@ function unwrap(id2) {
   var sub2 = instance(P, c0);
   if (!sub2) return toast("シーケンスが見つかりません");
   mark();
-  var kinds2 = {}, map2 = {}, made2 = [], re = {}, L2 = [];
+  var wh = seqWH(), lost2 = G2.some(hasExtra), kinds2 = {}, map2 = {}, made2 = [], re = {}, L2 = [];
   G2.forEach(function(c) {
     kinds2[(T$6(c.tr) || {}).kind] = c;
   });
@@ -66996,7 +67164,16 @@ function unwrap(id2) {
       ["par", "parb", "mat", "key"].forEach(function(k) {
         if (typeof o[k] === "string" && re[o[k]]) o[k] = re[o[k]];
       });
-      if (o.out - o.in > 1e-6) made2.push(o);
+      if (o.out - o.in <= 1e-6) return;
+      if (q2[0].kind === "v") {
+        if (!takePose$1(o, c, wh[0] / wh[1])) lost2 = true;
+      } else if (+c.vol) {
+        o.vol = Math.round(((+o.vol || 0) + +c.vol) * 100) / 100;
+        if (o.kf && o.kf.vol) o.kf.vol = o.kf.vol.map(function(z) {
+          return Object.assign({}, z, { v: z.v + +c.vol });
+        });
+      }
+      made2.push(o);
     });
   });
   if (!made2.length) {
@@ -67010,7 +67187,7 @@ function unwrap(id2) {
     return c.id;
   });
   changed();
-  toast("「" + M$2(c0.m).n + "」のクリップを展開しました。シーケンスの位置・大きさ・エフェクトは引き継がれません");
+  toast("「" + M$2(c0.m).n + "」のクリップを展開しました" + (lost2 ? "。引き継げない設定（エフェクト・キーフレームなど）があるため、見た目や音が変わることがあります。Ctrl+Z で元に戻せます" : ""));
 }
 function nestCx(c) {
   var o = [], id2 = seqOf$1(c.m);
@@ -77388,6 +77565,13 @@ async function mixWeb(sub2, ok2) {
   if (len2 > 3600) throw new Error("60 分を超えるシーケンスは、音声を作成できません");
   var SRC2 = await sources(L2);
   if (!ok2()) return null;
+  var DN2 = sub2.tracks.some(function(t2) {
+    return t2.kind === "a" && denoiseOf(t2.fx);
+  }) ? await dnOffline().catch(function(e) {
+    console.warn("dn", e);
+    return null;
+  }) : null;
+  if (!ok2()) return null;
   var sr = E.ctx ? E.ctx.sampleRate : 48e3, N2 = Math.ceil(len2 * sr), OL = new Float32Array(N2), OR = new Float32Array(N2), B2 = 1024, F2 = fxFactory(sr);
   var g2 = withSub(sub2, function() {
     var tr = P.tracks.filter(function(t2) {
@@ -77425,6 +77609,10 @@ async function mixWeb(sub2, ok2) {
     o.tr = done2;
     o.tr.forEach(function(t2) {
       t2.key = key2(t2);
+      t2.nr = (denoiseOf(t2.x.fx) || 0) / 100;
+      if (DN2 && t2.nr && L2.some(function(c) {
+        return c.tr === t2.x.id;
+      })) t2.dn = DN2();
     });
     o.cl = L2.map(function(c) {
       var q2 = { c, tr: c.tr, a: c.start, b: cEnd(c), ao: audioOf(c) };
@@ -77488,6 +77676,7 @@ async function mixWeb(sub2, ok2) {
     });
     g2.tr.forEach(function(s) {
       var k = s.key && byT[s.key];
+      if (s.dn) s.dn.run(s.L, s.R, B2, s.nr);
       if (s.c) s.c.run(s.L, s.R, B2, k ? k.L : null, k ? k.R : null);
       strip2(s, function(t2) {
         return stripGains(s.x, t2);
@@ -77513,6 +77702,11 @@ async function mixWeb(sub2, ok2) {
     OL.set(g2.ms.L.subarray(0, n), f22);
     OR.set(g2.ms.R.subarray(0, n), f22);
   };
+  var quit = function() {
+    g2.tr.forEach(function(t2) {
+      if (t2.dn) t2.dn.kill();
+    });
+  };
   for (var f2 = 0; f2 < N2; ) {
     var w0 = performance.now(), lim2 = E.playing ? 5 : 14;
     withSub(sub2, function() {
@@ -77524,8 +77718,12 @@ async function mixWeb(sub2, ok2) {
     await new Promise(function(r) {
       setTimeout(r, 0);
     });
-    if (!ok2()) return null;
+    if (!ok2()) {
+      quit();
+      return null;
+    }
   }
+  quit();
   var ab = new AudioBuffer({ length: N2, numberOfChannels: 2, sampleRate: sr });
   ab.copyToChannel(OL, 0);
   ab.copyToChannel(OR, 1);
@@ -82459,7 +82657,7 @@ function init$g() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.59.0（ブラウザ版）"], ["更新日時", "2027/01/01 09:55"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.59.0（ブラウザ版）"], ["更新日時", "2027/01/01 10:00"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
