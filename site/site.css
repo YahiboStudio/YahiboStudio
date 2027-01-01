@@ -210,3 +210,11 @@ a{color:inherit;text-decoration:none}
 .gcall b{color:var(--ac);font-size:16px}.gcall b::after{content:" →"}
 .gcall span{color:var(--tx2);font-size:14px;line-height:1.6}
 .gcall:hover{background:color-mix(in srgb,var(--ac) 16%,var(--bg1))}
+/* 幅の狭いスマホ：上のメニューが横にはみ出さないように、ロゴは絵だけにする。見出しは 2 行に収める */
+@media (max-width:440px){
+  .nav .wrap{gap:10px}
+  .nav .brand{font-size:0;gap:0}
+  .nav .acct{gap:6px}
+  .nav .acct .b{padding-left:12px;padding-right:12px}
+  .hero h1{font-size:7.6vw}
+}
