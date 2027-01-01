@@ -1,57 +1,57 @@
 # ドメイン yahibostudio.com への切り替え（W2）
 
-サイトの住所を `yahibostudio.pages.dev` から **`yahibostudio.com`** にするときの手順です（Web 版をまとめる計画の W2・W6・W7）。
+サイトの URL を `yahibostudio.pages.dev` から **`yahibostudio.com`** に切り替える手順です（Web 版統合計画の W2・W6・W7）。
 
-## 大事なこと
+## 重要な前提
 
-- **`yahibostudio.pages.dev` は止めない。** 前の版のデスクトップ版は、この住所がアプリの中に書かれたまま動き続けます。あとで転送にするときも、`/api/` は転送せずにそのまま応えるようにします。
-- 変えるのは住所だけです。D1・Yjs・API の形は変えません。ログインした人は、どの住所でも同じ人です（サーバーで見分けるため）。
-- ブラウザーの中の保存（Matsuko Editor の Web 版のプロジェクト、ログインしていない人の `ysw.team` の鍵）は、住所が変わると見えなくなります。引き継ぎは W6 で行います。
+- **`yahibostudio.pages.dev` は停止しない。** 以前のバージョンのデスクトップ版には、この URL がアプリ内にハードコードされたまま動作し続けます。後からリダイレクトを設定する際も、`/api/` はリダイレクトせずそのまま応答するようにします。
+- 変更するのはドメインのみです。D1・Yjs・API の仕様は変更しません。ログインしたユーザーは、どちらの URL でも同一ユーザーとして扱われます（サーバー側で識別するため）。
+- ブラウザ内のローカルデータ（Matsuko Editor の Web 版プロジェクト、未ログインユーザーの `ysw.team` のキーなど）は、オリジン（URL）が変わると参照できなくなります。データ引き継ぎは W6 で対応します。
 
 ## 手順
 
-### 1. ドメインを取って、つなぐ（Cloudflare の画面）
+### 1. ドメインを取得して接続する（Cloudflare の管理画面）
 
-1. Cloudflare Registrar で `yahibostudio.com` を取る（Cloudflare で取ると、DNS の設定がいりません）
-2. Pages のプロジェクト `yahibostudio` →「カスタムドメイン」で `yahibostudio.com` と `www.yahibostudio.com` を足す
-3. `https://yahibostudio.com/api/ping` が返事をすることを確かめる
+1. Cloudflare Registrar で `yahibostudio.com` を取得します（Cloudflare で取得すると DNS 設定が自動で行われます）。
+2. Pages のプロジェクト `yahibostudio` →「カスタムドメイン」で `yahibostudio.com` と `www.yahibostudio.com` を追加します。
+3. `https://yahibostudio.com/api/ping` が応答することを確認します。
 
-### 2. ログインの戻り先を足す（住所を変える前に）
+### 2. ログインのリダイレクト URI を追加する（ドメイン切り替え前に）
 
-**今の分は残したまま、新しい分を足します**（前の住所で開いている人・前の版のデスクトップ版がログインできるように）。
+**既存の URI は残したまま、新しい URI を追加します**（旧 URL で開いているユーザーや以前のバージョンのデスクトップ版がログインできるようにするため）。
 
-- Microsoft Entra（`docs/entra.md`）：リダイレクト URI に `https://yahibostudio.com/auth/` などを、今の `yahibostudio.pages.dev` の分と同じ形で足す
-- Google Cloud の OAuth クライアント：「承認済みの JavaScript 生成元」と「承認済みのリダイレクト URI」に、新しい住所の分を足す
+- Microsoft Entra（`docs/entra.md`）：リダイレクト URI に `https://yahibostudio.com/auth/` などを、既存の `yahibostudio.pages.dev` と同じ形式で追加します。
+- Google Cloud の OAuth クライアント：「承認済みの JavaScript 生成元」と「承認済みのリダイレクト URI」に、新しい URL を追加します。
 
-### 3. サイト（このリポジトリ）の住所を変える
+### 3. サイト（このリポジトリ）の URL を更新する
 
-- `scripts/site.mjs` の `SITE`（ページ作り・画像の撮影・管理者の承認のリンク）
+- `scripts/site.mjs` の `SITE`（ページ生成・スクリーンショット撮影・管理者承認リンク）
 - `functions/_config.js` の `SITE`
 - `public/robots.txt` の `Sitemap:`
-- `README.md`・`docs/entra.md` の説明
+- `README.md`・`docs/entra.md` の記載
 
-`scripts/guide-shots.mjs` は、アプリの中に書かれた住所への読み込みを `public/` のファイルで返します。**アプリ（YahiboStudioApp）の住所を変えるのと同じときに変えます。** ずれると、使い方の画像が撮れません（撮れなくても前の画像のまま公開されます）。
+`scripts/guide-shots.mjs` は、アプリ内に記載された URL へのリクエストを `public/` のファイルで差し替えて応答します。**アプリ（YahiboStudioApp）の URL を変更するのと同じタイミングで更新してください。** ずれると使い方ページのスクリーンショットが撮影できません（失敗しても前の画像のまま公開されます）。
 
-### 4. アプリ（YahiboStudioApp）の住所を変える
+### 4. アプリ（YahiboStudioApp）の URL を更新する
 
-住所は、次の 3 か所で決めています（2026-12-16 にまとめた）：
+URL は次の 3 か所で定義しています（2026-12-16 に集約済み）：
 
 - Web・Portal・Media Browser：`apps/editor/src/core/site.ts` の `SITE`
 - デスクトップ版（Rust）：`apps/editor/src-tauri/src/lib.rs` の `site!()`
-- Scenario Writer のデスクトップ版の読み込み用スクリプト：`apps/editor/src/scenario/desktop.js` の `SITE`
+- Scenario Writer のデスクトップ版読み込み用スクリプト：`apps/editor/src/scenario/desktop.js` の `SITE`
 
-変えたら `npm run build:web` で `src/matsuko-editor.html`・`src/yahibo-media.html` を作り直します。テスト（`core/gauth.test.ts`、`apps.rs`・`swsite.rs` の中のテスト）には今の住所がそのまま書いてあるので、一緒に直します。
+変更後、`npm run build:web` で `src/matsuko-editor.html`・`src/yahibo-media.html` を再ビルドします。テスト（`core/gauth.test.ts`、`apps.rs`・`swsite.rs` 内のテスト）には現在の URL が直接記述されているため、あわせて修正します。
 
-デスクトップ版は、住所が合っているかを確かめてから画面を開きます。**新しい版では、新しい住所と前の住所の両方を受け付ける**ようにします（前の住所のページから移ってきた人も困らないように）。
+デスクトップ版は、URL が正しいことを検証してから画面を開きます。**新しいバージョンでは、新しい URL と旧 URL の両方を受け付ける**ようにします（旧 URL のページから移行してきたユーザーにも対応するため）。
 
-### 5. 引き継ぎ（W6）と転送（W7）
+### 5. 引き継ぎ（W6）とリダイレクト（W7）
 
-- W6：前の住所のブラウザーの中のデータを、新しい住所へ渡す仕組み
-- W7：`yahibostudio.pages.dev` のページを `yahibostudio.com` へ転送する（`/api/` と、前の版のデスクトップ版が開く道は除く）。アプリの中の「使い方」「バージョン情報」のリンクも新しい住所にする
+- W6：旧 URL のブラウザ内データを新しい URL へ引き継ぐ仕組み
+- W7：`yahibostudio.pages.dev` のページを `yahibostudio.com` へリダイレクトする（`/api/` と、以前のバージョンのデスクトップ版が開くパスは除外）。アプリ内の「使い方」「バージョン情報」のリンクも新しい URL に更新する
 
-## 変えたあとに確かめること
+## 切り替え後の確認項目
 
-- 変える前に作ったプロジェクト（中身を入れたもの）を、新しい住所で開いて、中身が同じこと
-- Microsoft・Google でログインできること（新しい住所・前の住所の両方）
-- 前の版のデスクトップ版で、Portal・Scenario Writer が今までどおり開くこと
-- 2 つのブラウザーで同じプロジェクトを開いて、同時編集ができること
+- 切り替え前に作成したプロジェクト（データ入りのもの）を新しい URL で開き、内容が一致していること
+- Microsoft・Google でログインできること（新旧両方の URL）
+- 以前のバージョンのデスクトップ版で、Portal・Scenario Writer が従来どおり開くこと
+- 2 つのブラウザで同じプロジェクトを開き、同時編集ができること

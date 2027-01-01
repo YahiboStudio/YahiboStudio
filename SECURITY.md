@@ -1,6 +1,6 @@
-# セキュリティの問題の知らせ方
+# セキュリティ脆弱性の報告方法
 
-サイト（yahibostudio.com）・API・同時編集のサーバーのセキュリティの問題を見つけたときは、**Issues などの公開の場所に書かずに**、GitHub の「Report a vulnerability」（このリポジトリの Security タブ → Advisories）から知らせてください。アプリの問題も、ここか [MatsukoEditor](https://github.com/YahiboStudio/YahiboStudioApp/security/advisories/new) から知らせてください。
+サイト（yahibostudio.com）・API・同時編集サーバーのセキュリティ上の問題を発見した際は、**Issues などの公開の場に書き込まずに**、GitHub の「Report a vulnerability」（本リポジトリの Security タブ → Advisories）から報告してください。アプリの問題についても、こちらまたは [YahiboStudioApp](https://github.com/YahiboStudio/YahiboStudioApp/security/advisories/new) から報告してください。
 
-- 知らせていただいた内容は、直すまで公開しません
-- 他の人のアカウントやデータにアクセスする確かめ方はしないでください
+- 報告いただいた内容は、修正が完了するまで公開しません。
+- 他のユーザーのアカウントやデータにアクセスするような検証は行わないでください。

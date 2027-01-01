@@ -1,18 +1,18 @@
-# 共同作成（同時編集）の設定
+# 共同編集（同時編集）の設定
 
-同じ欄を何人でも同時に書けるようにする設定です。設定しなくても、今までどおり（数秒ごとの同期）で動きます。
+同じ項目を複数人で同時に編集できるようにする設定です。設定しない場合も、従来どおり数秒ごとの同期で動作します。
 
-## 作り
+## 構成
 
-- `collab/worker/`：Cloudflare Worker `yahibo-collab`。プロジェクトごとに 1 つの Durable Object（`Room`）が Yjs の文書を持ち、保存し、全員に配ります。役割で書けない部分を変える更新は受け取りません
-- `functions/api/[[path]].js`：`/api/p/{id}/ticket` で 1 分だけのチケットを出し、`/api/p/{id}/ws` で Durable Object に WebSocket を渡します。Durable Object がまだ空なら、D1 の内容を最初の中身にします
-- `collab/client/collab.js` → `public/collab.js`：画面と Yjs をつなぎ、ほかの人のカーソルを出します（`collab` フォルダーで `npm run build` すると、`public/collab.js` ができる。できたものもリポジトリに入れる）
-- `collab/` にまとめているのは、Pages（直下）が依存パッケージを入れて公開しないようにするため
-- D1 の `sections/*` には、数秒ごとに写しを保存します（Portal・バックアップ用）
+- `collab/worker/`：Cloudflare Worker `yahibo-collab`。プロジェクトごとに 1 つの Durable Object（`Room`）が Yjs のドキュメントを保持・永続化し、全クライアントに配信します。ロールにより編集権限のない箇所を変更する更新は拒否されます。
+- `functions/api/[[path]].js`：`/api/p/{id}/ticket` で 1 分間有効なチケットを発行し、`/api/p/{id}/ws` で Durable Object に WebSocket 接続を中継します。Durable Object がまだ空の場合は、D1 のデータを初期状態として読み込みます。
+- `collab/client/collab.js` → `public/collab.js`：UI と Yjs を接続し、他のユーザーのカーソルを表示します（`collab` フォルダーで `npm run build` を実行すると `public/collab.js` が生成されます。生成物もリポジトリにコミットします）。
+- `collab/` に分離しているのは、Pages（ルートディレクトリ）が依存パッケージを含めて公開しないようにするためです。
+- D1 の `sections/*` には、数秒ごとにスナップショットを保存します（Portal・バックアップ用）。
 
-## 1. Worker を公開する（Workers Builds）
+## 1. Worker をデプロイする（Workers Builds）
 
-1. Cloudflare の「Workers & Pages」→「作成」→「Worker」→「Git リポジトリをインポート」で、このリポジトリを選ぶ
+1. Cloudflare の「Workers & Pages」→「作成」→「Worker」→「Git リポジトリをインポート」で、このリポジトリを選択します。
 2. 設定
    | 項目 | 値 |
    | --- | --- |
@@ -20,19 +20,19 @@
    | ビルドコマンド | `npm ci` |
    | デプロイコマンド | `npx wrangler deploy -c worker/wrangler.toml` |
    | ルートディレクトリ | `collab` |
-3. 公開すると、Durable Object の `Room` ができます。外からの URL はありません（`workers_dev = false`）
+3. デプロイすると、Durable Object の `Room` が作成されます。外部向けの URL は発行されません（`workers_dev = false`）。
 
-## 2. Pages につなぐ
+## 2. Pages にバインディングする
 
 1. Pages のプロジェクト（yahibostudio）→「設定」→「バインディング」→「追加」→「Durable Object」
    - 変数名：`ROOM`
    - Worker：`yahibo-collab`
    - Durable Object クラス：`Room`
-2. 最新のデプロイを「再試行」する
+2. 最新のデプロイを「再試行」します。
 
-`/api/ping` が `"ws":true` を返せば、つながっています。
+`/api/ping` が `"ws":true` を返せば、接続は完了しています。
 
-## 手元で動かす
+## ローカルでの起動方法
 
 ```bash
 cd collab
@@ -40,7 +40,7 @@ npm ci
 npx wrangler dev -c worker/wrangler.toml --port 8790
 ```
 
-（もう 1 つの端末で、リポジトリ直下から）
+（別のターミナルで、リポジトリ直下から）
 
 ```bash
 npx wrangler pages dev public --d1 DB=local-db --do ROOM=Room@yahibo-collab

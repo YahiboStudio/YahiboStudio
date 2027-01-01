@@ -1,71 +1,74 @@
 # Yahibo Studio
 
-[Yahibo Studio](https://yahibostudio.com/)（Matsuko Editor・Scenario Writer・Yahibo Studio）のサイトと、そのサーバーのリポジトリです。Cloudflare Pages で公開しています。今は仮の住所 `yahibostudio.pages.dev` です。ドメイン `yahibostudio.com` を取ったら、つなぎ替えます（手順：`docs/domain.md`。住所は `scripts/site.mjs` で決めます）。
+[Yahibo Studio](https://yahibostudio.com/) のサイトと、そのサーバーのリポジトリです。Cloudflare Pages で公開しています。サイトの URL は `scripts/site.mjs` で設定します（ドメインの設定：`docs/domain.md`）。
 
-- アプリのソースコード・ダウンロード・不具合の報告：[YahiboStudio/YahiboStudioApp](https://github.com/YahiboStudio/YahiboStudioApp)
+- アプリのソースコード・ダウンロード・不具合報告：[YahiboStudio/YahiboStudioApp](https://github.com/YahiboStudio/YahiboStudioApp)
 - 使い方：<https://yahibostudio.com/guide/>
 - セキュリティの問題：[SECURITY.md](SECURITY.md)
-- ライセンス：ソースコードは [Apache License 2.0](LICENSE)。名前とロゴの扱いは [YahiboStudioApp の TRADEMARKS.md](https://github.com/YahiboStudio/YahiboStudioApp/blob/main/TRADEMARKS.md)
+- ライセンス：ソースコードは [Apache License 2.0](LICENSE)。名称とロゴの取り扱いは [YahiboStudioApp の TRADEMARKS.md](https://github.com/YahiboStudio/YahiboStudioApp/blob/main/TRADEMARKS.md)
 
-## サイトの形
+## サイトの構成
 
-| パス | 中身 | 元 |
+| パス | 内容 | ビルド元 |
 | --- | --- | --- |
-| `/` | トップ | `scripts/build-site.mjs`・`site/` |
-| `/downloads/` | ダウンロード（最新のリリースから作る。使っている OS の版を大きく出す） | `scripts/build-site.mjs`・`site/` |
-| `/app/` | Yahibo Studio（PWA：ホーム画面・アプリとしてインストールできる） | YahiboStudioApp の `src/yahibo-portal.html`（manifest とアイコンは `apps/editor/public-portal/`） |
-| `/scenario/` | Scenario Writer（`?p=プロジェクト`・`?v=ゲストのキー`） | YahiboStudioApp の `src/yahibo-scenario-writer.html`（`scripts/wrap-scenario.mjs`） |
+| `/` | トップページ | `scripts/build-site.mjs`・`site/` |
+| `/downloads/` | ダウンロード（最新リリースから生成。利用中の OS 版を大きく表示） | `scripts/build-site.mjs`・`site/` |
+| `/app/` | Yahibo Studio（PWA：ホーム画面・アプリとしてインストール可能） | YahiboStudioApp の `src/yahibo-portal.html`（manifest とアイコンは `apps/editor/public-portal/`） |
+| `/scenario/` | Scenario Writer（`?p=プロジェクト`・`?v=ゲストキー`） | YahiboStudioApp の `src/yahibo-scenario-writer.html`（`scripts/wrap-scenario.mjs`） |
 | `/editor/` | Matsuko Editor | YahiboStudioApp の `src/matsuko-editor.html`（`scripts/wrap-editor.mjs`） |
-| `/api/` | ログイン・プロジェクト・共同作成 | `functions/api/[[path]].js` |
+| `/media/` | Yahibo Media Browser | YahiboStudioApp の `src/yahibo-media.html` |
+| `/shigoro/` | Shigoro | [YahiboStudio_Shigoro](https://github.com/YahiboStudio/YahiboStudio_Shigoro) をビルドしたもの |
+| `/guide/` | 使い方 | `scripts/guide-content.mjs`・`site/guide/` |
+| `/api/` | ログイン・プロジェクト・共同編集 | `functions/api/[[path]].js` |
 
-## ファイル
+## ファイル構成
 
-- `public/`：公開するもの。**`app/`・`scenario/`・`editor/`・`index.html`・`downloads/` は自動で作るので、直接編集しない**
-  - `public/team.js`：チームで使うための共有とログイン（`/api/` につなぐ）
-  - `public/collab.js`：同時編集（`collab` で `npm run build` して作る）
-  - `public/_headers`：毎回確かめに行くようにして、更新がすぐ届くようにする
-- `.github/workflows/sync.yml`：6 時間ごとに YahiboStudioApp の main から 3 つのアプリを取ってきて、最新のリリースからダウンロードのページを作り、変わっていれば push する。すぐ反映したいときは、Actions →「Sync from MatsukoEditor」→「Run workflow」
-- `site/`：トップ・ダウンロードの見た目（`site.css`）と動き（`site.js`）
-- `site/logo/`：ロゴ。`yahibo-mark.svg`（Y の形だけ・文字の色）、`yahibo-icon-dark.svg`・`yahibo-icon-light.svg`（アプリアイコン：ダーク・ライト）と、その 1024px の PNG、`yahibo-tile.svg`（見出しのマーク。色は site.css）、`favicon.svg`（ライトでは黒い背景、ダークでは白い背景）、`apple-touch-icon.png`
-- `scripts/`：ページを作るスクリプト
-- `functions/`：サーバー（Cloudflare Pages Functions ＋ D1）。`functions/_config.js` は Microsoft のログインのクライアント ID
-- `collab/`：同時編集の元のコード（`client/`）と、そのサーバー（`worker/`：Cloudflare Worker ＋ Durable Object）
-- `docs/`：設定のしかた（`entra.md`：ログイン、`collab.md`：同時編集）
+- `public/`：公開ディレクトリ。**`app/`・`scenario/`・`editor/`・`media/`・`shigoro/`・`index.html`・`downloads/` は自動生成されるため、直接編集しないこと**
+  - `public/team.js`：チーム共有とログイン（`/api/` に接続）
+  - `public/collab.js`：同時編集（`collab` で `npm run build` して生成）
+  - `public/_headers`：キャッシュ検証を行い、更新がすぐ反映されるように設定
+- `.github/workflows/sync.yml`：6 時間ごとに YahiboStudioApp の main と Shigoro からアプリを取得し、最新リリースからダウンロードページを生成して差分があれば push します。即時反映したい場合は、Actions →「Sync from MatsukoEditor」→「Run workflow」を実行します。
+- `site/`：トップページ・ダウンロードページのスタイル（`site.css`）とスクリプト（`site.js`）
+- `site/logo/`：ロゴ群。`yahibo-mark.svg`（Y マーク単体・テキスト色）、`yahibo-icon-dark.svg`・`yahibo-icon-light.svg`（アプリアイコン：ダーク・ライト）とその 1024px PNG、`yahibo-tile.svg`（見出しマーク。色は `site.css`）、`favicon.svg`（ライトでは黒背景、ダークでは白背景）、`apple-touch-icon.png`
+- `scripts/`：ページ生成スクリプト
+- `functions/`：サーバー（Cloudflare Pages Functions ＋ D1）。`functions/_config.js` に Microsoft ログインのクライアント ID を記載
+- `collab/`：同時編集のクライアントコード（`client/`）とサーバー（`worker/`：Cloudflare Worker ＋ Durable Object）
+- `docs/`：設定手順（`entra.md`：ログイン、`collab.md`：同時編集）
 
 ## Cloudflare Pages の設定
 
-「Workers & Pages」→「作成」→「Pages」→「Git に接続」で、このリポジトリを選ぶ。
+「Workers & Pages」→「作成」→「Pages」→「Git に接続」で、このリポジトリを選択します。
 
 | 項目 | 値 |
 | --- | --- |
-| プロジェクト名 | `yahibostudio`（住所が `yahibostudio.pages.dev` になる） |
+| プロジェクト名 | `yahibostudio`（URL が `yahibostudio.pages.dev` になる） |
 | Production branch | `main` |
 | Framework preset | None |
 | Build command | （空欄） |
 | Build output directory | `public` |
 
-作ったら「設定」→「バインディング」で、次を足して、デプロイし直す：
+作成後、「設定」→「バインディング」で以下を追加し、再デプロイします：
 
 | 種類 | 変数名 | 値 |
 | --- | --- | --- |
-| D1 データベース | `DB` | 今の Scenario Writer と同じデータベース（同じものを選ぶと、今のプロジェクト・メンバーがそのまま使える） |
+| D1 データベース | `DB` | 既存の Scenario Writer と同じデータベース（同じものを選択すると、既存のプロジェクト・メンバーをそのまま引き継げます） |
 | Durable Object | `ROOM` | Worker `yahibo-collab` の `Room`（`docs/collab.md`） |
 
-ログインを使うときは、「変数とシークレット」に `MS_CLIENT_ID`（`docs/entra.md`）。
+ログイン機能を使用する場合は、「変数とシークレット」に `MS_CLIENT_ID` を設定します（`docs/entra.md`）。
 
-## 手元で動かす
+## ローカルでの起動方法
 
 ```bash
 cd collab && npm ci && npx wrangler dev -c worker/wrangler.toml --port 8790
 ```
 
-（もう 1 つの端末で、リポジトリ直下から）
+（別のターミナルで、リポジトリ直下から）
 
 ```bash
 npx wrangler pages dev public --d1 DB=local-db --do ROOM=Room@yahibo-collab
 ```
 
-トップ・ダウンロードのページだけを作り直すとき（JSON は GitHub の API の `repos/YahiboStudio/YahiboStudioApp/releases/latest` の返事。なければ、ダウンロードは GitHub のリリースのページへのリンクだけになる）：
+トップ・ダウンロードページのみを再生成する場合（`release.json` は GitHub API の `repos/YahiboStudio/YahiboStudioApp/releases/latest` のレスポンス。省略時は GitHub Releases ページへのリンクのみになります）：
 
 ```bash
 node scripts/build-site.mjs release.json
