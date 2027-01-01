@@ -117,6 +117,32 @@ ${body}
 }
 
 /* ---------- トップ ---------- */
+/* 画面の画像：「guide:名前」は使い方の画像（アプリが変わると撮り直される）、「home:名前」は site/home/ の画像 */
+const himg = (v) => { const [k, n] = v.split(':'); return (k === 'home' ? '/guide/img/home-' : '/guide/img/') + n + '.webp'; };
+const hhead = (k) => `<h2>${t('top.' + k + '.heading')}</h2><p class="lead">${t('top.' + k + '.lead')}</p>`;
+const HICON = {
+  free: '<path d="M20 12v8H4v-8M2.500 8h19v4h-19zM12 8v12M12 8c-2-4-6-4-6-1.500C6 8 9 8 12 8c3 0 6 0 6-1.500C18 4 14 4 12 8z"/>',
+  code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+  device: '<path d="M3 5h13v9H3zM6 18h7M18 9h3v10h-5"/>',
+  cloud: '<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.500 4.300 4.300 0 0 1 17.500 18z"/>',
+  play: '<path d="M4 5h16v14H4zM10 9l5 3-5 3z"/>',
+  resume: '<path d="M4 12a8 8 0 1 1 2.500 5.800M4 20v-4h4M12 8v4l3 2"/>',
+  folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+  users: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M15.500 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.200.800 3.500 2.700 3.500 5.500"/>',
+  chat: '<path d="M4 5h16v11h-8l-4 4v-4H4zM8 9h8M8 12h5"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
+  role: '<path d="M12 3l7.500 3v5.500c0 4.500-3 7.500-7.500 9.500-4.500-2-7.500-5-7.500-9.500V6zM9 12l2.200 2.200L15.500 10"/>',
+};
+const hcards = (k) => get(k).map((x) => `<div class="hc">${x.icon ? `<svg viewBox="0 0 24 24" aria-hidden="true">${HICON[x.icon]}</svg>` : ''}<b>${x.name}</b><span>${x.text}</span></div>`).join('');
+const APP_MARK = {
+  sw: ['<span class="lg sw" aria-hidden="true">S</span>', '/scenario/'],
+  me: ['<span class="lg me" aria-hidden="true">M</span>', '/editor/'],
+  mb: ['<span class="lg mb" aria-hidden="true">B</span>', '/media/'],
+  sg: ['<span class="lg sg" aria-hidden="true">賽</span>', '/shigoro/'],
+  po: [PO, '/app/'],
+};
+/* トップで使う画像の名前（public/guide/img/ に置く） */
+const topImages = () => ['guide:me-edit', ...get('top.flow.steps').map((x) => x.img), ...get('top.apps.list').map((x) => x.img)];
 function top() {
   return page({
     title: t('top.title'),
@@ -126,6 +152,7 @@ function top() {
       { '@type': 'WebSite', '@id': SITE + '/#site', name: 'Yahibo Studio', alternateName: ['YahiboStudio', 'Yahibo'], url: SITE + '/', inLanguage: 'ja', publisher: { '@id': SITE + '/#org' } },
       ORG,
       ...APPS.map(([d, desc]) => appLd(APP_NAMES[d], '/' + d + '/', desc, { operatingSystem: d === 'shigoro' ? 'Web' : 'Web, Windows, macOS, Linux' })),
+      { '@type': 'FAQPage', mainEntity: get('top.faq.list').map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a.replace(/<[^>]+>/g, '') } })) },
     ),
     desc: t('top.desc'),
     cur: 'top',
@@ -134,20 +161,49 @@ function top() {
   <h1>${t('top.heading')}</h1>
   <p>${t('top.lead')}</p>
   <div class="cta"><a class="b pri xl" href="/app/">${t('top.startBrowser')}</a><a class="b xl" href="/downloads/">${t('top.downloadDesktop')}</a></div>
-  <div class="shot"><div class="bar"><i></i><i></i><i></i><span class="st"><b>Yahibo Studio</b><b>Scenario Writer</b><b>Matsuko Editor</b></span></div><div class="pics"><img src="/guide/img/po-home.webp" alt="${h(t('top.shotAlt.portal'))}" width="1440" height="900"><img src="/guide/img/sw-script.webp" alt="${h(t('top.shotAlt.scenario'))}" width="1440" height="900" loading="lazy"><img src="/guide/img/me-edit.webp" alt="${h(t('top.shotAlt.editor'))}" width="1600" height="960" loading="lazy"></div></div>
+  <div class="hnote">${t('top.note')}</div>
+  <div class="shot"><img src="${himg('guide:me-edit')}" alt="${h(t('top.shotAlt.editor'))}" width="1600" height="960" fetchpriority="high"></div>
+</div></section>
+<section class="sec" id="free"><div class="wrap">
+  ${hhead('free')}
+  <div class="g3">${hcards('top.free.items')}</div>
+</div></section>
+<section class="sec band" id="flow"><div class="wrap">
+  ${hhead('flow')}
+  <ol class="steps">${get('top.flow.steps').map((x) => `<li><span class="z" style="--p:${x.pos};--z:${x.zoom}"><img src="${himg(x.img)}" alt="" width="1440" height="900" loading="lazy" decoding="async"></span><div class="tx"><b>${x.name}</b><span>${x.text}</span></div></li>`).join('')}</ol>
 </div></section>
 <section class="sec" id="apps"><div class="wrap">
-  <h2>${t('top.apps.heading')}</h2><p class="lead">${t('top.apps.lead')}</p>
-  <div class="apps">
-    <div class="app"><span class="lg sw" aria-hidden="true">S</span><h3>Scenario Writer</h3><p>${t('top.apps.scenario')}</p><div class="r"><a class="b pri" href="/scenario/">${t('top.apps.openBrowser')}</a></div></div>
-    <div class="app"><span class="lg me" aria-hidden="true">M</span><h3>Matsuko Editor</h3><p>${t('top.apps.editor')}</p><div class="r"><a class="b pri" href="/editor/">${t('top.apps.openBrowser')}</a><a class="b" href="/downloads/">${t('top.apps.download')}</a></div></div>
-    <div class="app"><span class="lg sg" aria-hidden="true">賽</span><h3>Shigoro</h3><p>${t('top.apps.shigoro')}</p><div class="r"><a class="b pri" href="/shigoro/">${t('top.apps.openBrowser')}</a></div></div>
-    <div class="app">${PO}<h3>Yahibo Studio</h3><p>${t('top.apps.portal')}</p><div class="r"><a class="b pri" href="/app/">${t('top.apps.open')}</a></div></div>
-  </div>
+  ${hhead('apps')}
+  ${get('top.apps.list').map((x) => `<article class="ap"><div class="apt"><div class="aph">${APP_MARK[x.key][0]}<div><h3>${x.name}</h3><span>${x.tag}</span></div></div><p>${x.text}</p><ul>${x.points.map((v) => `<li>${v}</li>`).join('')}</ul><div class="r"><a class="b pri" href="${APP_MARK[x.key][1]}">${t(x.key === 'po' ? 'top.apps.open' : 'top.apps.openBrowser')}</a>${x.key === 'me' ? `<a class="b" href="/downloads/">${t('top.apps.download')}</a>` : ''}</div></div><img src="${himg(x.img)}" alt="${h(x.alt)}" width="1440" height="900" loading="lazy" decoding="async"></article>`).join('\n  ')}
 </div></section>
-<section class="sec band"><div class="wrap">
-  <h2>${t('top.start.heading')}</h2><p class="lead">${t('top.start.lead')}</p>
+<section class="sec band" id="cloud"><div class="wrap">
+  ${hhead('cloud')}
+  <div class="g4">${hcards('top.cloud.items')}</div>
+  <p class="hsub">${t('top.cloud.note')}</p>
+</div></section>
+<section class="sec" id="team"><div class="wrap">
+  ${hhead('team')}
+  <div class="g4">${hcards('top.team.items')}</div>
+  <div class="contest"><div><h2>${t('top.contest.heading')}</h2><p>${t('top.contest.text')}</p></div><div><ul>${get('top.contest.points').map((v) => `<li>${v}</li>`).join('')}</ul><p class="hsub">${t('top.contest.note')}</p></div></div>
+</div></section>
+<section class="oss" id="opensource"><div class="wrap">
+  <h2>${t('top.oss.heading')}</h2><p class="lead">${t('top.oss.text')}</p>
+  <div class="g3">${hcards('top.oss.items')}</div>
+  <div class="cta"><a class="b xl" href="${GITHUB}">${t('top.oss.github')}</a><a class="b xl" href="${GITHUB}/issues">${t('top.oss.issues')}</a></div>
+  <p class="hsub">${t('top.oss.note')}</p>
+</div></section>
+<section class="sec" id="start"><div class="wrap">
+  ${hhead('start')}
   <div class="flow">${get('top.start.steps').map((x) => `<div><b>${x.name}</b><span>${x.text}</span></div>`).join('')}</div>
+  <p class="hmore"><a href="/guide/">${t('top.start.guide')}</a></p>
+</div></section>
+<section class="sec band" id="faq"><div class="wrap faq">
+  <h2>${t('top.faq.heading')}</h2>
+  ${get('top.faq.list').map((x) => `<details><summary>${x.q}</summary><p>${x.a}</p></details>`).join('\n  ')}
+</div></section>
+<section class="sec last"><div class="wrap">
+  <h2>${t('top.last.heading')}</h2>
+  <div class="cta"><a class="b pri xl" href="/app/">${t('top.startBrowser')}</a><a class="b xl" href="/downloads/">${t('top.downloadDesktop')}</a></div>
 </div></section>
 </main>`,
   });
@@ -281,6 +337,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     mkdirSync(join(pub, 'guide', g.slug), { recursive: true });
     writeFileSync(join(pub, 'guide', g.slug, 'index.html'), guidePage(g));
     for (const x of g.secs) for (const n of [x.img, ...(x.phone || [])].filter(Boolean)) copyFileSync(join(root, 'site', 'guide', 'img', n + '.webp'), join(pub, 'guide', 'img', n + '.webp'));
+  }
+  // トップの画像
+  for (const v of topImages()) {
+    const [k, n] = v.split(':');
+    copyFileSync(k === 'home' ? join(root, 'site', 'home', n + '.webp') : join(root, 'site', 'guide', 'img', n + '.webp'), join(pub, himg(v).slice(1)));
   }
   // アプリのページ（同期で置いたもの）：検索結果の説明と canonical を足す
   for (const [d, desc] of APPS) {
