@@ -452,6 +452,9 @@ td.ckc,th.ckc{width:30px;padding-right:0}
 .nta-y{color:#2f7a47}.nta-c{color:#b56a00}.nta-n{color:#c0392b}
 @media(max-width:760px){.cmpw .hd h1{flex-basis:100%}.cmpw .hd .grow{display:none}.ntr{grid-template-columns:minmax(0,1fr) 104px}.ntt{grid-column:1/-1}.ntr select{height:34px}.kwb button{height:34px}}
 @media(prefers-color-scheme:dark){.nta-y{color:#5cc27e}.nta-c{color:#f0b55a}.nta-n{color:#f0645c}}
+/* 確認メモとコンテストの規定を並べる */
+.ntg{display:grid;gap:14px 24px}.ntc{min-width:0;border-top:1px solid var(--dv,var(--line));padding-top:10px}.ntc ul{margin:4px 0 10px;padding-left:1.4em;display:grid;gap:4px}.ntcs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ntcs select{flex:1;min-width:160px;height:28px;padding:0 6px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;border-radius:0}@media (pointer:coarse){.ntcs select{height:34px}}.ntch{display:block;margin-top:4px}
+@media (min-width:1000px){.cmpw .ntg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cmpw .ntc{border-top:0;padding-top:0}}
 /*! Adobe Spectrum design tokens（@adobe/spectrum-tokens 15.9.1）
 Copyright 2026 Adobe
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License.
@@ -1816,6 +1819,43 @@ async function sendKept(key2, make2, opt2, s = localStorage, now2 = Date.now) {
   }
   throw new Error("アップロードできませんでした");
 }
+const MIME = {
+  mp4: "video/mp4",
+  m4v: "video/mp4",
+  mov: "video/mp4",
+  webm: "video/webm",
+  mkv: "video/x-matroska",
+  "3gp": "video/3gpp",
+  mp3: "audio/mpeg",
+  wav: "audio/wav",
+  m4a: "audio/mp4",
+  m4b: "audio/mp4",
+  aac: "audio/aac",
+  ogg: "audio/ogg",
+  oga: "audio/ogg",
+  opus: "audio/ogg",
+  flac: "audio/flac",
+  aif: "audio/aiff",
+  aiff: "audio/aiff",
+  caf: "audio/x-caf",
+  weba: "audio/webm",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp"
+};
+function mimeFor(name) {
+  const m = /\.([a-z0-9]+)$/i.exec(name || "");
+  return m && MIME[m[1].toLowerCase()] || "";
+}
+function typed(b, name) {
+  const t = b.type || "";
+  if (/^(video|audio|image)\//.test(t) && t !== "video/quicktime") return b;
+  const g = mimeFor(name);
+  if (!g) return b;
+  return new File([b], name || "media", { type: g });
+}
 const KEY$1 = "matsuko.gd";
 const AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
 const GSCOPE = "openid email profile https://www.googleapis.com/auth/drive.file";
@@ -2393,6 +2433,48 @@ async function tmPlayUrl(pv, id2) {
   const j = await okJson(await fetch(TEAM.api + "p/" + encodeURIComponent(pv.slice(3)) + "/tplay", { method: "POST", headers: { "content-type": "application/json", "x-pid": t.pid, "x-tok": t.tok }, body: JSON.stringify({ id: id2 }) }));
   return TEAM.api + j.u.replace(/^\/api\//, "");
 }
+let PSW = null;
+function playSw() {
+  if (PSW) return PSW;
+  const p = typeof location !== "undefined" ? location.pathname.match(/^\/(editor|media)(\/|$)/) : null, sw = typeof navigator !== "undefined" && navigator.serviceWorker;
+  if (!p || !sw || !/^https?:$/.test(location.protocol)) return Promise.resolve(false);
+  const wait2 = (f) => new Promise((ok) => {
+    const t = setTimeout(() => ok(false), 6e3);
+    f((v) => {
+      clearTimeout(t);
+      ok(v);
+    });
+  });
+  PSW = wait2(async (ok) => {
+    try {
+      sw.addEventListener("message", (e) => {
+        if (e.data && e.data.playToken && e.ports[0]) token("gd").then((at2) => e.ports[0].postMessage({ at: at2 }), () => e.ports[0].postMessage({ at: "" }));
+      });
+      if (!sw.controller) sw.addEventListener("controllerchange", () => ok(true), { once: true });
+      await sw.register("/play-sw.js", { scope: "/" + p[1] + "/" });
+      if (sw.controller) ok(true);
+    } catch (e) {
+      ok(false);
+    }
+  }).then((v) => {
+    if (!v) PSW = null;
+    return v;
+  });
+  return PSW;
+}
+const PLAY_MAX = 60 * 1048576;
+async function cloudPlayUrl(pv, x, onp) {
+  if (isTm(pv)) return tmPlayUrl(pv, x.id);
+  if (pv === "od") {
+    const m = await okJson(await req("od", GRAPH + "/me/drive/items/" + encodeURIComponent(x.id))), u = m["@microsoft.graph.downloadUrl"];
+    if (u) return u;
+  } else {
+    await token(pv);
+    if (await playSw()) return "/play/gd/" + encodeURIComponent(x.id) + "?s=" + (+x.size || 0) + "&t=" + encodeURIComponent(typed(new Blob([]), x.name || "").type || "");
+  }
+  if ((+x.size || 0) > PLAY_MAX) throw new Error("このブラウザでは、60 MB を超えるファイルは読み込んでから再生してください");
+  return URL.createObjectURL(typed(await cloudBlob(pv, x.id, onp), x.name || ""));
+}
 async function gList(pv, lib) {
   const files2 = [], root = await gRoot(pv, false), seen2 = {};
   const F2 = "id,name,size,modifiedTime,mimeType,thumbnailLink" + (isTm(pv) ? ",description,createdTime,appProperties" : "");
@@ -2720,43 +2802,6 @@ function bindPlayerCtl(root, el) {
     else el.pause();
   });
   upd();
-}
-const MIME = {
-  mp4: "video/mp4",
-  m4v: "video/mp4",
-  mov: "video/mp4",
-  webm: "video/webm",
-  mkv: "video/x-matroska",
-  "3gp": "video/3gpp",
-  mp3: "audio/mpeg",
-  wav: "audio/wav",
-  m4a: "audio/mp4",
-  m4b: "audio/mp4",
-  aac: "audio/aac",
-  ogg: "audio/ogg",
-  oga: "audio/ogg",
-  opus: "audio/ogg",
-  flac: "audio/flac",
-  aif: "audio/aiff",
-  aiff: "audio/aiff",
-  caf: "audio/x-caf",
-  weba: "audio/webm",
-  png: "image/png",
-  jpg: "image/jpeg",
-  jpeg: "image/jpeg",
-  gif: "image/gif",
-  webp: "image/webp"
-};
-function mimeFor(name) {
-  const m = /\.([a-z0-9]+)$/i.exec(name || "");
-  return m && MIME[m[1].toLowerCase()] || "";
-}
-function typed(b, name) {
-  const t = b.type || "";
-  if (/^(video|audio|image)\//.test(t) && t !== "video/quicktime") return b;
-  const g = mimeFor(name);
-  if (!g) return b;
-  return new File([b], name || "media", { type: g });
 }
 const MAIN = "S1";
 const copy$1 = (v) => JSON.parse(JSON.stringify(v));
@@ -15700,6 +15745,28 @@ const WORKS_ACT = {
     }
   }
 };
+const MAT = {
+  jh: {
+    n: "N コン（中学校）",
+    r: "第43回（2026年）",
+    u: [{ t: "インターネットのフリー素材は、このコンテストで使えることを利用規約などで示せるものを使う", k: "contest" }, { t: "「著作権フリー」の CD も、使い方によってはフリーにならない。使用条件を必ず確認する", k: "contest" }, { t: "地図・写真・グラフ・キャラクターなども、事前に権利者の許可を得る" }],
+    d: ["台本の最後に、使用した著作物を記入", "配布元のサイト名と URL（エントリーの時点でリンクが有効なもの）", "使用できることを示す書類（利用規約のコピーなど）"]
+  },
+  hs: {
+    n: "N コン（高校）",
+    r: "第73回（2026年）",
+    u: [{ t: "インターネットの素材で使えるのは、委員会が認めた配布元のもの、正式に契約（購入・登録など）した音楽・効果音、官庁の素材、Google マップ・Google Earth、国土地理院の地図など", k: "contest" }, { t: "画像や動画の一般の素材サイトは、上の範囲に入っていない", k: "contest" }, { t: "ストリートビューは使えない" }, { t: "「著作権フリー」の素材も、使用条件を判断できないときは使わない", k: "contest" }, { t: "レンタル店や図書館などで借りた音源は使えない" }],
+    d: ["契約したことが分かるもの（領収書、登録の画面のコピーなど）", "使用条件のコピー、または許諾を得たことが分かる書類（外国語は、必要な所の日本語訳も）", "番組進行表（様式2-2・2-3）への記入"]
+  },
+  un: {
+    n: "NHK全国大学放送コンテスト",
+    r: "第43回（2026年）",
+    u: [{ t: "制作と出品に必要な許可を、応募者がすべて得る。審査や発表での公開と、YouTube での公開を含む", k: "contest" }, { t: "効果音・音楽・インサートなどに、生成 AI で作った素材は使えない" }],
+    d: ["「利用著作物一覧表」に、使ったものをすべて記入", "許諾の申請と回答の書類のコピー（手続きが必要なとき）"]
+  },
+  sb: { n: "総文祭（放送部門）", r: "第50回（2026年）", u: [{ t: "著作権・肖像権などの許諾が必要なときは、参加校が所定の手続きを行う", k: "contest" }], d: ["手続きをした書類（提出の方法は、要項で確認）"] },
+  ff: { n: "FFC学生ドキュメンタリー映画祭", r: "第6回（2026年）", u: [{ t: "ほかの人の著作物や肖像を使うときは、許諾を得る", k: "contest" }], d: ["許諾の証明書類"] }
+};
 let X = null;
 let pick = "";
 let open = null;
@@ -15747,6 +15814,19 @@ function pagesBox(sc, s, ed) {
   }).join("") + "</ul>" : "") + (ed ? '<div class="row">' + X.btn("ntPage", sc + "|" + s.id, "ページを追加…") + "</div>" : "") + "</div>";
 }
 const short = (t) => t.length > 70 ? t.slice(0, 70) + "…" : t;
+const CKEY = "ymb.ctm";
+const ctm = () => {
+  try {
+    const v = localStorage.getItem(CKEY) || "";
+    return MAT[v] ? v : "";
+  } catch (e) {
+    return "";
+  }
+};
+function ctBox(o, ed) {
+  const k = ctm(), m = MAT[k], q2 = o["q.contest"], a = q2 ? q2.v.v : "";
+  return '<div class="ntc"><label class="ntcs"><span>コンテストの規定</span><select data-ch="ntCt"><option value="">選択しない</option>' + Object.keys(MAT).map((x) => '<option value="' + x + '"' + (x === k ? " selected" : "") + ">" + X.h(MAT[x].n) + "</option>").join("") + "</select></label>" + (!m ? "" : '<p class="mu">' + X.h(m.r) + "の素材に関する規定の要約</p><ul>" + m.u.map((x) => "<li>" + X.h(x.t) + "</li>").join("") + '</ul><b class="ntch">添付・記入するもの</b><ul>' + m.d.map((x) => "<li>" + X.h(x) + "</li>").join("") + "</ul>" + (a === "n" ? '<div class="warnbox">この規約は「コンテスト・放送」が不可と記録されています</div>' : a === "y" || !ed ? "" : '<p class="mu">「コンテスト・放送」を、' + (a === "c" ? "条件と照らし合わせて確認してください" : "確認メモに記録してください") + "</p>") + '<p class="mu">提出の前に、公式の要項で確認してください</p>') + "</div>";
+}
 function noteBox(sc, site, ed, view) {
   const l = (X.st.latest[sc] || {})[site], o = (X.st.notes[sc] || {})[site] || {}, any2 = ASK.some(([k]) => o["q." + k]) || o.memo;
   if (!ed && !any2) return "";
@@ -15755,10 +15835,10 @@ function noteBox(sc, site, ed, view) {
   const sh = !view || (open == null ? innerWidth > 760 : open), sum = sh ? "" : '<span class="mu">' + (ASK.filter(([k]) => o["q." + k] && o["q." + k].v.v).length + " / " + ASK.length + " 件を記録") + "</span>";
   const hd = '<section class="ntb"><div class="sh">' + (view ? '<button class="ntf0" data-a="ntOpen" aria-expanded="' + sh + '"><span>' + (sh ? "▼" : "▶") + "</span>確認メモ</button>" + sum : "<h2>確認メモ</h2>") + "</div>";
   if (!sh) return hd + "</section>";
-  return hd + (old ? '<div class="warnbox">確認したあとに、規約の新しい写しが保存されています。もう一度確認してください</div>' : "") + ASK.map(([k, t]) => {
+  return hd + '<div class="ntg"><div>' + (old ? '<div class="warnbox">確認したあとに、規約の新しい写しが保存されています。もう一度確認してください</div>' : "") + ASK.map(([k, t]) => {
     const q2 = o["q." + k], v = q2 ? q2.v : { v: "" };
     return '<div class="ntr"><label for="nt-' + k + '">' + t + "</label>" + (ed ? '<select id="nt-' + k + '" data-ch="ntAns" data-k="' + X.h(id2 + "|" + k) + '">' + ANS.map(([a, b]) => '<option value="' + a + '"' + (a === v.v ? " selected" : "") + ">" + b + "</option>").join("") + "</select>" : '<b class="nta-' + (v.v || "x") + '">' + ansLabel(v.v) + "</b>") + '<div class="ntt">' + (v.t ? '<button class="lnkb ntq" data-a="ntGo" data-v="' + X.h(id2 + "|" + k) + '" title="' + X.h(v.t) + '">「' + X.h(short(v.t)) + "」</button>" : "") + (ed && view ? '<button class="lnkb" data-a="ntPick" data-v="' + X.h(k) + '">' + (pick === k ? "選択をやめる" : v.t ? "根拠を変更" : "根拠を選択") + "</button>" : "") + (ed && v.t ? '<button class="lnkb" data-a="ntClr" data-v="' + X.h(id2 + "|" + k) + '">根拠を削除</button>' : "") + "</div></div>";
-  }).join("") + (ed ? '<textarea class="ntm" rows="2" maxlength="2000" data-ch="ntMemo" data-k="' + X.h(id2) + '" aria-label="メモ" placeholder="メモ">' + X.h(o.memo ? o.memo.v : "") + "</textarea>" : o.memo ? '<div class="val pre">' + X.h(o.memo.v) + "</div>" : "") + '<p class="mu ntf">' + (last2 ? "最後の変更：" + X.h([last2.byName, X.day(last2.at)].filter(Boolean).join("　")) : "ご自身で規約を読んで判断した結果を記録します") + "</p></section>";
+  }).join("") + (ed ? '<textarea class="ntm" rows="2" maxlength="2000" data-ch="ntMemo" data-k="' + X.h(id2) + '" aria-label="メモ" placeholder="メモ">' + X.h(o.memo ? o.memo.v : "") + "</textarea>" : o.memo ? '<div class="val pre">' + X.h(o.memo.v) + "</div>" : "") + '<p class="mu ntf">' + (last2 ? "最後の変更：" + X.h([last2.byName, X.day(last2.at)].filter(Boolean).join("　")) : "ご自身で規約を読んで判断した結果を記録します") + "</p></div>" + ctBox(o, ed) + "</div></section>";
 }
 function noteSum(sc, site) {
   const o = (X.st.notes[sc] || {})[site] || {};
@@ -15807,6 +15887,14 @@ function notesChange(k, el) {
   if (k === "ntAns") {
     const p = parse(el.dataset.k), q2 = noteOf(p.sc, p.site, "q." + p.k), t = q2 && q2.v.t;
     save(p.sc, p.site, "q." + p.k, el.value || t ? Object.assign({ v: el.value }, t ? { t, c: q2.v.c, s: q2.v.s } : {}) : null);
+    return true;
+  }
+  if (k === "ntCt") {
+    try {
+      localStorage.setItem(CKEY, el.value);
+    } catch (e) {
+    }
+    X.draw();
     return true;
   }
   if (k === "ntMemo") {
@@ -16683,13 +16771,14 @@ function cloudPrev(x) {
   return '<div class="mprev k-' + c + '">' + svg(c === "visual" ? "image" : c === "se" ? "bell" : "note") + "<span>" + h(st.cprev[x.key] === "" ? "読み込んでいます…" : EXT(x.name)) + "</span></div>";
 }
 async function cloudPreview(x) {
-  if (x && tmX(x) && st.cprev[x.key] == null && /^(映像|音声)$/.test(x.kind)) {
+  if (x && x.cloud && st.cprev[x.key] == null && /^(映像|音声)$/.test(x.kind)) {
     st.cprev[x.key] = "";
     try {
-      st.cprev[x.key] = await tmPlayUrl(x.cloud.pv, x.cloud.id);
+      st.cprev[x.key] = await cloudPlayUrl(x.cloud.pv, { id: x.cloud.id, name: x.name, size: x.size });
     } catch (e) {
       delete st.cprev[x.key];
-      toast("再生できませんでした：" + (e.message || e));
+      const m = cloudErr(e, x.cloud.pv);
+      if (m !== "cancel") toast("再生できませんでした：" + m);
     }
     draw();
     return;
