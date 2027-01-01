@@ -55298,10 +55298,10 @@ function ensure() {
   });
   return box$2;
 }
-var PK = "matsuko.tipPos";
+var PK$1 = "matsuko.tipPos";
 function getPos() {
   try {
-    var p = JSON.parse(localStorage.getItem(PK) || "null");
+    var p = JSON.parse(localStorage.getItem(PK$1) || "null");
     return p && typeof p.x === "number" && typeof p.y === "number" ? p : null;
   } catch (e) {
     return null;
@@ -55345,7 +55345,7 @@ function drag$2(b4) {
       p.x = Math.round(p.h === "l" ? q2.left : W2 - q2.right);
       p.y = Math.round(p.v === "t" ? q2.top : H2 - q2.bottom);
       try {
-        localStorage.setItem(PK, JSON.stringify(p));
+        localStorage.setItem(PK$1, JSON.stringify(p));
       } catch (e2) {
       }
       place$6();
@@ -55358,7 +55358,7 @@ function drag$2(b4) {
 }
 function resetTipPos() {
   try {
-    localStorage.removeItem(PK);
+    localStorage.removeItem(PK$1);
   } catch (e) {
   }
   place$6();
@@ -82459,7 +82459,7 @@ function init$g() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.59.0（ブラウザ版）"], ["更新日時", "2027/01/01 09:51"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.59.0（ブラウザ版）"], ["更新日時", "2027/01/01 09:55"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -107087,6 +107087,10 @@ function fillRange(root) {
   }
 }
 const toSize = (v) => Math.max(1, Math.round(Math.pow(v / 100, 2) * 149 + 1)), fromSize = (s) => Math.round(Math.sqrt((s - 1) / 149) * 100);
+function darkOf(el2) {
+  const m = (getComputedStyle(el2).color.match(/[\d.]+/g) || []).map(Number);
+  return m[0] * 0.3 + m[1] * 0.6 + m[2] * 0.1 > 128;
+}
 function lineSync(D2) {
   const s = D2.set, t2 = s.tool, el2 = D2.el, q2 = (x) => el2.querySelector(x), c = s[t2], gap = t2 === "fill";
   const rs = q2("[data-ydr=s]"), ro2 = q2("[data-ydr=o]");
@@ -108314,7 +108318,7 @@ const light = (f2) => {
   }
 }, dark = () => !!D$1 && D$1.dk && !LT, BG = () => dark() ? "#141414" : "#fff", FG = () => dark() ? "#ebebeb" : INK, LINE = () => dark() ? "#a8a8a8" : "#6e6e6e", LW = 4;
 const VIS = /* @__PURE__ */ new Map();
-function vis(c) {
+function vis$1(c) {
   let v = VIS.get(c);
   if (v) return v;
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
@@ -108347,13 +108351,13 @@ function onCard(i) {
   if (v === void 0) D$1.ovm.set(i, v = over(i.x + i.w / 2, i.y + i.h / 2, i.z));
   return v;
 }
-const tone = (i, src2 = i) => dark() && !onCard(src2) ? vis(i.c) : i.c;
-function shade() {
+const tone = (i, src2 = i) => dark() && !onCard(src2) ? vis$1(i.c) : i.c;
+function shade$1() {
   if (!D$1 || D$1.wait || !D$1.el) return;
-  const m = (getComputedStyle(D$1.el).color.match(/[\d.]+/g) || []).map(Number), v = m[0] * 0.3 + m[1] * 0.6 + m[2] * 0.1 > 128;
+  const v = darkOf(D$1.el);
   if (D$1.dk === v) return;
   D$1.dk = v;
-  D$1.vis = v ? vis : null;
+  D$1.vis = v ? vis$1 : null;
   D$1.base = null;
   D$1.tc = null;
   D$1.sig = "";
@@ -108363,12 +108367,12 @@ function shade() {
     dirty$1();
   }
 }
-let WT = false;
-function watch() {
-  if (WT) return;
-  WT = true;
-  new MutationObserver(shade).observe(document.documentElement, { attributes: true });
-  matchMedia("(prefers-color-scheme:dark)").addEventListener("change", shade);
+let WT$1 = false;
+function watch$1() {
+  if (WT$1) return;
+  WT$1 = true;
+  new MutationObserver(shade$1).observe(document.documentElement, { attributes: true });
+  matchMedia("(prefers-color-scheme:dark)").addEventListener("change", shade$1);
 }
 function draw$1(g2, i, src2) {
   g2.save();
@@ -108605,7 +108609,7 @@ function frame$1() {
         x = Math.max(x, q2[0]);
         y = Math.max(y, q2[1]);
       }
-      if (!over((a + x) / 2, (b4 + y) / 2, 1 / 0)) c = vis(c);
+      if (!over((a + x) / 2, (b4 + y) / 2, 1 / 0)) c = vis$1(c);
     }
     paint(g2, { ...L2.k, c, p }, Infinity, Infinity);
   }
@@ -109026,8 +109030,8 @@ async function open$1(h2, id2, srv) {
   D$1.name = D$1.nm.value = meta2.name;
   if (!/^(note|text|shape|pen|pencil|ptr|link|frame)$/.test(D$1.set.tool)) D$1.set.tool = "pen";
   D$1.wait = false;
-  watch();
-  shade();
+  watch$1();
+  shade$1();
   if (D$1.co) {
     who$1(D$1);
     if (D$1.net) say(D$1, D$1.net, true);
@@ -109541,7 +109545,7 @@ function ui$1() {
   q2("[data-yd=undo]").disabled = !D$1.ta && D$1.hi <= 0;
   q2("[data-yd=redo]").disabled = !!D$1.ta || D$1.hi >= D$1.H.length;
   const S2 = D$1.ta ? [] : ids().map((id2) => D$1.items[id2]), lk2 = theLink(), pen2 = S2.every((i) => /^(text|ink|shape)$/.test(i.k)), inq = S2.length > 0 && S2.every((i) => i.q !== void 0), n = S2.filter((i) => i.k === "note").length, sw = (a, c, x, on2) => `<button type="button" class="ydcs" data-yd="${a}" data-l="${c}" style="background:${x[1]}" title="${x[0]}" aria-label="色：${x[0]}" aria-pressed="${on2}"></button>`, all2 = (c) => S2.every((i) => i.c === c), b4 = q2(".ydb");
-  const html2 = S2.length ? (n === S2.length ? Object.entries(NOTE).map(([k, x]) => sw("nc", k, x, all2(k))).join("") + '<i class="yds"></i>' : pen2 ? COL.map((c, k) => sw("ic", c, [(D$1.dk ? ["白", "グレー", "濃いグレー", "赤", "青"] : ["黒", "グレー", "薄いグレー", "赤", "青"])[k], D$1.dk ? vis(c) : c], all2(c))).join("") + '<i class="yds"></i>' : "") + (S2.length === 1 && /note|text|frame/.test(S2[0].k) ? btn("edit", "pen", S2[0].k === "frame" ? "名前を変更（Enter）" : "文を編集（Enter）") : "") + (S2.some(canLink) ? btn(inq ? "sout" : "sin", inq ? "seqx" : "seq", inq ? "順番から削除" : "順番に追加") : "") + btn("cv", "conv", "変換（M）") + btn("copy", "copy", "コピー（Ctrl+C）") + btn("dup", "dup", "複製（Ctrl+D）") + btn("front", "front", "最前面へ（]）") + btn("rear", "rear", "最背面へ（[）") + btn("del", "clr", "削除（Delete）") : lk2 ? btn("turn", "turn", "向きを反対にする") + btn("del", "clr", "線を削除（Delete）") : t2 === "ptr" && D$1.pasteBar ? '<button type="button" class="b" data-yd="paste">貼り付け</button>' : t2 === "link" ? `<span>${D$1.lk ? "つなぐ先のカードを選びます" : "カードからカードへドラッグします"}</span>` : t2 === "shape" ? [["line", "直線"], ["arrow", "矢印"], ["rect", "四角"], ["oval", "円"]].map(([k, x]) => btn("k-" + k, k, x, ` aria-pressed="${s.shape.k === k}"`)).join("") : t2 === "note" ? Object.entries(NOTE).map(([k, x]) => sw("nc", k, x, s.nc === k)).join("") : "";
+  const html2 = S2.length ? (n === S2.length ? Object.entries(NOTE).map(([k, x]) => sw("nc", k, x, all2(k))).join("") + '<i class="yds"></i>' : pen2 ? COL.map((c, k) => sw("ic", c, [(D$1.dk ? ["白", "グレー", "濃いグレー", "赤", "青"] : ["黒", "グレー", "薄いグレー", "赤", "青"])[k], D$1.dk ? vis$1(c) : c], all2(c))).join("") + '<i class="yds"></i>' : "") + (S2.length === 1 && /note|text|frame/.test(S2[0].k) ? btn("edit", "pen", S2[0].k === "frame" ? "名前を変更（Enter）" : "文を編集（Enter）") : "") + (S2.some(canLink) ? btn(inq ? "sout" : "sin", inq ? "seqx" : "seq", inq ? "順番から削除" : "順番に追加") : "") + btn("cv", "conv", "変換（M）") + btn("copy", "copy", "コピー（Ctrl+C）") + btn("dup", "dup", "複製（Ctrl+D）") + btn("front", "front", "最前面へ（]）") + btn("rear", "rear", "最背面へ（[）") + btn("del", "clr", "削除（Delete）") : lk2 ? btn("turn", "turn", "向きを反対にする") + btn("del", "clr", "線を削除（Delete）") : t2 === "ptr" && D$1.pasteBar ? '<button type="button" class="b" data-yd="paste">貼り付け</button>' : t2 === "link" ? `<span>${D$1.lk ? "つなぐ先のカードを選びます" : "カードからカードへドラッグします"}</span>` : t2 === "shape" ? [["line", "直線"], ["arrow", "矢印"], ["rect", "四角"], ["oval", "円"]].map(([k, x]) => btn("k-" + k, k, x, ` aria-pressed="${s.shape.k === k}"`)).join("") : t2 === "note" ? Object.entries(NOTE).map(([k, x]) => sw("nc", k, x, s.nc === k)).join("") : "";
   if (b4.dataset.h !== html2) {
     b4.dataset.h = html2;
     b4.innerHTML = html2;
@@ -110786,6 +110790,7 @@ async function open(h2, id2 = null, meta2 = null) {
     D.ly.hidden = D.nf.hidden = true;
     D.el.querySelector("[data-yd=lay]").setAttribute("aria-expanded", false);
   };
+  watch();
   bind();
   ui();
   D.ro = new ResizeObserver(size);
@@ -110848,6 +110853,7 @@ async function load(id2, from2) {
   me2.prev = null;
   me2.busy--;
   under();
+  shade();
   dirty();
   fit();
   ui();
@@ -111172,6 +111178,56 @@ const go = (d) => hop(async (me2) => {
   }
   await load(L2[j2]);
 });
+const PK = [20, 235];
+function vis(c) {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
+  if (!m) return c;
+  const a = m.slice(1).map((x) => parseInt(x, 16) / 255), lum = (v) => v[0] * 0.3 + v[1] * 0.59 + v[2] * 0.11, l = 1 - lum(a), b4 = a.map((x) => x + l - lum(a)), lo = Math.min(...b4), hi = Math.max(...b4);
+  const o = b4.map((x) => lo < 0 ? l + (x - l) * l / (l - lo) : hi > 1 ? l + (x - l) * (1 - l) / (hi - l) : x);
+  return "#" + o.map((x) => Math.min(PK[1], Math.max(PK[0], Math.round(x * 255))).toString(16).padStart(2, "0")).join("");
+}
+function night(g2, x, y, w, h2) {
+  const X2 = Math.ceil(x), Y = Math.ceil(y), X1 = Math.floor(x + w), Y12 = Math.floor(y + h2), x0 = Math.max(0, X2), y0 = Math.max(0, Y), W2 = Math.min(D.cv.width, X1) - x0, H2 = Math.min(D.cv.height, Y12) - y0;
+  if (W2 < 1 || H2 < 1) return;
+  const t2 = D.nt = D.nt && D.nt.width === W2 && D.nt.height === H2 ? D.nt : mk(W2, H2), q2 = t2.getContext("2d");
+  q2.clearRect(0, 0, W2, H2);
+  q2.drawImage(D.cv, x0, y0, W2, H2, 0, 0, W2, H2);
+  g2.save();
+  g2.setTransform(1, 0, 0, 1, 0, 0);
+  const op = (o, c) => {
+    g2.globalCompositeOperation = o;
+    g2.fillStyle = c;
+    g2.fillRect(x0, y0, W2, H2);
+  };
+  op("difference", "#fff");
+  g2.globalCompositeOperation = "hue";
+  g2.drawImage(t2, x0, y0);
+  op("lighten", "#141414");
+  op("darken", "#ebebeb");
+  g2.globalCompositeOperation = "source-over";
+  const e = Math.max(1, Math.round(D.k));
+  for (const r of [[X2 - e, Y - e, X1 - X2 + e * 2, e], [X2 - e, Y12, X1 - X2 + e * 2, e], [X2 - e, Y, e, Y12 - Y], [X1, Y, e, Y12 - Y]]) {
+    g2.clearRect(...r);
+    g2.fillStyle = "#4a4a4a";
+    g2.fillRect(...r);
+  }
+  g2.restore();
+}
+function shade() {
+  if (!D || !D.el) return;
+  const v = !!D.doc && !D.doc.bg && darkOf(D.el);
+  if (v === !!D.vis) return;
+  D.vis = v ? vis : null;
+  ui();
+  dirty();
+}
+let WT = false;
+function watch() {
+  if (WT) return;
+  WT = true;
+  new MutationObserver(shade).observe(document.documentElement, { attributes: true });
+  matchMedia("(prefers-color-scheme:dark)").addEventListener("change", shade);
+}
 function size() {
   if (!D) return;
   const r = D.box.getBoundingClientRect(), k = Math.min(3, devicePixelRatio || 1);
@@ -111243,6 +111299,7 @@ function frame() {
     if (l === A2 && L2 && L2.k.t !== "era" && L2.k.p.length) paint(g2, { ...L2.k, o: L2.k.o * o, p: L2.more ? L2.k.p.concat(L2.more) : L2.k.p }, W2, H2);
   }
   g2.restore();
+  if (D.vis) night(g2, k * v.x, k * v.y, k * v.s * W2, k * v.s * H2);
   g2.setTransform(k, 0, 0, k, 0, 0);
   const scr = (z) => [z[0] * v.s + v.x, z[1] * v.s + v.y];
   guides(g2, scr);
@@ -111553,7 +111610,7 @@ function fitText() {
   if (!t2) return;
   const { k } = D.tk, z = D.v.s;
   const [w] = textBox({ ...k, x: t2.value || "　" });
-  Object.assign(t2.style, { left: k.p[0] / 10 * z + D.v.x + "px", top: k.p[1] / 10 * z + D.v.y + "px", color: k.c, font: `${k.s}px ${FONT}`, lineHeight: LH, width: w + k.s * 1.2 + "px", height: t2.value.split("\n").length * k.s * LH + "px", transform: `scale(${z})` });
+  Object.assign(t2.style, { left: k.p[0] / 10 * z + D.v.x + "px", top: k.p[1] / 10 * z + D.v.y + "px", color: D.vis ? D.vis(k.c) : k.c, font: `${k.s}px ${FONT}`, lineHeight: LH, width: w + k.s * 1.2 + "px", height: t2.value.split("\n").length * k.s * LH + "px", transform: `scale(${z})` });
 }
 function endText(cancel2) {
   const t2 = D.ta;
@@ -112300,6 +112357,7 @@ const draw = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty
   play: play$1,
   read,
   secOf,
+  vis,
   who,
   write
 }, Symbol.toStringTag, { value: "Module" }));
