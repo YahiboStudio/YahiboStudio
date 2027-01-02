@@ -2223,7 +2223,7 @@ html.phone .whip{width:26px;height:36px}html.phone .pr.prx{grid-template-columns
 .ki path{fill:var(--tx2)}.kd.sel .ki path{fill:var(--kfh)}.ki.at path{fill:var(--tx)}.kfxt{position:absolute;color:var(--xp);font:11px ui-monospace,monospace;white-space:nowrap;pointer-events:none}
 html.touch .fxl .c-sw .tb2{width:22px}html.touch .fxtb{width:36px;height:32px}html.touch .fxtools{height:40px}html.touch .fxbar{height:42px}html.touch .fxpr .fxnv{width:24px;height:30px}html.touch .fxtw{width:24px;height:30px}html.touch .fxl .c-sw{width:70px}
 .fxpr.fxgh{box-shadow:none!important;border-radius:0}
-.fxtop>.fxlib{width:var(--fxh);box-sizing:border-box}
+.fxtop>.fxlib{width:var(--fxh);box-sizing:border-box;border-right:1px solid var(--ln)!important}.fxtop>.pn.r{border-left:1px solid var(--ln)!important}
 /* 幅に余裕があるときは、一覧を 2 列に */
 .fxlib>.scroll{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));align-content:start}.fxlib>.scroll>:not(.li){grid-column:1/-1}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
@@ -91384,7 +91384,7 @@ function init$g() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.60.0（ブラウザ版）"], ["更新日時", "2027/01/02 22:08"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.60.0（ブラウザ版）"], ["更新日時", "2027/01/02 22:10"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
