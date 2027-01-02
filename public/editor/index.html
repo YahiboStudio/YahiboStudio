@@ -2223,9 +2223,10 @@ html.phone .whip{width:26px;height:36px}html.phone .pr.prx{grid-template-columns
 .ki path{fill:var(--tx2)}.kd.sel .ki path{fill:var(--kfh)}.ki.at path{fill:var(--tx)}.kfxt{position:absolute;color:var(--xp);font:11px ui-monospace,monospace;white-space:nowrap;pointer-events:none}
 html.touch .fxl .c-sw .tb2{width:22px}html.touch .fxtb{width:36px;height:32px}html.touch .fxtools{height:40px}html.touch .fxbar{height:42px}html.touch .fxpr .fxnv{width:24px;height:30px}html.touch .fxtw{width:24px;height:30px}html.touch .fxl .c-sw{width:70px}
 .fxpr.fxgh{box-shadow:none!important;border-radius:0}
-.fxtop>.fxlib{width:var(--fxh);box-sizing:border-box;border-right:1px solid var(--ln)!important}.fxtop>.pn.r{border-left:1px solid var(--ln)!important}
+.fxtop>.fxlib{width:var(--fxh);box-sizing:border-box;border-right:1px solid var(--ln)!important}.fxtop>.pn.r,.fxmain>.pn.r{border-left:1px solid var(--ln)!important}
 /* 幅に余裕があるときは、一覧を 2 列に */
 .fxlib>.scroll{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));align-content:start}.fxlib>.scroll>:not(.li){grid-column:1/-1}
+.fxmain{flex:1;min-height:0;display:flex}.fxcol{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 /*! 98.css 0.1.21 を、テーマ「レトロ」（data-skin="win95"）のときだけ効くように書き換えたもの。scripts/skin98.mjs で作る。直接は直さない
 Modifications by Yahibo Studio: selectors are scoped to :root[data-skin="win95"], button styles are applied to the app own button classes without their minimum sizes, some rules (headings, tables, tree view, label-based checkboxes, windows, title bars, tabs) are omitted, fonts are embedded as data URLs.
 
@@ -50228,7 +50229,7 @@ function init$Z() {
       head: ph("プレビュー", '<span class="x">' + h(clipName$1(c)) + '</span><span class="seg">' + btn$2("適用前", "ba", "before", "s" + (after ? "" : " on")) + btn$2("適用後", "ba", "after", "s" + (after ? " on" : "")) + "</span>" + guideBtn()),
       mon: '<div class="mon' + monCls3() + '" ' + pvh("fxP", 290) + '"><canvas data-prog ' + canvasAttrs() + " " + pvh("fxP", 270) + ';width:auto;aspect-ratio:var(--ar,16/9);max-width:100%;object-fit:contain;display:block"></canvas>' + (c && ((isVideoClip(c) || c.fc) && HOST || selList(c).length || pathList(c).length || S.pmDraw && S.pmDraw.cid === c.id || c.type === "adj" && (c.maskS === "path" || S.pDraw && S.pDraw.cid === c.id)) ? '<canvas data-trov="' + c.id + '" style="position:absolute;' + (S.trSel || S.pDraw && S.pDraw.cid === c.id ? "cursor:crosshair" : S.trDets && S.trDets.cid === c.id || c.fc && c.fcT === "sel" ? "cursor:pointer" : "pointer-events:none") + '"></canvas>' : "") + canvas3() + vsplitter("fxP") + "</div>",
       mid: '<span class="mid">' + ibtn("inPt", "イン点を設定（I キー）", "pin") + ibtn("outPt", "アウト点を設定（O キー）", "pout") + '<span class="vsep"></span>' + ibtn("toStart", "前のカットへ", "fxPrevCut") + ibtn("back", "1フレーム戻る（←）", "fb") + playBtn(E.playing) + ibtn("fwd", "1フレーム進む（→）", "ff") + ibtn("nextCut", "次のカットへ", "fxNextCut") + ramBtn() + '<span class="vsep"></span>' + ibtn("split", "再生ヘッドで分割" + (fxNew() ? "（Ctrl＋K）" : "（S キー）"), "split") + "</span>",
-      ins: insClosed() ? '<div class="pn r insc"><button class="ib" aria-label="エフェクトコントロールを開く" title="エフェクトコントロールを開く"' + A("insToggle") + ">" + ic("chevL", 16) + '</button><span class="vt">エフェクトコントロール</span></div>' : '<div class="pn r" style="width:' + insWidth() + 'px">' + ph("エフェクトコントロール", '<span class="x">' + h(clipName$1(c)) + '</span><button class="ib" aria-label="エフェクトコントロールを閉じる" title="エフェクトコントロールを閉じる"' + A("insToggle") + ">" + ic("chevR", 16) + "</button>") + '<div class="scroll">' + controls(c) + "</div></div>"
+      ins: insClosed() ? '<div class="pn r insc"><button class="ib" aria-label="エフェクトコントロールを開く" title="エフェクトコントロールを開く"' + A("insToggle") + ">" + ic("chevL", 16) + '</button><span class="vt">エフェクトコントロール</span></div>' : '<div class="pn r" style="width:' + insWidth() + 'px">' + ph("エフェクトコントロール", '<span class="x">' + h(clipName$1(c)) + "</span>" + (fxNew() ? tallBtn() : '<button class="ib" aria-label="エフェクトコントロールを閉じる" title="エフェクトコントロールを閉じる"' + A("insToggle") + ">" + ic("chevR", 16) + "</button>")) + '<div class="scroll">' + controls(c) + "</div></div>"
     };
     if (fxNew()) return layout(c, q2);
     return '<div class="pn l" style="width:' + pw("fxL") + 'px">' + splitter("fxL", "l") + q2.lib + '</div><div class="pc">' + q2.head + q2.bar + q2.mon + '<div class="tp"><span class="row tpl"><span class="tc" data-time="edit">' + tc(S.t.edit) + "</span>" + (onPhone$1() ? "" : '<select class="inp" data-in="fxWs" aria-label="ワークスペース" title="ワークスペース"><option value="new">標準</option><option value="old" selected>以前の配置</option></select>') + (onPhone$1() && tlMode() === "kf" ? "" : tlTools()) + seqBtn() + "</span>" + q2.mid + '<span class="end"></span></div>' + lowerArea(c) + "</div>" + q2.ins;
@@ -83963,8 +83964,13 @@ function toolbar(bar) {
 function tlBar(c) {
   return '<div class="fxbar"><span class="tc fxbig" data-time="edit">' + tc(S.t.edit) + "</span>" + seqBtn() + '<input class="inp" type="search" data-in="fxTq" value="' + h(S.fxTq || "") + '" placeholder="項目を検索" aria-label="項目を検索"><button class="ib tlib' + (S.snap ? " on" : "") + '" aria-pressed="' + S.snap + '"' + A("snapT") + ' title="スナップ（N キー）" aria-label="スナップ">' + ic("magnet", 16) + '</button><button class="ib tlib" aria-label="トラックを追加" title="トラックを追加"' + A("addTrk") + ">" + ic("addTrk", 16) + '</button><span class="vsep"></span><button class="ib kfvw" aria-label="イージング" title="イージング：リニア・停止・番号（1〜41）・ベジェから選択"' + A("ezOpen") + ">" + KF_ICONS.ez + '</button><button class="ib kfvw" aria-label="イージーイーズ" title="イージーイーズ（F9）"' + A("ezEasy", "both") + ">" + KF_ICONS.ee + '</button><span class="grow"></span>' + kfTitleTools(c, true) + "</div>";
 }
+function tallBtn() {
+  var on2 = !!S.fxTall, l = on2 ? "エフェクトコントロールを元の高さに戻す" : "エフェクトコントロールを下まで広げる";
+  return '<button class="ib" aria-pressed="' + on2 + '" aria-label="' + l + '" title="' + l + '"' + A("fxTall") + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="' + (on2 ? "M5 4h14M12 20V8M7 13l5-5 5 5" : "M5 20h14M12 4v12M7 11l5 5 5-5") + '"/></svg></button>';
+}
 function layout(c, q2) {
-  return '<div class="fxw" style="--fxh:' + headW() + 'px">' + toolbar(q2.bar) + '<div class="fxtop"><div class="pn l fxlib">' + splitter("fxH", "l") + q2.lib + '</div><div class="pc fxpc">' + q2.head + q2.mon + '<div class="tp"><span class="row tpl"><span class="tc" data-time="edit">' + tc(S.t.edit) + "</span></span>" + q2.mid + '<span class="end"></span></div></div>' + q2.ins + '</div><div class="fxl">' + tlBar(c) + '<div class="fxlb">' + tlPanel(true) + "</div>" + tlFoot() + "</div></div>";
+  var tall = !!S.fxTall;
+  return '<div class="fxw" style="--fxh:' + headW() + 'px">' + toolbar(q2.bar) + '<div class="fxmain"><div class="fxcol"><div class="fxtop"><div class="pn l fxlib">' + splitter("fxH", "l") + q2.lib + '</div><div class="pc fxpc">' + q2.head + q2.mon + '<div class="tp"><span class="row tpl"><span class="tc" data-time="edit">' + tc(S.t.edit) + "</span></span>" + q2.mid + '<span class="end"></span></div></div>' + (tall ? "" : q2.ins) + '</div><div class="fxl">' + tlBar(c) + '<div class="fxlb">' + tlPanel(true) + "</div>" + tlFoot() + "</div></div>" + (tall ? q2.ins : "") + "</div></div>";
 }
 function liveVals() {
   liveExpr();
@@ -84059,7 +84065,19 @@ function init$o() {
       b4.scrollTop += e.deltaY;
     }
   }, { passive: false, capture: true });
+  try {
+    S.fxTall = localStorage.getItem("matsuko.fxTall") === "1";
+  } catch (e) {
+  }
   Object.assign(ACT, {
+    fxTall: function() {
+      S.fxTall = !S.fxTall;
+      try {
+        localStorage.setItem("matsuko.fxTall", S.fxTall ? "1" : "0");
+      } catch (e) {
+      }
+      draw$3();
+    },
     fxOpen: function(id2) {
       var tr = T$6(id2), c = tr && repClip(tr);
       if (!c) return;
@@ -91384,7 +91402,7 @@ function init$g() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.60.0（ブラウザ版）"], ["更新日時", "2027/01/02 22:10"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.60.0（ブラウザ版）"], ["更新日時", "2027/01/02 22:24"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
