@@ -423,6 +423,7 @@ select.inp{padding:0 28px 0 10px}
 .fs>.h{height:40px;padding:0 16px;gap:10px}
 .fs>.h>.tg{height:40px;gap:10px}
 .fs>.bd{padding:10px 16px 16px}
+.fxhd{margin:10px 0 2px;padding-top:8px;border-top:1px solid var(--ln);color:var(--tx2);font-size:12px}.bd>.fxhd:first-child{margin-top:0;border-top:0}
 .fg{grid-template-columns:84px 1fr;gap:12px;min-height:40px}
 .pr{grid-template-columns:18px 78px 1fr 36px 56px;gap:6px;height:36px}
 .pr>.t2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -6492,7 +6493,7 @@ function bzEase(x1, y1, x2, y2) {
   const p = parseBz("bz:" + [x1, y1, x2, y2].join(","));
   return "bz:" + p.map(f2).join(",");
 }
-function ease$1(e, u) {
+function ease$2(e, u) {
   if (e && e.charCodeAt(0) === 110 && /^n\d+$/.test(e)) return easeNum(+e.slice(1), u);
   if (e && e.startsWith("bz:")) {
     const p = parseBz(e);
@@ -6519,7 +6520,7 @@ function interp(list2, s) {
   while (i < list2.length - 2 && s >= list2[i + 1].t) i++;
   const a = list2[i], b4 = list2[i + 1], span2 = b4.t - a.t;
   const u = span2 > 0 ? (s - a.t) / span2 : 1;
-  const w = ease$1(a.e, u);
+  const w = ease$2(a.e, u);
   if (a.o == null && b4.i == null) return a.v + (b4.v - a.v) * w;
   const d = b4.v - a.v, p = a.v + (a.o ?? d / 3), q2 = b4.v + (b4.i ?? -d / 3), r = 1 - w;
   return r * r * r * a.v + 3 * r * r * w * p + 3 * r * w * w * q2 + w * w * w * b4.v;
@@ -6540,7 +6541,7 @@ function interpQ(list2, s) {
   let i = 0;
   while (i < list2.length - 2 && s >= list2[i + 1].t) i++;
   const a = list2[i], b4 = list2[i + 1], span2 = b4.t - a.t;
-  return mixQ(at2(a), at2(b4), ease$1(a.e, span2 > 0 ? (s - a.t) / span2 : 1));
+  return mixQ(at2(a), at2(b4), ease$2(a.e, span2 > 0 ? (s - a.t) / span2 : 1));
 }
 const kfVal = (k) => k.q ? k.q.slice() : k.v;
 function kfList(c, p) {
@@ -6579,7 +6580,7 @@ function splitCurve(l, k) {
   if (j2 < 1) return;
   const a = l[j2 - 1], b4 = l[j2];
   if (a.o == null && b4.i == null) return;
-  const d = b4.v - a.v, w = Math.max(0, Math.min(1, ease$1(a.e, (k.t - a.t) / (b4.t - a.t)))), mix = (x, y) => x + (y - x) * w, p = a.v + (a.o ?? d / 3), q2 = b4.v + (b4.i ?? -d / 3), m = mix(p, q2), a1 = mix(a.v, p), b1 = mix(q2, b4.v), k0 = mix(a1, m), k1 = mix(m, b1), at2 = mix(k0, k1), f2 = (v) => +v.toFixed(4);
+  const d = b4.v - a.v, w = Math.max(0, Math.min(1, ease$2(a.e, (k.t - a.t) / (b4.t - a.t)))), mix = (x, y) => x + (y - x) * w, p = a.v + (a.o ?? d / 3), q2 = b4.v + (b4.i ?? -d / 3), m = mix(p, q2), a1 = mix(a.v, p), b1 = mix(q2, b4.v), k0 = mix(a1, m), k1 = mix(m, b1), at2 = mix(k0, k1), f2 = (v) => +v.toFixed(4);
   l[j2 - 1] = { ...a, o: f2(a1 - a.v) };
   l[j2] = { ...b4, i: f2(b1 - b4.v) };
   k.i = f2(k0 - at2);
@@ -6722,7 +6723,7 @@ function applyMotionPreset(c, id2) {
 const SPD_MIN = 10;
 const SPD_MAX = 1e3;
 function easeOf(e, u) {
-  return ease$1(e, u);
+  return ease$2(e, u);
 }
 const clampR = (v) => Math.max(SPD_MIN, Math.min(SPD_MAX, v || 100)) / 100;
 function list$6(c) {
@@ -11150,7 +11151,7 @@ function levelAt$1(tr, T4, norm2) {
   });
   return lv;
 }
-function rnd$6(seed, k) {
+function rnd$7(seed, k) {
   var x = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453;
   return x - Math.floor(x);
 }
@@ -11162,7 +11163,7 @@ function seedOf$1(id2) {
 function blinkStage(c, r) {
   var b4 = c.blink, iv = Math.max(0.5, +b4.iv || 4), sd = seedOf$1(String(c.id).split("~")[0]), t2 = 0;
   for (var k = 0; k < 1e4; k++) {
-    t2 += iv * (0.6 + 0.8 * rnd$6(sd, k));
+    t2 += iv * (0.6 + 0.8 * rnd$7(sd, k));
     if (r < t2) return 0;
     var d = r - t2;
     if (d < 0.05) return 1;
@@ -13545,6 +13546,56 @@ var FXN = [
     ["k", "ztpR", "側", 0, "反対側に配置"],
     ["k", "ztpU", "向き", 0, "文字を立てたままにする"]
   ] },
+  /* ---- テキストアニメーター（core/textAnim.ts・textAnimDraw.ts） ---- */
+  {
+    id: "zta",
+    name: "テキストアニメーター",
+    sn: "文字",
+    cat: "文字",
+    kind: "ani",
+    for: "txt",
+    moves: function(v) {
+      return +v.ztaV !== 0 || +v.ztaW > 0 && +v.ztaZ > 0 || !!+v.ztaPN;
+    },
+    heads: { ztaU: "範囲", ztaPX: "変化させる値", ztaR: "順番と動き方", ztaW: "ゆらぎ" },
+    rows: [
+      ["s", "ztaU", "単位", [["char", "文字"], ["word", "単語"], ["line", "行"]]],
+      ["s", "ztaF", "範囲の形", [["up", "上へ傾斜"], ["dn", "下へ傾斜"], ["sq", "四角"], ["tri", "三角"], ["rnd", "円形"], ["smo", "スムーズ"]]],
+      ["n", "ztaS", "開始", [-100, 200, 0.5, "%", 0, 1]],
+      ["n", "ztaE", "終了", [-100, 200, 0.5, "%", 100, 1]],
+      ["n", "ztaO", "オフセット", [-200, 200, 0.5, "%", 0, 1]],
+      ["n", "ztaA", "量", PCT(100, -100)],
+      ["n", "ztaM", "境界の滑らかさ", PCT(100), is("ztaF", "sq")],
+      ["n", "ztaPX", "位置 X", [-2e3, 2e3, 1, "px", 0, 0]],
+      ["n", "ztaPY", "位置 Y", [-1e3, 1e3, 1, "px", 0, 0]],
+      ["n", "ztaPS", "拡大率 X", [0, 500, 1, "%", 100, 0]],
+      ["n", "ztaPT", "拡大率 Y", [0, 500, 1, "%", 100, 0]],
+      ["n", "ztaPR", "回転", [-1080, 1080, 1, "°", 0, 0]],
+      ["n", "ztaPK", "傾き", [-80, 80, 1, "°", 0, 0]],
+      ["n", "ztaPO", "不透明度", PCT(100)],
+      ["n", "ztaPB", "ぼかし", [0, 100, 0.5, "px", 0, 1]],
+      ["n", "ztaPG", "字間", [-200, 500, 1, "px", 0, 0]],
+      ["n", "ztaPL", "ふちの太さ", [0, 60, 0.5, "px", 0, 1]],
+      ["c", "ztaPD", "ふちの色", "#e0453a", function(p) {
+        return +p("ztaPL") > 0;
+      }],
+      ["k", "ztaPF", "色", 0, "文字の色を変更"],
+      ["c", "ztaPC", "文字の色", "#ffb020", is("ztaPF", "1")],
+      ["k", "ztaPN", "文字", 0, "別の文字に切り替える"],
+      ["n", "ztaPM", "切り替えの速さ", [1, 60, 1, "回/秒", 15, 0], is("ztaPN", "1")],
+      ["s", "ztaG", "基準点", [["char", "文字ごと"], ["word", "単語ごと"], ["line", "行ごと"]]],
+      ["n", "ztaGY", "基準点の高さ", PCT(0, -200, 200)],
+      ["s", "ztaR", "順番", [["fwd", "前から"], ["rev", "後ろから"], ["center", "中央から"], ["edge", "両端から"], ["random", "ランダム"]]],
+      ["s", "ztaI", "動き方", [["n", "標準"], ["back", "行き過ぎて戻る"], ["ela", "ばね"], ["bnc", "弾む"]]],
+      ["n", "ztaL", "緩急（効きはじめ）", PCT(0, -100)],
+      ["n", "ztaH", "緩急（効ききるとき）", PCT(0, -100)],
+      ["n", "ztaV", "くり返しの速さ", [-5, 5, 0.05, "回/秒", 0, 2]],
+      ["n", "ztaW", "ゆらぎの量", PCT(0)],
+      ["n", "ztaZ", "ゆらぎの速さ", [0, 15, 0.1, "回/秒", 2, 1]],
+      ["n", "ztaC", "まとまり", PCT(0)],
+      ["n", "ztaQ", "パターン", [1, 99, 1, "", 1, 0]]
+    ]
+  },
   /* ---- 図形のパス ---- */
   { id: "ztr", name: "パスのトリミング", cat: "パス", kind: "pth", for: "shp", kf0: { ztrE: [0, 100, 1.2] }, rows: [
     ["n", "ztrS", "開始点", [0, 100, 0.5, "%", 0, 1]],
@@ -13689,9 +13740,9 @@ var FXN_PROPS = {}, FXN_KF = {};
 FXN.forEach(function(d) {
   d.rows.forEach(function(r) {
     if (r[0] !== "n") return;
-    var q2 = r[3], kfOk = d.id !== "zpt" && !/^(zrp[NC]|zec[ND]|zwg[FE]|zauR|zslN|zmrN|ztbE|zwp[DE])$/.test(r[1]);
+    var q2 = r[3], kfOk = d.id !== "zpt" && !/^(zrp[NC]|zec[ND]|zwg[FE]|zauR|zslN|zmrN|ztbE|zwp[DE]|zta[QCZV]|ztaPM)$/.test(r[1]);
     FXN_PROPS[r[1]] = { min: q2[0], max: q2[1], step: q2[2], unit: q2[3], def: q2[4], dec: q2[5] };
-    if (kfOk) FXN_KF[r[1]] = d.name + "の" + r[2];
+    if (kfOk) FXN_KF[r[1]] = (d.sn || d.name) + "の" + r[2];
   });
 });
 function fval(c, k) {
@@ -13765,7 +13816,7 @@ const mouthOpen = (lv) => {
   const x = Math.max(0, Math.min(1, (lv - 0.14) / 0.76));
   return Math.pow(x, 0.75);
 };
-function rnd$5(seed, i) {
+function rnd$6(seed, i) {
   let x = (seed ^ Math.imul(i + 1, 2654435761)) >>> 0;
   x = Math.imul(x ^ x >>> 15, 2246822507) >>> 0;
   x = Math.imul(x ^ x >>> 13, 3266489909) >>> 0;
@@ -13781,8 +13832,8 @@ function blinkAt(id2, s) {
     const u = s - t02;
     return u <= 0 || u >= 0.24 ? 0 : u < 0.07 ? u / 0.07 : u < 0.11 ? 1 : 1 - (u - 0.11) / 0.13;
   };
-  const t0 = n * 4 + 0.5 + rnd$5(seed, n * 2) * 2.7;
-  return Math.max(one2(t0), rnd$5(seed, n * 2 + 1) > 0.8 ? one2(t0 + 0.32) : 0);
+  const t0 = n * 4 + 0.5 + rnd$6(seed, n * 2) * 2.7;
+  return Math.max(one2(t0), rnd$6(seed, n * 2 + 1) > 0.8 ? one2(t0 + 0.32) : 0);
 }
 function windAt(c, T4) {
   const w = vrNum(c, "vrW", T4) / 100;
@@ -15503,7 +15554,7 @@ function hasMotionFx(c) {
     return fxnOn(c, u);
   });
 }
-function wob(t2, s) {
+function wob$1(t2, s) {
   return (Math.sin(t2 * 6.2832 + s * 1.7) + 0.7 * Math.sin(t2 * 6.2832 * 1.73 + s * 2.9 + 1) + 0.5 * Math.sin(t2 * 6.2832 * 0.61 + s * 4.3 + 2)) / 2.2;
 }
 var RUL = /* @__PURE__ */ new Map();
@@ -15544,10 +15595,10 @@ function baseAt(c, T4) {
   }
   if (fxnOn(c, "zwg")) {
     var e = fxEval(c, T4), t2 = (T4 - c.start) * fval(e, "zwgF"), s = +fval(e, "zwgE") * 7.3, a = +fval(e, "zwgP"), r = +fval(e, "zwgR"), z = +fval(e, "zwgS");
-    m.x += wob(t2, s) * a / 19.2;
-    m.y += wob(t2, s + 11) * a / 10.8;
-    m.rot += wob(t2, s + 23) * r;
-    m.scale *= 1 + wob(t2, s + 37) * z / 100;
+    m.x += wob$1(t2, s) * a / 19.2;
+    m.y += wob$1(t2, s + 11) * a / 10.8;
+    m.rot += wob$1(t2, s + 23) * r;
+    m.scale *= 1 + wob$1(t2, s + 37) * z / 100;
     if (+fval(e, "zwgZ")) m.scale *= 1 + 2 * a / 1080 + Math.sin(Math.min(90, r) * Math.PI / 180) * 1.78 + z / 100;
   }
   if (fxnOn(c, "zau")) {
@@ -16553,7 +16604,7 @@ function find$2(T4, t2) {
   }
   return a - 1;
 }
-function ease(x1, y1, x2, y2, x) {
+function ease$1(x1, y1, x2, y2, x) {
   if (x <= 0) return 0;
   if (x >= 1) return 1;
   if (x1 === y1 && x2 === y2) return x;
@@ -16707,7 +16758,7 @@ function parseVmd(buf) {
     if (!L2) return null;
     const i = find$2(T4["b" + n], t2), a = L2[Math.max(0, i)], b4 = L2[i + 1];
     if (i < 0 || !b4) return a;
-    const x = (t2 - a.t) / (b4.t - a.t), e = (c) => ease(b4.b[c] / 127, b4.b[c + 4] / 127, b4.b[c + 8] / 127, b4.b[c + 12] / 127, x);
+    const x = (t2 - a.t) / (b4.t - a.t), e = (c) => ease$1(b4.b[c] / 127, b4.b[c + 4] / 127, b4.b[c + 8] / 127, b4.b[c + 12] / 127, x);
     return { q: slerp(a.q, b4.q, e(3)), p: [0, 1, 2].map((c) => a.p[c] === b4.p[c] ? a.p[c] : a.p[c] + (b4.p[c] - a.p[c]) * e(c)) };
   };
   const ikAt = (t2) => {
@@ -16746,7 +16797,7 @@ function parseVmd(buf) {
       const i = find$2(ct, t2), a = C2[Math.max(0, i)], b4 = C2[i + 1];
       let k = a.k;
       if (i >= 0 && b4 && b4.t - a.t >= 1.5 / 30) {
-        const x = (t2 - a.t) / (b4.t - a.t), e = (c) => ease(b4.b[c * 4] / 127, b4.b[c * 4 + 2] / 127, b4.b[c * 4 + 1] / 127, b4.b[c * 4 + 3] / 127, x), mix = (y, z, c) => y + (z - y) * e(c);
+        const x = (t2 - a.t) / (b4.t - a.t), e = (c) => ease$1(b4.b[c * 4] / 127, b4.b[c * 4 + 2] / 127, b4.b[c * 4 + 1] / 127, b4.b[c * 4 + 3] / 127, x), mix = (y, z, c) => y + (z - y) * e(c);
         k = { a: [mix(a.k.a[0], b4.k.a[0], 0), mix(a.k.a[1], b4.k.a[1], 1), mix(a.k.a[2], b4.k.a[2], 2)], p: lerpV(a.k.p, b4.k.p, e(3)), r: mix(a.k.r, b4.k.r, 4), f: mix(a.k.f, b4.k.f, 5) };
       }
       const [rx, ry, rz] = k.p, q2 = qm(axisQ([0, 1, 0], ry), axisQ([1, 0, 0], rx)), P2 = add$6(k.a, rot(q2, [0, 0, -k.r]));
@@ -26571,7 +26622,7 @@ function segSp(a, b4, F2) {
   if (q2) return endSpeeds(q2, sp, dv2);
   if (a.e === "hold") return [0, 0];
   var d = 1e-3;
-  return [ease$1(a.e, d) / d * dv2 / sp, (1 - ease$1(a.e, 1 - d)) / d * dv2 / sp];
+  return [ease$2(a.e, d) / d * dv2 / sp, (1 - ease$2(a.e, 1 - d)) / d * dv2 / sp];
 }
 function speeds(c, L2, F2, j2) {
   var r = [j2 > 0 ? segSp(L2[j2 - 1], L2[j2], F2)[1] : null, L2[j2 + 1] ? segSp(L2[j2], L2[j2 + 1], F2)[0] : null];
@@ -27297,7 +27348,7 @@ function init$1c() {
   });
 }
 const css = ".ytm,.ytm-pg{--y-dv:var(--dv,var(--ln));--y-mu:var(--mu);--y-in:var(--bg0,var(--fld,var(--bg)));--y-er:var(--er,var(--dn))}\n.ytm{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}\n.ytm .ytm-d{display:flex;flex-direction:column;gap:0;max-width:calc(100vw - 32px);max-height:calc(100dvh - 48px);margin:0;overflow:hidden;color:var(--tx);line-height:1.6}\n.ytm h2{font-size:16px;margin:0 0 14px;flex:none}\n.ytm-b{overflow:auto;min-height:0;flex:1 1 auto}.ytm .ytm-b p{margin:0 0 10px}\n.ytm-ft{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;flex:none;padding-top:16px}\n:is(.ytm,.ytm-pg) .ytm-mu{color:var(--y-mu);font-size:12px;font-weight:400}:is(.ytm,.ytm-pg) .ytm-er{color:var(--y-er);min-height:20px;margin:8px 0 0}.ytm-c{text-align:center}\n:is(.ytm,.ytm-pg) .ytm-s{height:26px;min-height:0;padding:0 10px;font-size:12px;flex:none;display:inline-flex;align-items:center;text-decoration:none}\n.ytm-l{border:1px solid var(--y-dv);margin-bottom:14px}\n.ytm-r{display:flex;align-items:center;gap:6px 8px;min-height:44px;padding:6px 12px;flex-wrap:wrap}.ytm-r+.ytm-r{border-top:1px solid var(--y-dv)}\n.ytm-n{flex:1 1 160px;min-width:0;display:flex;flex-direction:column}.ytm-n b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.ytm-h{display:flex;align-items:center;gap:10px;min-height:28px;margin:4px 0 6px;font-weight:600}.ytm-h>span:first-child{flex:none}.ytm-h>button{margin-left:auto}\n.ytm-top{display:flex;margin-bottom:12px}.ytm-top>b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n:is(.ytm,.ytm-pg) input:not([type=checkbox]){flex:1;width:100%;min-width:0;height:34px;padding:0 10px;border:1px solid var(--bd,var(--y-dv));background:var(--y-in);color:var(--tx);font:inherit;box-sizing:border-box}\n:is(.ytm,.ytm-pg) input:focus-visible,:is(.ytm,.ytm-pg) :is(button,a):focus-visible{outline:2px solid var(--ac);outline-offset:1px}\n.ytm-f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.ytm-f>span{font-size:12px;color:var(--y-mu)}\n.ytm .ytm-cd{letter-spacing:2px;text-transform:uppercase}\n.ytm-i{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:14px;border:1px solid var(--y-dv)}\n.ytm-i>div{display:flex;align-items:baseline;gap:12px;flex:1 1 200px;white-space:nowrap}.ytm-i>div b{font-size:18px;letter-spacing:3px;user-select:all}:is(.ytm,.ytm-pg) .ytm-i p{flex-basis:100%;margin:0}\n.ytm-av{width:22px;height:22px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}\n.ytm-ro{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 12px;padding:6px 0 8px 30px}\n.ytm-ro label{display:flex;gap:6px;align-items:flex-start;color:var(--tx)}.ytm-ro small{display:block;font-size:11px;line-height:1.4}.ytm-ro input{width:auto;margin-top:4px;flex:none}\n.ytm-big{font-size:clamp(44px,14vw,110px);font-weight:700;letter-spacing:.12em;text-indent:.12em;text-align:center;line-height:1.3;user-select:all}\n@media (max-width:600px){.ytm .ytm-d{max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);padding:16px}.ytm-ro{padding-left:0;grid-template-columns:1fr 1fr}:is(.ytm,.ytm-pg) input:not([type=checkbox]){font-size:16px}}\n#ytmSt{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:210;padding:10px 16px;max-width:calc(100vw - 32px);background:var(--tx);color:var(--bg1,var(--bg));font-size:13px;opacity:0;pointer-events:none}#ytmSt.on{opacity:1}\n.ytm .ytm-n0{animation:none!important}\n.ytm-pg{color:var(--tx);line-height:1.6;max-width:960px}.ytm-pg .ytm-top input{font-size:15px}.ytm-pg .ytm-l{margin-bottom:22px}.ytm-pg .ytm-r{padding:10px 14px}.ytm-pg .ytm-i{margin-bottom:22px;padding:12px 14px}\n.ytm-pg .phacts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}\n.ytm-u{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:16px}.ytm-u b{letter-spacing:.06em;user-select:all}\n.ytm-ad{display:flex;align-items:center;gap:8px;margin-bottom:10px}.ytm-ad>button{flex:none}.ytm-iv .ytm-l{margin-bottom:10px}.ytm .ytm-er{white-space:pre-line}\n:is(.ytm-iv,.ytm-sv) select{height:30px;max-width:170px;border:1px solid var(--bd,var(--y-dv));border-radius:0;background:var(--y-in);color:var(--tx);font:inherit;font-size:12px}\n.ytm-mt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;max-height:104px;overflow:auto}\n.ytm .ytm-f>input{flex:none}.ytm-b input:focus-visible{outline-offset:-2px!important}\n.ytm~.spkpop{z-index:210}\n:is(.ytm-iv,.ytm-sv) select[data-spk]{display:none}.ytm-iv .spk{flex:none;width:150px}\n.ytm-sv select{max-width:none;width:100%;height:34px;padding:0 6px;font-size:13px}.ytm-l .ytm-er{min-height:0!important;margin:2px 0 0!important}.ytm-n>span{overflow-wrap:anywhere}\n";
-const rnd$4 = (n) => {
+const rnd$5 = (n) => {
   const c = "abcdefghijkmnpqrstuvwxyz23456789";
   return Array.from(crypto.getRandomValues(new Uint8Array(n)), (x) => c[x % c.length]).join("");
 };
@@ -27312,7 +27363,7 @@ async function googleCode(clientId) {
       id2 = j2.gcode ? j2.googleId || "" : "";
     }
     if (!id2) throw new Error("サーバーの設定がありません");
-    const st = "tm" + rnd$4(20), verifier = rnd$4(64), ch = b64u$2(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+    const st = "tm" + rnd$5(20), verifier = rnd$5(64), ch = b64u$2(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
     w.location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: id2, redirect_uri: location.origin + "/auth/", scope: "openid email https://www.googleapis.com/auth/drive.file", state: st, response_type: "code", access_type: "offline", prompt: "consent select_account", code_challenge: ch, code_challenge_method: "S256" });
     const code2 = await new Promise((ok2, ng) => {
       const t2 = setInterval(() => {
@@ -42314,6 +42365,33 @@ var I$3 = {
   "mo:fadeOut": F$3 + bars$1(false),
   "mo:spin": '<rect x="8.5" y="8.5" width="7" height="7" rx="1" transform="rotate(20 12 12)"/><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/>'
 };
+var A3 = function(L2, more2) {
+  return L2.map(function(q2) {
+    return '<path opacity="' + (q2[4] == null ? 1 : q2[4]) + '" transform="translate(' + q2[0] + " " + q2[1] + ") rotate(" + (q2[3] || 0) + ") scale(" + (q2[2] || 1) + ')" d="M-2.8 4 0-4 2.8 4M-1.8 1.4h3.6"/>';
+  }).join("") + (more2 || "");
+};
+Object.assign(I$3, {
+  zta: A3([[4.5, 12], [12, 9], [19.5, 15, 1, 0, 0.5]]),
+  "zta:rise": A3([[4.5, 9], [12, 12, 1, 0, 0.8], [19.5, 16, 1, 0, 0.4]]),
+  "zta:drop": A3([[4.5, 16], [12, 12, 1, 0, 0.8], [19.5, 7, 1, 0, 0.4]], '<path d="M2 22h20"/>'),
+  "zta:pop": A3([[4.5, 12, 1.1], [12.5, 12, 0.8], [19, 12, 0.4]]),
+  "zta:spin": A3([[4.5, 12], [12, 12, 0.85, 50], [19.5, 12, 0.7, 110, 0.5]]),
+  "zta:blur": A3([[4.5, 12], [12, 12, 1.1, 0, 0.5], [20, 12, 1.2, 0, 0.2]]),
+  "zta:slide": A3([[4.5, 12], [12, 12, 1, 18], [20, 12, 1, 30, 0.5]], '<path d="M22 20h-9M16 18l-3 2 3 2"/>'),
+  "zta:rand": A3([[4.5, 12, 1, 0, 0.3], [12, 12], [19.5, 12, 1, 0, 0.6]]),
+  "zta:mid": A3([[4, 12, 0.6, 0, 0.6], [12, 12, 1.2], [20, 12, 0.6, 0, 0.6]]),
+  "zta:code": A3([[4.5, 12]]) + '<path d="M10 8h4M12 8v8M10 16h4M18 8h3v8h-3z"/>',
+  "zta:word": A3([[4, 9, 0.8], [9, 9, 0.8], [15.5, 15, 0.8, 0, 0.5], [20.5, 15, 0.8, 0, 0.5]]),
+  "zta:line": '<path d="M3 6h16M3 12h12" /><path opacity=".5" d="M3 18h6"/><path d="M13 18h8M18 16l3 2-3 2"/>',
+  "zta:space": A3([[4, 10], [12, 10], [20, 10]], '<path d="M3 20h6M7 18l2 2-2 2M21 20h-6M17 18l-2 2 2 2"/>'),
+  "zta:outup": A3([[4.5, 7, 1, 0, 0.4], [12, 11, 1, 0, 0.8], [19.5, 15]]),
+  "zta:outfall": A3([[4.5, 8], [12, 13, 1, 30, 0.8], [19.5, 18, 1, 80, 0.5]]),
+  "zta:outblur": A3([[4, 12, 1.2, 0, 0.2], [12, 12, 1.1, 0, 0.5], [19.5, 12]]),
+  "zta:wave": A3([[4.5, 15], [12, 9], [19.5, 15]]),
+  "zta:pulse": A3([[4, 12, 0.8], [12, 12, 1.5], [20, 12, 0.8]]),
+  "zta:glow": A3([[4.5, 10], [12, 10], [19.5, 10]], '<path d="M3 19h18" stroke-width="3" opacity=".5"/>'),
+  "zta:shake": A3([[4.5, 11, 1, -12], [12, 13, 1, 10], [19.5, 11, 1, -8]])
+});
 function fxIcon(id2, size2) {
   var b4 = I$3[id2];
   if (!b4) return "";
@@ -42384,7 +42462,7 @@ function save$6(v) {
   } catch {
   }
 }
-function rnd$3(n) {
+function rnd$4(n) {
   const c = "abcdefghijkmnpqrstuvwxyz23456789", a = new Uint8Array(n);
   crypto.getRandomValues(a);
   let s = "";
@@ -42464,7 +42542,7 @@ function gaLogin(hint) {
   if (!GA.id) return Promise.reject(new Error("使えません"));
   const w = window.open("", "matsuko-gd", "width=520,height=680");
   if (!w) return Promise.reject(new Error("popup"));
-  const st = "gd" + rnd$3(20), ver = rnd$3(64), code2 = GA.code;
+  const st = "gd" + rnd$4(20), ver = rnd$4(64), code2 = GA.code;
   const old2 = gaLoad();
   const mail = hint || old2 && old2.email || "";
   const go2 = code2 ? crypto.subtle.digest("SHA-256", new TextEncoder().encode(ver)).then((d) => b64u$1(d)) : Promise.resolve("");
@@ -42539,7 +42617,7 @@ function handKey() {
   return b64u$1(a.buffer);
 }
 function handCode() {
-  return rnd$3(40);
+  return rnd$4(40);
 }
 function aes(k, use) {
   return crypto.subtle.importKey("raw", ub64(k), "AES-GCM", false, [use]);
@@ -42606,7 +42684,7 @@ function store$4(pv2, v) {
   } catch (e) {
   }
 }
-function rnd$2(n) {
+function rnd$3(n) {
   const c = "abcdefghijkmnpqrstuvwxyz23456789", a = new Uint8Array(n);
   crypto.getRandomValues(a);
   let s = "";
@@ -42967,7 +43045,7 @@ async function gSub(pv2, name2, make2) {
 }
 async function gPut(pv2, meta2, blob, id2, onp) {
   if (blob.size && blob.size <= 4 * 1024 * 1024) {
-    const b4 = "mk" + rnd$2(24), body2 = new Blob(["--" + b4 + "\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify(id2 ? {} : meta2) + "\r\n--" + b4 + "\r\ncontent-type: " + (blob.type || "application/octet-stream") + "\r\n\r\n", blob, "\r\n--" + b4 + "--"]);
+    const b4 = "mk" + rnd$3(24), body2 = new Blob(["--" + b4 + "\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify(id2 ? {} : meta2) + "\r\n--" + b4 + "\r\ncontent-type: " + (blob.type || "application/octet-stream") + "\r\n\r\n", blob, "\r\n--" + b4 + "--"]);
     const j1 = await okJson(await req(pv2, GUP + "/files" + (id2 ? "/" + encodeURIComponent(id2) : "") + "?uploadType=multipart&fields=id,name", { method: id2 ? "PATCH" : "POST", headers: { "content-type": "multipart/related; boundary=" + b4 }, body: body2 }));
     if (onp) onp(blob.size, blob.size);
     return j1;
@@ -44464,7 +44542,7 @@ function tmHist(pj2) {
         return dir2().then(function(d) {
           var t2 = new Date(info2.at), p22 = function(v) {
             return (v < 10 ? "0" : "") + v;
-          }, b4 = "mh" + rnd$1(24);
+          }, b4 = "mh" + rnd$2(24);
           var name2 = t2.getFullYear() + "-" + p22(t2.getMonth() + 1) + "-" + p22(t2.getDate()) + " " + p22(t2.getHours()) + "-" + p22(t2.getMinutes()) + "-" + p22(t2.getSeconds()) + ".matsuko-history";
           var meta2 = { name: name2, parents: [d], mimeType: "application/octet-stream", description: JSON.stringify(info2), appProperties: { mhfid: fid } };
           return call2("/upload/drive/v3/files?uploadType=multipart&fields=id", { method: "POST", headers: { "content-type": "multipart/related; boundary=" + b4 }, body: new Blob(["--" + b4 + "\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify(meta2) + "\r\n--" + b4 + "\r\ncontent-type: application/octet-stream\r\n\r\n", blob, "\r\n--" + b4 + "--"]) }).then(ok2);
@@ -44492,7 +44570,7 @@ function tmHist(pj2) {
     }
   };
 }
-function rnd$1(n) {
+function rnd$2(n) {
   var c = "abcdefghijkmnpqrstuvwxyz23456789", a = new Uint8Array(n), s = "";
   crypto.getRandomValues(a);
   for (var i = 0; i < n; i++) s += c[a[i] % c.length];
@@ -45380,6 +45458,309 @@ function init$Y() {
     }).join("") + "</select>") + '<span class="grow"></span><span class="seg">' + btn$2("リスト", "mview", "list", S.mview === "list" ? "on" : "") + btn$2("サムネイル", "mview", "thumb", S.mview === "thumb" ? "on" : "") + "</span>" + btn$2("素材サイト", "mbSites") + (HOST ? btn$2("ダウンロードした素材", "mbDl") : "") + btn$2("＋ 読み込み", "imp") + "</div>" + body2 + '<div class="row" style="height:44px;flex:none;gap:12px;padding:0 16px;border-top:1px solid var(--dv);background:var(--bg2)">' + foot2 + '</div></div><div class="pn r" style="width:' + insWidth() + 'px">' + (right || ph("素材の詳細")) + "</div>";
   };
 }
+function rnd$1(seed, i) {
+  let h2 = Math.imul(seed | 0, 374761393) + Math.imul(i | 0, 668265263) | 0;
+  h2 = Math.imul(h2 ^ h2 >>> 13, 1274126177);
+  return ((h2 ^ h2 >>> 16) >>> 0) / 4294967296;
+}
+function wob(seed, t2) {
+  const i = Math.floor(t2), f2 = t2 - i, u = f2 * f2 * (3 - 2 * f2);
+  return (rnd$1(seed, i) * (1 - u) + rnd$1(seed, i + 1) * u) * 2 - 1;
+}
+function ranks(n, mode2, seed) {
+  const a = Array.from({ length: n }, (_, i) => i), mid2 = (n - 1) / 2;
+  if (mode2 === "rev") return a.map((i) => n - 1 - i);
+  if (mode2 === "center" || mode2 === "edge") return a.map((i) => {
+    const d = mid2 ? Math.abs(i - mid2) / mid2 : 0;
+    return (mode2 === "center" ? d : 1 - d) * (n - 1);
+  });
+  if (mode2 === "random") {
+    const o = a.slice().sort((x, y) => rnd$1(seed, x) - rnd$1(seed, y) || x - y), r = [];
+    o.forEach((i, k) => {
+      r[i] = k;
+    });
+    return r;
+  }
+  return a;
+}
+function ease(x, low2, high) {
+  if (x <= 0 || x >= 1 || !low2 && !high) return Math.max(0, Math.min(1, x));
+  const l = low2 / 100, h2 = high / 100, x1 = Math.max(0, l), y1 = Math.max(0, -l), x2 = 1 - Math.max(0, h2), y2 = 1 - Math.max(0, -h2), B2 = (a, b4, s) => 3 * (1 - s) * (1 - s) * s * a + 3 * (1 - s) * s * s * b4 + s * s * s;
+  let lo = 0, hi = 1;
+  for (let k = 0; k < 24; k++) {
+    const m = (lo + hi) / 2;
+    if (B2(x1, x2, m) < x) lo = m;
+    else hi = m;
+  }
+  return B2(y1, y2, (lo + hi) / 2);
+}
+function shape$1(f2, u0, u1, s, e, sm) {
+  if (f2 === "sq") {
+    const c2 = Math.max(0, Math.min(e, u1) - Math.max(s, u0)) / (u1 - u0), w = Math.max(1e-4, sm / 100);
+    return Math.max(0, Math.min(1, (c2 - 0.5) / w + 0.5));
+  }
+  const L2 = e - s, c = (u0 + u1) / 2, x = L2 > 1e-6 ? (c - s) / L2 : c < s ? -1 : 2;
+  if (f2 === "up") return Math.max(0, Math.min(1, x));
+  if (f2 === "dn") return 1 - Math.max(0, Math.min(1, x));
+  if (x <= 0 || x >= 1) return 0;
+  return f2 === "tri" ? 1 - Math.abs(2 * x - 1) : f2 === "rnd" ? Math.sqrt(1 - (2 * x - 1) * (2 * x - 1)) : 0.5 - 0.5 * Math.cos(2 * Math.PI * x);
+}
+function style(s, k) {
+  if (k === "n" || s <= 0 || s >= 1) return s;
+  const p = 1 - s;
+  if (k === "back") {
+    const c = 1.9;
+    return -((c + 1) * Math.pow(p - 1, 3) + c * (p - 1) * (p - 1));
+  }
+  if (k === "ela") return Math.pow(2, -9 * p) * Math.cos(p * Math.PI * 5.5);
+  const n = 7.5625, d = 2.75;
+  let q2 = p;
+  return 1 - (q2 < 1 / d ? n * q2 * q2 : q2 < 2 / d ? n * (q2 -= 1.5 / d) * q2 + 0.75 : q2 < 2.5 / d ? n * (q2 -= 2.25 / d) * q2 + 0.9375 : n * (q2 -= 2.625 / d) * q2 + 0.984375);
+}
+function amounts(n, v, t2) {
+  if (n < 1) return [];
+  const R2 = ranks(n, String(v.ztaR), +v.ztaQ), sp = +v.ztaV, o = +v.ztaO + (sp ? sp * t2 % 1 * 100 : 0), a = +v.ztaS, b4 = +v.ztaE, s = Math.min(a, b4) + o, e = Math.max(a, b4) + o, f2 = String(v.ztaF), W2 = +v.ztaW / 100;
+  return R2.map((r, i) => {
+    const u0 = r / n * 100, u1 = (r + 1) / n * 100;
+    let x = 0;
+    (sp ? [-200, -100, 0, 100, 200] : [0]).forEach((k) => {
+      x = Math.max(x, shape$1(f2, u0, u1, s + k, e + k, +v.ztaM));
+    });
+    x = style(ease(x, +v.ztaL, +v.ztaH), String(v.ztaI)) * +v.ztaA / 100;
+    if (W2) {
+      const c = +v.ztaC / 100, sd = +v.ztaQ * 131, q2 = wob(sd, t2 * +v.ztaZ) * c + wob(sd + 17 * (i + 1), t2 * +v.ztaZ + rnd$1(sd, i) * 9) * (1 - c);
+      x *= 1 - W2 + W2 * q2;
+    }
+    return x;
+  });
+}
+function wordIndex(line3) {
+  const out2 = [];
+  let w = -1, seg2 = null;
+  try {
+    const I2 = Intl.Segmenter;
+    if (I2) seg2 = Array.from(new I2("ja", { granularity: "word" }).segment(line3));
+  } catch {
+    seg2 = null;
+  }
+  (seg2 || line3.split(/(\s+)/).map((x) => ({ segment: x }))).forEach((g2) => {
+    if (!g2.segment) return;
+    if (w < 0 || !/^[\s、。，．,.!?！？」』）)】・…ー]+$/.test(g2.segment)) w++;
+    for (let i = 0; i < g2.segment.length; i++) out2.push(w);
+  });
+  return out2;
+}
+const SETS = ["ABCDEFGHJKLMNPQRSTUVWXYZ", "abcdefghkmnopqrstuvxyz", "0123456789", "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわん", "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン", "亜一右宇永王音化回海学間岩気九玉月見古光校左山子四糸車手春書上森水数星青石赤先早足大竹地鳥天東南日年白風北本名明木野立林"];
+function swapChar(ch, seed, i, step2) {
+  const k = /^[A-Z]$/.test(ch) ? 0 : /^[a-z]$/.test(ch) ? 1 : /^[0-9]$/.test(ch) ? 2 : /^[ぁ-ん]$/.test(ch) ? 3 : /^[ァ-ヶ]$/.test(ch) ? 4 : /^[\u4e00-\u9fff々]$/.test(ch) ? 5 : -1;
+  return k < 0 ? ch : SETS[k][Math.floor(rnd$1(seed * 7919 + i * 101, step2) * SETS[k].length)];
+}
+function drawCells(cx, cells, o) {
+  var k = o.k, lines2 = {}, wn = 0, ci = 0, ln = 0;
+  if (!cells.length) return;
+  cells.forEach(function(c) {
+    (lines2[c.line] = lines2[c.line] || []).push(c);
+  });
+  Object.keys(lines2).forEach(function(q2) {
+    var L2 = lines2[q2], W2 = wordIndex(L2.map(function(c) {
+      return c.ch;
+    }).join("")), p = 0, last2 = -1;
+    if (!L2.some(function(c) {
+      return c.ch.trim();
+    })) {
+      L2.forEach(function(c) {
+        c.n = [Math.max(0, ci - 1), Math.max(0, wn - 1), Math.max(0, ln - 1)];
+      });
+      return;
+    }
+    L2.forEach(function(c) {
+      var sp = !c.ch.trim();
+      c.n = [sp ? Math.max(0, ci - 1) : ci++, wn + (W2[p] || 0), ln];
+      p += c.ch.length;
+      last2 = Math.max(last2, W2[p - 1] || 0);
+    });
+    wn += last2 + 1;
+    ln++;
+  });
+  var N2 = [ci, wn, ln];
+  cells.forEach(function(c) {
+    c.v = { x: 0, y: 0, sx: 1, sy: 1, r: 0, k: 0, o: 1, b: 0, g: 0, f: [], l: null, s: c.ch };
+    c.gy = 0;
+    c.gr = 0;
+  });
+  o.ani.forEach(function(v) {
+    var ui2 = v.ztaU === "word" ? 1 : v.ztaU === "line" ? 2 : 0, A2 = amounts(N2[ui2], v, o.t);
+    cells.forEach(function(c, i) {
+      var s = A2[c.n[ui2]] || 0, e = c.v, s1 = Math.max(0, Math.min(1, Math.abs(s)));
+      if (v.ztaG !== "char") c.gr = Math.max(c.gr, v.ztaG === "word" ? 1 : 2);
+      if (+v.ztaGY) c.gy = +v.ztaGY / 100;
+      if (!s) return;
+      e.x += v.ztaPX * s * k;
+      e.y += v.ztaPY * s * k;
+      e.sx *= Math.max(0, 1 + (v.ztaPS / 100 - 1) * s);
+      e.sy *= Math.max(0, 1 + (v.ztaPT / 100 - 1) * s);
+      e.r += v.ztaPR * s;
+      e.k += v.ztaPK * s;
+      e.o *= 1 + (v.ztaPO / 100 - 1) * s1;
+      e.b += v.ztaPB * s1 * k;
+      e.g += v.ztaPG * s * k;
+      if (+v.ztaPF) e.f.push([v.ztaPC, s1]);
+      if (+v.ztaPL) e.l = [v.ztaPD, v.ztaPL * s1 * k];
+      if (+v.ztaPN && s1 > 0.02) e.s = c.u && c.u.k !== "up" && c.ch.length > 1 ? c.ch : swapChar(c.ch, +v.ztaQ, i, Math.floor(o.t * v.ztaPM));
+    });
+  });
+  Object.keys(lines2).forEach(function(q2) {
+    var L2 = lines2[q2], sum2 = L2.slice(0, -1).reduce(function(a, c) {
+      return a + c.v.g;
+    }, 0), p = 0;
+    if (!L2.some(function(c) {
+      return c.v.g;
+    })) return;
+    L2.forEach(function(c) {
+      var d = p - c.al * sum2;
+      p += c.v.g;
+      if (c.at) Object.assign(c, c.at(d));
+      else c[c.ax || "x"] += d;
+    });
+  });
+  var G2 = {};
+  cells.forEach(function(c) {
+    var g2 = c.at ? 0 : c.gr;
+    c.gk = g2 ? g2 + ":" + c.n[g2] : "";
+    if (!g2) return;
+    var b4 = G2[c.gk] = G2[c.gk] || [1e9, 1e9, -1e9, -1e9];
+    b4[0] = Math.min(b4[0], c.x - c.w / 2);
+    b4[1] = Math.min(b4[1], c.y - c.h / 2);
+    b4[2] = Math.max(b4[2], c.x + c.w / 2);
+    b4[3] = Math.max(b4[3], c.y + c.h / 2);
+  });
+  cx.save();
+  cx.textBaseline = "middle";
+  cx.textAlign = "center";
+  cx.lineJoin = "round";
+  var FI = "filter" in cx;
+  [0, 1].forEach(function(ps2) {
+    cells.forEach(function(c) {
+      var e = c.v, a = c.a * Math.max(0, Math.min(1, e.o)), L2 = o.look(c.st), fill2 = c.st && c.st.fill || c.base, bw = o.BW * c.sf / o.fs;
+      if (!(a > 0) || !(e.sx > 0) || !(e.sy > 0) || !e.s.trim() || ps2 && (a < 1 || e.b > 0.1)) return;
+      var two2 = a >= 1 && !(e.b > 0.1) && (L2 ? !!(L2.strokes || []).length && /^#[0-9a-f]{6}$/i.test(L2.fill) : c.mode === "outl" || !!e.l);
+      if (ps2 && !two2) return;
+      cx.save();
+      cx.globalAlpha *= a;
+      cx.font = o.font(c.st);
+      var g2 = c.gk && G2[c.gk], X2 = g2 ? (g2[0] + g2[2]) / 2 : c.x, Y = (g2 ? (g2[1] + g2[3]) / 2 : c.y) + c.gy * (g2 ? (g2[3] - g2[1]) / 2 : c.sf / 2);
+      if (c.at) {
+        cx.translate(c.x, c.y);
+        cx.rotate(c.r);
+        cx.translate(0, c.gy * c.sf / 2);
+        X2 = c.x;
+        Y = c.y + c.gy * c.sf / 2;
+      } else cx.translate(X2, Y);
+      cx.translate(e.x, e.y);
+      cx.rotate(e.r * Math.PI / 180);
+      if (e.k) cx.transform(1, 0, -Math.tan(Math.max(-80, Math.min(80, e.k)) * Math.PI / 180), 1, 0, 0);
+      cx.scale(e.sx, e.sy);
+      cx.translate(c.x - X2, c.y - Y + c.dy * o.fs);
+      if (c.u) {
+        cx.translate(c.u.dx * c.sf, c.u.dy * c.sf);
+        if (c.u.k === "rot") {
+          cx.rotate(Math.PI / 2);
+          if (c.u.flip) cx.scale(1, -1);
+        } else if (c.u.k === "tcy" && c.tw > c.sf * 1.05) cx.scale(c.sf * 1.05 / c.tw, 1);
+      }
+      if (o.ITAL) cx.transform(1, 0, -0.21, 1, 0, 0);
+      if (e.b > 0.1) {
+        if (FI) cx.filter = "blur(" + e.b.toFixed(2) + "px)";
+        else {
+          cx.shadowColor = L2 && /^#/.test(L2.fill) ? L2.fill : fill2;
+          cx.shadowBlur = e.b * 2;
+          cx.shadowOffsetX = 2e4;
+          var m = cx.getTransform();
+          cx.setTransform(m.a, m.b, m.c, m.d, m.e - 2e4, m.f);
+          cx.fillText(e.s, 0, 0);
+          cx.restore();
+          return;
+        }
+      }
+      if (!ps2 && e.l && e.l[1] > 0.05) {
+        cx.save();
+        cx.strokeStyle = e.l[0];
+        cx.lineWidth = (L2 ? (L2.strokes || []).reduce(function(z, q2) {
+          return Math.max(z, q2[1]);
+        }, 0) * c.sf : c.mode === "outl" ? c.sf * 0.18 : 0) + bw + e.l[1] * 2;
+        cx.strokeText(e.s, 0, 0);
+        cx.restore();
+      }
+      if (L2) drawLookText(cx, e.s, 0, 0, c.sf, ps2 ? Object.assign({}, L2, { strokes: [], shadow: void 0, glow: void 0 }) : L2, bw);
+      else {
+        if (c.mode === "outl" && !ps2) {
+          cx.lineWidth = c.sf * 0.18 + bw;
+          cx.strokeStyle = "rgba(0,0,0,.85)";
+          cx.strokeText(e.s, 0, 0);
+        }
+        cx.fillStyle = fill2;
+        if (bw) {
+          cx.lineWidth = bw;
+          cx.strokeStyle = fill2;
+          cx.strokeText(e.s, 0, 0);
+        }
+        cx.fillText(e.s, 0, 0);
+      }
+      if (ps2 || !two2) e.f.forEach(function(q2) {
+        cx.save();
+        cx.globalAlpha *= q2[1];
+        cx.shadowColor = "transparent";
+        cx.fillStyle = q2[0];
+        if (bw) {
+          cx.lineWidth = bw;
+          cx.strokeStyle = q2[0];
+          cx.strokeText(e.s, 0, 0);
+        }
+        cx.fillText(e.s, 0, 0);
+        cx.restore();
+      });
+      cx.restore();
+    });
+  });
+  cx.restore();
+}
+var IN = function(w, d) {
+  return ["ztaO", -w, 100, d];
+}, OUT$1 = function(w, d) {
+  return ["ztaO", -w, 100, d];
+};
+var ZTA_PRE = [
+  ["rise", "下から順に現れる", { ztaE: 40, ztaPY: 80, ztaPO: 0, ztaL: 60 }, IN(40, 1.2), "in"],
+  ["drop", "落ちて弾む", { ztaE: 60, ztaPY: -300, ztaPO: 0, ztaI: "bnc" }, IN(60, 1.8), "in"],
+  ["pop", "順に飛び出す", { ztaE: 45, ztaPS: 0, ztaPT: 0, ztaI: "back" }, IN(45, 1.2), "in"],
+  ["spin", "回転して現れる", { ztaE: 45, ztaPR: -180, ztaPS: 0, ztaPT: 0, ztaPO: 0, ztaL: 60 }, IN(45, 1.3), "in"],
+  ["blur", "ぼけて現れる", { ztaE: 60, ztaPB: 30, ztaPO: 0, ztaPS: 140, ztaPT: 140, ztaL: 40 }, IN(60, 1.6), "in"],
+  ["slide", "傾いて滑り込む", { ztaE: 50, ztaPX: 400, ztaPK: 35, ztaPO: 0, ztaI: "back" }, IN(50, 1.4), "in"],
+  ["rand", "ランダムに現れる", { ztaE: 20, ztaPO: 0, ztaR: "random" }, IN(20, 1.2), "in"],
+  ["mid", "中央から広がる", { ztaE: 50, ztaPS: 0, ztaPT: 0, ztaPO: 0, ztaR: "center", ztaL: 50 }, IN(50, 1.1), "in"],
+  ["code", "解読するように現れる", { ztaE: 50, ztaPN: 1, ztaPF: 1, ztaPC: "#39f0a0" }, IN(50, 1.6), "in"],
+  ["word", "単語ごとに現れる", { ztaU: "word", ztaG: "word", ztaE: 60, ztaPY: 50, ztaPO: 0, ztaPS: 80, ztaPT: 80, ztaL: 60 }, IN(60, 1.4), "in"],
+  ["line", "1 行ずつ滑り込む", { ztaU: "line", ztaE: 70, ztaPX: -500, ztaPO: 0, ztaL: 80 }, IN(70, 1.4), "in"],
+  ["space", "字間が縮まる", { ztaF: "sq", ztaPG: 90, ztaPO: 0, ztaPB: 6 }, ["ztaA", 100, 0, 1.6], "in"],
+  ["outup", "上へ順に消える", { ztaF: "dn", ztaE: 40, ztaPY: -80, ztaPO: 0, ztaL: 60 }, OUT$1(40, 1), "out"],
+  ["outfall", "崩れて落ちる", { ztaF: "dn", ztaE: 60, ztaPY: 500, ztaPR: 90, ztaPO: 0, ztaR: "random", ztaL: 70 }, OUT$1(60, 1.6), "out"],
+  ["outblur", "ぼけて消える", { ztaF: "dn", ztaE: 60, ztaPB: 30, ztaPO: 0, ztaL: 40 }, OUT$1(60, 1.2), "out"],
+  ["wave", "波打つ", { ztaF: "smo", ztaPY: -50, ztaV: 0.6 }, null, ""],
+  ["pulse", "順に大きくなる", { ztaF: "smo", ztaE: 40, ztaPS: 135, ztaPT: 135, ztaV: 0.5 }, null, ""],
+  ["glow", "色が流れる", { ztaF: "smo", ztaE: 50, ztaPF: 1, ztaPC: "#ffb020", ztaV: 0.5 }, null, ""],
+  ["shake", "小刻みに揺れる", { ztaF: "sq", ztaPX: 8, ztaPY: 12, ztaPR: 10, ztaW: 100, ztaZ: 6 }, null, ""]
+];
+function ztaPreset(id2) {
+  var q2 = ZTA_PRE.filter(function(x) {
+    return "zta:" + x[0] === id2;
+  })[0] || ZTA_PRE[0];
+  return q2;
+}
+function ztaKf(q2, c) {
+  if (!q2[3]) return null;
+  var len2 = Math.max(0.1, c.out - c.in), d = Math.min(q2[3][3], len2 * 0.8), t2 = q2[4] === "out" ? c.out - d : c.in;
+  return { k: q2[3][0], v: [{ t: +t2.toFixed(4), v: q2[3][1] }, { t: +(t2 + d).toFixed(4), v: q2[3][2] }] };
+}
 function fillAdj(c) {
   if (c && c.type === "adj" && !COLOR_KEYS.some(function(k) {
     return c[k] != null;
@@ -45511,6 +45892,28 @@ function fxApply(c, id2) {
     c.trM = tm;
     S.trMethod = tm;
     S.open.track = 1;
+    changed();
+    return;
+  }
+  if (id2 === "zta" || id2.indexOf("zta:") === 0) {
+    var zq = ztaPreset(id2), zk = ztaKf(zq, c), zv = Object.assign({}, zq[2]), zn = "zta";
+    mark();
+    if (fxnOn(c, "zta") || fxStash(c, "zta")) {
+      zn = addInstance(c, "zta", Object.assign({ ztaOn: 1 }, zv));
+      S.open["fx_" + zn] = 1;
+    } else {
+      fxnKeys("zta").forEach(function(k) {
+        delete c[k];
+        if (c.kf) delete c.kf[k];
+      });
+      Object.assign(c, { ztaOn: 1 }, zv);
+      S.open.zta = 1;
+    }
+    if (zk) {
+      c.kf = Object.assign({}, c.kf);
+      c.kf[(zn === "zta" ? "" : zn + "/") + zk.k] = zk.v;
+    }
+    moveLast(c, zn);
     changed();
     return;
   }
@@ -45774,7 +46177,12 @@ function newBody(c, id2) {
   var get2 = function(k) {
     return fval(c, k);
   };
+  var HD2 = FXN_BY[id2].heads || {};
   return FXN_BY[id2].rows.map(function(r) {
+    if (HD2[r[1]]) return '<div class="fxhd">' + HD2[r[1]] + "</div>" + row3(r);
+    return row3(r);
+  }).join("") + tail();
+  function row3(r) {
     if (r[0] !== "k" && r[4] && !r[4](get2)) return "";
     if (r[0] === "n") return numRow(r[2], c, r[1]);
     if (r[0] === "c") return colorRow(r[2], c, r[1]);
@@ -45782,7 +46190,10 @@ function newBody(c, id2) {
     return '<div class="fg"><span>' + r[2] + '</span><select class="inp" data-in="fxSel" data-cid="' + c.id + '" data-k="' + r[1] + '" aria-label="' + r[2] + '">' + r[3].map(function(o) {
       return '<option value="' + o[0] + '"' + (get2(r[1]) === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
     }).join("") + "</select></div>";
-  }).join("") + (id2 === "zmp" ? freeForm(c, "@mp") : id2 === "ztp" && get2("ztpT") === "pen" ? freeForm(c, "@tp") : "") + (FXN_BY[id2].note ? '<div class="mu" style="padding:2px 0 6px">' + FXN_BY[id2].note + "</div>" : "");
+  }
+  function tail() {
+    return (id2 === "zmp" ? freeForm(c, "@mp") : id2 === "ztp" && get2("ztpT") === "pen" ? freeForm(c, "@tp") : "") + (FXN_BY[id2].note ? '<div class="mu" style="padding:2px 0 6px">' + FXN_BY[id2].note + "</div>" : "");
+  }
 }
 function withNew(L2) {
   var L22 = L2.map(function(g2) {
@@ -45828,6 +46239,9 @@ function fxLib() {
     }).map(function(d) {
       return [d.id, d.name, "#567"];
     }))],
+    ["テキストアニメーター", ZTA_PRE.map(function(q2) {
+      return ["zta:" + q2[0], q2[1], "#567"];
+    })],
     ["テロップの登場", by["テロップの登場"]],
     ["テロップの退場", by["テロップの退場"]]
   ];
@@ -45898,6 +46312,7 @@ function canFx(c, id2) {
   if (id2.indexOf("my:") === 0) return canMy(c, id2.slice(3));
   if (id2 === "stab") return canStab(c);
   if (!c || c.type === "trans" || isAux(c)) return false;
+  if (id2.indexOf("zta:") === 0) id2 = "zta";
   if (c.md) return id2.indexOf("mo:") === 0 || id2 === "mb" || id2 === "fade" || ["zrp", "zec", "zwg", "zau"].indexOf(id2) >= 0;
   var m = c.m && M$2(c.m), pic2 = c.type === "media" && m && (m.k === "映像" || m.k === "画像");
   if (id2.indexOf("mo:") === 0 || id2 === "mb") return pic2 || c.type === "title" && c.st !== "credit";
@@ -48449,7 +48864,7 @@ function onJob$1(e) {
   closeAsr();
   toast((e.data && e.data.cached ? "前回の結果を使用しました：" : "") + (n ? n + " 行を文字起こししました" : "文字起こしできる音声がありませんでした"));
 }
-function place$7(c, lines2, title, script, style, ai) {
+function place$7(c, lines2, title, script, style2, ai) {
   var L2 = [];
   lines2.forEach(function(q2) {
     var a = timeOfMedia(c, q2[0]), b4 = timeOfMedia(c, q2[1]), txt = String(q2[2] || "").trim();
@@ -48468,7 +48883,7 @@ function place$7(c, lines2, title, script, style, ai) {
     var tr = freeTrack(c.tr, [[L2[0].a, L2[L2.length - 1].b]]);
     tr.asr = 1;
     if (ai) tr.ai = ai;
-    var pr = style === "sub" ? null : presetById("plus");
+    var pr = style2 === "sub" ? null : presetById("plus");
     L2.forEach(function(x) {
       var t2 = { id: uid("c"), tr: tr.id, type: "title", start: +x.a.toFixed(3), in: 0, out: +Math.max(0.2, x.b - x.a).toFixed(3), st: "sub", label: x.text };
       if (pr) Object.assign(t2, { st: "center", sz: "中", look: JSON.parse(JSON.stringify(pr.look)), lookId: pr.id, y: 35 });
@@ -51387,7 +51802,7 @@ function traceDraw(cx, p, k, len2, draw2, text2) {
 }
 var MULTI = { sel: 1, rblur: 1, lblur: 1, fxblur: 1, fxmosaic: 1, vig: 1, stBorder: 1, stGrad: 1, stBevel: 1, stCrop: 1, stMask: 1, pm: 1, stShadow: 1 };
 FXN.forEach(function(d) {
-  if (d.kind === "pix" || d.kind === "pth" || d.kind === "cus" && !d.kf0) MULTI[d.id] = 1;
+  if (d.kind === "pix" || d.kind === "pth" || d.kind === "ani" || d.kind === "cus" && !d.kf0) MULTI[d.id] = 1;
 });
 function baseOf(key2) {
   return String(key2).split("~")[0];
@@ -52315,7 +52730,7 @@ function fxMoves(c, ord) {
     if (!p) return false;
     if (u === "ripple") return !!+dv(p, "rpS");
     if (!d) return false;
-    return d.kind === "pix" ? !!(PIX[u].moves && PIX[u].moves(fvals(p, u))) : !!d.moves;
+    return d.kind === "pix" ? !!(PIX[u].moves && PIX[u].moves(fvals(p, u))) : typeof d.moves === "function" ? !!d.moves(fvals(p, u)) : !!d.moves;
   });
 }
 function rgb(hex2) {
@@ -63277,18 +63692,18 @@ const computeBrowserLoggingArgs = (args) => {
   let i = 0;
   for (; i < args.length; i++) {
     const arg = args[i];
-    const style = _browserStyleMap[arg];
-    if (style !== void 0) {
-      currentStyle.set(style.left, style.right);
+    const style2 = _browserStyleMap[arg];
+    if (style2 !== void 0) {
+      currentStyle.set(style2.left, style2.right);
     } else {
       if (arg === void 0) {
         break;
       }
       if (arg.constructor === String || arg.constructor === Number) {
-        const style2 = mapToStyleString(currentStyle);
-        if (i > 0 || style2.length > 0) {
+        const style3 = mapToStyleString(currentStyle);
+        if (i > 0 || style3.length > 0) {
           strBuilder.push("%c" + arg);
-          styles.push(style2);
+          styles.push(style3);
         } else {
           strBuilder.push(arg);
         }
@@ -80138,11 +80553,22 @@ function drawOnPath(cx, W2, H2, o) {
     r.L.forEach(function(c) {
       var q2 = R2.at(at02 + c.x), d = up2 + c.sf * 0.38, x = W2 / 2 + q2.x + Math.sin(q2.a) * d, y = H2 / 2 + q2.y - Math.cos(q2.a) * d, sz = Math.max(c.w, c.sf) * 1.3, z = o.st ? o.st(gi, c.ch, x, y, sz, n) : { a: 1, dy: 0 };
       gi++;
-      S0.push({ c, x, y, r: +v.ztpU ? 0 : q2.a, a: z.a, dy: z.dy });
+      S0.push({ c, x, y, r: +v.ztpU ? 0 : q2.a, a: z.a, dy: z.dy, line: i, at: function(s2) {
+        var q22 = R2.at(at02 + c.x + s2);
+        return { x: W2 / 2 + q22.x + Math.sin(q22.a) * d, y: H2 / 2 + q22.y - Math.cos(q22.a) * d, r: +v.ztpU ? 0 : q22.a };
+      } });
     });
   });
   var b4 = boundsOf$1([s]), m = o.fs * 1.4;
   o.block(cx, o.an, [W2 / 2 + b4[0] - m, H2 / 2 + b4[1] - m, b4[2] - b4[0] + 2 * m, b4[3] - b4[1] + 2 * m], W2, H2);
+  if (o.ani) {
+    drawCells(cx, S0.map(function(e) {
+      var c = e.c;
+      return { ch: c.ch, x: e.x, y: e.y, r: e.r, w: c.w, h: c.sf, sf: c.sf, st: c.sg.st, mode: mode2, base: base2, line: e.line, a: e.a, dy: e.dy, al: al === "left" ? 0 : al === "right" ? 1 : 0.5, at: e.at };
+    }), o.ani);
+    cx.restore();
+    return;
+  }
   [0, 1].forEach(function(ps2) {
     S0.forEach(function(e) {
       if (e.a <= 0 || ps2 && e.a < 1) return;
@@ -81156,8 +81582,17 @@ function thumbFor(m) {
   return e;
 }
 var TST;
+function aniOf(c) {
+  if (c.st === "shape" || c.st === "credit" || !fxnOn(c, "zta") && !c.fxx) return null;
+  var L2 = fxOrder(c).filter(function(k) {
+    return baseOf(k) === "zta" && fxnOn(paramsOf(c, k), "zta");
+  });
+  return L2.length ? L2.map(function(k) {
+    return fvals(paramsOf(c, k), "zta");
+  }) : null;
+}
 function titleInfo(c) {
-  return { clip: c, label: c.label, path: c.st !== "shape" && fxnOn(c, "ztp") ? fvals(c, "ztp") : 0, pathP: c.ztpP, pathO: +c.ztpC ? 0 : 1, st: c.st, sz: c.sz, fsz: c.fsz, look: c.look, font: c.font, weight: c.weight, only: c._ch, lh: c.lh, ls: c.ls, bold: c.bold, italic: c.italic, align: c.align, runs: c.runs, bgOn: c.bgOn, bgC: c.bgC, nwC: c.nwC, nwC2: c.nwC2, nwL: c.nwL, vert: +c.vert ? 1 : 0, bgO: c.bgO, bgP: c.bgP, bgR: c.bgR, t: c.start - c.in, d: Math.max(0.1, c.out) };
+  return { clip: c, ani: aniOf(c), label: c.label, path: c.st !== "shape" && fxnOn(c, "ztp") ? fvals(c, "ztp") : 0, pathP: c.ztpP, pathO: +c.ztpC ? 0 : 1, st: c.st, sz: c.sz, fsz: c.fsz, look: c.look, font: c.font, weight: c.weight, only: c._ch, lh: c.lh, ls: c.ls, bold: c.bold, italic: c.italic, align: c.align, runs: c.runs, bgOn: c.bgOn, bgC: c.bgC, nwC: c.nwC, nwC2: c.nwC2, nwL: c.nwL, vert: +c.vert ? 1 : 0, bgO: c.bgO, bgP: c.bgP, bgR: c.bgR, t: c.start - c.in, d: Math.max(0.1, c.out) };
 }
 function drawTitleClip(cx, W2, H2, c, t2) {
   if (GEOM.on) c = pathFlat(c, t2 == null ? S.t.edit : t2);
@@ -81182,6 +81617,7 @@ function drawTitleClip(cx, W2, H2, c, t2) {
     ti.path = 0;
     ti.raw = 1;
   }
+  if (E.noFx === c.id || GEOM.on || ti.only != null) ti.ani = null;
   if (E.noFx !== c.id) {
     if (fxnOn(c, "zct")) ti.label = countText(ti.label, fval(c, "zctA"), fval(c, "zctP"));
     if (fxnOn(c, "zld") && !GEOM.on) ti.trace = fvals(c, "zld");
@@ -81268,7 +81704,7 @@ function setNoPh(v) {
 var TITLE_PH = "テキストを入力";
 var TBOX = /* @__PURE__ */ new Map();
 function titleBox(ti, W2, H2) {
-  var o = Object.assign({}, ti, { anim: null, trace: null, now: 0, full: 1 }), bw = 480, bh = Math.max(2, Math.round(480 * H2 / W2)), c = ti.clip, sk = ti.st === "shape" ? Object.keys(c).filter(function(k) {
+  var o = Object.assign({}, ti, { anim: null, ani: null, trace: null, now: 0, full: 1 }), bw = 480, bh = Math.max(2, Math.round(480 * H2 / W2)), c = ti.clip, sk = ti.st === "shape" ? Object.keys(c).filter(function(k) {
     return k.slice(0, 2) === "sp" || k === "fxx" || k === "fxOrder" || /^z(tr|rc|zg|pb|tw|of|wp)/.test(k);
   }).map(function(k) {
     return c[k];
@@ -81449,6 +81885,24 @@ function drawTitle(cx, W2, H2, ti, t2) {
     });
     cx.textAlign = al0;
   }
+  var ANI = only == null && !cells && ti.ani, AC2 = [], AG = 0, aniEnd = function() {
+    if (ANI) drawCells(cx, AC2, { ani: ANI, t: ti.now || 0, k: H2 / 1080, fs, BW, ITAL, font: fontOf, look: lookOf });
+  };
+  function aniLine(i, x, y2, mode2) {
+    var al0 = cx.textAlign, w = lineW(i), f2 = al0 === "center" ? 0.5 : al0 === "right" || al0 === "end" ? 1 : 0, x0 = x - w * f2, base2 = mode2 === "outl" ? "#fff" : cx.fillStyle;
+    segsOf2(i).forEach(function(sg) {
+      cx.save();
+      cx.font = fontOf(sg.st);
+      var pre2 = "";
+      Array.from(sg.t).forEach(function(ch) {
+        var cw = cx.measureText(ch).width, z = chSt(AG++, ch, 0, 0, 0, 0);
+        AC2.push({ ch, x: x0 + mw(pre2) + cw / 2, y: y2, w: cw, h: sfsOf(sg.st), sf: sfsOf(sg.st), st: sg.st, mode: mode2, base: base2, line: i, a: z.a, dy: z.dy, al: f2 });
+        pre2 += ch;
+      });
+      x0 += mw(sg.t);
+      cx.restore();
+    });
+  }
   function outl0(l, x, y2) {
     if (lk2) return drawLookText(cx, l, x, y2, fs, lk2, BW);
     cx.lineWidth = fs * 0.18 + BW;
@@ -81472,6 +81926,7 @@ function drawTitle(cx, W2, H2, ti, t2) {
     });
   }
   function drawLine(i, x, y2, mode2) {
+    if (ANI) return aniLine(i, x, y2, mode2);
     if (!R2) {
       if (mode2 === "outl") outl(lines2[i], x, y2);
       else plain3(lines2[i], x, y2);
@@ -81583,8 +82038,14 @@ function drawTitle(cx, W2, H2, ti, t2) {
       c.L.forEach(function(o2) {
         var cy = y02 + o2.y + (o2.adv - LS) / 2, s = one2 ? chars || cells || only != null ? chStV(gi++, o2, cxx, cy, nU) : { a: 1, dy: 0 } : { a: 1, dy: 0 };
         S0.push({ o: o2, x: cxx, y: cy, a: s.a, dy: s.dy });
+        if (ANI) AC2.push({ ch: o2.u.t, u: o2.u, tw: o2.w, x: cxx, y: cy, w: o2.sf, h: Math.max(1, o2.adv - LS), sf: o2.sf, st: o2.sg.st, mode: mode2, base: base2, line: i, a: s.a, dy: s.dy, al: va === "center" ? 0.5 : va === "right" ? 1 : 0, ax: "y" });
       });
     });
+    if (ANI) {
+      aniEnd();
+      cx.restore();
+      return;
+    }
     [0, 1].forEach(function(ps2) {
       S0.forEach(function(e) {
         if (e.a <= 0 || ps2 && e.a < 1) return;
@@ -81635,6 +82096,7 @@ function drawTitle(cx, W2, H2, ti, t2) {
     drawOnPath(cx, W2, H2, {
       ti,
       an,
+      ani: ANI && { ani: ANI, t: ti.now || 0, k: H2 / 1080, fs, BW, ITAL, font: fontOf, look: lookOf },
       fs,
       lh,
       lines: lines2,
@@ -81726,6 +82188,7 @@ function drawTitle(cx, W2, H2, ti, t2) {
       drawLine(i, ax(W2 * 0.06), yb + lh * (i + 0.5), "outl");
     });
   }
+  aniEnd();
   cx.restore();
 }
 var CELLCV = null;
@@ -82961,8 +83424,8 @@ function filmStyle(m) {
 function ph(t2, x) {
   return '<div class="ph"><span class="t">' + t2 + "</span>" + (x || "") + "</div>";
 }
-function btn$2(label2, act2, v, cls, aria, style) {
-  return '<button class="b' + (cls ? " " + cls : "") + '"' + (act2 ? A(act2, v) : "") + (aria ? ' aria-label="' + h(aria) + '"' : "") + (style ? ' style="' + style + '"' : "") + ">" + label2 + "</button>";
+function btn$2(label2, act2, v, cls, aria, style2) {
+  return '<button class="b' + (cls ? " " + cls : "") + '"' + (act2 ? A(act2, v) : "") + (aria ? ' aria-label="' + h(aria) + '"' : "") + (style2 ? ' style="' + style2 + '"' : "") + ">" + label2 + "</button>";
 }
 var BICON = { "左右を反転": "flipH", "コピー": "copy", "貼り付け": "paste", "複製": "dup", "リンク": "link", "リンク解除": "unlink", "再生ヘッドへ移動": "toHead", "再生ヘッドで分割": "split", "リップル削除": "rdel", "クリップの長さを合わせる": "fitLen", "上へ": "up", "下へ": "down", "編集": "pen", "返信": "reply", "解決": "check", "未解決に戻す": "rev", "再生": "play", "一時停止": "pause", "再開": "play", "中止": "stop", "取り消し": "close", "元に戻す": "reload", "すべて元に戻す": "reload", "すべて初期値に戻す": "reload" };
 function ibt(label2, act2, v, cls) {
@@ -82986,9 +83449,9 @@ function tabs(items2, cur2, act2, label2) {
 function kv(k, v, cls) {
   return '<div class="kv"><span>' + k + "</span><span" + (cls ? ' class="' + cls + '"' : "") + ">" + v + "</span></div>";
 }
-function sel(label2, opts2, cur2, style, key2) {
+function sel(label2, opts2, cur2, style2, key2) {
   if (opts2.indexOf(cur2) < 0) opts2 = [cur2].concat(opts2);
-  return '<select class="inp" aria-label="' + h(label2) + '"' + (key2 ? ' data-in="' + key2 + '"' : "") + (style ? ' style="' + style + '"' : "") + ">" + opts2.map(function(o) {
+  return '<select class="inp" aria-label="' + h(label2) + '"' + (key2 ? ' data-in="' + key2 + '"' : "") + (style2 ? ' style="' + style2 + '"' : "") + ">" + opts2.map(function(o) {
     return "<option" + (o === cur2 ? " selected" : "") + ">" + h(o) + "</option>";
   }).join("") + "</select>";
 }
@@ -87230,7 +87693,7 @@ function init$g() {
       });
       else {
         var ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "ブラウザ", os = /iPad|iPhone/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPadOS / iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "—";
-        show2([["バージョン", "0.60.0（ブラウザ版）"], ["更新日時", "2027/01/02 16:58"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
+        show2([["バージョン", "0.60.0（ブラウザ版）"], ["更新日時", "2027/01/02 18:31"], ["ブラウザ", br + " / " + os], ["動作環境", ua]]);
       }
     },
     licenses: function() {
@@ -99870,33 +100333,33 @@ function requireImageResources() {
       },
       (writer, target2) => {
         var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
-        const style = target2.printStyle;
+        const style2 = target2.printStyle;
         const desc2 = {
-          Cptn: !!style.caption,
-          Clbr: !!style.calibrationBars,
-          RgsM: !!style.registrationMarks,
-          CrnC: !!style.cornerCropMarks,
-          CntC: !!style.centerCropMarks,
-          Lbls: !!style.labels,
-          Ngtv: !!style.negative,
-          EmlD: !!style.emulsionDown,
-          Intr: !!style.interpolate,
-          Bckg: (0, descriptor_1.serializeColor)(style.backgroundColor || { r: 255, g: 255, b: 255 }),
-          BrdT: (0, descriptor_1.unitsValue)(style.border || { units: "Distance", value: 0 }, "border"),
-          "Bld ": (0, descriptor_1.unitsValue)(style.bleed || { units: "Distance", value: 0 }, "bleed"),
-          Rslt: (0, descriptor_1.unitsValue)(style.resolution || { units: "Pixels", value: 72 }, "resolution"),
-          vectorData: (_a = style.vectorData) !== null && _a !== void 0 ? _a : true,
-          PgPs: !style.pagePosition || style.pagePosition === "centered" ? "PgPs.PgPC" : style.pagePosition,
-          Left: (0, descriptor_1.unitsValue)(style.left || { units: "Distance", value: 0 }, "left"),
-          "Top ": (0, descriptor_1.unitsValue)(style.top || { units: "Distance", value: 0 }, "top"),
-          "Scl ": (0, descriptor_1.unitsPercentF)((_b = style.scale) !== null && _b !== void 0 ? _b : 1)
+          Cptn: !!style2.caption,
+          Clbr: !!style2.calibrationBars,
+          RgsM: !!style2.registrationMarks,
+          CrnC: !!style2.cornerCropMarks,
+          CntC: !!style2.centerCropMarks,
+          Lbls: !!style2.labels,
+          Ngtv: !!style2.negative,
+          EmlD: !!style2.emulsionDown,
+          Intr: !!style2.interpolate,
+          Bckg: (0, descriptor_1.serializeColor)(style2.backgroundColor || { r: 255, g: 255, b: 255 }),
+          BrdT: (0, descriptor_1.unitsValue)(style2.border || { units: "Distance", value: 0 }, "border"),
+          "Bld ": (0, descriptor_1.unitsValue)(style2.bleed || { units: "Distance", value: 0 }, "bleed"),
+          Rslt: (0, descriptor_1.unitsValue)(style2.resolution || { units: "Pixels", value: 72 }, "resolution"),
+          vectorData: (_a = style2.vectorData) !== null && _a !== void 0 ? _a : true,
+          PgPs: !style2.pagePosition || style2.pagePosition === "centered" ? "PgPs.PgPC" : style2.pagePosition,
+          Left: (0, descriptor_1.unitsValue)(style2.left || { units: "Distance", value: 0 }, "left"),
+          "Top ": (0, descriptor_1.unitsValue)(style2.top || { units: "Distance", value: 0 }, "top"),
+          "Scl ": (0, descriptor_1.unitsPercentF)((_b = style2.scale) !== null && _b !== void 0 ? _b : 1)
         };
-        if (style.cropWhenPrinting !== void 0 || style.cropRect) {
-          desc2.cropWhenPrinting = !!style.cropWhenPrinting;
-          desc2.cropRectBottom = (_d = (_c = style.cropRect) === null || _c === void 0 ? void 0 : _c.bottom) !== null && _d !== void 0 ? _d : 0;
-          desc2.cropRectLeft = (_f = (_e = style.cropRect) === null || _e === void 0 ? void 0 : _e.left) !== null && _f !== void 0 ? _f : 0;
-          desc2.cropRectRight = (_h = (_g = style.cropRect) === null || _g === void 0 ? void 0 : _g.right) !== null && _h !== void 0 ? _h : 0;
-          desc2.cropRectTop = (_k = (_j = style.cropRect) === null || _j === void 0 ? void 0 : _j.top) !== null && _k !== void 0 ? _k : 0;
+        if (style2.cropWhenPrinting !== void 0 || style2.cropRect) {
+          desc2.cropWhenPrinting = !!style2.cropWhenPrinting;
+          desc2.cropRectBottom = (_d = (_c = style2.cropRect) === null || _c === void 0 ? void 0 : _c.bottom) !== null && _d !== void 0 ? _d : 0;
+          desc2.cropRectLeft = (_f = (_e = style2.cropRect) === null || _e === void 0 ? void 0 : _e.left) !== null && _f !== void 0 ? _f : 0;
+          desc2.cropRectRight = (_h = (_g = style2.cropRect) === null || _g === void 0 ? void 0 : _g.right) !== null && _h !== void 0 ? _h : 0;
+          desc2.cropRectTop = (_k = (_j = style2.cropRect) === null || _j === void 0 ? void 0 : _j.top) !== null && _k !== void 0 ? _k : 0;
         }
         (0, descriptor_1.writeVersionAndDescriptor)(writer, "", "printOutputOptions", desc2);
       }
@@ -99934,8 +100397,8 @@ function requireImageResources() {
         scale: (0, psdReader_1.readFloat32)(reader)
       };
     }, (writer, target2) => {
-      const { style, x, y, scale } = target2.printScale;
-      (0, psdWriter_1.writeInt16)(writer, Math.max(0, printScaleStyles.indexOf(style)));
+      const { style: style2, x, y, scale } = target2.printScale;
+      (0, psdWriter_1.writeInt16)(writer, Math.max(0, printScaleStyles.indexOf(style2)));
       (0, psdWriter_1.writeFloat32)(writer, x || 0);
       (0, psdWriter_1.writeFloat32)(writer, y || 0);
       (0, psdWriter_1.writeFloat32)(writer, scale || 0);
@@ -103420,7 +103883,7 @@ function requireEffectsHelpers() {
           const shadowBlendMode = readBlendMode(reader);
           const highlightColor = (0, psdReader_1.readColor)(reader);
           const shadowColor = (0, psdReader_1.readColor)(reader);
-          const style = bevelStyles[(0, psdReader_1.readUint8)(reader)] || "inner bevel";
+          const style2 = bevelStyles[(0, psdReader_1.readUint8)(reader)] || "inner bevel";
           const highlightOpacity = readFixedPoint8(reader);
           const shadowOpacity = readFixedPoint8(reader);
           const enabled = !!(0, psdReader_1.readUint8)(reader);
@@ -103438,7 +103901,7 @@ function requireEffectsHelpers() {
             shadowBlendMode,
             highlightColor,
             shadowColor,
-            style,
+            style: style2,
             highlightOpacity,
             shadowOpacity,
             enabled,
@@ -103561,8 +104024,8 @@ function requireEffectsHelpers() {
       writeBlendMode(writer, bevel.shadowBlendMode);
       (0, psdWriter_1.writeColor)(writer, bevel.highlightColor);
       (0, psdWriter_1.writeColor)(writer, bevel.shadowColor);
-      const style = bevelStyles.indexOf(bevel.style);
-      (0, psdWriter_1.writeUint8)(writer, style <= 0 ? bevelStyles.indexOf("inner bevel") : style);
+      const style2 = bevelStyles.indexOf(bevel.style);
+      (0, psdWriter_1.writeUint8)(writer, style2 <= 0 ? bevelStyles.indexOf("inner bevel") : style2);
       writeFixedPoint8(writer, (_j = bevel.highlightOpacity) !== null && _j !== void 0 ? _j : 1);
       writeFixedPoint8(writer, (_k = bevel.shadowOpacity) !== null && _k !== void 0 ? _k : 1);
       (0, psdWriter_1.writeUint8)(writer, bevel.enabled ? 1 : 0);
@@ -104017,10 +104480,10 @@ function requireText() {
     for (let i = 0; i < paragraphRun.RunArray.length; i++) {
       const run2 = paragraphRun.RunArray[i];
       const length2 = paragraphRun.RunLengthArray[i];
-      const style = decodeParagraphStyle(run2.ParagraphSheet.Properties, fonts);
+      const style2 = decodeParagraphStyle(run2.ParagraphSheet.Properties, fonts);
       result.paragraphStyleRuns.push({
         length: length2,
-        style
+        style: style2
         /*, adjustments*/
       });
     }
@@ -104040,10 +104503,10 @@ function requireText() {
     result.styleRuns = [];
     for (let i = 0; i < styleRun.RunArray.length; i++) {
       const length2 = styleRun.RunLengthArray[i];
-      const style = decodeStyle(styleRun.RunArray[i].StyleSheet.StyleSheetData, fonts);
-      if (!style.font && normalFont)
-        style.font = normalFont;
-      result.styleRuns.push({ length: length2, style });
+      const style2 = decodeStyle(styleRun.RunArray[i].StyleSheet.StyleSheetData, fonts);
+      if (!style2.font && normalFont)
+        style2.font = normalFont;
+      result.styleRuns.push({ length: length2, style: style2 });
     }
     for (let counter = removedCharacters; result.styleRuns.length && counter > 0; counter--) {
       if (--result.styleRuns[result.styleRuns.length - 1].length === 0) {
@@ -104061,13 +104524,13 @@ function requireText() {
     const styleRuns = [];
     let text2 = "";
     for (const line3 of data.lines) {
-      for (const { code: code2, style } of line3.chars) {
+      for (const { code: code2, style: style2 } of line3.chars) {
         text2 += String.fromCharCode(code2);
         const last2 = styleRuns[styleRuns.length - 1];
-        if (last2 && last2.mark === style) {
+        if (last2 && last2.mark === style2) {
           last2.length++;
         } else {
-          styleRuns.push({ length: 1, mark: style });
+          styleRuns.push({ length: 1, mark: style2 });
         }
       }
     }
@@ -104080,21 +104543,21 @@ function requireText() {
       var _a2, _b2;
       const s = (_a2 = data.styles.find((s2) => s2.mark === mark2)) !== null && _a2 !== void 0 ? _a2 : data.styles[0];
       const face = s && ((_b2 = data.faces.find((f2) => f2.mark === s.faceMark)) !== null && _b2 !== void 0 ? _b2 : data.faces[0]);
-      const style = {};
+      const style2 = {};
       if (face)
-        style.font = { name: face.name, script: face.script };
+        style2.font = { name: face.name, script: face.script };
       if (s) {
-        style.fontSize = fixed(s.size);
-        style.autoLeading = s.leading === 0;
+        style2.fontSize = fixed(s.size);
+        style2.autoLeading = s.leading === 0;
         if (s.leading)
-          style.leading = fixed(s.leading);
-        style.tracking = Math.round(fixed(s.tracking) * 1e3);
-        style.autoKerning = s.autoKerning;
-        style.kerning = Math.round(fixed(s.kerning) * 1e3);
-        style.baselineShift = fixed(s.baselineShift);
+          style2.leading = fixed(s.leading);
+        style2.tracking = Math.round(fixed(s.tracking) * 1e3);
+        style2.autoKerning = s.autoKerning;
+        style2.kerning = Math.round(fixed(s.kerning) * 1e3);
+        style2.baselineShift = fixed(s.baselineShift);
       }
-      style.fillColor = data.color;
-      return { length: length2, style };
+      style2.fillColor = data.color;
+      return { length: length2, style: style2 };
     });
     const result = {
       text: text2.replace(/\r/g, "\n"),
@@ -104973,8 +105436,8 @@ function requireAdditionalInfo() {
         const chars = [];
         for (let j2 = 0; j2 < charCount; j2++) {
           const code2 = (0, psdReader_1.readUint16)(reader);
-          const style = (0, psdReader_1.readInt16)(reader);
-          chars.push({ code: code2, style });
+          const style2 = (0, psdReader_1.readInt16)(reader);
+          chars.push({ code: code2, style: style2 });
         }
         data.lines.push({ orientation, alignment, chars });
       }
