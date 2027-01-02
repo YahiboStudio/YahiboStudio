@@ -581,8 +581,8 @@ function keepScroll(opt2 = {}) {
       if (!at2) break;
     }
     if (at2) return at2;
-    const c = sig(el), same = [...n.querySelectorAll(el.tagName)].filter((q2) => sig(q2) === c && q2.className === el.className);
-    return same.length === 1 ? same[0] : null;
+    const c = sig(el), same2 = [...n.querySelectorAll(el.tagName)].filter((q2) => sig(q2) === c && q2.className === el.className);
+    return same2.length === 1 ? same2[0] : null;
   };
   const run2 = (ms) => {
     if (!recs.size || !ms.length) return;
@@ -628,7 +628,7 @@ async function googleCode(clientId) {
     if (!id2) throw new Error("サーバーの設定がありません");
     const st2 = "tm" + rnd$3(20), verifier = rnd$3(64), ch = b64u$2(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
     w.location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: id2, redirect_uri: location.origin + "/auth/", scope: "openid email https://www.googleapis.com/auth/drive.file", state: st2, response_type: "code", access_type: "offline", prompt: "consent select_account", code_challenge: ch, code_challenge_method: "S256" });
-    const code = await new Promise((ok, ng) => {
+    const code2 = await new Promise((ok, ng) => {
       const t = setInterval(() => {
         if (w.closed) {
           clearInterval(t);
@@ -650,7 +650,7 @@ async function googleCode(clientId) {
         else ng(new Error(q2.get("error") === "access_denied" ? "cancel" : q2.get("error_description") || q2.get("error") || "cancel"));
       }, 100);
     });
-    return { code, verifier };
+    return { code: code2, verifier };
   } catch (e) {
     try {
       w.close();
@@ -680,14 +680,14 @@ function groupTeams(list2) {
 }
 const pjLabel = (p) => p.teamName && p.teamName !== p.name ? p.teamName + " › " + p.name : p.name;
 const canMake = (t) => t.roles.includes("管理者") || t.roles.includes("企画担当");
-const inviteText = (name, code, site) => "「" + name + "」に招待します。\n" + site.replace(/\/$/, "") + "/ を開いてログインし、「招待コードで参加」で次のコードを入力してください。\n招待コード：" + code;
+const inviteText = (name, code2, site) => "「" + name + "」に招待します。\n" + site.replace(/\/$/, "") + "/ を開いてログインし、「招待コードで参加」で次のコードを入力してください。\n招待コード：" + code2;
 function copyText(t) {
   if (navigator.clipboard) return navigator.clipboard.writeText(t);
   return Promise.reject(new Error("copy"));
 }
 let PG = null;
 let E$1, BOX = null, BACK = null;
-let V$3 = "load", ERR = "", PICK = false, BUSY = false, ED = "", N = 0;
+let V$2 = "load", ERR = "", PICK = false, BUSY = false, ED = "", N = 0;
 let L$1 = null, T$3 = null;
 let MQ = "";
 const matRow = (x, pick2) => '<div class="ytm-r"><div class="ytm-n"><b data-noi18n>' + h$1(x.name) + '</b><span class="ytm-mu">' + (x.by ? "<span data-noi18n>" + h$1(x.by) + "</span>　" : "") + h$1(new Date(x.at).toLocaleDateString("ja-JP")) + "</span></div></div>";
@@ -708,7 +708,7 @@ const cur$1 = () => (L$1 || []).find((t) => t.id === T$3?.id) || null;
 const btn$1 = (label, a, v = "", k = "") => '<button type="button" class="' + E$1.c.b + (k === "pri" ? " " + E$1.c.pri : k === "s" ? " " + E$1.c.s + " ytm-s" : "") + '" data-ytm="' + a + '"' + (v ? ' data-v="' + h$1(v) + '"' : "") + ">" + h$1(label) + "</button>";
 const field = (id2, label, v = "", x = "") => '<label class="ytm-f"><span>' + h$1(label) + '</span><input id="' + id2 + '" maxlength="' + (id2 === "ytmCode" ? 400 : 80) + '" autocomplete="off" value="' + h$1(v) + '"' + x + "></label>";
 const when = (t) => t ? new Date(t).toLocaleDateString("ja-JP", { year: "numeric", month: "numeric", day: "numeric" }) : "";
-const inPage = () => !!PG && ["load", "err", "list", "team"].includes(V$3);
+const inPage = () => !!PG && ["load", "err", "list", "team"].includes(V$2);
 function frame(title, body, foot, w = 600) {
   if (PG) {
     if (inPage()) {
@@ -724,26 +724,26 @@ function frame(title, body, foot, w = 600) {
   }
   if (!BOX) return;
   const a = document.activeElement, key2 = a && BOX.contains(a) ? a.dataset.ytm ? '[data-ytm="' + a.dataset.ytm + '"]' + (a.dataset.v ? '[data-v="' + CSS.escape(a.dataset.v) + '"]' : "") : a.id ? "#" + a.id : "" : "";
-  const top = BOX.querySelector(".ytm-b")?.scrollTop || 0, same = BOX.dataset.v === V$3;
+  const top = BOX.querySelector(".ytm-b")?.scrollTop || 0, same2 = BOX.dataset.v === V$2;
   const moved = !!BOX.dataset.v;
-  BOX.dataset.v = V$3;
+  BOX.dataset.v = V$2;
   if (inPage()) {
     const at2 = scroller(PG), y = at2?.scrollTop || 0;
-    BOX.innerHTML = "<h1>" + h$1(V$3 === "team" ? "チームの管理" : "チーム") + "</h1>" + (foot ? '<div class="phacts">' + foot + "</div>" : "") + body;
-    if (same) {
+    BOX.innerHTML = "<h1>" + h$1(V$2 === "team" ? "チームの管理" : "チーム") + "</h1>" + (foot ? '<div class="phacts">' + foot + "</div>" : "") + body;
+    if (same2) {
       if (at2) at2.scrollTop = y;
       if (key2) BOX.querySelector(key2)?.focus({ preventScroll: true });
     } else if (at2) at2.scrollTop = 0;
     return;
   }
   BOX.innerHTML = '<div class="' + E$1.c.dlg + " ytm-d" + (moved ? " ytm-n0" : "") + '" role="dialog" aria-modal="true" aria-labelledby="ytmT" style="width:' + w + 'px"><h2 id="ytmT">' + h$1(title) + '</h2><div class="ytm-b">' + body + '</div><div class="ytm-ft">' + foot + "</div></div>";
-  if (same) {
+  if (same2) {
     const b = BOX.querySelector(".ytm-b");
     if (b) b.scrollTop = top;
   }
-  const f = same && key2 && BOX.querySelector(key2) || BOX.querySelector("input:not([type=checkbox]):not([data-name])") || BOX.querySelector(".ytm-ft button:last-child");
+  const f = same2 && key2 && BOX.querySelector(key2) || BOX.querySelector("input:not([type=checkbox]):not([data-name])") || BOX.querySelector(".ytm-ft button:last-child");
   f?.focus();
-  if (!same && f instanceof HTMLInputElement) f.select();
+  if (!same2 && f instanceof HTMLInputElement) f.select();
 }
 function scroller(e) {
   for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
@@ -752,19 +752,19 @@ function scroller(e) {
 const err$2 = () => '<p class="ytm-er" role="alert">' + h$1(ERR) + "</p>";
 function draw$1() {
   if (!BOX) return;
-  if (V$3 === "load") return frame(PICK ? "プロジェクトを選ぶ" : "チームの管理", '<p class="ytm-mu">読み込んでいます…</p>', PG ? "" : btn$1("閉じる", "close"));
-  if (V$3 === "err") return frame("チームの管理", '<p class="ytm-er">チームを読み込めませんでした：' + h$1(ERR) + "</p>", PG ? btn$1("チームの一覧", "list") : btn$1("閉じる", "close", "", "pri"));
-  if (V$3 === "mat") return frame("チームの素材を選ぶ", '<label class="ytm-f"><span>素材を検索</span><input id="ytmMq" type="search" autocomplete="off" value="' + h$1(MQ) + '"></label><div class="ytm-ml">' + matList() + "</div>" + err$2(), btn$1("キャンセル", "close"), 520);
-  if (V$3 === "list") return list$2();
-  if (V$3 === "team") return team();
-  if (V$3 === "ask" && Q) return frame(Q.t, "<p>" + h$1(Q.m) + "</p>", btn$1("キャンセル", "team") + btn$1(Q.yes, "yes", "", "pri"), 440);
-  if (V$3 === "code" && T$3) return frame("招待コード", '<div class="ytm-big">' + h$1(T$3.code) + '</div><p class="ytm-mu ytm-c">' + h$1(E$1.site.replace(/^https?:\/\//, "").replace(/\/$/, "")) + "</p>", btn$1("閉じる", "team", "", "pri"), 720);
-  const nm = E$1.me().name || "", back = btn$1("キャンセル", V$3 === "pj" || V$3 === "me" || V$3 === "inv" ? "team" : "list");
-  if (V$3 === "new") return frame("チームを作成", field("ytmTeam", "チームの名前", "") + field("ytmPj", "最初のプロジェクトの名前", "新しいプロジェクト") + field("ytmName", "表示名", nm) + (isAcct() ? '<div class="ytm-f"><span>招待するメンバー（あとからでも招待できます）</span></div>' + ivBox() + '<div class="ytm-sv">' + svBody() + "</div>" : "") + err$2(), back + btn$1("作成", "go", "", "pri"), 520);
-  if (V$3 === "inv") return frame("メンバーを招待", ivBox() + '<p class="ytm-mu">招待された人が「参加する」を押すと、「' + h$1(T$3?.name) + "」のメンバーになります。</p>" + err$2(), back + btn$1("招待する", "go", "", "pri"), 520);
-  if (V$3 === "join") return frame("招待コードで参加", field("ytmCode", "招待コード", "", ' class="ytm-cd" autocapitalize="characters"') + field("ytmName", "表示名", nm) + '<p class="ytm-mu">参加すると、最初は閲覧者になります。</p>' + err$2(), back + btn$1("参加する", "go", "", "pri"), 440);
-  if (V$3 === "pj") return frame("プロジェクトを作成", field("ytmPj", "プロジェクトの名前", "新しいプロジェクト") + '<p class="ytm-mu">「' + h$1(T$3?.name) + "」のメンバー全員が使えます。</p>" + err$2(), back + btn$1("作成", "go", "", "pri"), 440);
-  if (V$3 === "me") return frame("表示名を変更", field("ytmName", "表示名", mine()?.name || nm) + err$2(), back + btn$1("変更", "go", "", "pri"), 440);
+  if (V$2 === "load") return frame(PICK ? "プロジェクトを選ぶ" : "チームの管理", '<p class="ytm-mu">読み込んでいます…</p>', PG ? "" : btn$1("閉じる", "close"));
+  if (V$2 === "err") return frame("チームの管理", '<p class="ytm-er">チームを読み込めませんでした：' + h$1(ERR) + "</p>", PG ? btn$1("チームの一覧", "list") : btn$1("閉じる", "close", "", "pri"));
+  if (V$2 === "mat") return frame("チームの素材を選ぶ", '<label class="ytm-f"><span>素材を検索</span><input id="ytmMq" type="search" autocomplete="off" value="' + h$1(MQ) + '"></label><div class="ytm-ml">' + matList() + "</div>" + err$2(), btn$1("キャンセル", "close"), 520);
+  if (V$2 === "list") return list$2();
+  if (V$2 === "team") return team();
+  if (V$2 === "ask" && Q) return frame(Q.t, "<p>" + h$1(Q.m) + "</p>", btn$1("キャンセル", "team") + btn$1(Q.yes, "yes", "", "pri"), 440);
+  if (V$2 === "code" && T$3) return frame("招待コード", '<div class="ytm-big">' + h$1(T$3.code) + '</div><p class="ytm-mu ytm-c">' + h$1(E$1.site.replace(/^https?:\/\//, "").replace(/\/$/, "")) + "</p>", btn$1("閉じる", "team", "", "pri"), 720);
+  const nm = E$1.me().name || "", back = btn$1("キャンセル", V$2 === "pj" || V$2 === "me" || V$2 === "inv" ? "team" : "list");
+  if (V$2 === "new") return frame("チームを作成", field("ytmTeam", "チームの名前", "") + field("ytmPj", "最初のプロジェクトの名前", "新しいプロジェクト") + field("ytmName", "表示名", nm) + (isAcct() ? '<div class="ytm-f"><span>招待するメンバー（あとからでも招待できます）</span></div>' + ivBox() + '<div class="ytm-sv">' + svBody() + "</div>" : "") + err$2(), back + btn$1("作成", "go", "", "pri"), 520);
+  if (V$2 === "inv") return frame("メンバーを招待", ivBox() + '<p class="ytm-mu">招待された人が「参加する」を押すと、「' + h$1(T$3?.name) + "」のメンバーになります。</p>" + err$2(), back + btn$1("招待する", "go", "", "pri"), 520);
+  if (V$2 === "join") return frame("招待コードで参加", field("ytmCode", "招待コード", "", ' class="ytm-cd" autocapitalize="characters"') + field("ytmName", "表示名", nm) + '<p class="ytm-mu">参加すると、最初は閲覧者になります。</p>' + err$2(), back + btn$1("参加する", "go", "", "pri"), 440);
+  if (V$2 === "pj") return frame("プロジェクトを作成", field("ytmPj", "プロジェクトの名前", "新しいプロジェクト") + '<p class="ytm-mu">「' + h$1(T$3?.name) + "」のメンバー全員が使えます。</p>" + err$2(), back + btn$1("作成", "go", "", "pri"), 440);
+  if (V$2 === "me") return frame("表示名を変更", field("ytmName", "表示名", mine()?.name || nm) + err$2(), back + btn$1("変更", "go", "", "pri"), 440);
 }
 const svBody = () => SV.length ? '<label class="ytm-f"><span>チームの保存先</span><select id="ytmSto"><option value="">あとで決める</option>' + SV.map((x) => '<option value="' + h$1(x) + '" data-noi18n>Google ドライブ（' + h$1(x) + "）</option>").join("") + "</select></label>" : "";
 const conErr = (e) => {
@@ -787,7 +787,7 @@ function loadStore() {
   if (!t || t.st || !c || !(c.store || has(mine(), "管理者"))) return;
   E$1.api("p/" + encodeURIComponent(t.id) + "/tstore?quota=1").then((j) => {
     t.st = j;
-    if (T$3 === t && V$3 === "team") draw$1();
+    if (T$3 === t && V$2 === "team") draw$1();
   }, () => {
   });
 }
@@ -797,7 +797,7 @@ function stored(id2, on, t) {
   if (T$3?.id === id2) T$3.st = void 0;
   E$1.toast(t);
   E$1.changed?.(id2, true);
-  if (T$3?.id === id2 && V$3 === "team") {
+  if (T$3?.id === id2 && V$2 === "team") {
     draw$1();
     loadStore();
   }
@@ -821,7 +821,7 @@ const say = (t) => {
 function ivStart() {
   IV = [];
   if (!isAcct()) return;
-  if (V$3 !== "team") E$1.api("stores").then((j) => {
+  if (V$2 !== "team") E$1.api("stores").then((j) => {
     SV = j.stores || [];
     const b = BOX?.querySelector(".ytm-sv");
     if (b) b.innerHTML = svBody();
@@ -903,7 +903,7 @@ function myUid() {
         localStorage.setItem(UK, JSON.stringify({ pid, uid: uid2 }));
       } catch {
       }
-      if (V$3 === "list" && BOX && !PICK) draw$1();
+      if (V$2 === "list" && BOX && !PICK) draw$1();
     }, () => {
       UB = "";
     });
@@ -946,7 +946,7 @@ async function loadTeam$1() {
 }
 async function show$1(v, id2 = "") {
   const n = ++N;
-  V$3 = "load";
+  V$2 = "load";
   ERR = "";
   ED = "";
   draw$1();
@@ -963,11 +963,11 @@ async function show$1(v, id2 = "") {
       await loadTeam$1();
     }
     if (n !== N) return;
-    V$3 = v;
+    V$2 = v;
     if (v === "team") loadStore();
   } catch (e) {
     if (n !== N) return;
-    V$3 = "err";
+    V$2 = "err";
     ERR = msg$1(e);
   }
   draw$1();
@@ -990,7 +990,7 @@ async function save$3(p, ok) {
     } catch {
     }
   }
-  if (n === N && T$3 === t && V$3 === "team") draw$1();
+  if (n === N && T$3 === t && V$2 === "team") draw$1();
 }
 function role(r, on) {
   const k = ED, m = T$3?.mem[k];
@@ -1008,7 +1008,7 @@ function role(r, on) {
   save$3(write$2("update", "members/" + k, { roles: m.roles }), (m.name || "名前なし") + "さんのロールを変更しました");
 }
 const val = (id2) => (BOX?.querySelector("#" + id2)?.value || "").trim();
-function need(id2, t) {
+function need$1(id2, t) {
   if (val(id2)) return false;
   const p = BOX?.querySelector(".ytm-er");
   if (p) p.textContent = t;
@@ -1017,19 +1017,19 @@ function need(id2, t) {
 }
 async function go() {
   if (BUSY) return;
-  if ((V$3 === "new" || V$3 === "inv") && val("ytmUid")) {
+  if ((V$2 === "new" || V$2 === "inv") && val("ytmUid")) {
     const n0 = N;
     if (!await ivAdd() || n0 !== N || BUSY) return;
   }
-  if (V$3 === "inv") return sendInv();
-  if (V$3 === "new" && need("ytmTeam", "チームの名前を入力してください") || (V$3 === "new" || V$3 === "pj") && need("ytmPj", "プロジェクトの名前を入力してください") || V$3 === "join" && need("ytmCode", "招待コードを入力してください") || V$3 !== "pj" && need("ytmName", "表示名を入力してください")) return;
-  const sto = V$3 === "new" ? BOX?.querySelector("#ytmSto")?.value || "" : "";
-  const v = V$3, n = N, name = val("ytmName"), er = BOX?.querySelector(".ytm-er");
+  if (V$2 === "inv") return sendInv();
+  if (V$2 === "new" && need$1("ytmTeam", "チームの名前を入力してください") || (V$2 === "new" || V$2 === "pj") && need$1("ytmPj", "プロジェクトの名前を入力してください") || V$2 === "join" && need$1("ytmCode", "招待コードを入力してください") || V$2 !== "pj" && need$1("ytmName", "表示名を入力してください")) return;
+  const sto = V$2 === "new" ? BOX?.querySelector("#ytmSto")?.value || "" : "";
+  const v = V$2, n = N, name = val("ytmName"), er = BOX?.querySelector(".ytm-er");
   if (er) er.textContent = "";
   if (v === "me") {
     const m = mine();
     if (m) m.name = name;
-    V$3 = "team";
+    V$2 = "team";
     draw$1();
     await save$3(write$2("update", "members/" + E$1.me().pid, { name }), "表示名を変更しました");
     return;
@@ -1053,7 +1053,7 @@ async function go() {
     } else show$1("team", j.team || j.id);
   } catch (e) {
     BUSY = false;
-    if (n === N && V$3 === v) {
+    if (n === N && V$2 === v) {
       const p = BOX?.querySelector(".ytm-er");
       if (p) p.textContent = msg$1(e);
     } else E$1.toast(msg$1(e));
@@ -1072,7 +1072,7 @@ async function sendInv() {
     if (n !== N || !BOX) return;
     if (!bad2.length) {
       N++;
-      V$3 = "team";
+      V$2 = "team";
       draw$1();
       return;
     }
@@ -1092,7 +1092,7 @@ const newCode = () => {
 };
 function ask(t, m, yes, f) {
   Q = { t, m, yes, go: f };
-  V$3 = "ask";
+  V$2 = "ask";
   draw$1();
 }
 function act$1(a, v) {
@@ -1102,7 +1102,7 @@ function act$1(a, v) {
       show$1("list");
     } else {
       N++;
-      V$3 = "list";
+      V$2 = "list";
       ERR = "";
       draw$1();
     }
@@ -1112,7 +1112,7 @@ function act$1(a, v) {
     if (v) show$1("team", v);
     else {
       N++;
-      V$3 = "team";
+      V$2 = "team";
       ERR = "";
       draw$1();
     }
@@ -1121,7 +1121,7 @@ function act$1(a, v) {
   if (a === "new" || a === "join" || a === "pj" || a === "me" || a === "code" || a === "inv") {
     if (a === "new" || a === "inv") ivStart();
     N++;
-    V$3 = a;
+    V$2 = a;
     ERR = "";
     draw$1();
     return;
@@ -1155,7 +1155,7 @@ function act$1(a, v) {
   if (a === "yes") {
     const f = Q?.go;
     Q = null;
-    V$3 = "team";
+    V$2 = "team";
     draw$1();
     f?.();
     return;
@@ -1251,7 +1251,7 @@ function key(e) {
   if (e.key === "Escape" && !e.isComposing) {
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (V$3 === "ask" || V$3 === "code" || V$3 === "me" || V$3 === "pj" || V$3 === "inv") act$1("team", "");
+    if (V$2 === "ask" || V$2 === "code" || V$2 === "me" || V$2 === "pj" || V$2 === "inv") act$1("team", "");
     else if (PG) act$1("list", "");
     else close();
     return;
@@ -1301,7 +1301,7 @@ function openTeams(env, o = {}) {
   document.body.appendChild(BOX);
   if (o.view) {
     N++;
-    V$3 = o.view;
+    V$2 = o.view;
     ERR = "";
     if (o.view === "new") ivStart();
     draw$1();
@@ -1456,20 +1456,20 @@ function mark$1(name) {
   const c = Array.from(String(name || "").trim())[0] || "?";
   return c.toUpperCase();
 }
-const str = (v, n) => typeof v === "string" ? v.slice(0, n) : "";
+const str$1 = (v, n) => typeof v === "string" ? v.slice(0, n) : "";
 function cleanSite(o, id2) {
   if (!o || typeof o !== "object") return null;
   const x = o;
   const url = normUrl(x.url);
-  const name = str(x.name, 80).trim() || (url ? hostOf$2(url) : "");
+  const name = str$1(x.name, 80).trim() || (url ? hostOf$2(url) : "");
   if (!url || !name) return null;
   const kinds = Array.isArray(x.kinds) ? x.kinds.filter((k, i, a) => KIND_IDS.includes(k) && a.indexOf(k) === i) : [];
   const s = { id: String(id2 || x.id || ""), name, url, kinds, created: typeof x.created === "number" ? x.created : 0 };
   const terms = normUrl(x.terms);
   if (terms) s.terms = terms;
-  const credit = str(x.credit, 300).trim();
+  const credit = str$1(x.credit, 300).trim();
   if (credit) s.credit = credit;
-  const memo = str(x.memo, 2e3).trim();
+  const memo = str$1(x.memo, 2e3).trim();
   if (memo) s.memo = memo;
   if (typeof x.by === "string" && x.by) s.by = x.by.slice(0, 64);
   if (typeof x.byName === "string" && x.byName) s.byName = x.byName.slice(0, 80);
@@ -1888,9 +1888,9 @@ function b64u$1(buf) {
   for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-function gaInit(id2, code, api2) {
+function gaInit(id2, code2, api2) {
   GA.id = id2 || "";
-  GA.code = !!code;
+  GA.code = !!code2;
   if (api2) GA.api = api2;
 }
 function gaUser() {
@@ -1959,13 +1959,13 @@ function gaLogin(hint) {
   if (!GA.id) return Promise.reject(new Error("使えません"));
   const w = window.open("", "matsuko-gd", "width=520,height=680");
   if (!w) return Promise.reject(new Error("popup"));
-  const st2 = "gd" + rnd$2(20), ver = rnd$2(64), code = GA.code;
+  const st2 = "gd" + rnd$2(20), ver = rnd$2(64), code2 = GA.code;
   const old = gaLoad();
   const mail = hint || old && old.email || "";
-  const go2 = code ? crypto.subtle.digest("SHA-256", new TextEncoder().encode(ver)).then((d) => b64u$1(d)) : Promise.resolve("");
+  const go2 = code2 ? crypto.subtle.digest("SHA-256", new TextEncoder().encode(ver)).then((d) => b64u$1(d)) : Promise.resolve("");
   return go2.then((ch) => {
     const p = new URLSearchParams({ client_id: GA.id, redirect_uri: GA.redir(), scope: GSCOPE, state: st2, include_granted_scopes: "true" });
-    if (code) {
+    if (code2) {
       p.set("response_type", "code");
       p.set("access_type", "offline");
       p.set("code_challenge", ch);
@@ -2001,7 +2001,7 @@ function gaLogin(hint) {
     });
   }).then(async (hs) => {
     let at2 = "", exp = 0, rt = "", scope = "";
-    if (code) {
+    if (code2) {
       const r = await fetch(GA.api + "gtoken", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: hs.get("code"), verifier: ver }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.access_token) throw new Error(j.desc || j.error || "ログインできませんでした");
@@ -2017,8 +2017,8 @@ function gaLogin(hint) {
     if (!/drive\.file/.test(scope)) throw new Error("Google ドライブへのアクセスが許可されていません");
     const u = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + at2 } }).then((r) => r.ok ? r.json() : {}).catch(() => ({}));
     const o = gaLoad();
-    const same = !o || !u.email || o.email === u.email;
-    save$2({ at: at2, exp, rt: rt || same && o && o.rt || void 0, name: u.name || same && o && o.name || "", email: u.email || same && o && o.email || "" });
+    const same2 = !o || !u.email || o.email === u.email;
+    save$2({ at: at2, exp, rt: rt || same2 && o && o.rt || void 0, name: u.name || same2 && o && o.name || "", email: u.email || same2 && o && o.email || "" });
     return gaUser();
   });
 }
@@ -2161,7 +2161,7 @@ function cloudExpired(pv) {
 function cloudLogout(pv) {
   if (pv === "gd") {
     gaClear();
-    delete G$1.gd;
+    delete G.gd;
   } else store(pv, null);
 }
 function popup(name) {
@@ -2209,7 +2209,7 @@ async function cloudLogin(pv) {
   }
   const before = (gaUser() || {}).email || "";
   const u = await gaLogin(before);
-  if (before && u && u.email !== before) delete G$1.gd;
+  if (before && u && u.email !== before) delete G.gd;
   return u;
 }
 async function odToken(p) {
@@ -2328,7 +2328,7 @@ async function odDel(id2) {
   const r = await req("od", GRAPH + "/me/drive/items/" + encodeURIComponent(id2), { method: "DELETE" });
   if (!r.ok && r.status !== 404) await okJson(r);
 }
-const G$1 = {};
+const G = {};
 async function tmDir(pv, make2) {
   const id2 = pv.slice(3);
   const L2 = await gFind(pv, "appProperties has { key='yteam' and value=" + q(id2) + " } and mimeType=" + q(FOLDER) + " and 'root' in parents");
@@ -2349,13 +2349,13 @@ function rootKey() {
   return "ymb.gdroot." + ((cloudUser("gd") || {}).email || "");
 }
 async function gRoot(pv, make2) {
-  if (G$1[pv]) return G$1[pv];
+  if (G[pv]) return G[pv];
   if (isTm(pv)) {
     const d = await tmDir(pv, make2);
     if (!d) return null;
     const L22 = await gFind(pv, "name=" + q(MEDIA_DIR) + " and mimeType=" + q(FOLDER) + " and " + q(d) + " in parents");
-    if (L22.length) return G$1[pv] = L22[0].id;
-    return make2 ? G$1[pv] = await gMkdir(pv, MEDIA_DIR, d) : null;
+    if (L22.length) return G[pv] = L22[0].id;
+    return make2 ? G[pv] = await gMkdir(pv, MEDIA_DIR, d) : null;
   }
   let id2 = "";
   try {
@@ -2366,7 +2366,7 @@ async function gRoot(pv, make2) {
     const r = await req(pv, GAPI + "/files/" + encodeURIComponent(id2) + "?fields=id,trashed");
     if (r.ok) {
       const j = await r.json();
-      if (!j.trashed) return G$1.gd = id2;
+      if (!j.trashed) return G.gd = id2;
     }
   }
   const L2 = await gFind(pv, "name=" + q(MEDIA_DIR) + " and mimeType=" + q(FOLDER) + " and 'root' in parents");
@@ -2375,7 +2375,7 @@ async function gRoot(pv, make2) {
   return setRoot(await gMkdir(pv, MEDIA_DIR, "root"));
 }
 function setRoot(id2) {
-  G$1.gd = id2;
+  G.gd = id2;
   try {
     localStorage.setItem(rootKey(), id2);
   } catch (e) {
@@ -2606,8 +2606,8 @@ async function cloudList$1(pv) {
   try {
     return await listOf(pv);
   } catch (e) {
-    if (!isTm(pv) || !G$1[pv] || e.status !== 404) throw e;
-    delete G$1[pv];
+    if (!isTm(pv) || !G[pv] || e.status !== 404) throw e;
+    delete G[pv];
     return listOf(pv);
   }
 }
@@ -2719,8 +2719,8 @@ async function termsPut(pv, name, blob) {
   try {
     return await go2();
   } catch (e) {
-    if (!isTm(pv) || e.status !== 404 || !G$1[pv]) throw e;
-    delete G$1[pv];
+    if (!isTm(pv) || e.status !== 404 || !G[pv]) throw e;
+    delete G[pv];
     return go2();
   }
 }
@@ -3288,24 +3288,242 @@ class ExprError extends Error {
 const bad = (m) => {
   throw new ExprError(m);
 };
-class Ref {
-  constructor(clip, key2) {
-    this.clip = clip;
-    this.key = key2;
+const LIMIT$1 = 2e5, LEN = 2e4;
+const tick = (x, k = 1) => {
+  if ((x.n += k) > LIMIT$1) bad("計算の回数が多すぎます（くり返しが終わらない式になっていないか確認してください）");
+};
+class Host {
+  constructor() {
+    __publicField(this, "kind", "もの");
+  }
+  get(_n, _x) {
+    return void 0;
+  }
+  /** かっこを付けて呼んだとき（effect("名前")("値") の 2 つ目など） */
+  invoke(_a, _x) {
+    return bad("「" + this.kind + "」の後ろに ( ) は書けません");
+  }
+}
+class Bag extends Host {
+  constructor(kind, m) {
+    super();
+    this.kind = kind;
+    this.m = m;
+  }
+  get(n, x) {
+    return Object.hasOwn(this.m, n) ? this.m[n](x) : void 0;
+  }
+}
+class Func {
+  constructor(f, name = "") {
+    this.f = f;
+    this.name = name;
   }
 }
 class Obj {
-  constructor(clip) {
-    this.clip = clip;
+  constructor() {
+    __publicField(this, "m", /* @__PURE__ */ new Map());
   }
 }
-function num$1(x, v) {
+class Rx {
+  constructor(r, heavy) {
+    this.r = r;
+    this.heavy = heavy;
+  }
+}
+class Prop extends Host {
+  constructor(name, at2, keys2 = () => [], more2 = {}, note = () => ({})) {
+    super();
+    __publicField(this, "kind", "項目");
+    this.name = name;
+    this.at = at2;
+    this.keys = keys2;
+    this.more = more2;
+    this.note = note;
+  }
+  key(i, x) {
+    const K = this.keys(), T2 = K[i - 1];
+    if (T2 == null) bad(K.length ? i + " 番目のキーフレームがありません" : "キーフレームがありません");
+    const nt = this.note(i - 1);
+    return new Key({ time: () => T2, index: () => i, value: () => this.at(T2, x), ...Object.fromEntries(Object.entries(nt).map(([k, v]) => [k, () => v])) });
+  }
+  get(n, x) {
+    if (Object.hasOwn(this.more, n)) return this.more[n](x);
+    const at2 = (t) => this.at(t, x), vel = (t) => vmap2(at2(t + 5e-3), at2(t - 5e-3), (a, b) => (a - b) / 0.01), F1 = (f) => new Func((a) => f(a), n), nn = (v2, d) => v2 == null ? d : num$1(v2, x);
+    switch (n) {
+      case "value":
+        return at2(x.T);
+      case "name":
+        return this.name;
+      case "numKeys":
+        return this.keys().length;
+      case "propertyIndex":
+        return 1;
+      case "velocity":
+        return vel(x.T);
+      case "speed":
+        return vlen(vel(x.T));
+      case "valueAtTime":
+      case "at":
+        return F1((a) => at2(num$1(a[0], x)));
+      case "velocityAtTime":
+        return F1((a) => vel(num$1(a[0], x)));
+      case "speedAtTime":
+        return F1((a) => vlen(vel(num$1(a[0], x))));
+      case "key":
+        return F1((a) => {
+          const v2 = un(a[0], x);
+          if (typeof v2 === "string") {
+            const i = this.keys().findIndex((_t2, j) => this.note(j).comment === v2);
+            return i < 0 ? bad("「" + v2 + "」というマーカーがありません") : this.key(i + 1, x);
+          }
+          return this.key(Math.round(num$1(v2, x)), x);
+        });
+      case "nearestKey":
+        return F1((a) => {
+          const t = num$1(a[0], x), K = this.keys();
+          let b = 0;
+          K.forEach((q2, i) => {
+            if (Math.abs(q2 - t) < Math.abs(K[b] - t)) b = i;
+          });
+          return this.key(b + 1, x);
+        });
+      case "wiggle":
+        return F1((a) => {
+          need(a, 2, 5, n);
+          return wiggle(x, at2, num$1(a[0], x), un(a[1], x), nn(a[2], 1), nn(a[3], 0.5), nn(a[4], x.T));
+        });
+      case "temporalWiggle":
+        return F1((a) => {
+          need(a, 2, 5, n);
+          const t = nn(a[4], x.T);
+          return at2(t + num$1(wiggle(x, () => 0, num$1(a[0], x), num$1(a[1], x), nn(a[2], 1), nn(a[3], 0.5), t), x));
+        });
+      case "smooth":
+        return F1((a) => {
+          const w = nn(a[0], 0.2), s = Math.max(1, Math.min(101, Math.round(nn(a[1], 5)))), t = nn(a[2], x.T);
+          tick(x, s * 20);
+          let v2 = null;
+          for (let i = 0; i < s; i++) {
+            const q2 = at2(s > 1 ? t - w / 2 + w * i / (s - 1) : t);
+            v2 = v2 == null ? q2 : vmap2(v2, q2, (p, r) => p + r);
+          }
+          return vmap(v2, (p) => p / s);
+        });
+      case "loopOut":
+      case "loopIn":
+      case "loopOutDuration":
+      case "loopInDuration":
+        return F1((a) => {
+          need(a, 0, 2, n);
+          return loop(x, this, n.startsWith("loopOut"), a[0] == null ? "cycle" : str(a[0], x), nn(a[1], 0), n.endsWith("Duration"));
+        });
+      case "propertyGroup":
+        return bad("propertyGroup には対応していません");
+    }
+    const v = at2(x.T);
+    return typeof v === "string" || Array.isArray(v) ? member(v, n, x) : void 0;
+  }
+}
+class Key extends Bag {
+  constructor(m) {
+    super("キーフレーム", m);
+  }
+}
+function un(v, x) {
+  for (let i = 0; v instanceof Prop && i < 8; i++) v = v.at(x.T, x);
+  return v instanceof Key ? v.m.time(x) : v;
+}
+function num$1(v, x) {
+  v = un(v, x);
   if (typeof v === "number") return v;
   if (typeof v === "boolean") return v ? 1 : 0;
-  if (v instanceof Ref) return x.e.ref(v.clip, v.key, x.T);
-  return bad(v instanceof Obj ? 'クリップの後ろに項目名がありません（例：clip("…").x）' : "数値が必要な所に、別のものがあります");
+  if (v === null) return 0;
+  if (typeof v === "string") return v.trim() === "" ? 0 : Number(v);
+  if (Array.isArray(v) && v.length) return num$1(v[0], x);
+  return bad(v === void 0 ? "値のないものを、計算に使っています" : v instanceof Func ? "「" + (v.name || "関数") + "」の後ろに ( ) が必要です" : v instanceof Host ? "「" + v.kind + "」の後ろに、項目名が必要です" : "数値が必要な所に、別のものがあります");
 }
-const truthy = (x, v) => typeof v === "string" ? v !== "" : num$1(x, v) !== 0;
+function str(v, x) {
+  v = un(v, x);
+  if (v == null) return String(v);
+  if (Array.isArray(v)) return cap(v.map((q2) => q2 == null ? "" : str(q2, x)).join(","));
+  if (typeof v === "object") bad(v instanceof Host ? "「" + v.kind + "」は、文字にできません" : "オブジェクトは、文字にできません");
+  return String(v);
+}
+const cap = (s) => s.length > LEN ? bad("文字・配列が長すぎます") : s;
+const truthy = (v, x) => {
+  v = un(v, x);
+  return typeof v === "number" ? v !== 0 && !Number.isNaN(v) : !!v;
+};
+const need = (a, lo, hi, n) => {
+  if (a.length < lo || a.length > hi) bad(n + " に渡す値の数が違います");
+};
+const vmap = (a, f) => Array.isArray(a) ? a.map(f) : f(a);
+function vmap2(a, b, f) {
+  const A = Array.isArray(a), B = Array.isArray(b);
+  if (!A && !B) return f(+a, +b);
+  const p = A ? a : [a], q2 = B ? b : [b], o = [];
+  for (let i = 0; i < Math.max(p.length, q2.length); i++) o.push(f(+(p[i] ?? 0), +(q2[i] ?? 0)));
+  return o;
+}
+const vlen = (a) => Array.isArray(a) ? Math.hypot(...a) : Math.abs(a);
+function arith(o, a, b, x) {
+  a = un(a, x);
+  b = un(b, x);
+  if (o === "+" && (typeof a === "string" || typeof b === "string")) return cap(str(a, x) + str(b, x));
+  const A = Array.isArray(a), B = Array.isArray(b);
+  if (A || B) {
+    const nn = (v) => num$1(v, x);
+    if (x.e.all && A !== B) {
+      if (A) b = a.map(() => b);
+      else a = b.map(() => a);
+      return arith(o, a, b, x);
+    }
+    if (o === "+") return vmap2(A ? a.map(nn) : nn(a), B ? b.map(nn) : nn(b), (p2, q22) => p2 + q22);
+    if (o === "-") return vmap2(A ? a.map(nn) : nn(a), B ? b.map(nn) : nn(b), (p2, q22) => p2 - q22);
+    if (A && !B && (o === "*" || o === "/" || o === "%")) {
+      const k = nn(b);
+      return a.map((v) => o === "*" ? nn(v) * k : o === "/" ? nn(v) / k : nn(v) % k);
+    }
+    if (B && !A && o === "*") {
+      const k = nn(a);
+      return b.map((v) => nn(v) * k);
+    }
+  }
+  const p = num$1(a, x), q2 = num$1(b, x);
+  switch (o) {
+    case "+":
+      return p + q2;
+    case "-":
+      return p - q2;
+    case "*":
+      return p * q2;
+    case "/":
+      return p / q2;
+    case "%":
+      return p % q2;
+    case "**":
+      return p ** q2;
+    case "&":
+      return p & q2;
+    case "|":
+      return p | q2;
+    case "^":
+      return p ^ q2;
+    case "<<":
+      return p << q2;
+    case ">>":
+      return p >> q2;
+    default:
+      return p >>> q2;
+  }
+}
+function same(a, b, strict, x) {
+  a = un(a, x);
+  b = un(b, x);
+  if (a === b) return true;
+  return false;
+}
 const hash = (n) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
@@ -3314,110 +3532,230 @@ function smooth(t, seed) {
   const i = Math.floor(t), f = t - i, u = f * f * f * (f * (f * 6 - 15) + 10), a = hash(i + seed * 57.31), b = hash(i + 1 + seed * 57.31);
   return (a + (b - a) * u) * 2 - 1;
 }
-function loop(x, out, type, n) {
-  const e = x.e, K = e.keys(), T2 = x.T;
-  if (K.length < 2) return e.raw(T2);
-  const m = n > 0 ? Math.min(Math.round(n), K.length - 1) : K.length - 1, a = out ? K[K.length - 1 - m] : K[0], b = out ? K[K.length - 1] : K[m], d = b - a;
-  if (out ? T2 <= b : T2 >= a) return e.raw(T2);
-  if (!(d > 1e-6)) return e.raw(T2);
+function noiseN(a, s) {
+  if (a.length < 2) return smooth(a[0] || 0, s);
+  const r = a.slice(0, -1), z = a[a.length - 1], i = Math.floor(z), f = z - i, u = f * f * f * (f * (f * 6 - 15) + 10), p = noiseN(r, s + hash(i * 1.37 + 9) * 997), q2 = noiseN(r, s + hash((i + 1) * 1.37 + 9) * 997);
+  return p + (q2 - p) * u;
+}
+function wiggle(x, at2, f, amp, oct, mu, t) {
+  const oc = Math.max(1, Math.min(8, Math.round(oct))), b = at2(t), one = (v, d) => {
+    let s = 0, k = 1, q2 = f;
+    const sd = x.e.seed + x.sd * 7.1 + d * 23.7;
+    for (let i = 0; i < oc; i++) {
+      s += smooth(t * q2, sd + i * 3.3) * k;
+      k *= mu;
+      q2 *= 2;
+    }
+    return v + s * (Array.isArray(amp) ? num$1(amp[Math.min(d, amp.length - 1)], x) : num$1(amp, x));
+  };
+  tick(x, oc * 2);
+  return Array.isArray(b) ? b.map((v, d) => one(num$1(v, x), d)) : one(num$1(b, x), 0);
+}
+function loop(x, p, out, type, n, dur) {
+  const K = p.keys(), T2 = x.T, at2 = (t) => p.at(t, x);
+  if (K.length < 2) return at2(T2);
+  const m = n > 0 && !dur ? Math.min(Math.round(n), K.length - 1) : K.length - 1;
+  let a = out ? K[K.length - 1 - m] : K[0], b = out ? K[K.length - 1] : K[m];
+  if (dur && n > 0) {
+    if (out) a = b - n;
+    else b = a + n;
+  }
+  const d = b - a;
+  if (out ? T2 <= b : T2 >= a) return at2(T2);
+  if (!(d > 1e-6)) return at2(T2);
   if (type === "continue") {
-    const h2 = Math.min(1e-3, d / 4), p = out ? b : a, v2 = out ? (e.raw(b) - e.raw(b - h2)) / h2 : (e.raw(a + h2) - e.raw(a)) / h2;
-    return e.raw(p) + v2 * (T2 - p);
+    const h2 = Math.min(1e-3, d / 4), q2 = out ? b : a, v2 = vmap2(out ? at2(b) : at2(a + h2), out ? at2(b - h2) : at2(a), (r2, s2) => (r2 - s2) / h2);
+    return vmap2(at2(q2), v2, (r2, s2) => r2 + s2 * (T2 - q2));
   }
   const s = out ? T2 - b : a - T2, k = Math.floor(s / d + 1e-9), r = Math.max(0, s - k * d);
-  if (type === "pingpong") return e.raw(out ? k % 2 ? a + r : b - r : k % 2 ? b - r : a + r);
-  const v = e.raw(out ? a + r : b - r);
-  if (type === "offset") return v + (out ? 1 : -1) * (k + 1) * (e.raw(b) - e.raw(a));
-  if (type !== "cycle") bad('くり返し方は "cycle"・"pingpong"・"offset"・"continue" から選びます');
+  if (type === "pingpong") return at2(out ? k % 2 ? a + r : b - r : k % 2 ? b - r : a + r);
+  const v = at2(out ? a + r : b - r);
+  if (type === "offset") {
+    const e = vmap2(at2(b), at2(a), (q2, w) => q2 - w);
+    return vmap2(v, e, (q2, w) => q2 + (out ? 1 : -1) * (k + 1) * w);
+  }
+  if (type !== "cycle") bad('くり返し方は "cycle"・"pingpong"・"offset"・"continue" から選択します');
   return v;
 }
+const rnd = (x) => hash(x.e.seed * 3.7 + x.sd * 91.7 + ++x.rn * 13.3 + (x.still ? 0 : Math.round(x.T * 1e3) * 0.617));
+const gauss = (x) => 0.5 + Math.sqrt(-2 * Math.log(1 - rnd(x) * 0.999999)) * Math.cos(2 * Math.PI * rnd(x)) / 3.29;
+function range(x, a, f) {
+  const p = un(a[0], x), q2 = un(a[1], x);
+  if (!a.length) return f(x);
+  const lo = a.length > 1 ? p : 0, hi = a.length > 1 ? q2 : p;
+  return Array.isArray(lo) || Array.isArray(hi) ? vmap2(Array.isArray(lo) ? lo : hi.map(() => num$1(lo, x)), Array.isArray(hi) ? hi : lo.map(() => num$1(hi, x)), (u, v) => u + (v - u) * f(x)) : num$1(lo, x) + (num$1(hi, x) - num$1(lo, x)) * f(x);
+}
 function remap(f) {
-  return (a) => {
-    const [t, t0, t1, v0, v1] = a.length >= 5 ? a : [a[0], 0, 1, a[1], a[2]];
-    if (t0 === t1) return t < t0 ? v0 : v1;
-    return v0 + (v1 - v0) * f(Math.max(0, Math.min(1, (t - t0) / (t1 - t0))));
+  return (a, x) => {
+    const long = a.length >= 5, t = num$1(a[0], x), t0 = long ? num$1(a[1], x) : 0, t1 = long ? num$1(a[2], x) : 1, v0 = un(a[long ? 3 : 1], x), v1 = un(a[long ? 4 : 2], x);
+    const u = t0 === t1 ? t < t0 ? 0 : 1 : f(Math.max(0, Math.min(1, (t - t0) / (t1 - t0))));
+    return Array.isArray(v0) || Array.isArray(v1) ? vmap2(v0, v1, (p, q2) => p + (q2 - p) * u) : num$1(v0, x) + (num$1(v1, x) - num$1(v0, x)) * u;
   };
 }
-const F$4 = {
-  abs: [1, 1, (a) => Math.abs(a[0])],
-  floor: [1, 1, (a) => Math.floor(a[0])],
-  ceil: [1, 1, (a) => Math.ceil(a[0])],
-  sign: [1, 1, (a) => Math.sign(a[0])],
-  trunc: [1, 1, (a) => Math.trunc(a[0])],
-  round: [1, 2, (a) => {
-    const p = 10 ** Math.round(a[1] || 0);
-    return Math.round(a[0] * p) / p;
+function code(t, fps) {
+  const s = t < 0 ? "-" : "", f = Math.round(fps), n = Math.round(Math.abs(t) * f), p = (v) => String(v).padStart(2, "0");
+  return s + p(Math.floor(n / f / 3600)) + ":" + p(Math.floor(n / f / 60) % 60) + ":" + p(Math.floor(n / f) % 60) + ":" + p(n % f);
+}
+const RAD = Math.PI / 180, arr = (v, x) => {
+  v = un(v, x);
+  return (Array.isArray(v) ? v : [v]).map((q2) => num$1(q2, x));
+};
+function hsl(c, to) {
+  const [a, b, d] = c, w = c.slice(3);
+  if (to) {
+    const M2 = Math.max(a, b, d), m = Math.min(a, b, d), l = (M2 + m) / 2, k = M2 - m;
+    if (!k) return [0, 0, l, ...w];
+    return [(M2 === a ? (b - d) / k + (b < d ? 6 : 0) : M2 === b ? (d - a) / k + 2 : (a - b) / k + 4) / 6, l > 0.5 ? k / (2 - M2 - m) : k / (M2 + m), l, ...w];
+  }
+  const q2 = d < 0.5 ? d * (1 + b) : d + b - d * b, p = 2 * d - q2, h2 = (t) => {
+    t = (t % 1 + 1) % 1;
+    return t < 1 / 6 ? p + (q2 - p) * 6 * t : t < 0.5 ? q2 : t < 2 / 3 ? p + (q2 - p) * (2 / 3 - t) * 6 : p;
+  };
+  return [h2(a + 1 / 3), h2(a), h2(a - 1 / 3), ...w];
+}
+const m1 = (f) => [1, 1, (a, x) => f(num$1(a[0], x))];
+const MATH = {
+  abs: m1(Math.abs),
+  floor: m1(Math.floor),
+  ceil: m1(Math.ceil),
+  sign: m1(Math.sign),
+  trunc: m1(Math.trunc),
+  sqrt: m1(Math.sqrt),
+  cbrt: m1(Math.cbrt),
+  exp: m1(Math.exp),
+  log: m1(Math.log),
+  log2: m1(Math.log2),
+  log10: m1(Math.log10),
+  sin: m1(Math.sin),
+  cos: m1(Math.cos),
+  tan: m1(Math.tan),
+  asin: m1(Math.asin),
+  acos: m1(Math.acos),
+  atan: m1(Math.atan),
+  sinh: m1(Math.sinh),
+  cosh: m1(Math.cosh),
+  tanh: m1(Math.tanh),
+  atan2: [2, 2, (a, x) => Math.atan2(num$1(a[0], x), num$1(a[1], x))],
+  round: [1, 2, (a, x) => {
+    const p = 10 ** Math.round(a[1] == null ? 0 : num$1(a[1], x));
+    return Math.round(num$1(a[0], x) * p) / p;
   }],
-  sqrt: [1, 1, (a) => Math.sqrt(a[0])],
-  pow: [2, 2, (a) => a[0] ** a[1]],
-  exp: [1, 1, (a) => Math.exp(a[0])],
-  log: [1, 1, (a) => Math.log(a[0])],
-  sin: [1, 1, (a) => Math.sin(a[0])],
-  cos: [1, 1, (a) => Math.cos(a[0])],
-  tan: [1, 1, (a) => Math.tan(a[0])],
-  asin: [1, 1, (a) => Math.asin(a[0])],
-  acos: [1, 1, (a) => Math.acos(a[0])],
-  atan: [1, 1, (a) => Math.atan(a[0])],
-  atan2: [2, 2, (a) => Math.atan2(a[0], a[1])],
-  min: [1, 20, (a) => Math.min(...a)],
-  max: [1, 20, (a) => Math.max(...a)],
-  hypot: [1, 20, (a) => Math.hypot(...a)],
-  clamp: [3, 3, (a) => Math.max(Math.min(a[1], a[2]), Math.min(Math.max(a[1], a[2]), a[0]))],
-  mod: [2, 2, (a) => a[0] - Math.floor(a[0] / a[1]) * a[1]],
+  pow: [2, 2, (a, x) => num$1(a[0], x) ** num$1(a[1], x)],
+  min: [1, LEN, (a, x) => Math.min(...a.map((v) => num$1(v, x)))],
+  max: [1, LEN, (a, x) => Math.max(...a.map((v) => num$1(v, x)))],
+  hypot: [1, LEN, (a, x) => Math.hypot(...a.map((v) => num$1(v, x)))]
+};
+const V2 = (f) => [2, 2, (a, x) => {
+  const p = un(a[0], x), q2 = un(a[1], x);
+  return vmap2(Array.isArray(p) ? arr(p, x) : num$1(p, x), Array.isArray(q2) ? arr(q2, x) : num$1(q2, x), f);
+}];
+const self = (n, lo, hi) => [lo, hi, (a, x) => x.self.get(n, x).f(a, x)];
+const FN = {
+  ...MATH,
+  mod: [2, 2, (a, x) => {
+    const p = num$1(a[0], x), q2 = num$1(a[1], x);
+    return p - Math.floor(p / q2) * q2;
+  }],
+  clamp: [3, 3, (a, x) => {
+    const v = un(a[0], x), p = un(a[1], x), q2 = un(a[2], x), c = (z, i) => {
+      const l = num$1(Array.isArray(p) ? p[i] : p, x), h2 = num$1(Array.isArray(q2) ? q2[i] : q2, x);
+      return Math.max(Math.min(l, h2), Math.min(Math.max(l, h2), num$1(z, x)));
+    };
+    return Array.isArray(v) ? v.map(c) : c(v, 0);
+  }],
   linear: [3, 5, remap((u) => u)],
   ease: [3, 5, remap((u) => u * u * (3 - 2 * u))],
   easeIn: [3, 5, remap((u) => u * u)],
   easeOut: [3, 5, remap((u) => 1 - (1 - u) * (1 - u))],
-  degreesToRadians: [1, 1, (a) => a[0] * Math.PI / 180],
-  radiansToDegrees: [1, 1, (a) => a[0] * 180 / Math.PI]
-};
-const rnd = (x) => hash(x.e.seed * 3.7 + x.sd * 91.7 + ++x.rn * 13.3 + (x.still ? 0 : Math.round(x.T * 1e3) * 0.617));
-const G = {
-  wiggle: [2, 5, (x, a) => {
-    const [f, amp] = [num$1(x, a[0]), num$1(x, a[1])], oc = Math.max(1, Math.min(8, Math.round(a[2] == null ? 1 : num$1(x, a[2])))), mu = a[3] == null ? 0.5 : num$1(x, a[3]), t = a[4] == null ? x.T : num$1(x, a[4]);
-    let s = 0, k = 1, q2 = f;
-    for (let i = 0; i < oc; i++) {
-      s += smooth(t * q2, x.e.seed + x.sd * 7.1 + i * 3.3) * k;
-      k *= mu;
-      q2 *= 2;
-    }
-    return x.e.raw(x.T) + s * amp;
+  add: V2((p, q2) => p + q2),
+  sub: V2((p, q2) => p - q2),
+  mul: [2, 2, (a, x) => arith("*", a[0], a[1], x)],
+  div: [2, 2, (a, x) => arith("/", a[0], a[1], x)],
+  dot: [2, 2, (a, x) => {
+    const p = arr(a[0], x), q2 = arr(a[1], x);
+    return p.reduce((s, v, i) => s + v * (q2[i] || 0), 0);
   }],
-  noise: [1, 1, (x, a) => smooth(num$1(x, a[0]), x.e.seed + x.sd * 7.1)],
-  random: [0, 2, (x, a) => {
-    const r = rnd(x);
-    return a.length > 1 ? num$1(x, a[0]) + (num$1(x, a[1]) - num$1(x, a[0])) * r : a.length ? num$1(x, a[0]) * r : r;
+  cross: [2, 2, (a, x) => {
+    const [p, q2, r = 0] = arr(a[0], x), [s, t, u = 0] = arr(a[1], x);
+    return [q2 * u - r * t, r * s - p * u, p * t - q2 * s];
   }],
-  seedRandom: [1, 2, (x, a) => {
-    x.sd = num$1(x, a[0]);
-    x.still = a[1] == null ? false : truthy(x, a[1]);
+  length: [1, 2, (a, x) => a.length > 1 ? vlen(vmap2(arr(a[0], x), arr(a[1], x), (p, q2) => p - q2)) : vlen(arr(a[0], x))],
+  normalize: [1, 1, (a, x) => {
+    const v = arr(a[0], x), l = vlen(v);
+    return l ? v.map((q2) => q2 / l) : v;
+  }],
+  lookAt: [2, 2, (a, x) => {
+    const f = arr(a[0], x), t = arr(a[1], x), d = [0, 1, 2].map((i) => (t[i] || 0) - (f[i] || 0));
+    return [Math.atan2(-d[1], Math.hypot(d[0], d[2])) / RAD, Math.atan2(d[0], d[2]) / RAD, 0];
+  }],
+  degreesToRadians: m1((v) => v * RAD),
+  radiansToDegrees: m1((v) => v / RAD),
+  rgbToHsl: [1, 1, (a, x) => hsl(arr(a[0], x), true)],
+  hslToRgb: [1, 1, (a, x) => hsl(arr(a[0], x), false)],
+  hexToRgb: [1, 1, (a, x) => {
+    const s = str(a[0], x).replace(/^(#|0x)/, "");
+    if (!/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(s)) bad('hexToRgb には "#ff8800" の形で書きます');
+    return [0, 2, 4, 6].map((i) => s[i] ? parseInt(s.slice(i, i + 2), 16) / 255 : 1);
+  }],
+  wiggle: self("wiggle", 2, 5),
+  temporalWiggle: self("temporalWiggle", 2, 5),
+  smooth: self("smooth", 0, 3),
+  loopOut: self("loopOut", 0, 2),
+  loopIn: self("loopIn", 0, 2),
+  loopOutDuration: self("loopOutDuration", 0, 2),
+  loopInDuration: self("loopInDuration", 0, 2),
+  valueAtTime: self("valueAtTime", 1, 1),
+  velocityAtTime: self("velocityAtTime", 1, 1),
+  speedAtTime: self("speedAtTime", 1, 1),
+  key: self("key", 1, 1),
+  nearestKey: self("nearestKey", 1, 1),
+  noise: [1, 1, (a, x) => noiseN(arr(a[0], x).slice(0, 4), x.e.seed + x.sd * 7.1)],
+  random: [0, 2, (a, x) => range(x, a, rnd)],
+  gaussRandom: [0, 2, (a, x) => range(x, a, gauss)],
+  seedRandom: [1, 2, (a, x) => {
+    x.sd = num$1(a[0], x);
+    x.still = a[1] == null ? false : truthy(a[1], x);
     x.rn = 0;
-    return 0;
+    return void 0;
   }],
-  loopOut: [0, 2, (x, a) => loop(x, true, a[0] == null ? "cycle" : String(a[0]), a[1] == null ? 0 : num$1(x, a[1]))],
-  loopIn: [0, 2, (x, a) => loop(x, false, a[0] == null ? "cycle" : String(a[0]), a[1] == null ? 0 : num$1(x, a[1]))],
-  valueAtTime: [1, 1, (x, a) => x.e.raw(num$1(x, a[0]))],
-  velocityAtTime: [1, 1, (x, a) => {
-    const t = num$1(x, a[0]);
-    return (x.e.raw(t + 5e-3) - x.e.raw(t - 5e-3)) / 0.01;
-  }],
-  posterizeTime: [1, 1, (x, a) => {
-    const f = num$1(x, a[0]);
+  posterizeTime: [1, 1, (a, x) => {
+    const f = num$1(a[0], x);
     if (f > 0) x.T = Math.floor(x.T * f + 1e-6) / f;
-    return 0;
+    return void 0;
   }],
-  timeToFrames: [0, 1, (x, a) => Math.round((a[0] == null ? x.T : num$1(x, a[0])) * x.e.fps)],
-  framesToTime: [1, 1, (x, a) => num$1(x, a[0]) / x.e.fps],
-  key: [1, 1, (x, a) => {
-    const K = x.e.keys(), i = Math.round(num$1(x, a[0])) - 1;
-    if (!(i >= 0 && i < K.length)) bad(i + 1 + " 番目のキーフレームがありません");
-    return K[i];
+  timeToFrames: [0, 3, (a, x) => Math.floor((a[0] == null ? x.T : num$1(a[0], x)) * (a[1] == null ? x.e.fps : num$1(a[1], x)) + 1e-4)],
+  framesToTime: [1, 2, (a, x) => num$1(a[0], x) / (a[1] == null ? x.e.fps : num$1(a[1], x))],
+  timeToTimecode: [0, 3, (a, x) => code(a[0] == null ? x.T : num$1(a[0], x), a[1] == null ? x.e.fps : num$1(a[1], x))],
+  timeToCurrentFormat: [0, 4, (a, x) => code(a[0] == null ? x.T : num$1(a[0], x), a[1] == null ? x.e.fps : num$1(a[1], x))],
+  timeToNTSCTimecode: [0, 3, (a, x) => code(a[0] == null ? x.T : num$1(a[0], x), 30)],
+  audio: [0, 1, (a, x) => x.e.audio(x.T, a[0] == null ? 0.15 : Math.max(0.01, num$1(a[0], x)))],
+  clip: [1, 1, (a, x) => {
+    const id2 = str(a[0], x);
+    return x.e.global && x.e.global("clip:" + id2, x) || new Clip(id2);
   }],
-  audio: [0, 1, (x, a) => x.e.audio(x.T, a[0] == null ? 0.15 : Math.max(0.01, num$1(x, a[0])))]
+  Number: [1, 1, (a, x) => num$1(a[0], x)],
+  String: [1, 1, (a, x) => str(a[0], x)],
+  Boolean: [1, 1, (a, x) => truthy(a[0], x)],
+  isNaN: [1, 1, (a, x) => Number.isNaN(num$1(a[0], x))],
+  isFinite: [1, 1, (a, x) => Number.isFinite(num$1(a[0], x))],
+  parseInt: [1, 2, (a, x) => parseInt(str(a[0], x), a[1] == null ? 10 : num$1(a[1], x))],
+  parseFloat: [1, 1, (a, x) => parseFloat(str(a[0], x))],
+  Array: [0, LEN, (a, x) => a.length === 1 && typeof a[0] === "number" ? cap(Array(Math.min(LEN + 1, Math.max(0, a[0] | 0)))).fill(void 0) : (tick(x, a.length), a)]
 };
-const V$2 = {
+class Clip extends Host {
+  constructor(id2) {
+    super();
+    __publicField(this, "kind", "クリップ");
+    this.id = id2;
+  }
+  get(n) {
+    return new Prop(n, (t, x) => x.e.ref(this.id, n, t));
+  }
+}
+const VAR = {
   time: (x) => x.T,
   value: (x) => x.e.raw(x.T),
+  thisProperty: (x) => x.self,
   inPoint: (x) => x.e.in,
   outPoint: (x) => x.e.out,
   duration: (x) => x.e.out - x.e.in,
@@ -3426,11 +3764,186 @@ const V$2 = {
   width: (x) => x.e.width,
   height: (x) => x.e.height,
   numKeys: (x) => x.e.keys().length,
-  velocity: (x) => G.velocityAtTime[2](x, [x.T]),
+  velocity: (x) => x.self.get("velocity", x),
+  speed: (x) => x.self.get("speed", x),
   PI: () => Math.PI,
-  E: () => Math.E
+  E: () => Math.E,
+  Infinity: () => Infinity,
+  NaN: () => NaN,
+  undefined: () => void 0,
+  colorDepth: () => 8
 };
-Object.keys(V$2).concat(Object.keys(F$4), Object.keys(G), ["clip", "thisLayer", "true", "false"]);
+Object.keys(VAR).concat(Object.keys(FN), ["thisLayer", "thisComp", "Math", "true", "false"]);
+function run$2(f, a, x) {
+  if (f instanceof Func) {
+    tick(x);
+    if (++x.dep > 120) bad("関数の呼び出しが深すぎます");
+    try {
+      return f.f(a, x);
+    } finally {
+      x.dep--;
+    }
+  }
+  if (f instanceof Host) return f.invoke(a, x);
+  return bad("関数ではないものを呼び出しています");
+}
+const S1 = ["toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "charAt", "charCodeAt", "codePointAt", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "substr", "at", "concat", "toString", "valueOf"];
+function member(v, n, x) {
+  if (v instanceof Prop || v instanceof Host) {
+    const r = v.get(n, x);
+    return r === void 0 ? bad("「" + v.kind + "」に「" + n + "」はありません") : r;
+  }
+  const fn = (f) => new Func((a) => f(a), n), prim = (a) => a.map((q2) => {
+    q2 = un(q2, x);
+    return q2 == null || typeof q2 !== "object" ? q2 : str(q2, x);
+  });
+  if (typeof v === "string") {
+    if (n === "length") return v.length;
+    if (S1.includes(n)) return fn((a) => cap(v[n](...prim(a))));
+    switch (n) {
+      case "repeat":
+      case "padStart":
+      case "padEnd":
+        return fn((a) => {
+          const k = num$1(a[0], x);
+          if (!(k >= 0) || k * (n === "repeat" ? Math.max(1, v.length) : 1) > LEN) bad("文字が長すぎます");
+          return n === "repeat" ? v.repeat(k) : v[n](k, a[1] == null ? " " : str(a[1], x));
+        });
+      case "split":
+        return fn((a) => {
+          const q2 = a[0];
+          tick(x, v.length);
+          return a.length ? (q2 instanceof Rx ? v.split(ready(q2, v)) : v.split(str(q2, x))).slice(0, a[1] == null ? LEN : num$1(a[1], x)) : [v];
+        });
+      case "replace":
+      case "replaceAll":
+        return fn((a) => {
+          const q2 = a[0], r = a[1], by = r instanceof Func ? (...m) => str(run$2(r, m.filter((z) => typeof z !== "object"), x), x) : str(r, x), pat = q2 instanceof Rx ? ready(q2, v) : str(q2, x);
+          tick(x, v.length);
+          return cap(n === "replace" ? v.replace(pat, by) : v.split(typeof pat === "string" ? pat : bad("replaceAll には文字を渡します")).join(typeof by === "string" ? by : bad("replaceAll には文字を渡します")));
+        });
+      case "match":
+        return fn((a) => {
+          const m = a[0] instanceof Rx ? v.match(ready(a[0], v)) : v.match(str(a[0], x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+          return m ? [...m] : null;
+        });
+      case "search":
+        return fn((a) => a[0] instanceof Rx ? v.search(ready(a[0], v)) : v.indexOf(str(a[0], x)));
+    }
+  } else if (Array.isArray(v)) {
+    const cb = (a) => (q2, i) => run$2(a[0], [q2, i, v], x);
+    switch (n) {
+      case "length":
+        return v.length;
+      case "map":
+        return fn((a) => v.map(cb(a)));
+      case "filter":
+        return fn((a) => v.filter((q2, i) => truthy(cb(a)(q2, i), x)));
+      case "forEach":
+        return fn((a) => {
+          v.slice().forEach(cb(a));
+        });
+      case "some":
+        return fn((a) => v.some((q2, i) => truthy(cb(a)(q2, i), x)));
+      case "every":
+        return fn((a) => v.every((q2, i) => truthy(cb(a)(q2, i), x)));
+      case "find":
+        return fn((a) => v.find((q2, i) => truthy(cb(a)(q2, i), x)));
+      case "findIndex":
+        return fn((a) => v.findIndex((q2, i) => truthy(cb(a)(q2, i), x)));
+      case "reduce":
+        return fn((a) => {
+          let i = 0, r = a.length > 1 ? a[1] : v[i++];
+          for (; i < v.length; i++) r = run$2(a[0], [r, v[i], i, v], x);
+          return r;
+        });
+      case "push":
+      case "unshift":
+        return fn((a) => {
+          const r = v[n](...a);
+          cap(v);
+          return r;
+        });
+      case "pop":
+        return fn(() => v.pop());
+      case "shift":
+        return fn(() => v.shift());
+      case "reverse":
+        return fn(() => v.reverse());
+      case "slice":
+        return fn((a) => v.slice(...a.map((q2) => num$1(q2, x))));
+      case "splice":
+        return fn((a) => {
+          const r = v.splice(num$1(a[0], x), a[1] == null ? LEN : num$1(a[1], x), ...a.slice(2));
+          cap(v);
+          return r;
+        });
+      case "concat":
+        return fn((a) => cap(v.concat(...a.map((q2) => un(q2, x)))));
+      case "join":
+        return fn((a) => cap(v.map((q2) => q2 == null ? "" : str(q2, x)).join(a[0] == null ? "," : str(a[0], x))));
+      case "toString":
+        return fn(() => str(v, x));
+      case "fill":
+        return fn((a) => v.fill(a[0], a[1] == null ? 0 : num$1(a[1], x), a[2] == null ? v.length : num$1(a[2], x)));
+      case "indexOf":
+        return fn((a) => v.findIndex((q2) => same(q2, a[0], true, x)));
+      case "includes":
+        return fn((a) => v.some((q2) => same(q2, a[0], true, x)));
+      case "at":
+        return fn((a) => v.at(num$1(a[0], x)));
+      case "flat":
+        return fn(() => cap(v.flat()));
+      case "sort":
+        return fn((a) => {
+          tick(x, v.length * 4);
+          return a[0] ? v.sort((p, q2) => num$1(run$2(a[0], [p, q2], x), x)) : v.sort((p, q2) => {
+            const s = str(p, x), t = str(q2, x);
+            return s < t ? -1 : s > t ? 1 : 0;
+          });
+        });
+    }
+  } else if (typeof v === "number") {
+    switch (n) {
+      case "toFixed":
+      case "toPrecision":
+        return fn((a) => {
+          const d = a[0] == null ? n === "toFixed" ? 0 : 6 : num$1(a[0], x);
+          return v[n](Math.max(n === "toFixed" ? 0 : 1, Math.min(20, Math.round(d))));
+        });
+      case "toString":
+        return fn((a) => v.toString(a[0] == null ? 10 : Math.max(2, Math.min(36, num$1(a[0], x) | 0))));
+      case "valueOf":
+        return fn(() => v);
+      case "toLocaleString":
+        return fn((a) => {
+          const o = {};
+          if (a[1] instanceof Obj) ["minimumFractionDigits", "maximumFractionDigits", "minimumIntegerDigits"].forEach((k) => {
+            const q2 = a[1].m.get(k);
+            if (q2 != null) o[k] = Math.max(0, Math.min(20, num$1(q2, x) | 0));
+          });
+          try {
+            return v.toLocaleString(a[0] == null ? "ja-JP" : str(a[0], x), o);
+          } catch {
+            return bad("toLocaleString の指定が正しくありません");
+          }
+        });
+    }
+  } else if (typeof v === "boolean") {
+    if (n === "toString") return fn(() => String(v));
+  } else if (v instanceof Obj) return v.m.get(n);
+  else if (v instanceof Rx && n === "test") return fn((a) => {
+    const s = str(a[0], x);
+    return ready(v, s).test(s);
+  });
+  else if (v == null) return bad("値のないものに「." + n + "」が付いています");
+  return bad("「." + n + "」は使用できません");
+}
+const ready = (r, s) => {
+  if (s.length > (r.heavy ? 400 : 5e3)) bad("正規表現で調べる文字が長すぎます");
+  r.r.lastIndex = 0;
+  return r.r;
+};
 const cLen = (c) => Math.max(0, c.out - c.in);
 const cEnd = (c) => c.start + cLen(c);
 const SNAP_MEDIA_KEYS = ["id", "n", "k", "d", "c", "r", "f", "inP", "outP", "marks", "rate", "sample", "file"];
@@ -5187,10 +5700,10 @@ function loginsDlg() {
   if (st2.dlg === "lgall") return X$3.sheet("ログイン情報をすべて削除", "<p>この PC に保存した " + L.length + ' 件のログイン情報を削除しますか？</p><p class="mu">ほかのブラウザに保存されているパスワードは、そのまま残ります。</p>' + er, X$3.btn("lgDlg", null, "キャンセル") + '<button class="btn dng" data-a="lgAllOk"' + dis + ">すべて削除</button>");
   if (st2.dlg === "lgin" && F$2) {
     if (F$2.done != null) return X$3.sheet("インポートが完了しました", "<p>" + F$2.done + " 件のログイン情報をインポートしました。</p><p>選んだ CSV には、すべてのパスワードがそのまま読める形で入っています。使い終わったら削除してください。</p>" + er, '<button class="btn" data-a="lgEnd"' + dis + '>CSV を残す</button><button class="btn pri" data-a="lgEnd" data-v="1"' + dis + ">CSV を完全に削除</button>");
-    const V2 = shown();
+    const V3 = shown();
     return X$3.sheet(
       "ログイン情報をインポート",
-      '<div class="lgw"><p class="mu">' + (F$2.all ? "CSV にあるすべてのサイトを表示しています。" : "登録した素材サイトのログイン情報を表示しています。") + '</p><label class="ck"><input type="checkbox" data-ch="lgShow"' + (F$2.all ? " checked" : "") + "> ほかのサイトも表示（" + (F$2.rows.length - F$2.mine.size) + " 件）</label>" + (V2.length ? '<ul class="lgl">' + V2.map((r) => '<li><label class="ck"><input type="checkbox" data-ch="lgOn" value="' + r.i + '"' + (F$2.on.has(r.i) ? " checked" : "") + "><span><b>" + X$3.h(r.host) + '</b><span class="mu">' + who(r) + (r.have ? "・保存済み（上書き）" : "") + "</span></span></label></li>").join("") + "</ul>" : '<div class="empty">登録した素材サイトのログイン情報はありません</div>') + er + "</div>",
+      '<div class="lgw"><p class="mu">' + (F$2.all ? "CSV にあるすべてのサイトを表示しています。" : "登録した素材サイトのログイン情報を表示しています。") + '</p><label class="ck"><input type="checkbox" data-ch="lgShow"' + (F$2.all ? " checked" : "") + "> ほかのサイトも表示（" + (F$2.rows.length - F$2.mine.size) + " 件）</label>" + (V3.length ? '<ul class="lgl">' + V3.map((r) => '<li><label class="ck"><input type="checkbox" data-ch="lgOn" value="' + r.i + '"' + (F$2.on.has(r.i) ? " checked" : "") + "><span><b>" + X$3.h(r.host) + '</b><span class="mu">' + who(r) + (r.have ? "・保存済み（上書き）" : "") + "</span></span></label></li>").join("") + "</ul>" : '<div class="empty">登録した素材サイトのログイン情報はありません</div>') + er + "</div>",
       '<button class="btn" data-a="lgCancel"' + dis + '>キャンセル</button><button class="btn pri" data-a="lgOk"' + (F$2.on.size && !st2.busy ? "" : " disabled") + ">" + (st2.busy ? "インポートしています…" : F$2.on.size + " 件をインポート") + "</button>"
     );
   }
@@ -6269,24 +6782,24 @@ const any = (m, f) => {
   return false;
 };
 const create$4 = () => /* @__PURE__ */ new Set();
-const last = (arr) => arr[arr.length - 1];
+const last = (arr2) => arr2[arr2.length - 1];
 const appendTo = (dest, src) => {
   for (let i = 0; i < src.length; i++) {
     dest.push(src[i]);
   }
 };
 const from = Array.from;
-const every$1 = (arr, f) => {
-  for (let i = 0; i < arr.length; i++) {
-    if (!f(arr[i], i, arr)) {
+const every$1 = (arr2, f) => {
+  for (let i = 0; i < arr2.length; i++) {
+    if (!f(arr2[i], i, arr2)) {
       return false;
     }
   }
   return true;
 };
-const some = (arr, f) => {
-  for (let i = 0; i < arr.length; i++) {
-    if (f(arr[i], i, arr)) {
+const some = (arr2, f) => {
+  for (let i = 0; i < arr2.length; i++) {
+    if (f(arr2[i], i, arr2)) {
       return true;
     }
   }
@@ -6729,17 +7242,17 @@ const unexpectedCase = () => {
 };
 const errorUnexpectedEndOfArray = create$3("Unexpected end of array");
 const errorIntegerOutOfRange = create$3("Integer out of Range");
-const subarray = (arr, begin2, len) => {
-  if (begin2 < 0 || len < 0 || begin2 + len > arr.length) {
+const subarray = (arr2, begin2, len) => {
+  if (begin2 < 0 || len < 0 || begin2 + len > arr2.length) {
     throw errorUnexpectedEndOfArray;
   }
-  return new Uint8Array(arr.buffer, arr.byteOffset + begin2, len);
+  return new Uint8Array(arr2.buffer, arr2.byteOffset + begin2, len);
 };
-const subdataview = (arr, begin2, len) => {
-  if (begin2 < 0 || len < 0 || begin2 + len > arr.length) {
+const subdataview = (arr2, begin2, len) => {
+  if (begin2 < 0 || len < 0 || begin2 + len > arr2.length) {
     throw errorUnexpectedEndOfArray;
   }
-  return new DataView(arr.buffer, arr.byteOffset + begin2, len);
+  return new DataView(arr2.buffer, arr2.byteOffset + begin2, len);
 };
 class Decoder {
   /**
@@ -6870,11 +7383,11 @@ const readAnyLookupTable = [
   },
   (decoder) => {
     const len = readVarUint(decoder);
-    const arr = [];
+    const arr2 = [];
     for (let i = 0; i < len; i++) {
-      arr.push(readAny(decoder));
+      arr2.push(readAny(decoder));
     }
-    return arr;
+    return arr2;
   },
   readVarUint8Array
   // CASE 116: Uint8Array
@@ -7914,12 +8427,12 @@ const _random = (
     }
     return res;
   }).if($$array, (o, gen) => {
-    const arr = [];
+    const arr2 = [];
     const n = int32(gen, 0, 42);
     for (let i = 0; i < n; i++) {
-      arr.push(random(gen, o.shape));
+      arr2.push(random(gen, o.shape));
     }
-    return arr;
+    return arr2;
   }).if($$literal, (o, gen) => {
     return oneOf(gen, o.shape);
   }).if($$null, (o, gen) => {
@@ -11358,14 +11871,14 @@ class YArray extends AbstractType {
    * @return {YArray<T>}
    */
   clone() {
-    const arr = new YArray();
-    arr.insert(0, this.toArray().map(
+    const arr2 = new YArray();
+    arr2.insert(0, this.toArray().map(
       (el) => el instanceof AbstractType ? (
         /** @type {typeof el} */
         el.clone()
       ) : el
     ));
-    return arr;
+    return arr2;
   }
   get length() {
     this.doc ?? warnPrematureAccess();
@@ -14098,8 +14611,8 @@ class ContentJSON {
   /**
    * @param {Array<any>} arr
    */
-  constructor(arr) {
-    this.arr = arr;
+  constructor(arr2) {
+    this.arr = arr2;
   }
   /**
    * @return {number}
@@ -14195,9 +14708,9 @@ class ContentAny {
   /**
    * @param {Array<any>} arr
    */
-  constructor(arr) {
-    this.arr = arr;
-    isDevMode && deepFreeze(arr);
+  constructor(arr2) {
+    this.arr = arr2;
+    isDevMode && deepFreeze(arr2);
   }
   /**
    * @return {number}
@@ -17349,8 +17862,8 @@ function typing() {
 function redraw() {
   if (!typing()) draw();
 }
-function openWeb(url, sc, site, cap) {
-  const t = { id: newId(), web: true, url, title: "", loading: !!url, scope: sc || "me", site: site || "", made: false, cap: !!cap };
+function openWeb(url, sc, site, cap2) {
+  const t = { id: newId(), web: true, url, title: "", loading: !!url, scope: sc || "me", site: site || "", made: false, cap: !!cap2 };
   st.tabsList.push(t);
   st.tab = t.id;
   draw();
@@ -17434,7 +17947,7 @@ function login(pv) {
       }
       ng(e);
     };
-    const tick = () => {
+    const tick2 = () => {
       if (!live2()) return ng(new Error("cancel"));
       if (Date.now() > end) return stop(new Error("有効期限が切れました。もう一度ログインしてください"));
       fetch(SITE + "api/handoff?c=" + c, { cache: "no-store" }).then(async (r) => {
@@ -17442,7 +17955,7 @@ function login(pv) {
         if (!live2()) return ng(new Error("cancel"));
         if (r.status === 410) return stop(new Error(j.error || "有効期限が切れました"));
         if (!r.ok || !j.d) {
-          setTimeout(tick, 2e3);
+          setTimeout(tick2, 2e3);
           return;
         }
         const v = await unseal(k, j.d).catch(() => null);
@@ -17452,10 +17965,10 @@ function login(pv) {
         draw();
         ok(cloudUser(pv));
       }, () => {
-        if (live2()) setTimeout(tick, 4e3);
+        if (live2()) setTimeout(tick2, 4e3);
       });
     };
-    setTimeout(tick, 2e3);
+    setTimeout(tick2, 2e3);
   });
 }
 async function apiSend(r, only) {
@@ -17527,9 +18040,9 @@ function dirList() {
   O.forEach((o) => {
     if (o.v) o.path = o.v;
   });
-  const same = (a, b) => (a || "").replace(/[\\/]+$/, "").toLowerCase() === (b || "").replace(/[\\/]+$/, "").toLowerCase();
-  if (!O.some((o) => same(o.path, cur2))) O.push({ v: cur2, path: cur2, name: "ほかのフォルダー" });
-  return '<ul class="cps dests">' + O.map((o) => '<li><label class="dck"><input type="radio" name="dirSel" data-ch="dirSel" value="' + h(o.v) + '"' + (same(o.path, cur2) ? " checked" : "") + '><span class="dnm"><b>' + h(o.name) + '</b><span class="mu">' + h(o.path) + "</span></span></label>" + (o.cloud ? '<span class="tag">同期</span>' : "") + "</li>").join("") + "</ul>";
+  const same2 = (a, b) => (a || "").replace(/[\\/]+$/, "").toLowerCase() === (b || "").replace(/[\\/]+$/, "").toLowerCase();
+  if (!O.some((o) => same2(o.path, cur2))) O.push({ v: cur2, path: cur2, name: "ほかのフォルダー" });
+  return '<ul class="cps dests">' + O.map((o) => '<li><label class="dck"><input type="radio" name="dirSel" data-ch="dirSel" value="' + h(o.v) + '"' + (same2(o.path, cur2) ? " checked" : "") + '><span class="dnm"><b>' + h(o.name) + '</b><span class="mu">' + h(o.path) + "</span></span></label>" + (o.cloud ? '<span class="tag">同期</span>' : "") + "</li>").join("") + "</ul>";
 }
 function dlView() {
   const dir = '<div class="dsec"><h2>保存場所</h2>' + dirList() + '<div class="row">' + btn("dirOpen", null, "フォルダーを開く", "sm") + btn("dirPick", null, "ほかのフォルダーを選ぶ…", "sm") + '</div></div><div class="flt"><label class="ck"><input type="checkbox" data-ch="rename"' + (st.conf.rename ? " checked" : "") + "> 名前をそろえる（サイト名_素材名_日付）</label></div>";
